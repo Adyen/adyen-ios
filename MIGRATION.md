@@ -44,7 +44,7 @@
 
 ### Drop-in vouchers
 
-- Closing a voucher in Drop-in, with the Cancel button or by swiping it down, now calls `onComplete` instead of `onFailure` with a `CheckoutError` with the `cancelled` code. `CheckoutResult.resultCode` holds the result code of the `/payments` response that returned the voucher, typically `presentToShopper`. BACS Direct Debit mandates behave the same way, as they are presented as vouchers.
+- Closing a voucher in Drop-in with the Cancel button now calls `onComplete` instead of `onFailure` with a `CheckoutError` with the `cancelled` code. `CheckoutResult.resultCode` holds the result code of the `/payments` response that returned the voucher, typically `presentToShopper`. BACS Direct Debit mandates behave the same way, as they are presented as vouchers.
 
 ### Colors
 
