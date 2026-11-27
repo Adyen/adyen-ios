@@ -62,7 +62,7 @@ struct DropInFlowManagerTests {
 
         // Then
         #expect(environment.dropInFlowRouter.presentPaymentActionRouterCallsCount == 0)
-        #expect(environment.paymentActionAssembler.resolvePaymentActionRouterForListenerOnCancelCallsCount == 0)
+        #expect(environment.paymentActionAssembler.resolvePaymentActionRouterCallsCount == 0)
     }
 
     @Test
@@ -279,8 +279,8 @@ struct DropInFlowManagerTests {
         environment.sut.present(actionViewController: actionViewController, actionData: makeActionData())
 
         // Then
-        #expect(environment.paymentActionAssembler.resolvePaymentActionRouterForListenerOnCancelCallsCount == 1)
-        let receivedArguments = try #require(environment.paymentActionAssembler.resolvePaymentActionRouterForListenerOnCancelReceivedArguments)
+        #expect(environment.paymentActionAssembler.resolvePaymentActionRouterCallsCount == 1)
+        let receivedArguments = try #require(environment.paymentActionAssembler.resolvePaymentActionRouterReceivedArguments)
         #expect(receivedArguments.actionViewController === actionViewController)
         #expect(receivedArguments.listener === environment.dropInFlowRouter)
     }
@@ -290,7 +290,7 @@ struct DropInFlowManagerTests {
         // Given
         let environment = makeSUT()
         let paymentActionRouter = RouterMock()
-        environment.paymentActionAssembler.resolvePaymentActionRouterForListenerOnCancelReturnValue = paymentActionRouter
+        environment.paymentActionAssembler.resolvePaymentActionRouterReturnValue = paymentActionRouter
 
         // When
         environment.sut.present(actionViewController: UIViewController(), actionData: makeActionData())
@@ -305,10 +305,10 @@ struct DropInFlowManagerTests {
         // Given
         let environment = makeSUT()
         environment.sut.present(actionViewController: UIViewController(), actionData: makeActionData())
-        let onCancel = try #require(environment.paymentActionAssembler.resolvePaymentActionRouterForListenerOnCancelReceivedArguments?.onCancel)
+        let onDismiss = try #require(environment.paymentActionAssembler.resolvePaymentActionRouterReceivedArguments?.onDismiss)
 
         // When
-        onCancel()
+        onDismiss()
 
         // Then
         #expect(isCancellation(environment.dropInComponentDelegate.didFailWithFromReceivedArguments?.error))
@@ -417,7 +417,7 @@ struct DropInFlowManagerTests {
         environment.sut.present(actionViewController: UIViewController(), actionData: makeActionData())
 
         // Then
-        #expect(environment.paymentActionAssembler.resolvePaymentActionRouterForListenerOnCancelCallsCount == 0)
+        #expect(environment.paymentActionAssembler.resolvePaymentActionRouterCallsCount == 0)
     }
 
     // MARK: - Payment In Progress Tests
@@ -543,7 +543,6 @@ struct DropInFlowManagerTests {
         dropInComponent.delegate = dropInComponentDelegate
 
         let paymentActionAssembler = PaymentActionAssemblerProtocolMock()
-        paymentActionAssembler.resolvePaymentActionRouterForListenerOnCancelReturnValue = RouterMock()
 
         let sut = DropInFlowManager(
             dropInComponent: dropInComponent,
@@ -592,7 +591,7 @@ struct DropInFlowManagerTests {
         environment.sut.submit(makePaymentComponentData(), from: makePaymentComponent())
         environment.sut.receive(action: makeAction())
         environment.sut.present(actionViewController: UIViewController(), actionData: ActionData(type: actionType))
-        return try #require(environment.paymentActionAssembler.resolvePaymentActionRouterForListenerOnCancelReceivedArguments?.onCancel)
+        return try #require(environment.paymentActionAssembler.resolvePaymentActionRouterReceivedArguments?.onDismiss)
     }
 
     private func isCancellation(_ error: Error?) -> Bool {

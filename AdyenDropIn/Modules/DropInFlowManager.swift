@@ -216,11 +216,11 @@ extension DropInFlowManager: ActionPresentationDelegate {
         guard let dropInFlowRouter else { return }
 
         // The action module dismisses the drop in through its listener,
-        // so only the merchant needs to be notified on cancellation.
+        // so only the merchant needs to be notified of the dismissal.
         let paymentActionRouter = paymentActionAssembler.resolvePaymentActionRouter(
             for: actionViewController,
             listener: dropInFlowRouter,
-            onCancel: { [weak self] in
+            onDismiss: { [weak self] in
                 self?.didDismissAction(ofType: actionData.type)
             }
         )

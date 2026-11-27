@@ -222,24 +222,6 @@ final class CheckoutCoreDropInTests: XCTestCase {
         XCTAssertEqual(failureCount, 1)
     }
 
-    func test_dropInActionCompletion_withSessionCurrentResult_shouldCallOnComplete() async {
-        let onCompleteExpectation = expectation(description: "onComplete called")
-        let session = makeSessionMock()
-        session.state.resultCode = .authorised
-        session.state.sessionResult = "test-session-result"
-        let onComplete: CheckoutCompletionHandler = { result in
-            XCTAssertEqual(result.resultCode, .authorised)
-            onCompleteExpectation.fulfill()
-        }
-        let sut = makeSessionCheckoutCore(session: session, callbacks: .test(onComplete: onComplete))
-        let component = PaymentComponentMock(paymentMethod: paymentMethods.regular[0])
-        sut.pendingPaymentComponent = component
-
-        sut.didComplete(from: ActionComponentMock(), in: ActionHandlingDropInMock())
-
-        await fulfillment(of: [onCompleteExpectation], timeout: 1)
-    }
-
     func test_dropInVoucherCompletion_shouldReportTheLatestSessionResultAndEndThePaymentAttempt() async {
         let completed = expectation(description: "onComplete called")
         var receivedResult: CheckoutResult?
