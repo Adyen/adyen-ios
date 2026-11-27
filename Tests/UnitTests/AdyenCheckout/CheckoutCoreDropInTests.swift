@@ -222,6 +222,24 @@ final class CheckoutCoreDropInTests: XCTestCase {
         XCTAssertEqual(failureCount, 1)
     }
 
+    func test_dropInActionCompletion_withSessionCurrentResult_shouldCallOnComplete() async {
+        let onCompleteExpectation = expectation(description: "onComplete called")
+        let session = makeSessionMock()
+        session.state.resultCode = .authorised
+        session.state.sessionResult = "test-session-result"
+        let onComplete: CheckoutCompletionHandler = { result in
+            XCTAssertEqual(result.resultCode, .authorised)
+            onCompleteExpectation.fulfill()
+        }
+        let sut = makeSessionCheckoutCore(session: session, callbacks: .test(onComplete: onComplete))
+        let component = PaymentComponentMock(paymentMethod: paymentMethods.regular[0])
+        sut.pendingPaymentComponent = component
+
+        sut.didComplete(from: ActionComponentMock(), in: ActionHandlingDropInMock())
+
+        await fulfillment(of: [onCompleteExpectation], timeout: 1)
+    }
+
     func test_dropInPaymentComponentProvider_whenGlobalSettingHidesSubmitButton_shouldStillShowSubmitButton() throws {
         configuration = configuration.showsSubmitButton(false)
         let sut = makeAdvancedCheckoutCore(paymentMethods: paymentMethods)
@@ -246,9 +264,8 @@ final class CheckoutCoreDropInTests: XCTestCase {
         )
     }
 
-    private func makeSessionCheckoutCore(session: AdyenSessionMock) -> CheckoutCore {
-        let callbacks = CheckoutCallbacks.test()
-        return CheckoutCore(
+    private func makeSessionCheckoutCore(session: AdyenSessionMock, callbacks: CheckoutCallbacks = .test()) -> CheckoutCore {
+        CheckoutCore(
             configuration: configuration,
             session: session,
             adyenContext: Dummy.context,

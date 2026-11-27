@@ -15,10 +15,6 @@ import XCTest
 
 @MainActor
 final class CheckoutTests: XCTestCase {
-    /// Used when the advanced (non-session) action flow has no server-provided
-    /// resultCode to report — see `Checkout.didComplete(from:)`.
-    private static let missingResultCode = ""
-    
     var mockProvider: CheckoutProviderMock!
     var configuration: CheckoutConfiguration!
     var paymentMethods: PaymentMethods!
@@ -756,23 +752,6 @@ final class CheckoutTests: XCTestCase {
         
         XCTAssertTrue(session.performAdditionalDetailsCalled)
         XCTAssertFalse(session.didProvideCalled)
-    }
-    
-    func test_didComplete_withSessionCurrentResult_shouldCallOnComplete() async throws {
-        let onCompleteExpectation = expectation(description: "onComplete called")
-        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
-        let session = makeSessionMock()
-        session.state.resultCode = .authorised
-        session.state.sessionResult = "test-session-result"
-        let onComplete: CheckoutCompletionHandler = { result in
-            XCTAssertEqual(result.resultCode, .authorised)
-            onCompleteExpectation.fulfill()
-        }
-        let sut = makeSessionCheckoutCore(session: session, callbacks: .test(onComplete: onComplete))
-        sut.pendingPaymentComponent = PaymentComponentMock(paymentMethod: blik)
-        
-        sut.didComplete(from: ActionComponentMock())
-        await fulfillment(of: [onCompleteExpectation], timeout: 1)
     }
     
     func test_didProvide_callsOnAdditionalDetails_whenSet() async {

@@ -9,12 +9,6 @@
 import Foundation
 
 internal final class DocumentActionViewDelegateMock: DocumentActionViewDelegate {
-    var onDidComplete: (() -> Void)?
-    
-    func didComplete() {
-        onDidComplete?()
-    }
-    
     var onMainButtonTap: ((UIView, Downloadable) -> Void)?
 
     func mainButtonTap(sourceView: UIView, downloadable: Downloadable) {

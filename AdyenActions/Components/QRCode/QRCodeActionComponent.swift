@@ -249,8 +249,6 @@ extension QRCodeActionComponent: ActionComponentDelegate {
         delegate?.didProvide(data, from: self)
     }
 
-    package func didComplete(from component: ActionComponent) {}
-
     package func didFail(with error: Error, from component: ActionComponent) {
         cleanup()
         delegate?.didFail(with: error, from: self)

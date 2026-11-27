@@ -173,13 +173,6 @@ extension DropInFlowManager: ActionComponentDelegate {
         dropInComponentDelegate?.didProvide(data, from: component, in: dropInComponent)
     }
 
-    internal func didComplete(from component: any ActionComponent) {
-        endSubmission()
-
-        guard let dropInComponent else { return }
-        dropInComponentDelegate?.didComplete(from: component, in: dropInComponent)
-    }
-
     internal func didFail(with error: any Error, from component: any ActionComponent) {
         endSubmission()
 

@@ -80,23 +80,6 @@ struct DropInFlowManagerTests {
         #expect(environment.dropInFlowRouter.presentPaymentActionRouterCallsCount == 0)
     }
 
-    @Test
-    func receive_afterTheActionFlowCompleted_shouldNotHandleTheAction() throws {
-        // Given
-        let environment = makeSUT()
-        let actionComponent = ActionComponentMock()
-        // The details of a 3DS2 fingerprint are provided, so a follow up action is expected,
-        try environment.sut.didProvide(ActionComponentData(details: makeActionDetails(), paymentData: nil), from: actionComponent)
-        // until the action flow reports completion.
-        environment.sut.didComplete(from: actionComponent)
-
-        // When
-        environment.sut.receive(action: makeAction())
-
-        // Then
-        #expect(environment.dropInFlowRouter.presentPaymentActionRouterCallsCount == 0)
-    }
-
     // MARK: - Failure Tests
 
     @Test
@@ -239,20 +222,6 @@ struct DropInFlowManagerTests {
         // Then
         #expect(environment.dropInComponentDelegate.didProvideFromInCallsCount == 1)
         #expect(environment.dropInComponentDelegate.didProvideFromInReceivedArguments?.component === actionComponent)
-    }
-
-    @Test
-    func didComplete_shouldNotifyTheMerchant() {
-        // Given
-        let environment = makeSUT()
-        let actionComponent = ActionComponentMock()
-
-        // When
-        environment.sut.didComplete(from: actionComponent)
-
-        // Then
-        #expect(environment.dropInComponentDelegate.didCompleteFromInCallsCount == 1)
-        #expect(environment.dropInComponentDelegate.didCompleteFromInReceivedArguments?.component === actionComponent)
     }
 
     @Test
