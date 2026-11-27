@@ -51,7 +51,7 @@ internal class DropInFlowManager: DropInFlowManaging {
 
     /// Whether the payment session is expected to return an action to handle.
     private var isAwaitingAction = false
-    private var didCancelDropIn = false
+    private var didCloseDropIn = false
     @Published private var isPaymentInProgress = false
 
     private var dropInComponentDelegate: DropInComponentDelegate? {
@@ -109,8 +109,8 @@ internal class DropInFlowManager: DropInFlowManaging {
     }
 
     internal func cancelDropIn() {
-        guard !didCancelDropIn else { return }
-        didCancelDropIn = true
+        guard !didCloseDropIn else { return }
+        didCloseDropIn = true
 
         endSubmission()
         actionComponent?.cancel()
@@ -138,6 +138,25 @@ internal class DropInFlowManager: DropInFlowManaging {
 
     private func endSubmission() {
         isAwaitingAction = false
+    }
+
+    private func didDismissAction(ofType actionType: ActionType) {
+        if actionType == .voucher {
+            completeDropIn()
+        } else {
+            cancelDropIn()
+        }
+    }
+
+    private func completeDropIn() {
+        guard !didCloseDropIn else { return }
+        didCloseDropIn = true
+
+        endSubmission()
+        sendExitEvent()
+
+        guard let dropInComponent, let actionComponent else { return }
+        dropInComponentDelegate?.didComplete(from: actionComponent, in: dropInComponent)
     }
 
     private func makeActionComponentIfNeeded() -> CheckoutActionComponent {
@@ -179,7 +198,7 @@ extension DropInFlowManager: ActionComponentDelegate {
         // Dismissing an action, for example by closing the web page of a redirect,
         // dismisses the drop in as there is no way back to the payment details.
         if case ComponentError.cancelled = error {
-            guard !didCancelDropIn else { return }
+            guard !didCloseDropIn else { return }
             cancelDropIn()
             return dismissDropIn()
         }
@@ -202,7 +221,7 @@ extension DropInFlowManager: ActionPresentationDelegate {
             for: actionViewController,
             listener: dropInFlowRouter,
             onCancel: { [weak self] in
-                self?.cancelDropIn()
+                self?.didDismissAction(ofType: actionData.type)
             }
         )
 

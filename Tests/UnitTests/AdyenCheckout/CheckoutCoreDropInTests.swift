@@ -240,6 +240,36 @@ final class CheckoutCoreDropInTests: XCTestCase {
         await fulfillment(of: [onCompleteExpectation], timeout: 1)
     }
 
+    func test_dropInVoucherCompletion_shouldReportTheLatestSessionResultAndEndThePaymentAttempt() async {
+        let completed = expectation(description: "onComplete called")
+        var receivedResult: CheckoutResult?
+        var failureCount = 0
+        let session = makeSessionMock()
+        session.state.resultCode = .presentToShopper
+        session.state.sessionResult = "test-session-result"
+        let callbacks = CheckoutCallbacks.test(
+            onComplete: { result in
+                receivedResult = result
+                completed.fulfill()
+            },
+            onFailure: { _ in failureCount += 1 }
+        )
+        let sut = makeSessionCheckoutCore(session: session, callbacks: callbacks)
+        let component = PaymentComponentMock(paymentMethod: paymentMethods.regular[0])
+        let dropIn = ActionHandlingDropInMock()
+        sut.pendingPaymentComponent = component
+        sut.pendingDropInComponent = dropIn
+
+        sut.didComplete(from: ActionComponentMock(), in: dropIn)
+
+        await fulfillment(of: [completed], timeout: 1)
+        XCTAssertEqual(receivedResult?.resultCode, .presentToShopper)
+        XCTAssertEqual(receivedResult?.sessionId, "session-id")
+        XCTAssertEqual(receivedResult?.sessionResult, "test-session-result")
+        XCTAssertEqual(failureCount, 0)
+        XCTAssertEqual(dropIn.endPaymentAttemptCallsCount, 1)
+    }
+
     func test_dropInPaymentComponentProvider_whenGlobalSettingHidesSubmitButton_shouldStillShowSubmitButton() throws {
         configuration = configuration.showsSubmitButton(false)
         let sut = makeAdvancedCheckoutCore(paymentMethods: paymentMethods)
@@ -305,7 +335,11 @@ private final class ActionHandlingDropInMock: @preconcurrency AnyDropInComponent
 
     func reload(with order: PartialPaymentOrder, _ paymentMethods: PaymentMethods) throws {}
 
-    func endPaymentAttempt() {}
+    var endPaymentAttemptCallsCount = 0
+
+    func endPaymentAttempt() {
+        endPaymentAttemptCallsCount += 1
+    }
 }
 
 @MainActor
