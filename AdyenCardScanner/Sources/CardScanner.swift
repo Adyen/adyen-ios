@@ -5,7 +5,6 @@
 //
 
 import Foundation
-import OSLog
 import UIKit
 
 /// Details captured from a scanned card.
@@ -21,8 +20,6 @@ public enum CardScanner {
     // MARK: - Properties
 
     private static let cardScannerAssembler = CardScannerAssembler()
-
-    private static let logger = Logger(subsystem: "com.adyen.AdyenCardScanner", category: "CardScanner")
 
     // MARK: - Public interface
 
@@ -60,10 +57,7 @@ public enum CardScanner {
 
     internal static func isAvailable(hasCaptureDevice: Bool, cameraUsageDescription: String?) -> Bool {
         guard hasCaptureDevice else { return false }
-        guard let cameraUsageDescription, !cameraUsageDescription.isEmpty else {
-            logger.warning("NSCameraUsageDescription is missing or empty in Info.plist. Card scanning is unavailable.")
-            return false
-        }
+        guard let cameraUsageDescription, !cameraUsageDescription.isEmpty else { return false }
         return true
     }
 
