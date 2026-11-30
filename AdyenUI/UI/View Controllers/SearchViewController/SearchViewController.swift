@@ -38,6 +38,7 @@ package class SearchViewController: UIViewController, AdyenObserver {
     private let searchTextFieldToResultsSpacing: CGFloat?
 
     /// Optional view shown above the search bar (e.g. a title/description header).
+    /// In the navigation bar search layout, it is shown below the search bar and scrolls with the results.
     internal let headerView: UIView?
 
     /// Optional view pinned below the results, above the keyboard (e.g. a submit button).
@@ -66,7 +67,7 @@ package class SearchViewController: UIViewController, AdyenObserver {
     /// - Parameters:
     ///   - viewModel: The business logic of the search view controller
     ///   - emptyView: The view (conforming to ``SearchResultsEmptyView``) to show when the search results are empty.
-    ///   - headerView: The view shown above the search bar.
+    ///   - headerView: The view shown above the search bar, or below it when `usesNavigationBarSearchLayout` is enabled.
     ///   - footerView: The view pinned below the results, above the keyboard.
     ///   - resultsHorizontalInset: The horizontal distance between the results and the view edges.
     ///   - searchTextFieldToResultsSpacing: The vertical distance between the search text field and results.
@@ -233,8 +234,12 @@ package class SearchViewController: UIViewController, AdyenObserver {
             loadingView.bottomAnchor.constraint(equalTo: emptyView.bottomAnchor)
         ])
         
-        emptyViewBottomConstraint = emptyView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
-        emptyViewBottomConstraint?.isActive = true
+        // With a footer, the empty and loading views end where the results do, and the footer follows the keyboard.
+        let emptyViewBottomConstraint = emptyView.bottomAnchor.constraint(equalTo: resultsBottomAnchor, constant: -resultsBottomSpacing)
+        emptyViewBottomConstraint.isActive = true
+        if footerView == nil {
+            self.emptyViewBottomConstraint = emptyViewBottomConstraint
+        }
     }
 
     /// Activates the constraints of the header and the search bar shown above the results.
@@ -352,6 +357,10 @@ extension SearchViewController {
     /// - Parameter completion: Called once the search is no longer presented,
     ///   for example to present another view controller from the same context.
     package func endSearch(completion: (() -> Void)? = nil) {
+        guard viewModel.shouldShowSearchBar else {
+            completion?()
+            return
+        }
         searchBar.resignFirstResponder()
         guard usesNavigationBarSearchLayout else {
             completion?()
@@ -414,13 +423,23 @@ private extension SearchViewController {
         return (footerView.topAnchor, Layout.footerSpacing)
     }
 
+    /// The height of the view's bottom area covered by the keyboard, which is less than the keyboard's height
+    /// when the view doesn't reach the bottom of the screen.
+    func keyboardOverlap(for transition: KeyboardTransition) -> CGFloat {
+        guard let window = view.window, !transition.keyboardRect.isEmpty else {
+            return transition.keyboardRect.height
+        }
+        let keyboardFrame = view.convert(transition.keyboardRect, from: window.screen.coordinateSpace)
+        return max(0, view.bounds.maxY - keyboardFrame.minY)
+    }
+
     func handleKeyboardTransitionDidChange(_ transition: KeyboardTransition) {
         
         let updateConstraint: () -> Void = {
-            let keyboardHeight = transition.keyboardRect.height
-            self.emptyViewBottomConstraint?.constant = -keyboardHeight
+            let keyboardOverlap = self.keyboardOverlap(for: transition)
+            self.emptyViewBottomConstraint?.constant = -keyboardOverlap
             // The footer is pinned to the safe area, which the keyboard already overlaps at the bottom.
-            let footerKeyboardOffset = max(0, keyboardHeight - self.view.safeAreaInsets.bottom)
+            let footerKeyboardOffset = max(0, keyboardOverlap - self.view.safeAreaInsets.bottom)
             self.footerViewBottomConstraint?.constant = -(Layout.footerSpacing + footerKeyboardOffset)
         }
         
