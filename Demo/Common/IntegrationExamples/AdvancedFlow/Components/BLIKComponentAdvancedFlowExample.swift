@@ -60,7 +60,6 @@ internal final class BLIKComponentAdvancedFlowExample: InitialDataAdvancedFlowPr
                         textOnDisabled: .lightGray
                     )
                 )
-                .cornerRadius(8.0)
             )
 
         let callbacks = AdvancedCheckoutCallbacks(
