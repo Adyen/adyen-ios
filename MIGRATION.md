@@ -451,7 +451,7 @@ let configuration = CardConfiguration()
     .socialSecurityNumberVisibility(.auto)
 ```
 
-`CardConfiguration` also offers `showCardScanner(_:)` (default `true`) to control whether the card scanner button is shown in the card number field.
+The card scanner is bundled with `AdyenCard` by default. `CardConfiguration` offers `showCardScanner(_:)` (default `true`) to control whether the card scanner button is shown in the card number field. To use the scanner, set `NSCameraUsageDescription` in your app's `Info.plist`; without it the scanner button is hidden.
 
 #### Sessions flow
 
