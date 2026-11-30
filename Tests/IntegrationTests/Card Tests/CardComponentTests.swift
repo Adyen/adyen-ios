@@ -27,21 +27,6 @@ class CardComponentTests: XCTestCase {
         )
     }
     
-    var storedMethod: StoredCardPaymentMethod {
-        .init(
-            type: .scheme,
-            name: "Test name",
-            identifier: "id",
-            fundingSource: .credit,
-            supportedShopperInteractions: [.shopperPresent],
-            brand: .visa,
-            lastFour: "1234",
-            expiryMonth: "12",
-            expiryYear: "22",
-            holderName: "holderName"
-        )
-    }
-    
     override func run() {
         AdyenDependencyValues.runTestWithValues {
             $0.imageLoader = ImageLoaderMock()
@@ -643,105 +628,31 @@ class CardComponentTests: XCTestCase {
         XCTAssertEqual(securityCodeItemView.titleLabel.textColor?.cgColor, textColor.cgColor)
     }
 
-    // TODO: Fix Later
-//    func testSuccessTintColorCustomization() throws {
-//        // Given
-//        var style = FormComponentStyle(tintColor: .systemYellow)
-//        style.textField.title.color = .gray
-//        var configuration = CardComponentConfiguration()
-//        configuration.style = style
-//        let sut = CardComponent(
-//            paymentMethod: method,
-//            context: context,
-//            configuration: configuration
-//        )
-//
-//        // When
-//        setupRootViewController(sut.viewController)
-//
-//        // Then
-//        let view: UIView = sut.viewController.view
-//
-//        let securityCodeItemView: FormCardSecurityCodeItemView = try XCTUnwrap(view.findView(with: "AdyenCard.CardComponent.securityCodeItem"))
-//
-//       XCTAssertEqual(securityCodeItemView.titleLabel.textColor, .gray)
-//
-//        populate(textItemView: securityCodeItemView, with: "123")
-//
-//        wait(until: securityCodeItemView, at: \.cardHintView.tintColor, is: .systemYellow)
-//    }
+    func test_formFields_withCustomTheme_shouldTintCardHintView() throws {
+        let tintColor = UIColor.systemYellow
+        let textColor = UIColor.gray
 
-    // TODO: FIX ME
-//    func testStoredCardPaymentLocalizationWithNoCVV() throws {
-//        var configuration = CardComponentConfiguration()
-//        configuration.showSecurityCodeForStoredCard = false
-//        configuration.localizationParameters = LocalizationParameters(tableName: "AdyenUIHostCustomSeparator", keySeparator: "_")
-//        let sut = CardComponent(
-//            paymentMethod: storedMethod,
-//            context: context,
-//            configuration: configuration
-//        )
-//
-//        XCTAssertNotNil(sut.storedCardComponent)
-//        XCTAssertNotNil(sut.storedCardComponent as? StoredPaymentMethodComponent)
-//        XCTAssertTrue(sut.storedCardComponent?.viewController is UIAlertController)
-//        let vc = sut.viewController as? UIAlertController
-//        XCTAssertEqual(vc?.message, "•••• 1234")
-//        XCTAssertEqual(vc?.title, "Test-Confirm Test name payment")
-//        XCTAssertEqual(vc?.actions[0].title, "Test-Cancel")
-//        XCTAssertEqual(vc?.actions[1].title, "Test-Pay €1.00")
-//    }
+        var configuration = CardConfiguration()
+        configuration.theme = CheckoutTheme(colors: CheckoutColors(primary: tintColor, text: textColor))
 
-//    func testStoredCardPaymentWithNoCVV() throws {
-//        var configuration = CardComponentConfiguration()
-//        configuration.showSecurityCodeForStoredCard = false
-//        let sut = CardComponent(
-//            paymentMethod: storedMethod,
-//            context: context,
-//            configuration: configuration
-//        )
-//
-//        XCTAssertNotNil(sut.storedCardComponent)
-//        XCTAssertNotNil(sut.storedCardComponent as? StoredPaymentMethodComponent)
-//        XCTAssertTrue(sut.storedCardComponent?.viewController is UIAlertController)
-//        let vc = sut.viewController as? UIAlertController
-//        XCTAssertEqual(vc?.message, "•••• 1234")
-//        XCTAssertEqual(vc?.title, "Confirm Test name payment")
-//        XCTAssertEqual(vc?.actions[0].title, "Cancel")
-//        XCTAssertEqual(vc?.actions[1].title, "Pay €1.00")
-//    }
+        let sut = CardComponent(
+            paymentMethod: method,
+            context: context,
+            configuration: configuration
+        )
 
-//    func testStoredCardPaymentWithNoCVVAndNoPayment() {
-//        var configuration = CardComponentConfiguration()
-//        configuration.showSecurityCodeForStoredCard = false
-//        let context = Dummy.context(with: nil)
-//        let sut = CardComponent(
-//            paymentMethod: storedMethod,
-//            context: context,
-//            configuration: configuration
-//        )
-//        XCTAssertNotNil(sut.storedCardComponent)
-//        XCTAssertNotNil(sut.storedCardComponent as? StoredPaymentMethodComponent)
-//        XCTAssertTrue(sut.storedCardComponent?.viewController is UIAlertController)
-//        let vc = sut.viewController as? UIAlertController
-//        XCTAssertEqual(vc?.message, "•••• 1234")
-//        XCTAssertEqual(vc?.title, "Confirm Test name payment")
-//        XCTAssertEqual(vc?.actions[0].title, "Cancel")
-//        XCTAssertEqual(vc?.actions[1].title, "Pay")
-//    }
-//
-//    func testOneClickPayment() {
-//        var configuration = CardComponentConfiguration()
-//        configuration.showSecurityCodeForStoredCard = false
-//        let sut = CardComponent(
-//            paymentMethod: storedMethod,
-//            context: context,
-//            configuration: configuration
-//        )
-//        XCTAssertNotNil(sut.viewController as? UIAlertController)
-//        XCTAssertNotNil(sut.storedCardComponent)
-//        XCTAssertNotNil(sut.storedCardComponent as? StoredPaymentMethodComponent)
-//    }
+        presentOnRoot(sut.viewController)
+
+        let securityCodeItemView: FormCardSecurityCodeItemView = try XCTUnwrap(
+            sut.viewController.view.findView(with: "AdyenCard.CardComponent.securityCodeItem")
+        )
+
+        XCTAssertEqual(securityCodeItemView.titleLabel.textColor?.cgColor, textColor.cgColor)
+
+        try populate(textItemView: securityCodeItemView, with: "123")
+
+        wait(until: securityCodeItemView, at: \.cardHintView.tintColor, is: tintColor, timeout: 10)
+    }
 
     func test_cardLogos_onInit_shouldShowUpTo4CardBrands() throws {
         // Given
