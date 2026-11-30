@@ -18,7 +18,7 @@ final class AnyThreeDS2ActionHandlerMock: AnyThreeDS2ActionHandler {
 
     func handle(
         _ action: ThreeDS2FingerprintAction,
-        completionHandler: @escaping @MainActor @Sendable (Result<ThreeDSActionHandlerResult, Error>) -> Void
+        completionHandler: @escaping @MainActor (Result<ThreeDSActionHandlerResult, Error>) -> Void
     ) {
         guard let result = mockedFingerprintResult else { assertionFailure(); return }
         completionHandler(result)
@@ -28,7 +28,7 @@ final class AnyThreeDS2ActionHandlerMock: AnyThreeDS2ActionHandler {
 
     func handle(
         _ action: ThreeDS2ChallengeAction,
-        completionHandler: @escaping @MainActor @Sendable (Result<ThreeDSActionHandlerResult, Error>) -> Void
+        completionHandler: @escaping @MainActor (Result<ThreeDSActionHandlerResult, Error>) -> Void
     ) {
         guard let result = mockedChallengeResult else { assertionFailure(); return }
         completionHandler(result)

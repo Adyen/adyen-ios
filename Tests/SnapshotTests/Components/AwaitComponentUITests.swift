@@ -12,12 +12,16 @@ import XCTest
 @MainActor
 class AwaitComponentUITests: XCTestCase {
 
-    override func run() {
-        AdyenDependencyValues.runTestWithValues {
+    override func setUp() async throws {
+        try await super.setUp()
+        AdyenDependencyValues.overrideTestValues {
             $0.imageLoader = ImageLoaderMock()
-        } perform: {
-            super.run()
         }
+    }
+    
+    override func tearDown() async throws {
+        AdyenDependencyValues.resetTestValues()
+        try await super.tearDown()
     }
 
     func testUIForBlik() {
@@ -34,12 +38,12 @@ class AwaitComponentUITests: XCTestCase {
                 textSecondary: .blue
             )
         )
-        verifyAwaitScreen(for: .mbway, theme: theme, named: "mbway_customTheme")
+        verifyAwaitScreen(for: .mbWay, theme: theme, named: "mbway_customTheme")
     }
 
     // MARK: - Private
 
-    private func verifyAwaitScreen(for paymentMethodType: AwaitPaymentMethod, theme: CheckoutTheme, named name: String) {
+    private func verifyAwaitScreen(for paymentMethodType: PaymentMethodType, theme: CheckoutTheme, named name: String) {
         let presentationExpectation = expectation(description: "Await screen presented")
 
         let actionPresentationDelegate = ActionPresentationDelegateMock()

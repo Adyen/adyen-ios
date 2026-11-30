@@ -29,7 +29,7 @@ class CardComponentTests: XCTestCase {
     
     var storedMethod: StoredCardPaymentMethod {
         .init(
-            type: .card,
+            type: .scheme,
             name: "Test name",
             identifier: "id",
             fundingSource: .credit,
@@ -42,12 +42,16 @@ class CardComponentTests: XCTestCase {
         )
     }
     
-    override func run() {
-        AdyenDependencyValues.runTestWithValues {
+    override func setUp() async throws {
+        try await super.setUp()
+        AdyenDependencyValues.overrideTestValues {
             $0.imageLoader = ImageLoaderMock()
-        } perform: {
-            super.run()
         }
+    }
+    
+    override func tearDown() async throws {
+        AdyenDependencyValues.resetTestValues()
+        try await super.tearDown()
     }
     
     func test_supportedCardBrands_whenPaymentMethodBrandsIncludeUSDebitBrands_shouldIncludeUSDebitBrands() {
@@ -1222,7 +1226,7 @@ class CardComponentTests: XCTestCase {
         ]
 
         let method = CardPaymentMethod(
-            type: .card,
+            type: .scheme,
             name: "Test name",
             fundingSource: .credit,
             brands: [.visa, .americanExpress, .masterCard]

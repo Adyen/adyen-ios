@@ -13,14 +13,18 @@ import XCTest
 @MainActor
 class DocumentComponentTests: XCTestCase {
     
-    let action: DocumentAction = .init(downloadUrl: URL(string: "www.adyen.com")!, paymentMethodType: .bacs)
+    let action: DocumentAction = .init(downloadUrl: URL(string: "www.adyen.com")!, paymentMethodType: .bacsDirectDebit)
     
-    override func run() {
-        AdyenDependencyValues.runTestWithValues {
+    override func setUp() async throws {
+        try await super.setUp()
+        AdyenDependencyValues.overrideTestValues {
             $0.imageLoader = ImageLoaderMock()
-        } perform: {
-            super.run()
         }
+    }
+    
+    override func tearDown() async throws {
+        AdyenDependencyValues.resetTestValues()
+        try await super.tearDown()
     }
     
     func test_handle_withDefaultTheme_shouldApplyThemeToDocumentView() throws {
@@ -53,7 +57,7 @@ class DocumentComponentTests: XCTestCase {
             XCTAssertEqual(logo?.layer.cornerRadius, CGFloat(AdyenUIConstants.imageCornerRadius))
         }
         
-        try sut.handle(DocumentAction(downloadUrl: XCTUnwrap(URL(string: "www.adyen.com")), paymentMethodType: .bacs))
+        try sut.handle(DocumentAction(downloadUrl: XCTUnwrap(URL(string: "www.adyen.com")), paymentMethodType: .bacsDirectDebit))
         
     }
     

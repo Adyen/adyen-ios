@@ -8,6 +8,7 @@ import Foundation
 
 package enum ImageLoaderProvider {
 
+    @MainActor
     package static func imageLoader() -> ImageLoading {
         AdyenDependency(\.imageLoader).wrappedValue
     }

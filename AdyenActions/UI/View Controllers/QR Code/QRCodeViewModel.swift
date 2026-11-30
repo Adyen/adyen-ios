@@ -56,7 +56,7 @@ internal class QRCodeViewModel: QRCodeViewModelProtocol, Localizable {
         logoUrl: URL,
         observedProgress: Progress?,
         expiration: AdyenObservable<String?>,
-        imageLoader: ImageLoading = ImageLoaderProvider.imageLoader(),
+        imageLoader: ImageLoading? = nil,
         localizationParameters: LocalizationParameters?,
         onSaveQRCode: @escaping (_ image: UIImage?, _ sourceView: UIView) -> Void,
         onCopyCode: @escaping (_ code: String) -> Void
@@ -67,14 +67,14 @@ internal class QRCodeViewModel: QRCodeViewModelProtocol, Localizable {
         self.logoUrl = logoUrl
         self.observedProgress = observedProgress
         self.expiration = expiration
-        self.imageLoader = imageLoader
+        self.imageLoader = imageLoader ?? ImageLoaderProvider.imageLoader()
         self.localizationParameters = localizationParameters
         self.onSaveQRCode = onSaveQRCode
         self.onCopyCode = onCopyCode
         
         self.flowType = {
-            switch action.paymentMethodType {
-            case .promptPay, .duitNow, .payNow, .upiQRCode: return .saveCodeAsImage
+            switch action.qrCodePaymentMethodType {
+            case .promptPay, .duitNow, .payNow, .upiQR: return .saveCodeAsImage
             case .pix: return .copyCode
             }
         }()

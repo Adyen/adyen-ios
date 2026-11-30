@@ -13,17 +13,21 @@ import XCTest
 @MainActor
 class QRCodeActionComponentUITests: XCTestCase {
 
-    override func run() {
-        AdyenDependencyValues.runTestWithValues {
+    override func setUp() async throws {
+        try await super.setUp()
+        AdyenDependencyValues.overrideTestValues {
             $0.imageLoader = ImageLoaderMock()
-        } perform: {
-            super.run()
         }
+    }
+    
+    override func tearDown() async throws {
+        AdyenDependencyValues.resetTestValues()
+        try await super.tearDown()
     }
 
     func testUIConfigurationForPromptPay() {
-        lazy var method = GenericPaymentMethod(type: .other("promptpay"), name: "promptpay")
-        let action = QRCodeAction(paymentMethodType: .promptPay, qrCodeData: "DummyData", paymentData: "DummyData")
+        lazy var method = GenericPaymentMethod(type: .promptPay, name: "promptpay")
+        let action = QRCodeAction(qrCodePaymentMethodType: .promptPay, qrCodeData: "DummyData", paymentData: "DummyData")
 
         let dummyExpectation = expectation(description: "Dummy Expectation")
 
@@ -48,8 +52,8 @@ class QRCodeActionComponentUITests: XCTestCase {
     }
 
     func testUIConfigurationForPix() {
-        lazy var method = GenericPaymentMethod(type: .other("pix"), name: "pix")
-        let action = QRCodeAction(paymentMethodType: .pix, qrCodeData: "DummyData", paymentData: "DummyData")
+        lazy var method = GenericPaymentMethod(type: .pix, name: "pix")
+        let action = QRCodeAction(qrCodePaymentMethodType: .pix, qrCodeData: "DummyData", paymentData: "DummyData")
 
         let dummyExpectation = expectation(description: "Dummy Expectation")
 
@@ -74,8 +78,8 @@ class QRCodeActionComponentUITests: XCTestCase {
     }
 
     func testUIConfigurationForUPIQRCode() {
-        lazy var method = GenericPaymentMethod(type: .other("upi_qr"), name: "upi")
-        let action = QRCodeAction(paymentMethodType: .upiQRCode, qrCodeData: "DummyData", paymentData: "DummyData")
+        lazy var method = GenericPaymentMethod(type: .upiQR, name: "upi")
+        let action = QRCodeAction(qrCodePaymentMethodType: .upiQR, qrCodeData: "DummyData", paymentData: "DummyData")
 
         let dummyExpectation = expectation(description: "Dummy Expectation")
 

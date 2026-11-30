@@ -17,7 +17,7 @@ package final class SelectableFormItemView: FormItemView<SelectableFormItem> {
         static let viewHeight: CGFloat = 48
     }
     
-    private let imageLoader: ImageLoading = ImageLoaderProvider.imageLoader()
+    private lazy var imageLoader: ImageLoading = ImageLoaderProvider.imageLoader()
     private var imageLoadingTask: AdyenCancellable? {
         willSet { imageLoadingTask?.cancel() }
     }

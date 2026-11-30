@@ -53,11 +53,11 @@ struct PaymentMethodItemViewTests {
 
     private func makeSUT(item: PaymentMethodItem) -> PaymentMethodItemView {
         var sut: PaymentMethodItemView?
-        AdyenDependencyValues.runTestWithValues {
+        AdyenDependencyValues.overrideTestValues {
             $0.imageLoader = ImageLoaderMock()
-        } perform: {
-            sut = PaymentMethodItemView(item: item)
         }
+        sut = PaymentMethodItemView(item: item)
+        AdyenDependencyValues.resetTestValues()
         return sut!
     }
 

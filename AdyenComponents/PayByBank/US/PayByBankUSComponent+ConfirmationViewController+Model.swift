@@ -27,7 +27,7 @@ extension PayByBankUSComponent.ConfirmationViewController {
         
         internal let continueHandler: () -> Void
         
-        private let imageLoader: ImageLoading = ImageLoaderProvider.imageLoader()
+        private lazy var imageLoader: ImageLoading = ImageLoaderProvider.imageLoader()
         private var imageLoadingTask: AdyenCancellable? {
             willSet { imageLoadingTask?.cancel() }
         }

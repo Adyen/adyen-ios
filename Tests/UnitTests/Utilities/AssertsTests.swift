@@ -15,22 +15,18 @@ class AssertsTests: XCTestCase {
 
     var context: AdyenContext!
 
-    override func run() {
-        AdyenDependencyValues.runTestWithValues {
-            $0.imageLoader = ImageLoaderMock()
-        } perform: {
-            super.run()
-        }
-    }
-    
     override func setUp() async throws {
         try await super.setUp()
+        AdyenDependencyValues.overrideTestValues {
+            $0.imageLoader = ImageLoaderMock()
+        }
         context = Dummy.context
     }
 
     override func tearDown() async throws {
         AdyenAssertion.listener = nil
         context = nil
+        AdyenDependencyValues.resetTestValues()
         try await super.tearDown()
     }
 

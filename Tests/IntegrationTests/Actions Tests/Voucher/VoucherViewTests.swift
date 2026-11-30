@@ -14,9 +14,9 @@ import XCTest
 @MainActor
 class VoucherViewTests: XCTestCase {
     
-    let action: VoucherAction = .boletoBancairoSantander(
+    let action: VoucherAction = .boletoBancarioSantander(
         .init(
-            paymentMethodType: .boletoBancairoSantander,
+            paymentMethodType: .boletoBancarioSantander,
             totalAmount: .init(value: 100, currencyCode: "EUR", localeIdentifier: nil),
             reference: "reference",
             expiresAt: Date(),

@@ -1,5 +1,5 @@
 //
-// Copyright (c) 2026 Adyen N.V.
+// Copyright (c) 2020 Adyen N.V.
 //
 // This file is open source and available under the MIT license. See the LICENSE file for more info.
 //
@@ -29,7 +29,7 @@ internal struct AwaitComponentViewModel {
     /// - Parameter environment: The environment used to build the logo URL.
     /// - Parameter localizationParameters: The localization parameters to control some aspects of how strings are localized
     internal init(
-        paymentMethodType: AwaitPaymentMethod,
+        paymentMethodType: PaymentMethodType,
         environment: AnyAPIEnvironment,
         localizationParameters: LocalizationParameters? = nil
     ) {

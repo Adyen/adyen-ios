@@ -14,6 +14,7 @@ package extension AdyenDependencyValues {
     }
 }
 
+@MainActor
 internal enum ImageLoaderKey: AdyenDependencyKey {
     internal static let liveValue: ImageLoading = ImageLoader()
 }

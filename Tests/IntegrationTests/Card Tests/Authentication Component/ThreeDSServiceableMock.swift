@@ -20,11 +20,11 @@ final class ThreeDSServiceableMock: ThreeDSConfigurable, ThreeDSServiceable {
     }
     
     typealias FingerprintResult = Result<any AnyAuthenticationRequestParameters, ThreeDSServiceFingerprintError>
-    var onPerformFingerprint: ((FingerprintServiceParameters, @MainActor @Sendable (FingerprintResult) -> Void) -> Void)?
+    var onPerformFingerprint: ((FingerprintServiceParameters, @MainActor (FingerprintResult) -> Void) -> Void)?
     
     func performFingerprint(
         parameters: FingerprintServiceParameters,
-        completionHandler: @escaping @MainActor @Sendable (FingerprintResult) -> Void
+        completionHandler: @escaping @MainActor (FingerprintResult) -> Void
     ) {
         guard let onPerformFingerprint else {
             fatalError("Need to provide a mock data if you are using this mock.")
@@ -33,11 +33,11 @@ final class ThreeDSServiceableMock: ThreeDSConfigurable, ThreeDSServiceable {
     }
 
     typealias ChallengeResult = Result<any AnyChallengeResult, ThreeDSServiceChallengeError>
-    var onPerformChallenge: ((ChallengeParameters, @MainActor @Sendable (ChallengeResult) -> Void) -> Void)?
+    var onPerformChallenge: ((ChallengeParameters, @MainActor (ChallengeResult) -> Void) -> Void)?
     
     func performChallenge(
         with parameters: ChallengeParameters,
-        completionHandler: @escaping @MainActor @Sendable (ChallengeResult) -> Void
+        completionHandler: @escaping @MainActor (ChallengeResult) -> Void
     ) {
         guard let onPerformChallenge else {
             fatalError("Need to provide a mock data if you are using this mock.")

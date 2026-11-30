@@ -16,16 +16,11 @@ class IssuerListComponentTests: XCTestCase {
     private var paymentMethod: IssuerListPaymentMethod!
     private var sut: IssuerListComponent!
 
-    override func run() {
-        AdyenDependencyValues.runTestWithValues {
-            $0.imageLoader = ImageLoaderMock()
-        } perform: {
-            super.run()
-        }
-    }
-    
     override func setUp() async throws {
         try await super.setUp()
+        AdyenDependencyValues.overrideTestValues {
+            $0.imageLoader = ImageLoaderMock()
+        }
         context = Dummy.context
 
         paymentMethod = try! AdyenCoder.decode(issuerListDictionary) as IssuerListPaymentMethod
@@ -36,6 +31,7 @@ class IssuerListComponentTests: XCTestCase {
         context = nil
         paymentMethod = nil
         sut = nil
+        AdyenDependencyValues.resetTestValues()
         try await super.tearDown()
     }
 

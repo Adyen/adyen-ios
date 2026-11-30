@@ -670,9 +670,10 @@ struct CardComponentBillingAddressModeTests {
         shopperInformation: PrefilledShopperInformation? = nil
     ) -> CardComponentProxy {
         var proxy: CardComponentProxy!
-        AdyenDependencyValues.runTestWithValues {
+        AdyenDependencyValues.overrideTestValues {
             $0.imageLoader = ImageLoaderMock()
-        } perform: {
+        }
+        do {
             var configuration = CardConfiguration()
             configuration.billingAddressMode = billingAddressMode
             if let shopperInformation {
@@ -706,6 +707,7 @@ struct CardComponentBillingAddressModeTests {
 
             proxy = CardComponentProxy(component: component)
         }
+        AdyenDependencyValues.resetTestValues()
         return proxy
     }
 }

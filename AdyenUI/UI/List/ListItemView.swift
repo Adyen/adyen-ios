@@ -30,10 +30,10 @@ package final class ListItemView: UIView, AnyFormItemView {
     /// Initializes the list item view.
     package init(
         theme: CheckoutTheme,
-        imageLoader: ImageLoading = ImageLoaderProvider.imageLoader()
+        imageLoader: ImageLoading? = nil
     ) {
         self.theme = theme
-        self.imageLoader = imageLoader
+        self.imageLoader = imageLoader ?? ImageLoaderProvider.imageLoader()
         
         super.init(frame: .zero)
         

@@ -93,12 +93,12 @@ final class ShareableComponentTests: XCTestCase {
     ) throws -> UIActivityViewController {
         setupRootViewController(sut.presenterViewController)
 
-        AdyenDependencyValues.runTestWithValues {
+        AdyenDependencyValues.overrideTestValues {
             $0.imageLoader = ImageLoaderMock()
             $0.hasPhotoLibraryAddUsageDescription = hasPhotoLibraryAddUsageDescription
-        } perform: {
-            share()
         }
+        share()
+        AdyenDependencyValues.resetTestValues()
 
         wait(
             until: { sut.presenterViewController.presentedViewController is UIActivityViewController },

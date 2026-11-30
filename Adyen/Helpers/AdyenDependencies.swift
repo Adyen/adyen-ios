@@ -5,24 +5,15 @@
 //
 
 import Foundation
-import os
 
 /// Provides access to injected dependencies.
+@MainActor
 package struct AdyenDependencyValues {
-    // TODO: Robert: Swift6: This may be of a concern. Have a closer look at this. Why cant this be on the main actor instead of using locks?
-    private static let currentStorage = OSAllocatedUnfairLock(initialState: AdyenDependencyValues())
 
     /// The currently injected values
-    fileprivate static var current: AdyenDependencyValues {
-        get {
-            currentStorage.withLock { $0 }
-        }
-        set {
-            currentStorage.withLock { $0 = newValue }
-        }
-    }
+    fileprivate static var current = AdyenDependencyValues()
 
-    /// Stores the testValues during ``runTestWithValues``
+    /// Stores the testValues during ``overrideTestValues(_:)``
     private var storage: [ObjectIdentifier: any Sendable] = [:]
     
     /// A subscript for updating the `currentValue` of `AdyenDependencyKey` instances.
@@ -50,36 +41,39 @@ package struct AdyenDependencyValues {
         self[keyPath: keyPath]
     }
     
-    /// Supply custom test values for specific dependencies
+    /// Supply custom test values for specific dependencies.
     ///
-    /// To supply test values for a whole class you can override the `run` function of `XCTestCase` like:
+    /// To supply test values for a whole class, override the values in `setUp`
+    /// and restore them in `tearDown` like:
     /// ```swift
-    /// override func run() {
-    ///     AdyenDependencyValues.runTestWithValues {
+    /// override func setUp() async throws {
+    ///     try await super.setUp()
+    ///     AdyenDependencyValues.overrideTestValues {
     ///         $0.dependencyToOverride = TestDependency()
-    ///     } perform: {
-    ///         super.run()
-    ///    }
+    ///     }
+    /// }
+    ///
+    /// override func tearDown() async throws {
+    ///     AdyenDependencyValues.resetTestValues()
+    ///     try await super.tearDown()
     /// }
     /// ```
-    internal static func runTestWithValues(
-        _ setup: (inout AdyenDependencyValues) -> Void,
-        perform: () -> Void
-    ) {
-        let currentValues = current
-        
+    internal static func overrideTestValues(_ setup: (inout AdyenDependencyValues) -> Void) {
         var testValues = AdyenDependencyValues()
         setup(&testValues)
         
         current = testValues
-        perform()
-        current = currentValues
+    }
+    
+    internal static func resetTestValues() {
+        current = AdyenDependencyValues()
     }
 }
 
 // MARK: - Property wrapper
 
 @propertyWrapper
+@MainActor
 package struct AdyenDependency<T> {
     private let keyPath: KeyPath<AdyenDependencyValues, T>
     public var wrappedValue: T {
@@ -93,6 +87,7 @@ package struct AdyenDependency<T> {
 
 // MARK: - DependencyKey Protocol
 
+@MainActor
 package protocol AdyenDependencyKey {
     associatedtype Value: Sendable
     static var liveValue: Self.Value { get }

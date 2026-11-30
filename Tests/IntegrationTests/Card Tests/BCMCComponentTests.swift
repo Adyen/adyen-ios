@@ -18,16 +18,11 @@ class BCMCComponentTests: XCTestCase {
     var context: AdyenContext!
     var delegate: PaymentComponentDelegateMock!
 
-    override func run() {
-        AdyenDependencyValues.runTestWithValues {
-            $0.imageLoader = ImageLoaderMock()
-        } perform: {
-            super.run()
-        }
-    }
-    
     override func setUp() async throws {
         try await super.setUp()
+        AdyenDependencyValues.overrideTestValues {
+            $0.imageLoader = ImageLoaderMock()
+        }
         context = Dummy.context
         delegate = PaymentComponentDelegateMock()
     }
@@ -35,6 +30,7 @@ class BCMCComponentTests: XCTestCase {
     override func tearDown() async throws {
         context = nil
         delegate = nil
+        AdyenDependencyValues.resetTestValues()
         try await super.tearDown()
     }
 
@@ -470,7 +466,7 @@ class BCMCComponentTests: XCTestCase {
         let analyticsProviderMock = AnalyticsProviderMock()
         let context = Dummy.context(analyticsProvider: analyticsProviderMock)
         let cardPaymentMethod = CardPaymentMethod(
-            type: .card,
+            type: .bcmc,
             name: "Test name",
             fundingSource: .credit,
             brands: [.visa, .americanExpress, .masterCard]

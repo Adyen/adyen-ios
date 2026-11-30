@@ -21,16 +21,11 @@ class SessionTests: XCTestCase {
     var sut: Session!
     var expectedPaymentMethods: PaymentMethods!
 
-    override func run() {
-        AdyenDependencyValues.runTestWithValues {
-            $0.imageLoader = ImageLoaderMock()
-        } perform: {
-            super.run()
-        }
-    }
-
     override func setUp() async throws {
         try await super.setUp()
+        AdyenDependencyValues.overrideTestValues {
+            $0.imageLoader = ImageLoaderMock()
+        }
         analyticsProviderMock = AnalyticsProviderMock(checkoutAttemptId: "d06da733-ec41-4739-a532-5e8deab1262e16547639430681e1b021221a98c4bf13f7366b30fec4b376cc8450067ff98998682dd24fc9bda")
         context = Dummy.context(analyticsProvider: analyticsProviderMock)
 
@@ -42,6 +37,7 @@ class SessionTests: XCTestCase {
         context = nil
         sut = nil
         expectedPaymentMethods = nil
+        AdyenDependencyValues.resetTestValues()
         try await super.tearDown()
     }
 
@@ -253,7 +249,7 @@ class SessionTests: XCTestCase {
         let result = try await sut.performSubmit(data)
         switch result {
         case let .action(action):
-            if case let .redirect(redirect) = action {
+            if case let .redirect(redirect) = action.kind {
                 XCTAssertEqual(redirect.url, expectedAction.url)
             } else {
                 XCTFail("Expected redirect action")
@@ -687,7 +683,7 @@ class SessionTests: XCTestCase {
     }
     
     private func makeTestCardDetails() -> CardDetails {
-        let paymentMethod = CardPaymentMethodMock(fundingSource: .credit, type: .other("test_type"), name: "test name", brands: [.visa, .bcmc])
+        let paymentMethod = CardPaymentMethodMock(fundingSource: .credit, type: PaymentMethodType(rawValue: "test_type"), name: "test name", brands: [.visa, .bcmc])
         let encryptedCard = CheckoutEncryptedCard(number: "number", securityCode: "code", expiryMonth: "month", expiryYear: "year")
         return CardDetails(paymentMethod: paymentMethod, encryptedCard: encryptedCard)
     }

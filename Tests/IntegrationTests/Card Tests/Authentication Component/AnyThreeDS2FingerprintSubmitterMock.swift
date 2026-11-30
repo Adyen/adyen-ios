@@ -12,14 +12,14 @@ final class AnyThreeDS2FingerprintSubmitterMock: AnyThreeDS2FingerprintSubmitter
     var mockedResult: Result<ThreeDSActionHandlerResult, Error>?
     var onSubmitFingerprint: (
         (
-            String, String?, @escaping @MainActor @Sendable (Result<ThreeDSActionHandlerResult, Error>) -> Void
+            String, String?, @escaping @MainActor (Result<ThreeDSActionHandlerResult, Error>) -> Void
         ) -> Void
     )?
     
     func submit(
         fingerprint: String,
         paymentData: String?,
-        completionHandler: @escaping @MainActor @Sendable (Result<ThreeDSActionHandlerResult, Error>) -> Void
+        completionHandler: @escaping @MainActor (Result<ThreeDSActionHandlerResult, Error>) -> Void
     ) {
         if let onSubmitFingerprint {
             onSubmitFingerprint(fingerprint, paymentData, completionHandler)

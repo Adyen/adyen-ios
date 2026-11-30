@@ -299,11 +299,11 @@ struct PaymentMethodListViewControllerTests {
         sut: PaymentMethodListViewController,
         viewModelMock: TestablePaymentMethodListViewModel
     ) {
-        AdyenDependencyValues.runTestWithValues {
+        AdyenDependencyValues.overrideTestValues {
             $0.imageLoader = ImageLoaderMock()
-        } perform: {
-            // Empty - just setting up dependencies
         }
+        // Empty - just setting up dependencies
+        AdyenDependencyValues.resetTestValues()
 
         let viewModelMock = TestablePaymentMethodListViewModel(title: title)
         let sut = PaymentMethodListViewController(viewModel: viewModelMock)

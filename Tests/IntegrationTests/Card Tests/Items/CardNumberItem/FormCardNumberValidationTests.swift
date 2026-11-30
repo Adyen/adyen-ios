@@ -16,12 +16,16 @@ class FormCardNumberValidationTests: XCTestCase {
 
     static let testURL = URL(string: "https://example.com")!
 
-    override func run() {
-        AdyenDependencyValues.runTestWithValues {
+    override func setUp() async throws {
+        try await super.setUp()
+        AdyenDependencyValues.overrideTestValues {
             $0.imageLoader = ImageLoaderMock()
-        } perform: {
-            super.run()
         }
+    }
+    
+    override func tearDown() async throws {
+        AdyenDependencyValues.resetTestValues()
+        try await super.tearDown()
     }
 
     // MARK: - UC5: Card Number - Brand Detection Hides Placeholder (No Error)

@@ -7,72 +7,30 @@
 import Foundation
 
 /// Describes an action in which a Doku voucher is presented to the shopper.
-public final class DokuVoucherAction: Decodable, AnyVoucherAction, InstructionAwareVoucherAction, Sendable {
+package struct DokuVoucherAction: GenericVoucherActionComposing, InstructionAwareVoucherAction {
 
-    /// The `paymentMethodType` for which the voucher is presented.
-    public let paymentMethodType: VoucherPaymentMethod
-
-    /// The initial  amount.
-    public let initialAmount: Amount
-
-    /// The totalAmount  amount.
-    public let totalAmount: Amount
-
-    /// The payment reference.
-    public let reference: String
-
-    /// Expiry Date.
-    public let expiresAt: Date
-
-    /// Merchant Name.
-    public let merchantName: String
-
-    @_spi(AdyenInternal)
-    public let passCreationToken: String?
+    /// The shared voucher fields.
+    package let base: GenericVoucherAction
 
     /// Shopper Name.
-    public let shopperName: String
+    package let shopperName: String
 
     /// The shopper email.
-    public let shopperEmail: String
-
+    package let shopperEmail: String
+    
     /// The instruction `URL` object.
-    public let instructionsURL: URL
+    package let instructionsURL: URL
 
-    public init(from decoder: Decoder) throws {
+    package init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        paymentMethodType = try container.decode(VoucherPaymentMethod.self, forKey: .paymentMethodType)
-        initialAmount = try container.decode(Amount.self, forKey: .initialAmount)
-        totalAmount = try container.decode(Amount.self, forKey: .totalAmount)
-        reference = try container.decode(String.self, forKey: .reference)
-        merchantName = try container.decode(String.self, forKey: .merchantName)
-        passCreationToken = try container.decodeIfPresent(String.self, forKey: .passCreationToken)
         shopperName = try container.decode(String.self, forKey: .shopperName)
         shopperEmail = try container.decode(String.self, forKey: .shopperEmail)
         instructionsURL = try container.decode(URL.self, forKey: .instructionsUrl)
-
-        let expiresAtString = try container.decode(String.self, forKey: .expiresAt)
-        let dateFormatter = ISO8601DateFormatter()
-        dateFormatter.formatOptions = [
-            .withYear,
-            .withMonth,
-            .withDay,
-            .withTime,
-            .withDashSeparatorInDate,
-            .withColonSeparatorInTime
-        ]
-
-        if let date = dateFormatter.date(from: expiresAtString) {
-            expiresAt = date
-        } else {
-            let codingPath = [CodingKeys.expiresAt]
-            let context = DecodingError.Context(codingPath: codingPath, debugDescription: "expiresAt is in the wrong format")
-            throw DecodingError.dataCorrupted(context)
-        }
+        base = try GenericVoucherAction(from: decoder)
     }
 
     internal init(
-        paymentMethodType: VoucherPaymentMethod,
+        paymentMethodType: PaymentMethodType,
         initialAmount: Amount,
         totalAmount: Amount,
         reference: String,
@@ -80,32 +38,25 @@ public final class DokuVoucherAction: Decodable, AnyVoucherAction, InstructionAw
         expiresAt: Date,
         merchantName: String,
         shopperName: String,
-        instructionsUrl: URL,
-        passCreationToken: String? = nil
+        instructionsUrl: URL
     ) {
-        self.paymentMethodType = paymentMethodType
-        self.initialAmount = initialAmount
-        self.totalAmount = totalAmount
-        self.reference = reference
-        self.expiresAt = expiresAt
-        self.merchantName = merchantName
         self.shopperEmail = shopperEmail
         self.shopperName = shopperName
         self.instructionsURL = instructionsUrl
-        self.passCreationToken = passCreationToken
+        self.base = GenericVoucherAction(
+            paymentMethodType: paymentMethodType,
+            initialAmount: initialAmount,
+            totalAmount: totalAmount,
+            reference: reference,
+            expiresAt: expiresAt,
+            merchantName: merchantName
+        )
     }
 
     private enum CodingKeys: String, CodingKey {
-        case paymentMethodType,
-             initialAmount,
-             totalAmount,
-             reference,
-             shopperEmail,
-             merchantName,
+        case shopperEmail,
              shopperName,
-             instructionsUrl,
-             expiresAt,
-             passCreationToken
+             instructionsUrl
 
     }
 }
