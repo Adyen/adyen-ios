@@ -20,6 +20,8 @@ public final class CheckoutPaymentComponent {
     internal let paymentComponent: PaymentComponent
     
     /// The view controller of the component.
+    ///
+    /// Present it in a `UINavigationController`, as some components show their title and search bar in the navigation bar.
     public var viewController: UIViewController {
         paymentComponent.viewController
     }
@@ -38,7 +40,7 @@ public final class CheckoutPaymentComponent {
     ///
     /// ```swift
     /// if component.requiresUserInteraction {
-    ///     present(component.viewController, animated: true)
+    ///     present(UINavigationController(rootViewController: component.viewController), animated: true)
     /// } else {
     ///     component.submit()
     /// }
