@@ -19,16 +19,14 @@ internal final class DummyCardScannerController: CardScannerControlling {
 
     internal init(
         presenter: UIViewController,
-        availabilityProvider: CardScannerAvailability = DummyCardScannerAvailability(),
-        cardScannerProvider: CardScannerProviding = DummyCardScannerProvider(),
+        availabilityProvider: CardScannerAvailability? = nil,
+        cardScannerProvider: CardScannerProviding? = nil,
         analyticsHandler: CardScannerAnalyticsHandler?
     ) {}
 
     // MARK: - Helpers
 
     internal struct DummyCardScannerAvailability: CardScannerAvailability {
-        internal nonisolated init() {}
-
         internal var isScannerAvailable: Bool {
             false
         }
@@ -36,8 +34,6 @@ internal final class DummyCardScannerController: CardScannerControlling {
 
     @MainActor
     internal struct DummyCardScannerProvider: CardScannerProviding {
-        internal nonisolated init() {}
-
         internal func createCardScanner(
             completion: @escaping @MainActor @Sendable (Result<CardScannerCardDetails, any Error>) -> Void
         ) -> UIViewController? {

@@ -7,6 +7,14 @@
 import Adyen
 import UIKit
 
+// MARK: - ApplicationStateProviding
+
+@MainActor
+internal protocol ApplicationStateProviding: Sendable {
+    
+    var applicationState: UIApplication.State { get }
+}
+
 private extension UIApplication.State {
     
     /// Whether or not the application is currently `.active`
@@ -19,9 +27,12 @@ private extension UIApplication.State {
     }
 }
 
+extension UIApplication: ApplicationStateProviding {}
+
 // MARK: - OpenExternalAppDetecting
 
 /// Detects if an external app was opened
+@MainActor
 internal protocol OpenExternalAppDetecting: Sendable {
     /// Calls a completion handler indicating whether or not an external app was opened
     func checkIfExternalAppDidOpen(_ completion: @escaping @MainActor @Sendable (_ didOpenExternalApp: Bool) -> Void)
@@ -31,22 +42,21 @@ internal protocol OpenExternalAppDetecting: Sendable {
 
 internal struct OpenExternalAppDetector: OpenExternalAppDetecting {
     
-    private let applicationStateProvider: @MainActor @Sendable () -> UIApplication.State
-    private let detectionDelay: DispatchTimeInterval
+    private let applicationStateProvider: ApplicationStateProviding
+    private let detectionDelay: Duration
     
     internal init(
-        applicationStateProvider: @escaping @MainActor @Sendable () -> UIApplication.State = { UIApplication.shared.applicationState },
-        detectionDelay: DispatchTimeInterval = .seconds(1)
+        applicationStateProvider: ApplicationStateProviding = UIApplication.shared,
+        detectionDelay: Duration = .seconds(1)
     ) {
         self.applicationStateProvider = applicationStateProvider
         self.detectionDelay = detectionDelay
     }
     
     internal func checkIfExternalAppDidOpen(_ completion: @escaping @MainActor @Sendable (Bool) -> Void) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + detectionDelay) { [applicationStateProvider] in
-            MainActor.assumeIsolated {
-                completion(!applicationStateProvider().isActive)
-            }
+        Task { [applicationStateProvider, detectionDelay] in
+            try? await Task.sleep(for: detectionDelay)
+            completion(!applicationStateProvider.applicationState.isActive)
         }
     }
 }

@@ -18,11 +18,11 @@ internal class CheckoutProvider: CheckoutProviding {
     private let publicKeyProvider: PublicKeyFetching
 
     internal init(
-        checkoutAttemptIdProvider: CheckoutAttemptIdProviding = CheckoutAttemptIdProvider(),
-        publicKeyProvider: PublicKeyFetching = PublicKeyFetcher()
+        checkoutAttemptIdProvider: CheckoutAttemptIdProviding? = nil,
+        publicKeyProvider: PublicKeyFetching? = nil
     ) {
-        self.checkoutAttemptIdProvider = checkoutAttemptIdProvider
-        self.publicKeyProvider = publicKeyProvider
+        self.checkoutAttemptIdProvider = checkoutAttemptIdProvider ?? CheckoutAttemptIdProvider()
+        self.publicKeyProvider = publicKeyProvider ?? PublicKeyFetcher()
     }
     
     internal static let `default` = CheckoutProvider()

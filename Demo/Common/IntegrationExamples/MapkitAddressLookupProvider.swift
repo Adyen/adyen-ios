@@ -94,30 +94,25 @@ private extension MapkitAddressLookupProvider {
 
             let search = MKLocalSearch(request: searchRequest)
             search.start { response, _ in
+                // Handle a nil response (error) as an empty result.
+                let addresses: [AddressLookupResult] = response?.mapItems.map {
+                    .init(
+                        identifier: UUID().uuidString,
+                        postalAddress: .init(
+                            city: $0.placemark.locality,
+                            country: $0.placemark.countryCode,
+                            houseNumberOrName: $0.placemark.subThoroughfare,
+                            postalCode: $0.placemark.postalCode,
+                            stateOrProvince: $0.placemark.administrativeArea,
+                            street: $0.placemark.thoroughfare,
+                            apartment: nil
+                        )
+                    )
+                } ?? []
+                
                 Task { @MainActor [weak self] in
                     guard self?.searchGeneration == generation else {
                         return // Bailing out if the task was cancelled
-                    }
-                    
-                    guard let response else {
-                        // Handle the error.
-                        completion([])
-                        return
-                    }
-                    
-                    let addresses: [AddressLookupResult] = response.mapItems.map {
-                        .init(
-                            identifier: UUID().uuidString,
-                            postalAddress: .init(
-                                city: $0.placemark.locality,
-                                country: $0.placemark.countryCode,
-                                houseNumberOrName: $0.placemark.subThoroughfare,
-                                postalCode: $0.placemark.postalCode,
-                                stateOrProvince: $0.placemark.administrativeArea,
-                                street: $0.placemark.thoroughfare,
-                                apartment: nil
-                            )
-                        )
                     }
                     
                     completion(addresses)

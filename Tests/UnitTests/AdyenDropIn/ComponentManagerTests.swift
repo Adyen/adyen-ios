@@ -246,7 +246,8 @@ final class ComponentManagerTests: XCTestCase {
         let methods = try AdyenCoder.decode([
             "paymentMethods": [oxxo, ["type": "pix", "name": "PIX"]]
         ]) as PaymentMethods
-        AdyenAssertion.listener = { message in XCTFail("Unexpected Adyen assertion: \(message)") }
+        var assertionCount = 0
+        AdyenAssertion.listener = { _ in assertionCount += 1 }
         let sut = makeSUT(
             paymentMethods: methods,
             paymentComponentBuilder: genericBuilder
@@ -254,6 +255,7 @@ final class ComponentManagerTests: XCTestCase {
 
         XCTAssertEqual(sut.supportedRegularPaymentMethods.map(\.type.rawValue), ["oxxo", "pix"])
         XCTAssertEqual(sut.sections.count, 1)
+        XCTAssertEqual(assertionCount, 0)
     }
 
     func test_componentConfigurationResolvedByInjectedBuilder_isNotOverwritten() throws {

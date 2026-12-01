@@ -9,6 +9,7 @@
 @preconcurrency import AdyenNetworking
 import XCTest
 
+@MainActor
 final class CheckoutLogLevelTests: XCTestCase {
 
     private var initialSDKLoggingEnabled = false

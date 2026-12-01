@@ -5,24 +5,14 @@
 //
 
 import Foundation
-import os
 
 /// A typealias for a closure that handles a URL through which the application was opened.
-package typealias AssertionListener = @Sendable (String) -> Void
+package typealias AssertionListener = @MainActor (String) -> Void
 
+@MainActor
 package enum AdyenAssertion {
 
-    // TODO: Robert: Swift6: This may be of a concern. Have a closer look at this. Why cant this be on the main actor instead of using locks?
-    private static let listenerStorage = OSAllocatedUnfairLock<AssertionListener?>(initialState: nil)
-
-    internal static var listener: AssertionListener? {
-        get {
-            listenerStorage.withLock { $0 }
-        }
-        set {
-            listenerStorage.withLock { $0 = newValue }
-        }
-    }
+    internal static var listener: AssertionListener?
 
     /// Calls `assertionFailure` when not running Tests.
     package static func assertionFailure(message: @autoclosure () -> String) {

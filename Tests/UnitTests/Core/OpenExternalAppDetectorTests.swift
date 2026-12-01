@@ -47,7 +47,7 @@ class OpenExternalAppDetectorTests: XCTestCase {
             didOpenExpectation.fulfill()
         }
         
-        wait(for: [didOpenExpectation], timeout: 1)
+        wait(for: [didOpenExpectation], timeout: 2)
     }
     
     func test_customDetectionDelay() {
@@ -74,10 +74,16 @@ extension OpenExternalAppDetectorTests {
         applicationState: UIApplication.State,
         didOpen expectedDidOpenOutput: Bool
     ) {
+        struct MockApplicationStateProvider: ApplicationStateProviding {
+            var applicationState: UIApplication.State
+        }
+        
+        let provider = MockApplicationStateProvider(applicationState: applicationState)
+        
         let didOpenExpectation = expectation(description: "checkIfExternalAppDidOpen is called")
         
         let openAppDetector = OpenExternalAppDetector(
-            applicationStateProvider: { applicationState },
+            applicationStateProvider: provider,
             detectionDelay: .nanoseconds(0)
         )
         

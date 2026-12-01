@@ -75,7 +75,9 @@ private func resolveFromProvider(key: LocalizationKey, parameters: LocalizationP
     )?.adyen.nilIfEmpty
 
     if resolvedTranslation == nil, isUnsupportedSDKLocale(localeIdentifier) {
-        LocalizationWarningLog.emit(source: .provider, localeIdentifier: localeIdentifier, key: key.key)
+        Task { @MainActor in
+            LocalizationWarningLog.emit(source: .provider, localeIdentifier: localeIdentifier, key: key.key)
+        }
     }
 
     return resolvedTranslation

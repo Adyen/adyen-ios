@@ -462,6 +462,8 @@ private func recordWarnings(_ perform: () -> Void) async -> [LocalizationWarning
     let (stream, continuation) = AsyncStream<LocalizationWarning>.makeStream()
     LocalizationWarningLog.onEmit = { continuation.yield($0) }
     perform()
+    // `LocalizationWarningLog.emit` hops onto the main actor; let the queued emissions run before finishing the stream.
+    await Task.yield()
     continuation.finish()
     var warnings = [LocalizationWarning]()
     for await warning in stream {

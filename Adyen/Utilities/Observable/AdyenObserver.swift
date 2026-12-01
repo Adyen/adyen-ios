@@ -179,7 +179,7 @@ private enum AssociatedKeys {
     internal static let observationManager = AssociatedObjectKey()
 
 }
-// TODO: Rob
+
 /// A unique, immutable key whose object address identifies an associated object.
 private final class AssociatedObjectKey: Sendable {
     internal var pointer: UnsafeRawPointer {

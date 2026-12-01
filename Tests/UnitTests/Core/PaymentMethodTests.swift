@@ -8,11 +8,12 @@
 import AdyenComponents
 import XCTest
 
+@MainActor
 class PaymentMethodTests: XCTestCase {
     
-    override func tearDown() {
-        super.tearDown()
+    override func tearDown() async throws {
         AdyenAssertion.listener = nil
+        try await super.tearDown()
     }
     
     private var paymentMethodsDictionary: [String: Any] {

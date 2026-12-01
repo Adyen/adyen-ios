@@ -150,7 +150,7 @@ public struct CheckoutConfiguration {
         return (base ?? LocalizationParameters()).withProvider(localizationProvider)
     }
 
-    package static func createAnalyticsAPIContext(
+    @MainActor package static func createAnalyticsAPIContext(
         apiContext: APIContext
     ) -> APIContext? {
         guard

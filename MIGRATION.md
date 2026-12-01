@@ -65,6 +65,16 @@
   calling them from a nonisolated context requires `await` or a main-actor hop. The `completion` closure of
   `createCardScanner(...)` is `@MainActor @Sendable` and runs on the main actor. `CardScannerError` and
   `CardScannerError.Kind` conform to `Sendable`.
+- `Analytics.isEnabled` and `Analytics.sendEvent(...)` are now `@MainActor`. Read and write them on the main actor;
+  from a nonisolated context they require `await` or a main-actor hop.
+- `CheckoutPlatformParams` is now `@MainActor`, including `CheckoutPlatformParams.shared`, the global
+  `checkoutPlatformParams`, `version`, `platform` and `overrideForCrossPlatform(platform:version:)`. Its storage is no
+  longer lock-backed `Sendable` storage: access it on the main actor, or from other contexts use
+  `await MainActor.run { … }`.
+- `Checkout.setLogLevel(_:)` is now `@MainActor`-isolated. You could previously call it from any context; calling it
+  off the main actor now requires a main-actor hop.
+- `TwintActionConfiguration.init(callbackAppScheme:)` is now `@MainActor`. Call it on the main actor; calling it from
+  a nonisolated context requires a main-actor hop.
 
 ### Await action screen
 
@@ -439,9 +449,9 @@ Drop-in presents actions within its own navigation stack, so `onAction(_:)` is n
 
 #### Action configurations
 
-- `AuthenticationConfiguration` and `TwintActionConfiguration` are plain value types. Their initializers,
-  including `AuthenticationConfiguration(theme:)` and `TwintActionConfiguration(callbackAppScheme:)`, are not
-  `@MainActor`-isolated, so you can build them from any context.
+- `AuthenticationConfiguration` and `TwintActionConfiguration` are plain value types.
+  `AuthenticationConfiguration(theme:)` is not `@MainActor`-isolated, so you can build it from any context;
+  `TwintActionConfiguration(callbackAppScheme:)` is `@MainActor`-isolated (see Concurrency).
 
 #### Summary
 

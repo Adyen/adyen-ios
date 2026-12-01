@@ -126,11 +126,8 @@ extension ApplePayAuthorizationHandler {
         finish()
     }
 
-    internal nonisolated func presentationWindow(for controller: PKPaymentAuthorizationController) -> UIWindow? {
-        // PassKit asks on the main thread.
-        MainActor.assumeIsolated {
-            presentationWindow
-        }
+    internal func presentationWindow(for controller: PKPaymentAuthorizationController) -> UIWindow? {
+        presentationWindow
     }
 
     internal func paymentAuthorizationController(

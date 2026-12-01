@@ -4,7 +4,7 @@
 // This file is open source and available under the MIT license. See the LICENSE file for more info.
 //
 
-import Adyen3DS2
+@preconcurrency import Adyen3DS2
 import Foundation
 
 @MainActor
@@ -29,40 +29,16 @@ extension ADYTransaction: @preconcurrency AnyADYTransaction {
             with: parameters,
             completionHandler: { (result: ADYChallengeResult?, error: Error?) in
                 // The 3DS2 SDK delivers its callbacks on the main thread.
-                let delivery = ChallengeResultDelivery(
-                    result: result,
-                    error: error,
-                    completionHandler: completionHandler
-                )
-                self.performSelector(
-                    onMainThread: #selector(self.deliverChallengeResult(_:)),
-                    with: delivery,
-                    waitUntilDone: false
-                )
+                let snapshot = result.map { ChallengeResultSnapshot(transactionStatus: $0.transactionStatus) }
+                Task { @MainActor in
+                    completionHandler(snapshot, error)
+                }
             }
         )
     }
-
-    @MainActor @objc private func deliverChallengeResult(_ delivery: ChallengeResultDelivery) {
-        delivery.completionHandler(delivery.result, delivery.error)
-    }
 }
 
-/// Carries the SDK challenge result across the `performSelector` hop,
-/// whose `with:` parameter is not `Sendable`-checked.
-private final class ChallengeResultDelivery: NSObject {
+private struct ChallengeResultSnapshot: AnyChallengeResult {
 
-    internal let result: ADYChallengeResult?
-    internal let error: Error?
-    internal let completionHandler: @MainActor (AnyChallengeResult?, Error?) -> Void
-
-    internal init(
-        result: ADYChallengeResult?,
-        error: Error?,
-        completionHandler: @escaping @MainActor (AnyChallengeResult?, Error?) -> Void
-    ) {
-        self.result = result
-        self.error = error
-        self.completionHandler = completionHandler
-    }
+    let transactionStatus: String
 }

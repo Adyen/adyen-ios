@@ -36,14 +36,15 @@ package struct SDKData: Codable {
     private let timestamp = Int(Date().timeIntervalSince1970 * 1000)
 
     private let paymentMethodBehavior: PaymentMethodBehavior
-    private let channel: String = checkoutPlatformParams.channel
-    private let platform: String = checkoutPlatformParams.platform.rawValue
-    private let sdkVersion: String = checkoutPlatformParams.version
+    private let channel: String
+    private let platform: String
+    private let sdkVersion: String
 
     package var encodedValue: String? {
         try? AdyenCoder.encodeBase64(self)
     }
 
+    @MainActor
     internal init(
         checkoutAttemptId: String,
         paymentMethodBehavior: PaymentMethodBehavior,
@@ -52,6 +53,9 @@ package struct SDKData: Codable {
         self.analytics = .init(checkoutAttemptId: checkoutAttemptId)
         self.paymentMethodBehavior = paymentMethodBehavior
         self.authentication = authenticationProvider?.authentication
+        self.channel = checkoutPlatformParams.channel
+        self.platform = checkoutPlatformParams.platform.rawValue
+        self.sdkVersion = checkoutPlatformParams.version
     }
 
     private enum CodingKeys: String, CodingKey {

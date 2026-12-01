@@ -14,7 +14,7 @@ internal struct AnalyticsData: Encodable {
     /// The version of the SDK
     internal let version: String
 
-    internal let channel: String = CheckoutPlatformParams.shared.channel
+    internal let channel: String
 
     /// The platform the SDK is running on (e.g. ios, flutter, react-native)
     internal let platform: String
@@ -79,6 +79,7 @@ internal struct AnalyticsData: Encodable {
         self.deviceModel = UIDevice.current.model
         self.systemVersion = UIDevice.current.systemVersion
         
+        self.channel = CheckoutPlatformParams.shared.channel
         self.version = checkoutPlatformParams.version
         self.platform = checkoutPlatformParams.platform.rawValue
 

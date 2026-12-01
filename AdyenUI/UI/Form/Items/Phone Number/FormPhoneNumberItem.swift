@@ -92,7 +92,9 @@ private extension [PhoneExtension] {
             return firstSelectableValue
         }
         
-        AdyenAssertion.assertionFailure(message: "Empty list of selectableValues provided")
+        Task { @MainActor in
+            AdyenAssertion.assertionFailure(message: "Empty list of selectableValues provided")
+        }
         return .init(value: "+1", countryCode: "US")
     }
 }
