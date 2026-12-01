@@ -54,6 +54,9 @@ package class SearchViewController: UIViewController, AdyenObserver {
     package var separatesResultsIntoSections = false
 
     /// Whether the search bar is shown in the navigation bar and the header scrolls with the results.
+    ///
+    /// The search bar and title are part of the `navigationItem`, so they are only shown when the view controller
+    /// is in a navigation controller, or when its parent adopts the navigation item.
     internal let usesNavigationBarSearchLayout: Bool
 
     /// Holds the header as the results' table header when ``usesNavigationBarSearchLayout`` is enabled.
@@ -73,6 +76,8 @@ package class SearchViewController: UIViewController, AdyenObserver {
     ///   - searchTextFieldToResultsSpacing: The vertical distance between the search text field and results.
     ///   - usesNavigationBarSearchLayout: Shows the search bar in the navigation bar, where it stays visible while scrolling,
     ///     and scrolls the header with the results. The navigation title is always shown inline.
+    ///     The search bar and title are part of the `navigationItem`, so they are only shown when the view controller
+    ///     is in a navigation controller, or when its parent adopts the navigation item.
     package init(
         viewModel: ViewModel,
         emptyView: SearchResultsEmptyView,
