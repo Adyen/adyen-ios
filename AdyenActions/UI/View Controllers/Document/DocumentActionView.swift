@@ -13,8 +13,6 @@ import UIKit
 /// Callback protocol for document action views.
 internal protocol DocumentActionViewDelegate: AnyObject {
     
-    func didComplete()
-    
     func mainButtonTap(sourceView: UIView, downloadable: Downloadable)
 }
 
