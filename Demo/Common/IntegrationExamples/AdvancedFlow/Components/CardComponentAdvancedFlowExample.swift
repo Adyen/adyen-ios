@@ -184,7 +184,7 @@ internal final class CardComponentAdvancedFlowExample: InitialDataAdvancedFlowPr
 // Choose the one that best fits your data source.
 //
 // To add support for a *completely new language*, place a `.strings` or `.xcstrings` file
-// with the `adyen.*` keys in your app bundle instead — no provider needed.
+// with the `adyen.*` and `adyen_checkout_*` keys in your app bundle instead — no provider needed.
 
 /// Pattern 1 (active): group by key — co-locates all locale variants for each string.
 /// Natural when you maintain a small, curated list of overrides.
