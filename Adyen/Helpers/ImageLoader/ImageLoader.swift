@@ -6,11 +6,13 @@
 
 import UIKit
 
-package protocol ImageLoading {
+package protocol ImageLoading: Sendable {
     @discardableResult
-    func load(url: URL, completion: @escaping ((UIImage?) -> Void)) -> AdyenCancellable
+    @MainActor
+    func load(url: URL, completion: @escaping @MainActor @Sendable (UIImage?) -> Void) -> AdyenCancellable
 }
 
+@MainActor
 package final class ImageLoader: ImageLoading {
 
     internal let urlSession: URLSession
@@ -23,7 +25,8 @@ package final class ImageLoader: ImageLoading {
     }
     
     @discardableResult
-    public func load(url: URL, completion: @escaping ((UIImage?) -> Void)) -> AdyenCancellable {
+    @MainActor
+    public func load(url: URL, completion: @escaping @MainActor @Sendable (UIImage?) -> Void) -> AdyenCancellable {
         if let cachedImage = cache.object(forKey: url as NSURL) {
             completion(cachedImage)
             return AdyenTask {}
@@ -34,7 +37,9 @@ package final class ImageLoader: ImageLoading {
         
         urlSessionTask = urlSession.dataTask(with: url) { [weak self] data, _, _ in
             guard !task.isCancelled else { return }
-            self?.handleImageResponse(url: url, data: data, completion: completion)
+            Task { @MainActor in
+                self?.handleImageResponse(url: url, data: data, completion: completion)
+            }
         }
         
         urlSessionTask?.resume()
@@ -42,18 +47,13 @@ package final class ImageLoader: ImageLoading {
         return task
     }
     
-    private func handleImageResponse(url: URL, data: Data?, completion: @escaping ((UIImage?) -> Void)) {
+    private func handleImageResponse(url: URL, data: Data?, completion: @escaping @MainActor @Sendable (UIImage?) -> Void) {
         guard let data, let image = UIImage(data: data, scale: 1.0) else {
-            DispatchQueue.main.async {
-                completion(nil)
-            }
+            completion(nil)
             return
         }
         
         cache.setObject(image, forKey: url as NSURL)
-        
-        DispatchQueue.main.async {
-            completion(image)
-        }
+        completion(image)
     }
 }

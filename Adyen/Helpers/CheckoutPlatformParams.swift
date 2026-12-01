@@ -7,12 +7,13 @@
 import Foundation
 
 @_spi(AdyenInternal)
+@MainActor
 /// Reference to the Android counterpart: https://github.com/Adyen/adyen-android/blob/main/core/src/main/java/com/adyen/checkout/core/common/internal/helper/CheckoutPlatformParams.kt
 public final class CheckoutPlatformParams {
 
     // MARK: - Types
 
-    public enum Platform: String {
+    public enum Platform: String, Sendable {
         case ios
         case reactNative = "react-native"
         case flutter
@@ -40,20 +41,16 @@ public final class CheckoutPlatformParams {
 
     // MARK: - Mutation (restricted)
 
-    private let lock = NSLock()
-
     @_spi(AdyenInternal)
     public func overrideForCrossPlatform(
         platform: Platform,
         version: String
     ) {
-        lock.lock()
-        defer { lock.unlock() }
-
         self.version = version
         self.platform = platform
     }
 }
 
 @_spi(AdyenInternal)
+@MainActor
 public let checkoutPlatformParams = CheckoutPlatformParams.shared

@@ -28,17 +28,19 @@ public extension PaymentMethodDetails {
     @_spi(AdyenInternal)
     var checkoutAttemptId: String? {
         get {
-            AdyenAssertion.assertionFailure(
-                message: "`@_spi(AdyenInternal) var checkoutAttemptId: String?` needs to be provided on `\(String(describing: Self.self))`"
-            )
+            let message = "`@_spi(AdyenInternal) var checkoutAttemptId: String?` needs to be provided on `\(String(describing: Self.self))`"
+            Task { @MainActor in
+                AdyenAssertion.assertionFailure(message: message)
+            }
             
             return "do-not-track"
         }
         // swiftlint:disable:next unused_setter_value
         set {
-            AdyenAssertion.assertionFailure(
-                message: "`@_spi(AdyenInternal) var checkoutAttemptId: String?` needs to be provided on `\(String(describing: Self.self))`"
-            )
+            let message = "`@_spi(AdyenInternal) var checkoutAttemptId: String?` needs to be provided on `\(String(describing: Self.self))`"
+            Task { @MainActor in
+                AdyenAssertion.assertionFailure(message: message)
+            }
         }
     }
 }

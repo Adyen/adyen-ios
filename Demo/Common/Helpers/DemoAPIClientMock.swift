@@ -7,13 +7,14 @@
 import Adyen
 import AdyenNetworking
 
-internal final class DemoAPIClientMock: APIClientProtocol {
+@MainActor
+internal final class DemoAPIClientMock: @preconcurrency APIClientProtocol {
 
     internal var mockedResults: [Result<Response, Error>] = []
 
     internal func perform<R: Request>(_ request: R, completionHandler: @escaping (Result<R.ResponseType, Error>) -> Void) {
         let nextResult = mockedResults.removeFirst()
-        DispatchQueue.main.async {
+        Task {
             switch nextResult {
             case let .success(response):
                 guard let response = response as? R.ResponseType else {

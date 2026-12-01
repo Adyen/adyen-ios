@@ -9,7 +9,7 @@ import Foundation
 /// A follow-up action from the `/payments` response that the SDK handles to complete the payment.
 ///
 /// Decode it from the `action` object of the `/payments` response and pass it to the SDK.
-public struct Action: Decodable {
+public struct Action: Decodable, Sendable {
 
     /// The type of the action.
     public let type: ActionType

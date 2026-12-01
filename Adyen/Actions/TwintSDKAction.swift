@@ -7,7 +7,7 @@
 import Foundation
 
 /// Describes an action in which the user is redirected to the Twint SDK.
-package final class TwintSDKAction: PaymentDataAware, Decodable {
+package final class TwintSDKAction: PaymentDataAware, Decodable, Sendable {
 
     /// The TwintSDK specific data.
     package let sdkData: TwintSDKData

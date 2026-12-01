@@ -8,6 +8,7 @@
 @testable import AdyenActions
 import XCTest
 
+@MainActor
 class OpenExternalAppDetectorTests: XCTestCase {
     
     func test_didOpen_shouldRespectApplicationState() {
@@ -46,7 +47,7 @@ class OpenExternalAppDetectorTests: XCTestCase {
             didOpenExpectation.fulfill()
         }
         
-        wait(for: [didOpenExpectation], timeout: 1)
+        wait(for: [didOpenExpectation], timeout: 2)
     }
     
     func test_customDetectionDelay() {

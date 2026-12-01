@@ -7,9 +7,12 @@
 import Foundation
 
 /// Describes an action in which an OXXO voucher is presented to the shopper.
-package class OXXOVoucherAction: GenericVoucherAction,
+package struct OXXOVoucherAction: GenericVoucherActionComposing,
     Downloadable,
     InstructionAwareVoucherAction {
+
+    /// The shared voucher fields.
+    package let base: GenericVoucherAction
 
     /// This reference is a short version of the barcode number of the voucher.
     package let alternativeReference: String
@@ -24,13 +27,13 @@ package class OXXOVoucherAction: GenericVoucherAction,
     /// The instruction `URL` object.
     package let instructionsURL: URL
 
-    package required init(from decoder: Decoder) throws {
+    package init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         alternativeReference = try container.decode(String.self, forKey: .alternativeReference)
         merchantReference = try container.decode(String.self, forKey: .merchantReference)
         downloadUrl = try container.decode(URL.self, forKey: .downloadUrl)
         instructionsURL = try container.decode(URL.self, forKey: .instructionsUrl)
-        try super.init(from: decoder)
+        base = try GenericVoucherAction(from: decoder)
     }
 
     private enum CodingKeys: String, CodingKey {

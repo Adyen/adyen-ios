@@ -8,6 +8,7 @@ import Adyen
 import UIKit
 @_spi(AdyenInternal) import struct Adyen.LocalizationKey
 
+@MainActor
 internal protocol QRCodeViewModelProtocol {
     var flowType: QRCodeFlowType { get }
     var instructionText: String { get }
@@ -19,7 +20,7 @@ internal protocol QRCodeViewModelProtocol {
     var copyInProgress: AdyenObservable<Bool> { get }
     var observedProgress: Progress? { get }
     
-    func loadLogoImage(completion: @escaping (UIImage?) -> Void)
+    func loadLogoImage(completion: @escaping @MainActor @Sendable (UIImage?) -> Void)
     func performAction(qrCodeImage: UIImage?, from: UIView)
 }
 
@@ -55,7 +56,7 @@ internal class QRCodeViewModel: QRCodeViewModelProtocol, Localizable {
         logoUrl: URL,
         observedProgress: Progress?,
         expiration: AdyenObservable<String?>,
-        imageLoader: ImageLoading = ImageLoaderProvider.imageLoader(),
+        imageLoader: ImageLoading? = nil,
         localizationParameters: LocalizationParameters?,
         onSaveQRCode: @escaping (_ image: UIImage?, _ sourceView: UIView) -> Void,
         onCopyCode: @escaping (_ code: String) -> Void
@@ -66,7 +67,7 @@ internal class QRCodeViewModel: QRCodeViewModelProtocol, Localizable {
         self.logoUrl = logoUrl
         self.observedProgress = observedProgress
         self.expiration = expiration
-        self.imageLoader = imageLoader
+        self.imageLoader = imageLoader ?? ImageLoaderProvider.imageLoader()
         self.localizationParameters = localizationParameters
         self.onSaveQRCode = onSaveQRCode
         self.onCopyCode = onCopyCode
@@ -85,7 +86,7 @@ internal class QRCodeViewModel: QRCodeViewModelProtocol, Localizable {
         action.qrCodeData
     }
     
-    internal func loadLogoImage(completion: @escaping (UIImage?) -> Void) {
+    internal func loadLogoImage(completion: @escaping @MainActor @Sendable (UIImage?) -> Void) {
         imageLoader.load(url: logoUrl, completion: completion)
     }
     
@@ -105,7 +106,8 @@ internal class QRCodeViewModel: QRCodeViewModelProtocol, Localizable {
     private func enableCopyInProgress(for timeInterval: TimeInterval) {
         copyInProgress.wrappedValue = true
         
-        DispatchQueue.main.asyncAfter(deadline: .now() + timeInterval) { [weak self] in
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(timeInterval))
             self?.copyInProgress.wrappedValue = false
         }
     }

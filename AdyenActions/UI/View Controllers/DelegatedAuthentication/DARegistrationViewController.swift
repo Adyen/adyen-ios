@@ -15,7 +15,7 @@ internal final class DARegistrationViewController: UIViewController {
     private let biometricName: String
     private let enableCheckoutHandler: VoidHandler
     private let notNowHandler: VoidHandler
-    private let imageLoader: ImageLoading = ImageLoaderProvider.imageLoader()
+    private lazy var imageLoader: ImageLoading = ImageLoaderProvider.imageLoader()
     private let cardLogoURL: URL?
     private lazy var containerView = UIView(frame: .zero)
     

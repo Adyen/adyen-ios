@@ -9,7 +9,7 @@ import AdyenNetworking
 
 internal enum ApiClientHelper {
     
-    internal static func generateApiClient() -> APIClientProtocol {
+    @MainActor internal static func generateApiClient() -> APIClientProtocol {
         guard CommandLine.arguments.contains("-UITests"),
               let paymentMethodsUrl = Bundle.main.url(forResource: "payment_methods_response", withExtension: "json"),
               let sessionsUrl = Bundle.main.url(forResource: "session_response", withExtension: "json"),

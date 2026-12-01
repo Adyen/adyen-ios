@@ -97,10 +97,10 @@ internal final class DualBrandAccessoryView: UIView {
 
     internal init(
         colors: CheckoutColors,
-        imageLoader: ImageLoading = ImageLoaderProvider.imageLoader()
+        imageLoader: ImageLoading? = nil
     ) {
         self.colors = colors
-        self.imageLoader = imageLoader
+        self.imageLoader = imageLoader ?? ImageLoaderProvider.imageLoader()
 
         super.init(frame: .zero)
         clipsToBounds = false

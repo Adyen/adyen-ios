@@ -81,8 +81,8 @@ package final class CardImageView: UIView {
     /// - Parameters:
     ///   - item: The item represented by the view.
     ///   - imageLoader: The image loader to use for loading the card image.
-    package init(item: CardImageItem, imageLoader: ImageLoading = ImageLoaderProvider.imageLoader()) {
-        self.imageLoader = imageLoader
+    package init(item: CardImageItem, imageLoader: ImageLoading? = nil) {
+        self.imageLoader = imageLoader ?? ImageLoaderProvider.imageLoader()
         self.item = item
         super.init(frame: .zero)
         setupView()

@@ -112,7 +112,7 @@ package protocol InstructionAwareVoucherAction {
 }
 
 /// Describes an action in which a voucher is presented to the shopper.
-package class GenericVoucherAction: Decodable, AnyVoucherAction {
+package struct GenericVoucherAction: Decodable, AnyVoucherAction {
 
     /// The `paymentMethodType` for which the voucher is presented.
     package let paymentMethodType: PaymentMethodType
@@ -134,7 +134,7 @@ package class GenericVoucherAction: Decodable, AnyVoucherAction {
 
     package let passCreationToken: String?
 
-    package required init(from decoder: Decoder) throws {
+    package init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         paymentMethodType = try container.decode(PaymentMethodType.self, forKey: .paymentMethodType)
         initialAmount = try container.decode(Amount.self, forKey: .initialAmount)
@@ -193,5 +193,43 @@ package class GenericVoucherAction: Decodable, AnyVoucherAction {
              expiresAt,
              passCreationToken
 
+    }
+}
+
+/// A voucher action that stores its shared voucher fields in a composed ``GenericVoucherAction``.
+package protocol GenericVoucherActionComposing: AnyVoucherAction, Decodable {
+
+    /// The shared voucher fields.
+    var base: GenericVoucherAction { get }
+}
+
+package extension GenericVoucherActionComposing {
+
+    var paymentMethodType: PaymentMethodType {
+        base.paymentMethodType
+    }
+
+    var initialAmount: Amount {
+        base.initialAmount
+    }
+
+    var totalAmount: Amount {
+        base.totalAmount
+    }
+
+    var reference: String {
+        base.reference
+    }
+
+    var expiresAt: Date {
+        base.expiresAt
+    }
+
+    var merchantName: String {
+        base.merchantName
+    }
+
+    var passCreationToken: String? {
+        base.passCreationToken
     }
 }

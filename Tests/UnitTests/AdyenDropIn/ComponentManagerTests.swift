@@ -16,19 +16,11 @@ import XCTest
 @MainActor
 final class ComponentManagerTests: XCTestCase {
 
-    private var context: AdyenContext!
-    private var configuration: DropInConfiguration!
-
-    override func setUpWithError() throws {
-        try super.setUpWithError()
-        context = Dummy.context
-        configuration = DropInConfiguration()
-    }
+    private var context = Dummy.context
+    private var configuration = DropInConfiguration()
 
     override func tearDownWithError() throws {
         AdyenAssertion.listener = nil
-        context = nil
-        configuration = nil
         try super.tearDownWithError()
     }
 

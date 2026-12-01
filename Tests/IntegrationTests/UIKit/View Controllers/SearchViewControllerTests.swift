@@ -8,6 +8,7 @@
 @_spi(AdyenInternal) @testable import AdyenUI
 import XCTest
 
+@MainActor
 class SearchViewControllerTests: XCTestCase {
     
     class DummyEmptyView: UIView, SearchResultsEmptyView {
@@ -32,18 +33,18 @@ class SearchViewControllerTests: XCTestCase {
     var viewController: SearchViewController!
     var emptyView: DummyEmptyView!
     
-    override func run() {
-        AdyenDependencyValues.runTestWithValues {
+    override func setUp() async throws {
+        try await super.setUp()
+        AdyenDependencyValues.overrideTestValues {
             $0.imageLoader = ImageLoaderMock()
-        } perform: {
-            super.run()
         }
-    }
-    
-    override func setUp() {
-        super.setUp()
         
         emptyView = DummyEmptyView()
+    }
+    
+    override func tearDown() async throws {
+        AdyenDependencyValues.resetTestValues()
+        try await super.tearDown()
     }
     
     // MARK: - ViewModel

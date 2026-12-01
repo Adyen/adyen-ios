@@ -9,6 +9,7 @@ import Adyen
 import PassKit
 import UIKit
 
+@MainActor
 internal protocol VoucherViewDelegate: AnyObject {
     
     func addToAppleWallet(action: VoucherAction, completion: @escaping () -> Void)
@@ -217,7 +218,7 @@ internal final class VoucherView: UIView, Localizable {
         }
     }
     
-    internal func showCopyCodeConfirmation(resetAfter resetDelay: DispatchTimeInterval = .seconds(4)) {
+    internal func showCopyCodeConfirmation(resetAfter resetDelay: Duration = .seconds(4)) {
         UIView.transition(
             with: secondaryButton,
             duration: 0.5,
@@ -226,11 +227,10 @@ internal final class VoucherView: UIView, Localizable {
                 self.secondaryButton.title = self.model.codeConfirmationTitle
                 self.secondaryButton.titleColor = self.model.theme.colors.primary
             },
-            completion: { _ in
-                DispatchQueue.main.asyncAfter(
-                    deadline: .now() + resetDelay
-                ) {
-                    self.returnSecondaryButtonToNormalState()
+            completion: { [weak self] _ in
+                Task { [weak self] in
+                    try? await Task.sleep(for: resetDelay)
+                    self?.returnSecondaryButtonToNormalState()
                 }
             }
         )

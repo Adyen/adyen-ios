@@ -38,9 +38,9 @@ public class Analytics {
         }
     }
 
-    public static var isEnabled = true
+    @MainActor public static var isEnabled = true
     
-    public static func sendEvent(component: String, flavor: Flavor, environment: AnyAPIEnvironment) {
+    @MainActor public static func sendEvent(component: String, flavor: Flavor, environment: AnyAPIEnvironment) {
         guard isEnabled, let url = urlFor(component: component, flavor: flavor, environment: environment) else {
             return
         }
@@ -48,11 +48,11 @@ public class Analytics {
         urlSession.dataTask(with: url).resume()
     }
     
-    public static func sendEvent(component: String, flavor: Flavor, context: APIContext) {
+    @MainActor public static func sendEvent(component: String, flavor: Flavor, context: APIContext) {
         sendEvent(component: component, flavor: flavor, environment: context.environment)
     }
     
-    public static func sendEvent(_ event: Event) {
+    @MainActor public static func sendEvent(_ event: Event) {
         sendEvent(component: event.component, flavor: event.flavor, environment: event.environment)
     }
     

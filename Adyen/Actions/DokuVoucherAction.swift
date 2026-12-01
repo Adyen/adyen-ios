@@ -7,8 +7,11 @@
 import Foundation
 
 /// Describes an action in which a Doku voucher is presented to the shopper.
-package final class DokuVoucherAction: GenericVoucherAction, InstructionAwareVoucherAction {
-    
+package struct DokuVoucherAction: GenericVoucherActionComposing, InstructionAwareVoucherAction {
+
+    /// The shared voucher fields.
+    package let base: GenericVoucherAction
+
     /// Shopper Name.
     package let shopperName: String
 
@@ -18,12 +21,12 @@ package final class DokuVoucherAction: GenericVoucherAction, InstructionAwareVou
     /// The instruction `URL` object.
     package let instructionsURL: URL
 
-    package required init(from decoder: Decoder) throws {
+    package init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         shopperName = try container.decode(String.self, forKey: .shopperName)
         shopperEmail = try container.decode(String.self, forKey: .shopperEmail)
         instructionsURL = try container.decode(URL.self, forKey: .instructionsUrl)
-        try super.init(from: decoder)
+        base = try GenericVoucherAction(from: decoder)
     }
 
     internal init(
@@ -40,7 +43,7 @@ package final class DokuVoucherAction: GenericVoucherAction, InstructionAwareVou
         self.shopperEmail = shopperEmail
         self.shopperName = shopperName
         self.instructionsURL = instructionsUrl
-        super.init(
+        self.base = GenericVoucherAction(
             paymentMethodType: paymentMethodType,
             initialAmount: initialAmount,
             totalAmount: totalAmount,

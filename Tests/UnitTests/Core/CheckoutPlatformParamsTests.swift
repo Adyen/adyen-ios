@@ -7,6 +7,7 @@
 @_spi(AdyenInternal) @testable import Adyen
 import XCTest
 
+@MainActor
 class CheckoutPlatformParamsTests: XCTestCase {
 
     func test_default_values() {

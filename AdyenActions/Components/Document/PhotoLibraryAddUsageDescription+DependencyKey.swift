@@ -15,6 +15,7 @@ extension AdyenDependencyValues {
     }
 }
 
+@MainActor
 internal enum PhotoLibraryAddUsageDescriptionKey: AdyenDependencyKey {
     internal static let liveValue: Bool = Bundle.main.object(
         forInfoDictionaryKey: "NSPhotoLibraryAddUsageDescription"

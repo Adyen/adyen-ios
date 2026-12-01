@@ -11,6 +11,7 @@ import SwiftUI
 import UIKit
 
 /// Callback protocol for document action views.
+@MainActor
 internal protocol DocumentActionViewDelegate: AnyObject {
     
     func didComplete()
@@ -79,10 +80,10 @@ internal final class DocumentActionView: UIView {
     internal init(
         viewModel: DocumentActionViewModel,
         theme: CheckoutTheme,
-        imageLoader: ImageLoading = ImageLoaderProvider.imageLoader()
+        imageLoader: ImageLoading? = nil
     ) {
         self.viewModel = viewModel
-        self.imageLoader = imageLoader
+        self.imageLoader = imageLoader ?? ImageLoaderProvider.imageLoader()
         self.theme = theme
         super.init(frame: .zero)
         configureViews()

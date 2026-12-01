@@ -21,7 +21,7 @@ internal struct AnalyticsRequest: APIRequest {
 
     internal let method: HTTPMethod = .post
     
-    internal var channel: String = CheckoutPlatformParams.shared.channel
+    internal var channel: String
 
     internal var platform: String
     
@@ -31,9 +31,11 @@ internal struct AnalyticsRequest: APIRequest {
     
     internal var errors: [AnalyticsEventError] = []
     
+    @MainActor
     internal init(checkoutAttemptId: String, platform: String) {
         self.path = "\(AnalyticsConstants.analyticsRequestPath)/\(checkoutAttemptId)"
         self.platform = platform
+        self.channel = CheckoutPlatformParams.shared.channel
     }
     
     private enum CodingKeys: String, CodingKey {

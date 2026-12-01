@@ -7,7 +7,7 @@
 import Foundation
 
 /// Describes an action in which the user is redirected to the WeChat Pay SDK.
-package final class WeChatPaySDKAction: Decodable {
+package final class WeChatPaySDKAction: Decodable, Sendable {
     
     /// The WeChat Pay SDK specific data.
     package let sdkData: WeChatPaySDKData

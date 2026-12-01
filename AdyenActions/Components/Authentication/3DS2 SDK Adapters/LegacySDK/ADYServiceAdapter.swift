@@ -5,19 +5,21 @@
 //
 
 import Adyen
-import Adyen3DS2
+@preconcurrency import Adyen3DS2
 import Foundation
 
+@MainActor
 internal protocol AnyADYService {
     func service(
         with parameters: ADYServiceParameters,
         appearanceConfiguration: ADYAppearanceConfiguration,
-        completionHandler: @escaping (_ service: AnyADYService) -> Void
+        completionHandler: @escaping @MainActor (_ service: AnyADYService) -> Void
     )
 
     func transaction(withMessageVersion: String) throws -> AnyADYTransaction
 }
 
+@MainActor
 internal final class ADYServiceAdapter: AnyADYService {
 
     private var service: ADYService?
@@ -25,12 +27,15 @@ internal final class ADYServiceAdapter: AnyADYService {
     internal func service(
         with parameters: ADYServiceParameters,
         appearanceConfiguration: ADYAppearanceConfiguration,
-        completionHandler: @escaping (AnyADYService) -> Void
+        completionHandler: @escaping @MainActor (AnyADYService) -> Void
     ) {
         ADYService.service(with: parameters, appearanceConfiguration: appearanceConfiguration) { [weak self] service in
-            guard let self else { return }
-            self.service = service
-            completionHandler(self)
+            // The 3DS2 SDK delivers its callbacks on the main thread.
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.service = service
+                completionHandler(self)
+            }
         }
     }
 
@@ -40,5 +45,5 @@ internal final class ADYServiceAdapter: AnyADYService {
         }
         return try service.transaction(withMessageVersion: withMessageVersion)
     }
-    
+
 }

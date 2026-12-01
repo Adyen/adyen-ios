@@ -17,10 +17,11 @@ internal struct LocalizationWarning: Hashable {
     internal let source: LocalizationSource
 }
 
+@MainActor
 internal enum LocalizationWarningLog {
+
     internal static var onEmit: ((LocalizationWarning) -> Void)?
     private static var emittedWarnings = Set<LocalizationWarning>()
-    private static let lock = NSLock()
 
     internal static func emit(source: LocalizationSource, localeIdentifier: String, key: String) {
         let warning = LocalizationWarning(
@@ -29,11 +30,7 @@ internal enum LocalizationWarningLog {
             source: source
         )
 
-        let onEmit: ((LocalizationWarning) -> Void)?
-        lock.lock()
         let didInsert = emittedWarnings.insert(warning).inserted
-        onEmit = LocalizationWarningLog.onEmit
-        lock.unlock()
 
         guard didInsert else { return }
         onEmit?(warning)
@@ -46,10 +43,8 @@ internal enum LocalizationWarningLog {
     }
 
     internal static func reset() {
-        lock.lock()
         onEmit = nil
         emittedWarnings.removeAll()
-        lock.unlock()
     }
 }
 
@@ -57,7 +52,9 @@ internal func warnIfBundleLocalizationIsMissing(key: String, parameters: Localiz
     guard isUnsupportedSDKLocale(localeIdentifier) else { return }
     guard localizationBundles(parameters).contains(where: { bundleHasLocale($0, localeIdentifier: localeIdentifier) }) else { return }
 
-    LocalizationWarningLog.emit(source: .bundle, localeIdentifier: localeIdentifier, key: key)
+    Task { @MainActor in
+        LocalizationWarningLog.emit(source: .bundle, localeIdentifier: localeIdentifier, key: key)
+    }
 }
 
 internal func isUnsupportedSDKLocale(_ localeIdentifier: String) -> Bool {

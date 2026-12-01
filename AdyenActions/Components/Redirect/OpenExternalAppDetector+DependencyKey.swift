@@ -14,6 +14,7 @@ extension AdyenDependencyValues {
     }
 }
 
+@MainActor
 internal enum OpenExternalAppDetectorKey: AdyenDependencyKey {
     internal static let liveValue: OpenExternalAppDetecting = OpenExternalAppDetector()
 }

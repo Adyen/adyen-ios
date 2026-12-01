@@ -18,24 +18,20 @@ class BCMCComponentTests: XCTestCase {
     var context: AdyenContext!
     var delegate: PaymentComponentDelegateMock!
 
-    override func run() {
-        AdyenDependencyValues.runTestWithValues {
+    override func setUp() async throws {
+        try await super.setUp()
+        AdyenDependencyValues.overrideTestValues {
             $0.imageLoader = ImageLoaderMock()
-        } perform: {
-            super.run()
         }
-    }
-    
-    override func setUpWithError() throws {
-        try super.setUpWithError()
         context = Dummy.context
         delegate = PaymentComponentDelegateMock()
     }
 
-    override func tearDownWithError() throws {
+    override func tearDown() async throws {
         context = nil
         delegate = nil
-        try super.tearDownWithError()
+        AdyenDependencyValues.resetTestValues()
+        try await super.tearDown()
     }
 
     func test_cardViewController_shouldRequireKeyboardInput() throws {

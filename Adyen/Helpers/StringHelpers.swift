@@ -162,7 +162,9 @@ extension AdyenScope where Base == String {
                 ranges.append(range)
             }
         } catch {
-            adyenPrint(error)
+            Task { @MainActor in
+                adyenPrint(error)
+            }
         }
         return ranges
     }

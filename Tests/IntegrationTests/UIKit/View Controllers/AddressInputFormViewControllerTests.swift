@@ -9,14 +9,19 @@
 import Foundation
 import XCTest
 
+@MainActor
 class AddressInputFormViewControllerTests: XCTestCase {
     
-    override func run() {
-        AdyenDependencyValues.runTestWithValues {
+    override func setUp() async throws {
+        try await super.setUp()
+        AdyenDependencyValues.overrideTestValues {
             $0.imageLoader = ImageLoaderMock()
-        } perform: {
-            super.run()
         }
+    }
+    
+    override func tearDown() async throws {
+        AdyenDependencyValues.resetTestValues()
+        try await super.tearDown()
     }
     
     func testAddressNL() throws {
@@ -445,14 +450,14 @@ private extension AddressInputFormViewControllerTests {
         localizationParameters: LocalizationParameters? = nil,
         initialCountry: String = "NL",
         prefillAddress: PostalAddress? = nil,
-        style: FormComponentStyle = .init(),
+        style: FormComponentStyle? = nil,
         supportedCountryCodes: Set<String>? = nil,
         searchHandler: AddressInputFormViewController.ShowSearchHandler? = nil
     ) -> AddressInputFormViewController.ViewModel {
         
         .init(
             for: .billing,
-            style: style,
+            style: style ?? .init(),
             localizationParameters: localizationParameters,
             initialCountry: initialCountry,
             prefillAddress: prefillAddress,

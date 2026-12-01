@@ -9,7 +9,8 @@ import UIKit
 
 // MARK: - ApplicationStateProviding
 
-internal protocol ApplicationStateProviding {
+@MainActor
+internal protocol ApplicationStateProviding: Sendable {
     
     var applicationState: UIApplication.State { get }
 }
@@ -31,9 +32,10 @@ extension UIApplication: ApplicationStateProviding {}
 // MARK: - OpenExternalAppDetecting
 
 /// Detects if an external app was opened
-internal protocol OpenExternalAppDetecting {
+@MainActor
+internal protocol OpenExternalAppDetecting: Sendable {
     /// Calls a completion handler indicating whether or not an external app was opened
-    func checkIfExternalAppDidOpen(_ completion: @escaping (_ didOpenExternalApp: Bool) -> Void)
+    func checkIfExternalAppDidOpen(_ completion: @escaping @MainActor @Sendable (_ didOpenExternalApp: Bool) -> Void)
 }
 
 // MARK: - OpenExternalAppDetector
@@ -41,18 +43,19 @@ internal protocol OpenExternalAppDetecting {
 internal struct OpenExternalAppDetector: OpenExternalAppDetecting {
     
     private let applicationStateProvider: ApplicationStateProviding
-    private let detectionDelay: DispatchTimeInterval
+    private let detectionDelay: Duration
     
     internal init(
         applicationStateProvider: ApplicationStateProviding = UIApplication.shared,
-        detectionDelay: DispatchTimeInterval = .seconds(1)
+        detectionDelay: Duration = .seconds(1)
     ) {
         self.applicationStateProvider = applicationStateProvider
         self.detectionDelay = detectionDelay
     }
     
-    public func checkIfExternalAppDidOpen(_ completion: @escaping (Bool) -> Void) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + detectionDelay) {
+    internal func checkIfExternalAppDidOpen(_ completion: @escaping @MainActor @Sendable (Bool) -> Void) {
+        Task { [applicationStateProvider, detectionDelay] in
+            try? await Task.sleep(for: detectionDelay)
             completion(!applicationStateProvider.applicationState.isActive)
         }
     }

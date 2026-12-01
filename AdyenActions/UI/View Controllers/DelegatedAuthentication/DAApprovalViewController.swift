@@ -19,7 +19,7 @@ internal final class DAApprovalViewController: UIViewController {
     private let useBiometricsHandler: VoidHandler
     private let approveDifferentlyHandler: VoidHandler
     private let removeCredentialsHandler: VoidHandler
-    private let imageLoader: ImageLoading = ImageLoaderProvider.imageLoader()
+    private lazy var imageLoader: ImageLoading = ImageLoaderProvider.imageLoader()
     
     private lazy var removeCredentialAlert: UIAlertController = {
         let alertController = UIAlertController(

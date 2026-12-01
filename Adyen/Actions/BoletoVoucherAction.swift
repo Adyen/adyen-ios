@@ -14,7 +14,7 @@ package protocol Downloadable {
 }
 
 /// Describes an action in which a Boleto voucher is presented to the shopper.
-package final class BoletoVoucherAction: Decodable, AnyVoucherAction, Downloadable {
+package struct BoletoVoucherAction: Decodable, AnyVoucherAction, Downloadable {
     
     /// The `paymentMethodType` for which the voucher is presented.
     package let paymentMethodType: PaymentMethodType
@@ -33,7 +33,7 @@ package final class BoletoVoucherAction: Decodable, AnyVoucherAction, Downloadab
 
     package let passCreationToken: String?
     
-    package required init(from decoder: Decoder) throws {
+    package init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         
         paymentMethodType = try container.decode(PaymentMethodType.self, forKey: .paymentMethodType)

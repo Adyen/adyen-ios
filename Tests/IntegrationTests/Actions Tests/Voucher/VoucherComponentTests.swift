@@ -17,21 +17,21 @@ class VoucherComponentTests: XCTestCase {
 
     var actionPresentationDelegate: ActionPresentationDelegateMock!
 
-    override func run() {
-        AdyenDependencyValues.runTestWithValues {
+    override func setUp() async throws {
+        try await super.setUp()
+        AdyenDependencyValues.overrideTestValues {
             $0.imageLoader = ImageLoaderMock()
-        } perform: {
-            super.run()
         }
-    }
-    
-    override func setUp() {
-        super.setUp()
         actionPresentationDelegate = ActionPresentationDelegateMock()
         sut = VoucherComponent(context: Dummy.context)
         sut.configuration.theme = CheckoutTheme(colors: CheckoutColors(primary: .yellow))
         sut.configuration.localizationParameters = LocalizationParameters(tableName: "test_table")
         sut.actionPresentationDelegate = actionPresentationDelegate
+    }
+    
+    override func tearDown() async throws {
+        AdyenDependencyValues.resetTestValues()
+        try await super.tearDown()
     }
 
     func test_handle_withDokuAction_shouldPresentVoucherViewWithModel() throws {

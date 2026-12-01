@@ -7,8 +7,11 @@
 import Foundation
 
 /// Describes an action in which an EContext Stores voucher is presented to the shopper.
-package class EContextStoresVoucherAction: GenericVoucherAction,
+package struct EContextStoresVoucherAction: GenericVoucherActionComposing,
     InstructionAwareVoucherAction {
+
+    /// The shared voucher fields.
+    package let base: GenericVoucherAction
 
     /// Masked shopper telephone number.
     package let maskedTelephoneNumber: String
@@ -16,11 +19,11 @@ package class EContextStoresVoucherAction: GenericVoucherAction,
     /// The instruction `URL` object.
     package let instructionsURL: URL
 
-    package required init(from decoder: Decoder) throws {
+    package init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         maskedTelephoneNumber = try container.decode(String.self, forKey: .maskedTelephoneNumber)
         instructionsURL = try container.decode(URL.self, forKey: .instructionsUrl)
-        try super.init(from: decoder)
+        base = try GenericVoucherAction(from: decoder)
     }
 
     private enum CodingKeys: String, CodingKey {

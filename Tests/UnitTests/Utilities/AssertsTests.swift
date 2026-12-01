@@ -15,23 +15,19 @@ class AssertsTests: XCTestCase {
 
     var context: AdyenContext!
 
-    override func run() {
-        AdyenDependencyValues.runTestWithValues {
+    override func setUp() async throws {
+        try await super.setUp()
+        AdyenDependencyValues.overrideTestValues {
             $0.imageLoader = ImageLoaderMock()
-        } perform: {
-            super.run()
         }
-    }
-    
-    override func setUpWithError() throws {
-        try super.setUpWithError()
         context = Dummy.context
     }
 
-    override func tearDownWithError() throws {
+    override func tearDown() async throws {
         AdyenAssertion.listener = nil
         context = nil
-        try super.tearDownWithError()
+        AdyenDependencyValues.resetTestValues()
+        try await super.tearDown()
     }
 
     func testFormViewControllerPreferredContentSizeAssertion() {

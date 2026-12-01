@@ -7,8 +7,9 @@
 import Foundation
 
 /// A typealias for a closure that handles a URL through which the application was opened.
-package typealias AssertionListener = (String) -> Void
+package typealias AssertionListener = @MainActor (String) -> Void
 
+@MainActor
 package enum AdyenAssertion {
 
     internal static var listener: AssertionListener?

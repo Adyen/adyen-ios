@@ -7,8 +7,11 @@
 import Foundation
 
 /// Describes an action in which a Multibanco voucher is presented to the shopper.
-package final class MultibancoVoucherAction: GenericVoucherAction {
-    
+package struct MultibancoVoucherAction: GenericVoucherActionComposing {
+
+    /// The shared voucher fields.
+    package let base: GenericVoucherAction
+
     /// Multibanco entity.
     package let entity: String
     
@@ -16,11 +19,11 @@ package final class MultibancoVoucherAction: GenericVoucherAction {
     /// This reference is used in all communication with you about the payment status.
     package let merchantReference: String
     
-    package required init(from decoder: Decoder) throws {
+    package init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         entity = try container.decode(String.self, forKey: .entity)
         merchantReference = try container.decode(String.self, forKey: .merchantReference)
-        try super.init(from: decoder)
+        base = try GenericVoucherAction(from: decoder)
     }
     
     private enum CodingKeys: String, CodingKey {

@@ -17,7 +17,7 @@ internal protocol ApplePayAuthorizationControlling: AnyObject {
     func dismiss() async
 }
 
-extension PKPaymentAuthorizationController: ApplePayAuthorizationControlling {}
+extension PKPaymentAuthorizationController: @preconcurrency ApplePayAuthorizationControlling {}
 
 /// Handles one Apple Pay sheet, from presenting it until it's dismissed. A new handler is created for every sheet.
 @MainActor
@@ -120,17 +120,14 @@ internal final class ApplePayAuthorizationHandler: NSObject {
 
 // MARK: - PKPaymentAuthorizationControllerDelegate
 
-extension ApplePayAuthorizationHandler: PKPaymentAuthorizationControllerDelegate {
+extension ApplePayAuthorizationHandler {
 
     internal func paymentAuthorizationControllerDidFinish(_ controller: PKPaymentAuthorizationController) {
         finish()
     }
 
-    internal nonisolated func presentationWindow(for controller: PKPaymentAuthorizationController) -> UIWindow? {
-        // PassKit asks on the main thread.
-        MainActor.assumeIsolated {
-            presentationWindow
-        }
+    internal func presentationWindow(for controller: PKPaymentAuthorizationController) -> UIWindow? {
+        presentationWindow
     }
 
     internal func paymentAuthorizationController(
@@ -243,3 +240,9 @@ extension ApplePayAuthorizationHandler {
         }
     }
 }
+
+#if compiler(>=6.2)
+    extension ApplePayAuthorizationHandler: @MainActor PKPaymentAuthorizationControllerDelegate {}
+#else
+    extension ApplePayAuthorizationHandler: PKPaymentAuthorizationControllerDelegate {}
+#endif

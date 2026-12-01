@@ -66,11 +66,11 @@ package final class PaymentLogoView: UIView {
     package init(
         size: CGSize,
         cornerRadius: CGFloat = AdyenUIConstants.imageCornerRadius,
-        imageLoader: ImageLoading = ImageLoaderProvider.imageLoader()
+        imageLoader: ImageLoading? = nil
     ) {
         self.logoSize = size
         self.cornerRadius = cornerRadius
-        self.imageLoader = imageLoader
+        self.imageLoader = imageLoader ?? ImageLoaderProvider.imageLoader()
         self.imageView = UIImageView()
 
         super.init(frame: .zero)
