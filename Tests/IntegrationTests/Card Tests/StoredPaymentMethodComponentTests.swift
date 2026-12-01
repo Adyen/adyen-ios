@@ -66,6 +66,22 @@ internal struct StoredPaymentMethodComponentTests {
         #expect(try payButtonTitle(in: viewController) == "Pay €1.00")
     }
 
+    /// The pay button title must come from the integrator's localization table when custom
+    /// localization parameters are provided, not from the SDK defaults.
+    @Test
+    internal func storedPaymentMethod_whenRenderingButtonScreen_withCustomLocalization_thenShowsLocalizedPayButtonTitle() throws {
+        // Given
+        let (sut, _) = makeSUT()
+        sut.localizationParameters = LocalizationParameters(tableName: "AdyenUIHostCustomSeparator", keySeparator: "_")
+
+        // When
+        let viewController = try #require(sut.viewController as? PaymentButtonViewController)
+        viewController.loadViewIfNeeded()
+
+        // Then
+        #expect(try payButtonTitle(in: viewController) == "Test-Pay €1.00")
+    }
+
     /// Submitting must reference the stored method the shopper selected. There shouldn't be any modification of the identifier when passed back to PaymentComponentsData.
     /// example: charge a different stored method of the same shopper.
     @Test(arguments: DirectStoredPaymentMethod.allCases)

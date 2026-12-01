@@ -128,7 +128,7 @@
 ### Removed localization keys
 
 - `CheckoutLocalizationKey.cardNumberInvalidUnsupportedBrand` and `CheckoutLocalizationKey.cardDualBrandSelectorTitle` are removed. The SDK did not request these strings, so a value returned for them from a `CheckoutLocalizationProvider` had no effect.
-- The following localization keys are no longer used by the SDK and are removed from the English strings, together with their `LocalizationKey` constants. Overrides for them in your own strings table have no effect and can be deleted:
+- The following localization keys are no longer used by the SDK and are removed from the SDK strings in every language, together with their `LocalizationKey` constants. Overrides for them in your own strings table have no effect and can be deleted:
   - `adyen.paymentMethod.removeButton` (`paymentMethodRemoveButton`)
   - `adyen.sepa.consentLabel` (`sepaConsentLabel`)
   - `adyen.card.cvcItem.title` (`cardCvcItemTitle`), replaced by `adyen_checkout_card_security_code_label`
@@ -493,6 +493,8 @@ let configuration = CardConfiguration()
     .koreanAuthenticationVisibility(.auto)
     .socialSecurityNumberVisibility(.auto)
 ```
+
+The card scanner is bundled with `AdyenCard` by default. `CardConfiguration` offers `showCardScanner(_:)` (default `true`) to control whether the card scanner button is shown in the card number field. To use the scanner, set `NSCameraUsageDescription` in your app's `Info.plist`; without it the scanner button is hidden.
 
 #### Sessions flow
 
