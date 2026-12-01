@@ -220,7 +220,7 @@ extension CheckoutLocalizationKey {
 ///
 /// ## Adding support for a completely new language
 /// This protocol is not the recommended path for adding a language that the SDK does not ship.
-/// Instead, place a `.strings` or `.xcstrings` file in your app bundle with the `adyen.*` keys
+/// Instead, place a `.strings` or `.xcstrings` file in your app bundle with the SDK's `adyen.*` and `adyen_checkout_*` keys
 /// translated into the target language. The SDK resolves strings from `Bundle.main` first,
 /// so your translations are picked up automatically with no provider required.
 ///
