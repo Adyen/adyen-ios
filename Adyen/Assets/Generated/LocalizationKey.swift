@@ -183,9 +183,9 @@ public struct LocalizationKey {
     /// Invalid country/region
     public static let countryFieldInvalid = LocalizationKey(key: "adyen.countryField.invalid")
     /// Country or region
-    public static let addressCountryPickerTitle = LocalizationKey(key: "adyen_checkout_address_country_picker_title")
+    public static let countryPickerTitle = LocalizationKey(key: "adyen_checkout_country_picker_title")
     /// Search and select your country/region.
-    public static let addressCountryPickerDescription = LocalizationKey(key: "adyen_checkout_address_country_picker_description")
+    public static let countryPickerDescription = LocalizationKey(key: "adyen_checkout_country_picker_description")
     /// Address
     public static let addressFieldTitle = LocalizationKey(key: "adyen.addressField.title")
     /// Address
@@ -523,7 +523,7 @@ public struct LocalizationKey {
     /// Open Settings
     public static let cardScannerCameraAccessDeniedAlertSettingsButtonTitle = LocalizationKey(key: "adyen.card.scanner.camera.access.denied.alert.settingsButton.title")
     /// Other payment options
-    public static let dropinPreselectedPaymentMethodButtonLabelOtherPaymentMethods = LocalizationKey(key: "adyen_checkout_dropin_preselected_payment_method_button_label_other_payment_methods")
+    public static let dropinPreselectedPaymentMethodOtherPaymentMethodsButtonLabel = LocalizationKey(key: "adyen_checkout_dropin_preselected_payment_method_other_payment_methods_button_label")
     /// Manage
     public static let dropinStoredPaymentMethodManagementTitle = LocalizationKey(key: "adyen_checkout_dropin_stored_payment_method_management_title")
     /// Manage

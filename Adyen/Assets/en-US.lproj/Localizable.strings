@@ -12,8 +12,8 @@
 "adyen_checkout_dropin_stored_payment_method_description_with_amount" = "Use %@ to pay %@";
 "adyen_checkout_dropin_stored_payment_method_description_save_details" = "Use %@ to save details";
 "adyen_checkout_dropin_preselected_payment_method_button_label" = "Use %@";
-"adyen_checkout_address_country_picker_title" = "Country or region";
-"adyen_checkout_address_country_picker_description" = "Search and select your country/region.";
+"adyen_checkout_country_picker_title" = "Country or region";
+"adyen_checkout_country_picker_description" = "Search and select your country/region.";
 "adyen_checkout_card_installments_title" = "Payment plan";
 "adyen_checkout_card_installments_picker_title" = "Installments";
 "adyen_checkout_card_installments_picker_description" = "Split the total cost into monthly payments instead of paying the full amount today.";
@@ -31,7 +31,7 @@
 "adyen_checkout_card_security_code_error_empty_four_digits" = "Enter the security code. 4 digits on front of card";
 "adyen_checkout_card_security_code_error_incomplete_three_digits" = "Enter a valid security code. 3 digits on back of card";
 "adyen_checkout_card_security_code_error_incomplete_four_digits" = "Enter a valid security code. 4 digits on front of card";
-"adyen_checkout_dropin_preselected_payment_method_button_label_other_payment_methods" = "Other payment options";
+"adyen_checkout_dropin_preselected_payment_method_other_payment_methods_button_label" = "Other payment options";
 "adyen_checkout_dropin_stored_payment_method_management_title" = "Manage";
 "adyen_checkout_dropin_payment_method_list_favorites_section_action_label" = "Manage";
 "adyen_checkout_dropin_stored_payment_method_management_description" = "Manage your favorite payment methods";

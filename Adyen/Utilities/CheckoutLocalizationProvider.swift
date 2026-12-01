@@ -51,11 +51,11 @@ extension CheckoutLocalizationKey {
     public static let storeDetailsLabel = CheckoutLocalizationKey(localizationKey: .storeDetailsLabel)
 }
 
-// MARK: - Address
+// MARK: - Country picker
 
 extension CheckoutLocalizationKey {
-    public static let addressCountryPickerTitle = CheckoutLocalizationKey(localizationKey: .addressCountryPickerTitle)
-    public static let addressCountryPickerDescription = CheckoutLocalizationKey(localizationKey: .addressCountryPickerDescription)
+    public static let countryPickerTitle = CheckoutLocalizationKey(localizationKey: .countryPickerTitle)
+    public static let countryPickerDescription = CheckoutLocalizationKey(localizationKey: .countryPickerDescription)
 }
 
 // MARK: - Card
@@ -141,8 +141,8 @@ extension CheckoutLocalizationKey {
     public static let dropinStoredPaymentMethodManagementRemovalError = CheckoutLocalizationKey(
         localizationKey: .dropinStoredPaymentMethodManagementRemovalError
     )
-    public static let dropinPreselectedPaymentMethodButtonLabelOtherPaymentMethods = CheckoutLocalizationKey(
-        localizationKey: .dropinPreselectedPaymentMethodButtonLabelOtherPaymentMethods
+    public static let dropinPreselectedPaymentMethodOtherPaymentMethodsButtonLabel = CheckoutLocalizationKey(
+        localizationKey: .dropinPreselectedPaymentMethodOtherPaymentMethodsButtonLabel
     )
     public static let dropinPaymentMethodListDescriptionCompletePayment = CheckoutLocalizationKey(
         localizationKey: .dropinPaymentMethodListDescriptionCompletePayment
