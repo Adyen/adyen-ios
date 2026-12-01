@@ -347,7 +347,7 @@ struct DropInFlowManagerTests {
         #expect(closedLogs.map(\.component) == ["dropin"])
     }
 
-    @Test("A voucher can be dismissed from several places at once, for example by a swipe that follows the cancel button.")
+    @Test("A voucher can be dismissed more than once, for example by a second tap on the cancel button before the drop in is gone.")
     func present_whenAVoucherActionIsDismissedRepeatedly_shouldOnlyNotifyTheMerchantOnce() throws {
         // Given
         let environment = makeSUT()

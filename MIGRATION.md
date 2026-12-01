@@ -60,7 +60,8 @@
 
 ### Drop-in vouchers
 
-- Closing a voucher in Drop-in with the Cancel button now calls `onComplete` instead of `onFailure` with a `CheckoutError` with the `cancelled` code. `CheckoutResult.resultCode` holds the result code of the `/payments` response that returned the voucher, typically `presentToShopper`. BACS Direct Debit mandates behave the same way, as they are presented as vouchers.
+- Closing a voucher in Drop-in with the Cancel button calls `onComplete`. `CheckoutResult.resultCode` holds the result code of the `/payments` response that returned the voucher, typically `presentToShopper`. BACS Direct Debit mandates behave the same way, as they are presented as vouchers.
+
 ### Payment method type
 
 - `PaymentMethodType` is a struct instead of an enum, so Adyen can add payment method types without breaking your code. Known types are static properties, for example `PaymentMethodType.scheme`. A `switch` over a `PaymentMethodType` needs a `default` case.
