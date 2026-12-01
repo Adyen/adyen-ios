@@ -77,7 +77,6 @@
 		B605AC122D8D988D0084D583 /* AdyenCardScanner.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = C9FC2C3D2D50D0B700C9D0F3 /* AdyenCardScanner.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		B6EE0F452BBECBEF00B9810D /* Adyen.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E2C0E03322097917008616F6 /* Adyen.framework */; platformFilter = ios; };
 		C96844892D7712DC001DB7F1 /* AdyenCardScanner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C9FC2C3D2D50D0B700C9D0F3 /* AdyenCardScanner.framework */; };
-		C9FC2C502D50D0B700C9D0F3 /* AdyenCardScanner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C9FC2C3D2D50D0B700C9D0F3 /* AdyenCardScanner.framework */; };
 		E2C0E03D22097917008616F6 /* Adyen.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E2C0E03322097917008616F6 /* Adyen.framework */; };
 		E2C0E098220B0827008616F6 /* Adyen.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E2C0E03322097917008616F6 /* Adyen.framework */; };
 		E2C0E099220B0827008616F6 /* Adyen.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E2C0E03322097917008616F6 /* Adyen.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -366,13 +365,6 @@
 			remoteInfo = AdyenSwiftUI;
 		};
 		C968448A2D7712DC001DB7F1 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = E2C0E02A22097917008616F6 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = C9FC2C3C2D50D0B700C9D0F3;
-			remoteInfo = AdyenCardScanner;
-		};
-		C9FC2C512D50D0B700C9D0F3 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = E2C0E02A22097917008616F6 /* Project object */;
 			proxyType = 1;
@@ -1176,7 +1168,6 @@
 				8140A3762A3327B500896403 /* AdyenComponents.framework in Frameworks */,
 				F91761BE25A30E1B00D653BE /* Adyen.framework in Frameworks */,
 				F92326F225A3672A002C5BC4 /* AdyenEncryption.framework in Frameworks */,
-				C9FC2C502D50D0B700C9D0F3 /* AdyenCardScanner.framework in Frameworks */,
 			);
 		};
 		E2C0E07A220B0399008616F6 /* Frameworks */ = {
@@ -1730,7 +1721,6 @@
 				00600F2C2E78A1BF00637477 /* PBXTargetDependency */,
 				F91761C125A30E1B00D653BE /* PBXTargetDependency */,
 				F92326F525A3672A002C5BC4 /* PBXTargetDependency */,
-				C9FC2C522D50D0B700C9D0F3 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				217215712FC70C36005815D1 /* AdyenCard */,
@@ -2721,11 +2711,6 @@
 			isa = PBXTargetDependency;
 			target = C9FC2C3C2D50D0B700C9D0F3 /* AdyenCardScanner */;
 			targetProxy = C968448A2D7712DC001DB7F1 /* PBXContainerItemProxy */;
-		};
-		C9FC2C522D50D0B700C9D0F3 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = C9FC2C3C2D50D0B700C9D0F3 /* AdyenCardScanner */;
-			targetProxy = C9FC2C512D50D0B700C9D0F3 /* PBXContainerItemProxy */;
 		};
 		E2C0E03F22097917008616F6 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;

@@ -43,7 +43,7 @@ internal class CardViewController: FormViewController {
     }()
     
     private var isCardScannerAvailable: Bool {
-        configuration.showCardScanner && cardScannerController.isScannerAvailable
+        cardScannerController.isScannerAvailable
     }
     
     private var cardNumberItem: FormCardNumberItem {

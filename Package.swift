@@ -132,8 +132,7 @@ let package = Package(
                 .target(name: "Adyen"),
                 .target(name: "AdyenEncryption"),
                 .target(name: "AdyenUI"),
-                .target(name: "AdyenComponents"),
-                .target(name: "AdyenCardScanner")
+                .target(name: "AdyenComponents")
             ],
             path: "AdyenCard",
             exclude: [
