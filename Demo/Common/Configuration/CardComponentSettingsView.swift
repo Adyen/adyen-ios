@@ -29,6 +29,9 @@ internal struct CardSettingsView: View {
                 Toggle(isOn: $viewModel.showSecurityCode) {
                     Text("Security Code")
                 }
+                Toggle(isOn: $viewModel.showCardScanner) {
+                    Text("Card Scanner")
+                }
                 Picker("Installment options", selection: $viewModel.installmentOptionsMode) {
                     ForEach(CardInstallmentOptionsMode.allCases, id: \.self) { mode in
                         Text(mode.displayName).tag(mode)
