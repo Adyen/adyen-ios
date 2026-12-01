@@ -4,6 +4,7 @@
 // This file is open source and available under the MIT license. See the LICENSE file for more info.
 //
 
+import Adyen
 import Foundation
 import UIKit
 
@@ -46,8 +47,11 @@ public enum CardScanner {
     ///
     /// Scanning is unavailable when the device has no camera, or when `NSCameraUsageDescription`
     /// is missing or empty in the app's `Info.plist`.
+    /// In debug builds, querying this property asserts when `NSCameraUsageDescription` is missing or empty.
+    /// A warning is logged through the SDK logger when `NSCameraUsageDescription` is missing or empty.
     public static var isAvailable: Bool {
-        isAvailable(
+        assertCameraUsageDescription()
+        return isAvailable(
             hasCaptureDevice: cardScannerAssembler.captureDevice != nil,
             cameraUsageDescription: cameraUsageDescription()
         )
@@ -70,6 +74,7 @@ public enum CardScanner {
     // swiftlint:disable line_length
     private static func assertCameraUsageDescription() {
         guard let description = cameraUsageDescription(), !description.isEmpty else {
+            adyenPrint("Error: NSCameraUsageDescription is missing or empty in Info.plist. Card scanning is unavailable.")
             assertionFailure(
                 "Error: NSCameraUsageDescription is missing from Info.plist. Please add a description for camera usage as required by the AdyenCardScanner SDK."
             )
