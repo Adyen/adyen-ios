@@ -19,7 +19,6 @@
 /* End PBXAggregateTarget section */
 
 /* Begin PBXBuildFile section */
-		B605AC1E2D8E12000084D583 /* Adyen.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E2C0E03322097917008616F6 /* Adyen.framework */; };
 		0019C4BC2E6B06F800B0C3A3 /* Adyen.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = E2C0E03322097917008616F6 /* Adyen.framework */; platformFilter = ios; };
 		003BDD212E15200A009177E0 /* AdyenUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 003BDD192E15200A009177E0 /* AdyenUI.framework */; };
 		003BDD222E15200A009177E0 /* AdyenUI.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 003BDD192E15200A009177E0 /* AdyenUI.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
@@ -135,13 +134,6 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		B605AC1F2D8E12000084D583 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = E2C0E02A22097917008616F6 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = E2C0E03222097917008616F6;
-			remoteInfo = Adyen;
-		};
 		0019C4BA2E6B06E300B0C3A3 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = E2C0E02A22097917008616F6 /* Project object */;
@@ -1157,7 +1149,6 @@
 		C9FC2C3A2D50D0B700C9D0F3 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
-				B605AC1E2D8E12000084D583 /* Adyen.framework in Frameworks */,
 			);
 		};
 		E2C0E03022097917008616F6 /* Frameworks */ = {
@@ -1661,9 +1652,6 @@
 				C9FC2C3B2D50D0B700C9D0F3 /* Resources */,
 			);
 			buildRules = (
-			);
-			dependencies = (
-				B605AC202D8E12000084D583 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				2172174A2FC70CEA005815D1 /* AdyenCardScanner */,
@@ -2563,11 +2551,6 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		B605AC202D8E12000084D583 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = E2C0E03222097917008616F6 /* Adyen */;
-			targetProxy = B605AC1F2D8E12000084D583 /* PBXContainerItemProxy */;
-		};
 		0019C4BB2E6B06E300B0C3A3 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = E2C0E03222097917008616F6 /* Adyen */;

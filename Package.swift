@@ -142,9 +142,6 @@ let package = Package(
         ),
         .target(
             name: "AdyenCardScanner",
-            dependencies: [
-                .target(name: "Adyen")
-            ],
             path: "AdyenCardScanner",
             exclude: [
                 "Info.plist"

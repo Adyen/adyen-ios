@@ -4,7 +4,6 @@
 // This file is open source and available under the MIT license. See the LICENSE file for more info.
 //
 
-import Adyen
 import Foundation
 import UIKit
 
@@ -55,13 +54,11 @@ public enum CardScanner {
     }
 
     // swiftlint:disable line_length
-    private static let missingCameraUsageDescriptionMessage =
-        "Error: NSCameraUsageDescription is missing from Info.plist. Please add a description for camera usage as required by the AdyenCardScanner SDK."
-
     private static func assertCameraUsageDescription() {
         guard let description = cameraUsageDescription(), !description.isEmpty else {
-            adyenPrint(missingCameraUsageDescriptionMessage)
-            assertionFailure(missingCameraUsageDescriptionMessage)
+            assertionFailure(
+                "Error: NSCameraUsageDescription is missing from Info.plist. Please add a description for camera usage as required by the AdyenCardScanner SDK."
+            )
             return
         }
     }
