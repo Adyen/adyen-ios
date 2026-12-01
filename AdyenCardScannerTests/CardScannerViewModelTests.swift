@@ -274,7 +274,8 @@ final class CardScannerViewModelTests: XCTestCase {
         // Given
         let expectedCroppedImageSize = CGSize(width: 883.0, height: 1042.0)
 
-        let previewLayerFrame = UIScreen.main.bounds
+        // Fixed preview geometry so the expected crop size is device-independent.
+        let previewLayerFrame = CGRect(x: 0, y: 0, width: 393, height: 852)
 
         let roiInPreviewLayer = CGRect(
             x: 20,
