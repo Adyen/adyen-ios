@@ -60,7 +60,7 @@ internal final class ConfigurationViewModel: ObservableObject {
         self.showStorePaymentMethod = configuration.cardSettings.showStorePaymentMethod
         self.showSecurityCodeForStoredCard = configuration.cardSettings.showSecurityCodeForStoredCard
         self.showSecurityCode = configuration.cardSettings.showSecurityCode
-        self.showCardScanner = configuration.cardSettings.showCardScanner
+        self.showCardScanner = configuration.cardSettings.resolvedShowCardScanner
         self.billingAddress = configuration.cardSettings.billingAddress
         self.socialSecurityNumberVisibility = configuration.cardSettings.socialSecurityNumberVisibility
         self.koreanAuthenticationVisibility = configuration.cardSettings.koreanAuthenticationVisibility

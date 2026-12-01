@@ -122,7 +122,8 @@ internal struct CardSettings: Codable {
     internal var showStorePaymentMethod = true
     internal var showSecurityCodeForStoredCard = true
     internal var showSecurityCode = true
-    internal var showCardScanner = true
+    // Optional so settings persisted before this key existed still decode.
+    internal var showCardScanner: Bool? = nil
     internal var billingAddress: BillingAddressModeDemoSetting = .none
     internal var socialSecurityNumberVisibility: CardConfiguration.FieldVisibility = .auto
     internal var koreanAuthenticationVisibility: CardConfiguration.FieldVisibility = .auto
@@ -133,6 +134,10 @@ internal struct CardSettings: Codable {
 
     internal var resolvedInstallmentOptionsMode: CardInstallmentOptionsMode {
         installmentOptionsMode ?? (enableInstallments ? .defaultOptions : .none)
+    }
+
+    internal var resolvedShowCardScanner: Bool {
+        showCardScanner ?? true
     }
 }
 
@@ -327,7 +332,7 @@ internal struct DemoAppSettings: Codable {
             .showCardholderName(cardSettings.showCardholderName)
             .showStorePaymentMethod(cardSettings.showStorePaymentMethod)
             .showSecurityCode(cardSettings.showSecurityCode)
-            .showCardScanner(cardSettings.showCardScanner)
+            .showCardScanner(cardSettings.resolvedShowCardScanner)
             .koreanAuthenticationVisibility(cardSettings.koreanAuthenticationVisibility)
             .socialSecurityNumberVisibility(cardSettings.socialSecurityNumberVisibility)
             .showSecurityCodeForStoredCard(cardSettings.showSecurityCodeForStoredCard)
