@@ -122,7 +122,7 @@ class CheckoutActionComponentTests: XCTestCase {
         let waitExpectation = expectation(description: "Expect ActionViewController to be presented")
         
         let awaitViewController = try waitUntilTopPresenter(isOfType: UIHostingController<AwaitView>.self)
-        XCTAssertEqual(awaitViewController.rootView.viewModel.title, localizedString(.checkoutAwaitTitle, nil))
+        XCTAssertEqual(awaitViewController.rootView.viewModel.title, localizedString(.awaitTitle, nil))
 
         (sut.actionPresentationDelegate as! UIViewController).dismiss(animated: true) {
             let topPresentedViewController = try? UIViewController.topPresenter()
@@ -162,7 +162,7 @@ class CheckoutActionComponentTests: XCTestCase {
         let waitExpectation = expectation(description: "Expect ActionViewController to be presented")
         
         let awaitViewController = try waitUntilTopPresenter(isOfType: UIHostingController<AwaitView>.self)
-        XCTAssertEqual(awaitViewController.rootView.viewModel.title, localizedString(.checkoutAwaitTitle, nil))
+        XCTAssertEqual(awaitViewController.rootView.viewModel.title, localizedString(.awaitTitle, nil))
 
         try XCTUnwrap(sut.actionPresentationDelegate as? UIViewController).dismiss(animated: true) {
             let topPresentedViewController = try? UIViewController.topPresenter()

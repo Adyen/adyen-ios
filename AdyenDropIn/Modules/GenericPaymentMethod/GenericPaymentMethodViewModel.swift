@@ -53,11 +53,11 @@ internal class GenericPaymentMethodViewModel: ObservableObject {
     }
 
     internal var description: String {
-        localizedString(.checkoutDropinGenericPaymentMethodDescription, localizationParameters)
+        localizedString(.dropinGenericPaymentMethodDescription, localizationParameters)
     }
 
     internal var progressTitle: String {
-        localizedString(.checkoutDropinGenericPaymentMethodProgressTitle, localizationParameters)
+        localizedString(.dropinGenericPaymentMethodProgressStatus, localizationParameters)
     }
 
     // MARK: - Public

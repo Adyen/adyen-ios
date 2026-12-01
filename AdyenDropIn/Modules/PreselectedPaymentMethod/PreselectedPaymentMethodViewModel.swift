@@ -72,7 +72,7 @@ internal final class PreselectedPaymentMethodViewModel: ObservableObject {
     }
 
     internal var showAllPaymentMethodsButtonTitle: String {
-        localizedString(.preselectedPaymentMethodOtherOptions, localizationParameters)
+        localizedString(.dropinPreselectedPaymentMethodButtonLabelOtherPaymentMethods, localizationParameters)
     }
 
     internal func showAllPaymentMethods() {

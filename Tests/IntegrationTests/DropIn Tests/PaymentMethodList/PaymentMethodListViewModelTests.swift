@@ -195,7 +195,7 @@ struct PaymentMethodListViewModelTests {
         let (sut, _, _) = makeSUT(amount: .init(value: 0, currencyCode: "EUR"))
 
         // Then
-        let expected = localizedString(.dropInPaymentMethodListTitleSaveDetails, LocalizationParameters())
+        let expected = localizedString(.dropinPaymentMethodListTitleSaveDetails, LocalizationParameters())
         #expect(sut.headerTitle == expected)
     }
 
@@ -216,7 +216,7 @@ struct PaymentMethodListViewModelTests {
         let (sut, _, _) = makeSUT(amount: .init(value: 0, currencyCode: "EUR"))
 
         // Then
-        let expected = localizedString(.dropInPaymentMethodListDescriptionSaveDetails, LocalizationParameters())
+        let expected = localizedString(.dropinPaymentMethodListDescriptionSaveDetails, LocalizationParameters())
         #expect(sut.subtitle == expected)
     }
 
@@ -226,7 +226,7 @@ struct PaymentMethodListViewModelTests {
         let (sut, _, _) = makeSUT(amount: .init(value: 100, currencyCode: "EUR"))
 
         // Then
-        let expected = localizedString(.dropInPaymentMethodListDescriptionCompletePayment, LocalizationParameters())
+        let expected = localizedString(.dropinPaymentMethodListDescriptionCompletePayment, LocalizationParameters())
         #expect(sut.subtitle == expected)
     }
 
@@ -236,7 +236,7 @@ struct PaymentMethodListViewModelTests {
         let (sut, _, _) = makeSUT(amount: nil)
 
         // Then
-        let expected = localizedString(.dropInPaymentMethodListDescriptionCompletePayment, LocalizationParameters())
+        let expected = localizedString(.dropinPaymentMethodListDescriptionCompletePayment, LocalizationParameters())
         #expect(sut.subtitle == expected)
     }
 
@@ -395,7 +395,7 @@ struct PaymentMethodListViewModelTests {
         // Given
         let (sut, _, _) = makeSUT(supportsStoredPaymentMethodManagement: true)
         let favoritesTitle = localizedString(.paymentMethodsStoredMethods, LocalizationParameters())
-        let manageTitle = localizedString(.storedPaymentMethodManagementTitle, LocalizationParameters())
+        let manageTitle = localizedString(.dropinPaymentMethodListFavoritesSectionActionLabel, LocalizationParameters())
 
         // When
         sut.didLoad()

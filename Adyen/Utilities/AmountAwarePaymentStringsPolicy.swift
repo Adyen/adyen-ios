@@ -17,7 +17,7 @@ package enum AmountAwarePaymentStringsPolicy {
         }
 
         if amount.value == 0 {
-            return localizedString(.submitButtonLabelSaveDetails, localizationParameters)
+            return localizedString(.payButtonLabelZeroAmount, localizationParameters)
         }
 
         return localizedString(
@@ -33,11 +33,11 @@ package enum AmountAwarePaymentStringsPolicy {
         localizationParameters: LocalizationParameters?
     ) -> String {
         if amount?.value == 0 {
-            return localizedString(.submitButtonLabelSaveDetails, localizationParameters)
+            return localizedString(.payButtonLabelZeroAmount, localizationParameters)
         }
 
         return localizedString(
-            .dropInPreselectedPaymentMethodButtonLabel,
+            .dropinPreselectedPaymentMethodButtonLabel,
             localizationParameters,
             paymentMethodName
         )
@@ -48,11 +48,11 @@ package enum AmountAwarePaymentStringsPolicy {
         localizationParameters: LocalizationParameters?
     ) -> String {
         guard let amount else {
-            return localizedString(.storedPaymentMethodManagementPaymentOptions, localizationParameters)
+            return localizedString(.dropinPaymentMethodListTitlePaymentOptions, localizationParameters)
         }
 
         if amount.value == 0 {
-            return localizedString(.dropInPaymentMethodListTitleSaveDetails, localizationParameters)
+            return localizedString(.dropinPaymentMethodListTitleSaveDetails, localizationParameters)
         }
 
         return formatted(amount, localizationParameters: localizationParameters)
@@ -63,10 +63,10 @@ package enum AmountAwarePaymentStringsPolicy {
         localizationParameters: LocalizationParameters?
     ) -> String {
         if let amount, amount.value == 0 {
-            return localizedString(.dropInPaymentMethodListDescriptionSaveDetails, localizationParameters)
+            return localizedString(.dropinPaymentMethodListDescriptionSaveDetails, localizationParameters)
         }
 
-        return localizedString(.dropInPaymentMethodListDescriptionCompletePayment, localizationParameters)
+        return localizedString(.dropinPaymentMethodListDescriptionCompletePayment, localizationParameters)
     }
 
     package static func storedPaymentMethodSubtitle(
@@ -76,7 +76,7 @@ package enum AmountAwarePaymentStringsPolicy {
     ) -> String {
         guard let amount else {
             return localizedString(
-                .dropInStoredPaymentMethodDescription,
+                .dropinStoredPaymentMethodDescription,
                 localizationParameters,
                 paymentMethodName
             )
@@ -84,14 +84,14 @@ package enum AmountAwarePaymentStringsPolicy {
 
         if amount.value == 0 {
             return localizedString(
-                .dropInStoredPaymentMethodDescriptionSaveDetails,
+                .dropinStoredPaymentMethodDescriptionSaveDetails,
                 localizationParameters,
                 paymentMethodName
             )
         }
 
         return localizedString(
-            .dropInStoredPaymentMethodDescriptionWithAmount,
+            .dropinStoredPaymentMethodDescriptionWithAmount,
             localizationParameters,
             paymentMethodName,
             formatted(amount, localizationParameters: localizationParameters)

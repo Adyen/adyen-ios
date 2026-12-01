@@ -63,9 +63,9 @@ final class CheckoutTests: XCTestCase {
         // Then
         let actionLocalizationParameters = try XCTUnwrap(actionComponent.configuration.localizationParameters)
         let authenticationLocalizationParameters = try XCTUnwrap(actionComponent.configuration.authentication.localizationParameters)
-        XCTAssertEqual(localizedString(.checkoutAwaitTitle, actionLocalizationParameters), "Await title custom")
-        XCTAssertEqual(localizedString(.checkoutAwaitDescription, actionLocalizationParameters), "Await description custom")
-        XCTAssertEqual(localizedString(.checkoutAwaitStatus, actionLocalizationParameters), "Await status custom")
+        XCTAssertEqual(localizedString(.awaitTitle, actionLocalizationParameters), "Await title custom")
+        XCTAssertEqual(localizedString(.awaitDescription, actionLocalizationParameters), "Await description custom")
+        XCTAssertEqual(localizedString(.awaitStatus, actionLocalizationParameters), "Await status custom")
         XCTAssertEqual(localizedString(.cardNumberItemTitle, authenticationLocalizationParameters), "Card number")
     }
 

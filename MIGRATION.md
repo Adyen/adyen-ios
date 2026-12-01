@@ -48,7 +48,7 @@
 
 ### Await action screen
 
-- The await action screen shows the same texts for every payment method. Override them with `CheckoutLocalizationKey.awaitTitle`, `.awaitDescription` and `.awaitStatus` in your `CheckoutLocalizationProvider`, or with the `adyen.checkout.await.title`, `adyen.checkout.await.description` and `adyen.checkout.await.status` keys in your strings file.
+- The await action screen shows the same texts for every payment method. Override them with `CheckoutLocalizationKey.awaitTitle`, `.awaitDescription` and `.awaitStatus` in your `CheckoutLocalizationProvider`, or with the `adyen_checkout_await_title`, `adyen_checkout_await_description` and `adyen_checkout_await_status` keys in your strings file.
 - `CheckoutLocalizationKey.awaitLoading` is removed. Use `CheckoutLocalizationKey.awaitStatus` instead.
 - The previous await texts are removed, together with their `LocalizationKey` constants:
   - `adyen.await.waitForConfirmation` (`awaitWaitForConfirmation`)
@@ -111,9 +111,9 @@
   - `adyen.card.installments.monthsAndPrice` (`cardInstallmentsMonthsAndPrice`)
   - `adyen.card.installments.months` (`cardInstallmentsMonths`)
   - `adyen.card.installments.plan` (`cardInstallmentsPlan`)
-  - `adyen.card.installments.oneTime`, replaced by `adyen_checkout_card_installments_option_one_time`
+  - `adyen.card.installments.oneTime`, replaced by `adyen_checkout_card_installments_one_time_label`
   - `adyen.card.installments.title`, replaced by `adyen_checkout_card_installments_title`
-  - `adyen.card.installments.revolving`, replaced by `adyen_checkout_card_installments_option_revolving`
+  - `adyen.card.installments.revolving`, replaced by `adyen_checkout_card_installments_revolving_label`
   - `adyen.dropIn.stored.title` (`dropInStoredTitle`)
   - `adyen.dropIn.preselected.openAll.title` (`dropInPreselectedOpenAllTitle`)
   - `adyen.preselectedPaymentMethod.subtitle` (`preselectedPaymentMethodSubtitle`)
@@ -136,6 +136,42 @@
   - `adyen.cashAppPay.title` (`cashAppPayTitle`)
   - `adyen.threeds2.DA.opticID` (`threeds2DAOpticID`)
   - `adyen.payto.bsb.label.bankAccountNumber` (`paytoBsbLabelBankAccountNumber`)
+
+### Localization key alignment
+
+- The v6 localization keys use the same names as in the Android SDK. If you override one of the following strings in your own strings table, rename the key in your override. There is no compile error for a renamed key, and an override under the old key has no effect.
+
+| Before | After |
+|---|---|
+| `adyen_checkout_submit_button_label_save_details` | `adyen_checkout_pay_button_label_zero_amount` |
+| `adyen.dropIn.storedPaymentMethod.description` | `adyen_checkout_dropin_stored_payment_method_description` |
+| `adyen.dropIn.storedPaymentMethod.description.withAmount` | `adyen_checkout_dropin_stored_payment_method_description_with_amount` |
+| `adyen.dropIn.storedPaymentMethod.description.saveDetails` | `adyen_checkout_dropin_stored_payment_method_description_save_details` |
+| `adyen_checkout_card_installments_option_one_time` | `adyen_checkout_card_installments_one_time_label` |
+| `adyen_checkout_card_installments_option_one_time_description` | `adyen_checkout_card_installments_one_time_description` |
+| `adyen_checkout_card_installments_option_revolving` | `adyen_checkout_card_installments_revolving_label` |
+| `adyen_checkout_card_installments_option_revolving_description` | `adyen_checkout_card_installments_revolving_description` |
+| `adyen_checkout_card_installments_option_regular` | `adyen_checkout_card_installments_regular_label` |
+| `adyen_checkout_card_installments_option_regular_description` | `adyen_checkout_card_installments_regular_description` |
+| `adyen_checkout_card_installments_option_regular_description_with_price` | `adyen_checkout_card_installments_regular_description_with_price` |
+| `adyen.preselectedPaymentMethod.otherOptions` | `adyen_checkout_dropin_preselected_payment_method_button_label_other_payment_methods` |
+| `adyen.storedPaymentMethodManagement.description` | `adyen_checkout_dropin_stored_payment_method_management_description` |
+| `adyen.storedPaymentMethodManagement.cardsTitle` | `adyen_checkout_dropin_stored_payment_method_management_cards_section_title` |
+| `adyen.storedPaymentMethodManagement.otherTitle` | `adyen_checkout_dropin_stored_payment_method_management_others_section_title` |
+| `adyen.storedPaymentMethodManagement.removeConfirmationAction` | `adyen_checkout_dropin_stored_payment_method_management_remove_confirmation_label` |
+| `adyen.storedPaymentMethodManagement.emptyTitle` | `adyen_checkout_dropin_stored_payment_method_management_empty_title` |
+| `adyen.storedPaymentMethodManagement.emptyMessage` | `adyen_checkout_dropin_stored_payment_method_management_empty_description` |
+| `adyen.storedPaymentMethodManagement.removalErrorMessage` | `adyen_checkout_dropin_stored_payment_method_management_removal_error` |
+| `adyen.storedPaymentMethod.expired` | `adyen_checkout_dropin_stored_payment_method_status_expired` |
+| `adyen.checkout.dropin.generic.payment.method.description` | `adyen_checkout_dropin_generic_payment_method_description` |
+| `adyen.checkout.dropin.generic.payment.method.progress.title` | `adyen_checkout_dropin_generic_payment_method_progress_status` |
+| `adyen.checkout.await.title` | `adyen_checkout_await_title` |
+| `adyen.checkout.await.description` | `adyen_checkout_await_description` |
+| `adyen.checkout.await.status` | `adyen_checkout_await_status` |
+
+- Two keys are split, so each screen can be overridden on its own. Both new keys keep the previous text:
+  - `adyen.storedPaymentMethodManagement.title` is replaced by `adyen_checkout_dropin_stored_payment_method_management_title` for the title of the stored payment method management screen, and by `adyen_checkout_dropin_payment_method_list_favorites_section_action_label` for the button that opens it from the payment method list.
+  - `adyen.storedPaymentMethodManagement.paymentOptions` is replaced by `adyen_checkout_dropin_stored_payment_method_management_payment_options_label` on the stored payment method management screen, and by `adyen_checkout_dropin_payment_method_list_title_payment_options` for the payment method list title when there is no amount.
 
 ### Encryption
 
