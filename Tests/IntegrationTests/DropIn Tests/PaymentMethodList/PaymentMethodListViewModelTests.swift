@@ -408,6 +408,27 @@ struct PaymentMethodListViewModelTests {
     }
 
     @Test
+    func didLoad_withLocalizationProvider_shouldUseOnlyTheFavoritesActionOverrideForManageButton() throws {
+        // Given
+        let provider = PaymentMethodListLocalizationProviderMock(values: [
+            .dropinPaymentMethodListFavoritesSectionActionLabel: "Manage button",
+            .dropinStoredPaymentMethodManagementTitle: "Management title"
+        ])
+        let (sut, _, _) = makeSUT(
+            supportsStoredPaymentMethodManagement: true,
+            localizationParameters: LocalizationParameters().withProvider(provider)
+        )
+
+        // When
+        sut.didLoad()
+
+        // Then
+        let sections = try #require(sut.state.loadedSections)
+        let manageButton = try #require(sections.compactMap(\.headerTrailingButton).first)
+        #expect(manageButton.title == "Manage button")
+    }
+
+    @Test
     func didLoad_givenNoManagementSupport_shouldNotExposeManageButton() throws {
         // Given
         let (sut, _, _) = makeSUT()
@@ -522,7 +543,8 @@ struct PaymentMethodListViewModelTests {
         regularPaymentMethods: [any PaymentMethod]? = nil,
         supportsStoredPaymentMethodManagement: Bool = false,
         amount: Amount? = .init(value: 100, currencyCode: "EUR"),
-        configuration: DropInConfiguration = .init()
+        configuration: DropInConfiguration = .init(),
+        localizationParameters: LocalizationParameters = LocalizationParameters()
     ) -> (
         sut: PaymentMethodListViewModel,
         dropInFlowManagerMock: DropInFlowManagingMock,
@@ -569,7 +591,7 @@ struct PaymentMethodListViewModelTests {
 
         let sut = PaymentMethodListViewModel(
             context: context,
-            localizationParameters: LocalizationParameters(),
+            localizationParameters: localizationParameters,
             componentManager: componentManagerMock,
             configuration: configuration,
             dropInFlowManager: dropInFlowManagerMock,
@@ -670,5 +692,18 @@ extension PaymentMethodListState: Equatable {
             return sections
         }
         return nil
+    }
+}
+
+private final class PaymentMethodListLocalizationProviderMock: CheckoutLocalizationProvider {
+
+    private let values: [CheckoutLocalizationKey: String]
+
+    init(values: [CheckoutLocalizationKey: String]) {
+        self.values = values
+    }
+
+    func localizedString(_ key: CheckoutLocalizationKey, locale: Locale) -> String? {
+        values[key]
     }
 }

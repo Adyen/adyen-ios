@@ -201,13 +201,65 @@ struct StoredPaymentMethodManagementViewModelTests {
         #expect(sut.sectionTitle(for: section) == nil)
     }
 
+    @Test
+    func title_withLocalizationProvider_shouldUseOnlyTheManagementTitleOverride() {
+        let provider = StoredPaymentMethodManagementLocalizationProviderMock(values: [
+            .dropinStoredPaymentMethodManagementTitle: "Management title",
+            .dropinPaymentMethodListFavoritesSectionActionLabel: "Manage button"
+        ])
+        let sut = makeSUT(localizationParameters: LocalizationParameters().withProvider(provider))
+
+        #expect(sut.title == "Management title")
+    }
+
+    @Test
+    func paymentOptionsTitle_withLocalizationProvider_shouldUseOnlyTheManagementPaymentOptionsOverride() {
+        let provider = StoredPaymentMethodManagementLocalizationProviderMock(values: [
+            .dropinStoredPaymentMethodManagementPaymentOptionsLabel: "Management payment options",
+            .dropinPaymentMethodListTitlePaymentOptions: "List title"
+        ])
+        let sut = makeSUT(localizationParameters: LocalizationParameters().withProvider(provider))
+
+        #expect(sut.paymentOptionsTitle == "Management payment options")
+    }
+
+    @Test
+    func sectionTitle_withLocalizationProvider_shouldUseSectionTitleOverrides() throws {
+        let provider = StoredPaymentMethodManagementLocalizationProviderMock(values: [
+            .dropinStoredPaymentMethodManagementCardsSectionTitle: "Saved cards",
+            .dropinStoredPaymentMethodManagementOthersSectionTitle: "Saved other methods"
+        ])
+        let card: StoredCardPaymentMethod = try AdyenCoder.decode(storedCreditCardDictionary)
+        let sut = makeSUT(
+            paymentMethods: [card, storedPaymentMethod()],
+            localizationParameters: LocalizationParameters().withProvider(provider)
+        )
+        let cards = try #require(sut.sections.first { $0.kind == .cards })
+        let other = try #require(sut.sections.first { $0.kind == .other })
+
+        #expect(sut.sectionTitle(for: cards) == "Saved cards")
+        #expect(sut.sectionTitle(for: other) == "Saved other methods")
+    }
+
+    @Test
+    func removalActionTitle_withLocalizationProvider_shouldUseRemoveConfirmationOverride() throws {
+        let provider = StoredPaymentMethodManagementLocalizationProviderMock(values: [
+            .dropinStoredPaymentMethodManagementRemoveConfirmationLabel: "Delete this payment method"
+        ])
+        let sut = makeSUT(localizationParameters: LocalizationParameters().withProvider(provider))
+        let item = try #require(sut.sections.first?.items.first)
+
+        #expect(item.removalActionTitle == "Delete this payment method")
+    }
+
     private func makeSUT(
-        paymentMethods: [StoredPaymentMethodMock]? = nil,
+        paymentMethods: [any StoredPaymentMethod]? = nil,
         capability: StoredPaymentMethodManagementCapability = StoredPaymentMethodManagementCapability { _ in },
-        analyticsProvider: AnyAnalyticsProvider? = nil
+        analyticsProvider: AnyAnalyticsProvider? = nil,
+        localizationParameters: LocalizationParameters? = nil
     ) -> StoredPaymentMethodManagementViewModel {
         let mapper = StoredPaymentMethodManagementPresentationMapper(
-            localizationParameters: nil,
+            localizationParameters: localizationParameters,
             logoURLProvider: LogoURLProvider(environment: Dummy.apiContext.environment)
         )
 
@@ -215,7 +267,7 @@ struct StoredPaymentMethodManagementViewModelTests {
             paymentMethods: paymentMethods ?? [storedPaymentMethod()],
             capability: capability,
             mapper: mapper,
-            localizationParameters: nil,
+            localizationParameters: localizationParameters,
             analyticsProvider: analyticsProvider
         )
     }
@@ -227,5 +279,18 @@ struct StoredPaymentMethodManagementViewModelTests {
             type: .scheme,
             name: "Visa"
         )
+    }
+}
+
+private final class StoredPaymentMethodManagementLocalizationProviderMock: CheckoutLocalizationProvider {
+
+    private let values: [CheckoutLocalizationKey: String]
+
+    init(values: [CheckoutLocalizationKey: String]) {
+        self.values = values
+    }
+
+    func localizedString(_ key: CheckoutLocalizationKey, locale: Locale) -> String? {
+        values[key]
     }
 }
