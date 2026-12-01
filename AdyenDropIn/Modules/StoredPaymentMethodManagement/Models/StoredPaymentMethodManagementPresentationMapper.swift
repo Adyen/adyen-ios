@@ -32,7 +32,7 @@ internal struct StoredPaymentMethodManagementPresentationMapper {
 
     private func removalActionTitle(for paymentMethod: any StoredPaymentMethod) -> String {
         localizedString(
-            .storedPaymentMethodManagementRemoveConfirmationAction,
+            .dropinStoredPaymentMethodManagementRemoveConfirmationLabel,
             localizationParameters,
             removalTitle(for: paymentMethod)
         )

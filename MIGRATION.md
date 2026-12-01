@@ -48,7 +48,7 @@
 
 ### Await action screen
 
-- The await action screen shows the same texts for every payment method. Override them with `CheckoutLocalizationKey.awaitTitle`, `.awaitDescription` and `.awaitStatus` in your `CheckoutLocalizationProvider`, or with the `adyen.checkout.await.title`, `adyen.checkout.await.description` and `adyen.checkout.await.status` keys in your strings file.
+- The await action screen shows the same texts for every payment method. Override them with `CheckoutLocalizationKey.awaitTitle`, `.awaitDescription` and `.awaitStatus` in your `CheckoutLocalizationProvider`, or with the `adyen_checkout_await_title`, `adyen_checkout_await_description` and `adyen_checkout_await_status` keys in your strings file.
 - `CheckoutLocalizationKey.awaitLoading` is removed. Use `CheckoutLocalizationKey.awaitStatus` instead.
 - The previous await texts are removed, together with their `LocalizationKey` constants:
   - `adyen.await.waitForConfirmation` (`awaitWaitForConfirmation`)
@@ -95,9 +95,26 @@
 
 - The card expiry date field now shows a hint below the field that reads "Front of card in MM/YY format" in English. Its localization key was renamed from `adyen.card.expiryItem.placeholder` to `adyen_checkout_card_expiry_date_hint`. If you override this string in your own strings table, rename your override to keep the custom text. Overrides through `CheckoutLocalizationKey.cardExpiryDateHint` keep working.
 
+### Renamed localization keys
+
+- Some `CheckoutLocalizationKey` members are renamed to match the Android SDK. Rename them in your `CheckoutLocalizationProvider`:
+
+| Before | After |
+|---|---|
+| `cardSecurityCode` | `cardSecurityCodeLabel` |
+| `dropInManageFavoritesTitle` | `dropinStoredPaymentMethodManagementTitle` |
+| `dropInManageFavoritesCardsSectionTitle` | `dropinStoredPaymentMethodManagementCardsSectionTitle` |
+| `dropInManageFavoritesOthersSectionTitle` | `dropinStoredPaymentMethodManagementOthersSectionTitle` |
+| `dropInManageFavoritesRemoveConfirmation` | `dropinStoredPaymentMethodManagementRemoveConfirmationLabel` |
+| `dropInOtherPaymentMethods` | `dropinPreselectedPaymentMethodOtherPaymentMethodsButtonLabel` |
+| `dropInPaymentMethodListFavoritesSectionAction` | `dropinPaymentMethodListFavoritesSectionActionLabel` |
+
+- Apart from `cardSecurityCodeLabel`, these members now take effect. Before, the SDK didn't request them, so a value returned for them had no effect.
+- The button that shows all payment methods on the preselected payment method screen uses the `adyen_checkout_dropin_preselected_payment_method_other_payment_methods_button_label` key instead of `adyen.preselectedPaymentMethod.otherOptions`. If you override this string in your own strings table, rename your override to keep the custom text.
+
 ### Removed localization keys
 
-- `CheckoutLocalizationKey.cardNumberInvalidUnsupportedBrand` and `CheckoutLocalizationKey.cardDualBrandSelectorTitle` are removed. The SDK did not request these strings, so a value returned for them from a `CheckoutLocalizationProvider` had no effect.
+- `CheckoutLocalizationKey.cardNumberInvalidUnsupportedBrand`, `CheckoutLocalizationKey.cardDualBrandSelectorTitle` and `CheckoutLocalizationKey.dropInPaymentMethodListDescription` are removed. The SDK did not request these strings, so a value returned for them from a `CheckoutLocalizationProvider` had no effect.
 - The following localization keys are no longer used by the SDK and are removed from the SDK strings in every language, together with their `LocalizationKey` constants. Overrides for them in your own strings table have no effect and can be deleted:
   - `adyen.paymentMethod.removeButton` (`paymentMethodRemoveButton`)
   - `adyen.sepa.consentLabel` (`sepaConsentLabel`)
@@ -115,9 +132,9 @@
   - `adyen.card.installments.monthsAndPrice` (`cardInstallmentsMonthsAndPrice`)
   - `adyen.card.installments.months` (`cardInstallmentsMonths`)
   - `adyen.card.installments.plan` (`cardInstallmentsPlan`)
-  - `adyen.card.installments.oneTime`, replaced by `adyen_checkout_card_installments_option_one_time`
+  - `adyen.card.installments.oneTime`, replaced by `adyen_checkout_card_installments_one_time_label`
   - `adyen.card.installments.title`, replaced by `adyen_checkout_card_installments_title`
-  - `adyen.card.installments.revolving`, replaced by `adyen_checkout_card_installments_option_revolving`
+  - `adyen.card.installments.revolving`, replaced by `adyen_checkout_card_installments_revolving_label`
   - `adyen.dropIn.stored.title` (`dropInStoredTitle`)
   - `adyen.dropIn.preselected.openAll.title` (`dropInPreselectedOpenAllTitle`)
   - `adyen.preselectedPaymentMethod.subtitle` (`preselectedPaymentMethodSubtitle`)
