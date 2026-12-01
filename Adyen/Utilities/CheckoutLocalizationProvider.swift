@@ -47,7 +47,8 @@ extension CheckoutLocalizationKey {
     public static let generalClose = CheckoutLocalizationKey(name: "generalClose")
     public static let generalOptional = CheckoutLocalizationKey(localizationKey: .fieldTitleOptional)
     public static let generalSearchHint = CheckoutLocalizationKey(localizationKey: .searchPlaceholder)
-    public static let submitButtonLabelSaveDetails = CheckoutLocalizationKey(localizationKey: .payButtonLabelZeroAmount)
+    public static let payButtonLabelZeroAmount = CheckoutLocalizationKey(localizationKey: .payButtonLabelZeroAmount)
+    public static let storeDetailsLabel = CheckoutLocalizationKey(localizationKey: .storeDetailsLabel)
 }
 
 // MARK: - Address
@@ -67,7 +68,7 @@ extension CheckoutLocalizationKey {
     public static let cardExpiryDateInvalid = CheckoutLocalizationKey(localizationKey: .cardExpiryItemInvalid)
     public static let cardExpiryDateInvalidTooOld = CheckoutLocalizationKey(name: "cardExpiryDateInvalidTooOld")
     public static let cardExpiryDateInvalidTooFarInTheFuture = CheckoutLocalizationKey(name: "cardExpiryDateInvalidTooFarInTheFuture")
-    public static let cardSecurityCode = CheckoutLocalizationKey(localizationKey: .cardSecurityCodeLabel)
+    public static let cardSecurityCodeLabel = CheckoutLocalizationKey(localizationKey: .cardSecurityCodeLabel)
     public static let cardSecurityCodeHintThreeDigits = CheckoutLocalizationKey(localizationKey: .cardSecurityCodeHintThreeDigits)
     public static let cardSecurityCodeHintFourDigits = CheckoutLocalizationKey(localizationKey: .cardSecurityCodeHintFourDigits)
     public static let cardSecurityCodeErrorEmptyThreeDigits = CheckoutLocalizationKey(localizationKey: .cardSecurityCodeErrorEmptyThreeDigits)
@@ -87,11 +88,11 @@ extension CheckoutLocalizationKey {
     /// The card installments section title.
     public static let cardInstallmentsTitle = CheckoutLocalizationKey(localizationKey: .cardInstallmentsTitle)
     /// The one-time payment option title.
-    public static let cardInstallmentsOneTime = CheckoutLocalizationKey(localizationKey: .cardInstallmentsOneTimeLabel)
+    public static let cardInstallmentsOneTimeLabel = CheckoutLocalizationKey(localizationKey: .cardInstallmentsOneTimeLabel)
     /// The revolving payment option title.
-    public static let cardInstallmentsRevolving = CheckoutLocalizationKey(localizationKey: .cardInstallmentsRevolvingLabel)
+    public static let cardInstallmentsRevolvingLabel = CheckoutLocalizationKey(localizationKey: .cardInstallmentsRevolvingLabel)
     /// The regular installments option title. `%@` is replaced by the number of installments.
-    public static let cardInstallmentsRegular = CheckoutLocalizationKey(localizationKey: .cardInstallmentsRegularLabel)
+    public static let cardInstallmentsRegularLabel = CheckoutLocalizationKey(localizationKey: .cardInstallmentsRegularLabel)
     /// The card installments picker title.
     public static let cardInstallmentsPickerTitle = CheckoutLocalizationKey(localizationKey: .cardInstallmentsPickerTitle)
     /// The card installments picker description.
@@ -112,39 +113,76 @@ extension CheckoutLocalizationKey {
 // MARK: - Drop-in
 
 extension CheckoutLocalizationKey {
-    public static let dropInManageFavoritesTitle = CheckoutLocalizationKey(name: "dropInManageFavoritesTitle")
-    public static let dropInManageFavoritesCardsSectionTitle = CheckoutLocalizationKey(name: "dropInManageFavoritesCardsSectionTitle")
-    public static let dropInManageFavoritesOthersSectionTitle = CheckoutLocalizationKey(name: "dropInManageFavoritesOthersSectionTitle")
+    public static let dropinStoredPaymentMethodManagementTitle = CheckoutLocalizationKey(
+        localizationKey: .dropinStoredPaymentMethodManagementTitle
+    )
+    public static let dropinStoredPaymentMethodManagementDescription = CheckoutLocalizationKey(
+        localizationKey: .dropinStoredPaymentMethodManagementDescription
+    )
+    public static let dropinStoredPaymentMethodManagementCardsSectionTitle = CheckoutLocalizationKey(
+        localizationKey: .dropinStoredPaymentMethodManagementCardsSectionTitle
+    )
+    public static let dropinStoredPaymentMethodManagementOthersSectionTitle = CheckoutLocalizationKey(
+        localizationKey: .dropinStoredPaymentMethodManagementOthersSectionTitle
+    )
     public static let dropInManageFavoritesRemove = CheckoutLocalizationKey(name: "dropInManageFavoritesRemove")
-    public static let dropInManageFavoritesRemoveConfirmation = CheckoutLocalizationKey(name: "dropInManageFavoritesRemoveConfirmation")
-    public static let dropInOtherPaymentMethods = CheckoutLocalizationKey(name: "dropInOtherPaymentMethods")
-    public static let dropInPaymentMethodListDescription = CheckoutLocalizationKey(name: "dropInPaymentMethodListDescription")
-    public static let dropInPaymentMethodListDescriptionCompletePayment = CheckoutLocalizationKey(
+    public static let dropinStoredPaymentMethodManagementRemoveConfirmationLabel = CheckoutLocalizationKey(
+        localizationKey: .dropinStoredPaymentMethodManagementRemoveConfirmationLabel
+    )
+    public static let dropinStoredPaymentMethodManagementEmptyTitle = CheckoutLocalizationKey(
+        localizationKey: .dropinStoredPaymentMethodManagementEmptyTitle
+    )
+    public static let dropinStoredPaymentMethodManagementEmptyDescription = CheckoutLocalizationKey(
+        localizationKey: .dropinStoredPaymentMethodManagementEmptyDescription
+    )
+    public static let dropinStoredPaymentMethodManagementPaymentOptionsLabel = CheckoutLocalizationKey(
+        localizationKey: .dropinStoredPaymentMethodManagementPaymentOptionsLabel
+    )
+    public static let dropinStoredPaymentMethodManagementRemovalError = CheckoutLocalizationKey(
+        localizationKey: .dropinStoredPaymentMethodManagementRemovalError
+    )
+    public static let dropinPreselectedPaymentMethodButtonLabelOtherPaymentMethods = CheckoutLocalizationKey(
+        localizationKey: .dropinPreselectedPaymentMethodButtonLabelOtherPaymentMethods
+    )
+    public static let dropinPaymentMethodListDescriptionCompletePayment = CheckoutLocalizationKey(
         localizationKey: .dropinPaymentMethodListDescriptionCompletePayment
     )
-    public static let dropInPaymentMethodListDescriptionSaveDetails = CheckoutLocalizationKey(
+    public static let dropinPaymentMethodListDescriptionSaveDetails = CheckoutLocalizationKey(
         localizationKey: .dropinPaymentMethodListDescriptionSaveDetails
     )
-    public static let dropInPaymentMethodListTitleSaveDetails = CheckoutLocalizationKey(
+    public static let dropinPaymentMethodListTitleSaveDetails = CheckoutLocalizationKey(
         localizationKey: .dropinPaymentMethodListTitleSaveDetails
     )
-    public static let dropInPreselectedPaymentMethodButtonLabel = CheckoutLocalizationKey(
+    public static let dropinPaymentMethodListTitlePaymentOptions = CheckoutLocalizationKey(
+        localizationKey: .dropinPaymentMethodListTitlePaymentOptions
+    )
+    public static let dropinPreselectedPaymentMethodButtonLabel = CheckoutLocalizationKey(
         localizationKey: .dropinPreselectedPaymentMethodButtonLabel
     )
     // swiftlint:disable:next line_length
     public static let dropInPaymentMethodListFavoritesSectionTitle = CheckoutLocalizationKey(name: "dropInPaymentMethodListFavoritesSectionTitle")
-    // swiftlint:disable:next line_length
-    public static let dropInPaymentMethodListFavoritesSectionAction = CheckoutLocalizationKey(name: "dropInPaymentMethodListFavoritesSectionAction")
+    public static let dropinPaymentMethodListFavoritesSectionActionLabel = CheckoutLocalizationKey(
+        localizationKey: .dropinPaymentMethodListFavoritesSectionActionLabel
+    )
     // swiftlint:disable:next line_length
     public static let dropInPaymentMethodListOptionsSectionTitle = CheckoutLocalizationKey(name: "dropInPaymentMethodListOptionsSectionTitle")
     // swiftlint:disable:next line_length
     public static let dropInPaymentMethodListOptionsTitleWithFavorites = CheckoutLocalizationKey(name: "dropInPaymentMethodListOptionsTitleWithFavorites")
     public static let dropInPaymentMethodCardDescription = CheckoutLocalizationKey(name: "dropInPaymentMethodCardDescription")
-    public static let dropInStoredPaymentMethodDescription = CheckoutLocalizationKey(localizationKey: .dropinStoredPaymentMethodDescription)
+    public static let dropinStoredPaymentMethodDescription = CheckoutLocalizationKey(localizationKey: .dropinStoredPaymentMethodDescription)
     // swiftlint:disable:next line_length
-    public static let dropInStoredPaymentMethodDescriptionWithAmount = CheckoutLocalizationKey(localizationKey: .dropinStoredPaymentMethodDescriptionWithAmount)
+    public static let dropinStoredPaymentMethodDescriptionWithAmount = CheckoutLocalizationKey(localizationKey: .dropinStoredPaymentMethodDescriptionWithAmount)
     // swiftlint:disable:next line_length
-    public static let dropInStoredPaymentMethodDescriptionSaveDetails = CheckoutLocalizationKey(localizationKey: .dropinStoredPaymentMethodDescriptionSaveDetails)
+    public static let dropinStoredPaymentMethodDescriptionSaveDetails = CheckoutLocalizationKey(localizationKey: .dropinStoredPaymentMethodDescriptionSaveDetails)
+    public static let dropinStoredPaymentMethodStatusExpired = CheckoutLocalizationKey(
+        localizationKey: .dropinStoredPaymentMethodStatusExpired
+    )
+    public static let dropinGenericPaymentMethodDescription = CheckoutLocalizationKey(
+        localizationKey: .dropinGenericPaymentMethodDescription
+    )
+    public static let dropinGenericPaymentMethodProgressStatus = CheckoutLocalizationKey(
+        localizationKey: .dropinGenericPaymentMethodProgressStatus
+    )
 }
 
 // MARK: - Await

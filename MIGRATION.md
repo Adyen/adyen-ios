@@ -173,6 +173,33 @@
   - `adyen.storedPaymentMethodManagement.title` is replaced by `adyen_checkout_dropin_stored_payment_method_management_title` for the title of the stored payment method management screen, and by `adyen_checkout_dropin_payment_method_list_favorites_section_action_label` for the button that opens it from the payment method list.
   - `adyen.storedPaymentMethodManagement.paymentOptions` is replaced by `adyen_checkout_dropin_stored_payment_method_management_payment_options_label` on the stored payment method management screen, and by `adyen_checkout_dropin_payment_method_list_title_payment_options` for the payment method list title when there is no amount.
 
+- `CheckoutLocalizationKey` members that use a v6 key are renamed to match the Android SDK. Rename them in your `CheckoutLocalizationProvider`:
+
+| Before | After |
+|---|---|
+| `submitButtonLabelSaveDetails` | `payButtonLabelZeroAmount` |
+| `dropInPaymentMethodListDescriptionCompletePayment` | `dropinPaymentMethodListDescriptionCompletePayment` |
+| `dropInPaymentMethodListDescriptionSaveDetails` | `dropinPaymentMethodListDescriptionSaveDetails` |
+| `dropInPaymentMethodListTitleSaveDetails` | `dropinPaymentMethodListTitleSaveDetails` |
+| `dropInStoredPaymentMethodDescription` | `dropinStoredPaymentMethodDescription` |
+| `dropInStoredPaymentMethodDescriptionWithAmount` | `dropinStoredPaymentMethodDescriptionWithAmount` |
+| `dropInStoredPaymentMethodDescriptionSaveDetails` | `dropinStoredPaymentMethodDescriptionSaveDetails` |
+| `dropInPreselectedPaymentMethodButtonLabel` | `dropinPreselectedPaymentMethodButtonLabel` |
+| `cardInstallmentsOneTime` | `cardInstallmentsOneTimeLabel` |
+| `cardInstallmentsRevolving` | `cardInstallmentsRevolvingLabel` |
+| `cardInstallmentsRegular` | `cardInstallmentsRegularLabel` |
+| `cardSecurityCode` | `cardSecurityCodeLabel` |
+| `dropInOtherPaymentMethods` | `dropinPreselectedPaymentMethodButtonLabelOtherPaymentMethods` |
+| `dropInManageFavoritesTitle` | `dropinStoredPaymentMethodManagementTitle` |
+| `dropInPaymentMethodListFavoritesSectionAction` | `dropinPaymentMethodListFavoritesSectionActionLabel` |
+| `dropInManageFavoritesCardsSectionTitle` | `dropinStoredPaymentMethodManagementCardsSectionTitle` |
+| `dropInManageFavoritesOthersSectionTitle` | `dropinStoredPaymentMethodManagementOthersSectionTitle` |
+| `dropInManageFavoritesRemoveConfirmation` | `dropinStoredPaymentMethodManagementRemoveConfirmationLabel` |
+
+- `dropinPreselectedPaymentMethodButtonLabelOtherPaymentMethods`, `dropinStoredPaymentMethodManagementTitle`, `dropinPaymentMethodListFavoritesSectionActionLabel`, `dropinStoredPaymentMethodManagementCardsSectionTitle`, `dropinStoredPaymentMethodManagementOthersSectionTitle` and `dropinStoredPaymentMethodManagementRemoveConfirmationLabel` now change their string. Before, the SDK did not request them, so a value returned for them had no effect.
+- New members: `storeDetailsLabel`, `dropinStoredPaymentMethodManagementDescription`, `dropinStoredPaymentMethodManagementEmptyTitle`, `dropinStoredPaymentMethodManagementEmptyDescription`, `dropinStoredPaymentMethodManagementPaymentOptionsLabel`, `dropinStoredPaymentMethodManagementRemovalError`, `dropinPaymentMethodListTitlePaymentOptions`, `dropinStoredPaymentMethodStatusExpired`, `dropinGenericPaymentMethodDescription` and `dropinGenericPaymentMethodProgressStatus`.
+- `CheckoutLocalizationKey.dropInPaymentMethodListDescription` is removed. The SDK did not request this string, so a value returned for it had no effect. Use `dropinPaymentMethodListDescriptionCompletePayment` or `dropinPaymentMethodListDescriptionSaveDetails` instead.
+
 ### Encryption
 
 `CardEncryptor` and `BankDetailsEncryptor` are replaced by `CheckoutEncryptor`:

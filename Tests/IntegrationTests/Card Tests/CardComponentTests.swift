@@ -1435,9 +1435,9 @@ class CardComponentTests: XCTestCase {
         let regularDescriptionWithPrice = "%@ scheduled payments of %@"
         let provider = CardLocalizationProviderMock(values: [
             .cardInstallmentsTitle: sectionTitle,
-            .cardInstallmentsOneTime: oneTimeTitle,
-            .cardInstallmentsRevolving: revolvingTitle,
-            .cardInstallmentsRegular: regularTitle,
+            .cardInstallmentsOneTimeLabel: oneTimeTitle,
+            .cardInstallmentsRevolvingLabel: revolvingTitle,
+            .cardInstallmentsRegularLabel: regularTitle,
             .cardInstallmentsPickerTitle: pickerTitle,
             .cardInstallmentsPickerDescription: pickerDescription,
             .cardInstallmentsOneTimeDescription: oneTimeDescription,
@@ -2477,7 +2477,7 @@ extension CardComponentTests {
 
     func test_cardComponent_withProviderOverride_shouldRenderCustomSecurityCodeTitle() {
         var configuration = CardConfiguration()
-        configuration.localizationProvider = CardLocalizationProviderMock(values: [.cardSecurityCode: "Custom security code"])
+        configuration.localizationProvider = CardLocalizationProviderMock(values: [.cardSecurityCodeLabel: "Custom security code"])
 
         let sut = CardComponent(paymentMethod: method, context: context, configuration: configuration)
 
