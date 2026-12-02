@@ -130,7 +130,8 @@ let checkout = try await Checkout.setup(
     callbacks: callbacks
 )
 
-let component = try checkout.createPaymentComponent(for: .scheme)
+guard let card = checkout.paymentMethods.regular.first(where: { $0.type == .scheme }) else { return }
+let component = try checkout.createPaymentComponent(for: card)
 ```
 
 In session flow the effective `amount` comes from the `/sessions` response, and settings such as `storePaymentMethodMode` and installments are session-controlled. See the [session flow guide][docs.github.v6.cardSession].
@@ -166,9 +167,7 @@ let checkout = try await Checkout.setup(
 `createPaymentComponent(for:)` returns a `CheckoutPaymentComponent`. Use its `viewController` for presentation.
 
 ```swift
-guard let viewController = component.viewController else { return }
-
-present(UINavigationController(rootViewController: viewController), animated: true)
+present(UINavigationController(rootViewController: component.viewController), animated: true)
 ```
 
 ### Presenting actions
@@ -203,18 +202,21 @@ For `SceneDelegate` and SwiftUI entry points, see the [v6 foundations guide][doc
 
 ## Components
 
-In v6 you present each payment method individually with `createPaymentComponent(for:)`, passing either a `PaymentMethodType` or the identifier of a stored payment method.
+In v6 you pick a payment method from `checkout.paymentMethods` (`.regular` or `.stored`) and pass it to `createPaymentComponent(for:)`.
 
 ```swift
-// A payment method from the current checkout flow.
-let component = try checkout.createPaymentComponent(for: .scheme)
+// A regular payment method from the current checkout flow (for example, a debit card).
+let cards = checkout.paymentMethods.regular.compactMap { $0 as? CardPaymentMethod }
+guard let card = cards.first(where: { $0.fundingSource == "debit" }) ?? cards.first else { return }
+
+let component = try checkout.createPaymentComponent(for: card)
 
 // A stored payment method.
-guard let storedCard = checkout.storedPaymentMethods
+guard let storedCard = checkout.paymentMethods.stored
     .compactMap({ $0 as? StoredCardPaymentMethod })
     .first else { return }
 
-let storedComponent = try checkout.createPaymentComponent(for: storedCard.identifier)
+let storedComponent = try checkout.createPaymentComponent(for: storedCard)
 ```
 
 ### Available Components
