@@ -522,7 +522,7 @@ public struct LocalizationKey {
     public static let cardScannerCameraAccessDeniedAlertMessage = LocalizationKey(key: "adyen.card.scanner.camera.access.denied.alert.message")
     /// Open Settings
     public static let cardScannerCameraAccessDeniedAlertSettingsButtonTitle = LocalizationKey(key: "adyen.card.scanner.camera.access.denied.alert.settingsButton.title")
-    /// Other payment options
+    /// Other payment solutions
     public static let dropinPreselectedPaymentMethodOtherPaymentMethodsButtonLabel = LocalizationKey(key: "adyen_checkout_dropin_preselected_payment_method_other_payment_methods_button_label")
     /// Manage
     public static let dropinStoredPaymentMethodManagementTitle = LocalizationKey(key: "adyen_checkout_dropin_stored_payment_method_management_title")
@@ -556,7 +556,7 @@ public struct LocalizationKey {
     public static let awaitTitle = LocalizationKey(key: "adyen_checkout_await_title")
     /// Complete the payment in the provider's application or website.
     public static let awaitDescription = LocalizationKey(key: "adyen_checkout_await_description")
-    /// Awaiting completion…
+    /// Awaiting completion...
     public static let awaitStatus = LocalizationKey(key: "adyen_checkout_await_status")
     
     internal let key: String

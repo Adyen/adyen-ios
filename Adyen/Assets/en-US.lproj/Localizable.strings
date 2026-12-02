@@ -31,7 +31,7 @@
 "adyen_checkout_card_security_code_error_empty_four_digits" = "Enter the security code. 4 digits on front of card";
 "adyen_checkout_card_security_code_error_incomplete_three_digits" = "Enter a valid security code. 3 digits on back of card";
 "adyen_checkout_card_security_code_error_incomplete_four_digits" = "Enter a valid security code. 4 digits on front of card";
-"adyen_checkout_dropin_preselected_payment_method_other_payment_methods_button_label" = "Other payment options";
+"adyen_checkout_dropin_preselected_payment_method_other_payment_methods_button_label" = "Other payment solutions";
 "adyen_checkout_dropin_stored_payment_method_management_title" = "Manage";
 "adyen_checkout_dropin_payment_method_list_favorites_section_action_label" = "Manage";
 "adyen_checkout_dropin_stored_payment_method_management_description" = "Manage your favorite payment methods";
@@ -48,7 +48,7 @@
 "adyen_checkout_dropin_generic_payment_method_progress_status" = "Processing...";
 "adyen_checkout_await_title" = "Awaiting";
 "adyen_checkout_await_description" = "Complete the payment in the provider's application or website.";
-"adyen_checkout_await_status" = "Awaiting completion…";
+"adyen_checkout_await_status" = "Awaiting completion...";
 
 // V5
 // Legacy keys from v5. They will eventually be removed.
