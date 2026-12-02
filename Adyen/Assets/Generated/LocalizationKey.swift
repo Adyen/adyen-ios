@@ -550,13 +550,13 @@ public struct LocalizationKey {
     public static let dropinStoredPaymentMethodStatusExpired = LocalizationKey(key: "adyen_checkout_dropin_stored_payment_method_status_expired")
     /// You will be guided to the next step of the process.
     public static let dropinGenericPaymentMethodDescription = LocalizationKey(key: "adyen_checkout_dropin_generic_payment_method_description")
-    /// Processing...
+    /// Processing…
     public static let dropinGenericPaymentMethodProgressStatus = LocalizationKey(key: "adyen_checkout_dropin_generic_payment_method_progress_status")
     /// Awaiting
     public static let awaitTitle = LocalizationKey(key: "adyen_checkout_await_title")
     /// Complete the payment in the provider's application or website.
     public static let awaitDescription = LocalizationKey(key: "adyen_checkout_await_description")
-    /// Awaiting completion...
+    /// Awaiting completion…
     public static let awaitStatus = LocalizationKey(key: "adyen_checkout_await_status")
     
     internal let key: String

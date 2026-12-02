@@ -56,4 +56,4 @@
 "adyen.voucher.collectionInstitutionNumber" = "Collection Institution Number -- Test";
 "adyen_checkout_await_title" = "Awaiting -- Test";
 "adyen_checkout_await_description" = "Complete the payment in the provider's application or website. -- Test";
-"adyen_checkout_await_status" = "Awaiting completion... -- Test";
+"adyen_checkout_await_status" = "Awaiting completion… -- Test";
