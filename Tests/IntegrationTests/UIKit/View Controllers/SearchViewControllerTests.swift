@@ -259,7 +259,7 @@ class SearchViewControllerTests: XCTestCase {
         )
     }
 
-    func test_searchController_whenSearchIsCancelled_shouldRequestAllResults() throws {
+    func test_searchController_whenTextIsCleared_shouldRequestAllResults() throws {
         var lookups: [String] = []
         let searchViewController = makeNavigationBarSearchViewController { lookups.append($0) }
         searchViewController.loadViewIfNeeded()

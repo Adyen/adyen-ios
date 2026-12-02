@@ -119,8 +119,8 @@ package final class FormAddressItem: FormValueItem<PostalAddress, AddressStyle>,
             presenter: presenter,
             localizationParameters: configuration.localizationParameters,
             configuration: .init(
-                title: localizedString(.addressCountryPickerTitle, configuration.localizationParameters),
-                subtitle: localizedString(.addressCountryPickerDescription, configuration.localizationParameters)
+                title: localizedString(.countryPickerTitle, configuration.localizationParameters),
+                subtitle: localizedString(.countryPickerDescription, configuration.localizationParameters)
             ),
             identifier: ViewIdentifierBuilder.build(scopeInstance: self, postfix: "country")
         )

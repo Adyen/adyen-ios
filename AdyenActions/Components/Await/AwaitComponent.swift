@@ -149,12 +149,6 @@ extension AwaitComponent: ActionComponentDelegate {
         delegate?.didProvide(data, from: self)
     }
     
-    package func didComplete(
-        from component: any ActionComponent
-    ) {
-        delegate?.didComplete(from: self)
-    }
-    
     package func didFail(
         with error: any Error,
         from component: any ActionComponent

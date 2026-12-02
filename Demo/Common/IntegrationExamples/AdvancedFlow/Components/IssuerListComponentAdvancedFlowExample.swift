@@ -146,10 +146,6 @@ extension IssuerListComponentAdvancedFlowExample: ActionComponentDelegate {
         finish(with: error)
     }
 
-    internal func didComplete(from component: ActionComponent) {
-        finish(with: .received)
-    }
-
     internal func didProvide(_ data: ActionComponentData, from component: ActionComponent) {
         let request = PaymentDetailsRequest(
             details: data.details,
