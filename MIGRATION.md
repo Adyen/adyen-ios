@@ -72,8 +72,8 @@ Now the shopper selects an issuer and confirms with the Continue button:
   selection, the component shows an error.
 - To use your own submit button, set `showsSubmitButton(false)` on `CheckoutConfiguration` and call `submit()` on the
   component when the shopper taps it. The Continue button is hidden, so the payment only starts when you call `submit()`.
-- The title and the search bar are shown in the navigation bar. It is recommended to show the component's
-  `viewController` in a `UINavigationController`; without one, they are not shown.
+- The title and the search bar are navigation bar items. To display them, embed the component's `viewController` in a
+  `UINavigationController`.
 - Drop-in always shows the Continue button.
 
 ### Payment method type
