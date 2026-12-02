@@ -13,7 +13,7 @@ public struct LocalizationKey {
     /// Pay %@
     public static let submitButtonFormatted = LocalizationKey(key: "adyen.submitButton.formatted")
     /// Save details
-    public static let submitButtonLabelSaveDetails = LocalizationKey(key: "adyen_checkout_submit_button_label_save_details")
+    public static let payButtonLabelZeroAmount = LocalizationKey(key: "adyen_checkout_pay_button_label_zero_amount")
     /// Cancel
     public static let cancelButton = LocalizationKey(key: "adyen.cancelButton")
     /// OK
@@ -79,21 +79,21 @@ public struct LocalizationKey {
     /// Scan your card
     public static let cardScanYourCardButton = LocalizationKey(key: "adyen.card.scanYourCardButton")
     /// You can select the card brand you prefer to pay with. This is optional.
-    public static let creditCardDualBrandDescription = LocalizationKey(key: "adyen_checkout_card_dual_brand_selector_description")
+    public static let cardDualBrandSelectorDescription = LocalizationKey(key: "adyen_checkout_card_dual_brand_selector_description")
     /// Select your preferred payment option and complete the payment
-    public static let dropInPaymentMethodListDescriptionCompletePayment = LocalizationKey(key: "adyen_checkout_dropin_payment_method_list_description_complete_payment")
+    public static let dropinPaymentMethodListDescriptionCompletePayment = LocalizationKey(key: "adyen_checkout_dropin_payment_method_list_description_complete_payment")
     /// Select your preferred payment option and save your details for future transactions
-    public static let dropInPaymentMethodListDescriptionSaveDetails = LocalizationKey(key: "adyen_checkout_dropin_payment_method_list_description_save_details")
+    public static let dropinPaymentMethodListDescriptionSaveDetails = LocalizationKey(key: "adyen_checkout_dropin_payment_method_list_description_save_details")
     /// Save details
-    public static let dropInPaymentMethodListTitleSaveDetails = LocalizationKey(key: "adyen_checkout_dropin_payment_method_list_title_save_details")
+    public static let dropinPaymentMethodListTitleSaveDetails = LocalizationKey(key: "adyen_checkout_dropin_payment_method_list_title_save_details")
     /// Use %@ to pay
-    public static let dropInStoredPaymentMethodDescription = LocalizationKey(key: "adyen.dropIn.storedPaymentMethod.description")
+    public static let dropinStoredPaymentMethodDescription = LocalizationKey(key: "adyen_checkout_dropin_stored_payment_method_description")
     /// Use %@ to pay %@
-    public static let dropInStoredPaymentMethodDescriptionWithAmount = LocalizationKey(key: "adyen.dropIn.storedPaymentMethod.description.withAmount")
+    public static let dropinStoredPaymentMethodDescriptionWithAmount = LocalizationKey(key: "adyen_checkout_dropin_stored_payment_method_description_with_amount")
     /// Use %@ to save details
-    public static let dropInStoredPaymentMethodDescriptionSaveDetails = LocalizationKey(key: "adyen.dropIn.storedPaymentMethod.description.saveDetails")
+    public static let dropinStoredPaymentMethodDescriptionSaveDetails = LocalizationKey(key: "adyen_checkout_dropin_stored_payment_method_description_save_details")
     /// Use %@
-    public static let dropInPreselectedPaymentMethodButtonLabel = LocalizationKey(key: "adyen_checkout_dropin_preselected_payment_method_button_label")
+    public static let dropinPreselectedPaymentMethodButtonLabel = LocalizationKey(key: "adyen_checkout_dropin_preselected_payment_method_button_label")
     /// Continue to %@
     public static let continueTo = LocalizationKey(key: "adyen.continueTo")
     /// Continue
@@ -183,9 +183,9 @@ public struct LocalizationKey {
     /// Invalid country/region
     public static let countryFieldInvalid = LocalizationKey(key: "adyen.countryField.invalid")
     /// Country or region
-    public static let addressCountryPickerTitle = LocalizationKey(key: "adyen_checkout_address_country_picker_title")
+    public static let countryPickerTitle = LocalizationKey(key: "adyen_checkout_country_picker_title")
     /// Search and select your country/region.
-    public static let addressCountryPickerDescription = LocalizationKey(key: "adyen_checkout_address_country_picker_description")
+    public static let countryPickerDescription = LocalizationKey(key: "adyen_checkout_country_picker_description")
     /// Address
     public static let addressFieldTitle = LocalizationKey(key: "adyen.addressField.title")
     /// Address
@@ -263,25 +263,25 @@ public struct LocalizationKey {
     /// Alternative Reference
     public static let voucherAlternativeReference = LocalizationKey(key: "adyen.voucher.alternativeReference")
     /// One time payment
-    public static let cardInstallmentsOneTime = LocalizationKey(key: "adyen_checkout_card_installments_option_one_time")
+    public static let cardInstallmentsOneTimeLabel = LocalizationKey(key: "adyen_checkout_card_installments_one_time_label")
     /// Payment plan
     public static let cardInstallmentsTitle = LocalizationKey(key: "adyen_checkout_card_installments_title")
     /// Installments
     public static let cardInstallmentsPickerTitle = LocalizationKey(key: "adyen_checkout_card_installments_picker_title")
     /// Pay the full amount today
-    public static let cardInstallmentsOneTimeDescription = LocalizationKey(key: "adyen_checkout_card_installments_option_one_time_description")
+    public static let cardInstallmentsOneTimeDescription = LocalizationKey(key: "adyen_checkout_card_installments_one_time_description")
     /// Revolving payment
-    public static let cardInstallmentsRevolving = LocalizationKey(key: "adyen_checkout_card_installments_option_revolving")
+    public static let cardInstallmentsRevolvingLabel = LocalizationKey(key: "adyen_checkout_card_installments_revolving_label")
     /// %@ Installments
-    public static let cardInstallmentsRegular = LocalizationKey(key: "adyen_checkout_card_installments_option_regular")
+    public static let cardInstallmentsRegularLabel = LocalizationKey(key: "adyen_checkout_card_installments_regular_label")
     /// Split the total cost into monthly payments instead of paying the full amount today.
     public static let cardInstallmentsPickerDescription = LocalizationKey(key: "adyen_checkout_card_installments_picker_description")
     /// Predetermined amount each month
-    public static let cardInstallmentsRevolvingDescription = LocalizationKey(key: "adyen_checkout_card_installments_option_revolving_description")
+    public static let cardInstallmentsRevolvingDescription = LocalizationKey(key: "adyen_checkout_card_installments_revolving_description")
     /// %@ monthly payments
-    public static let cardInstallmentsRegularDescription = LocalizationKey(key: "adyen_checkout_card_installments_option_regular_description")
+    public static let cardInstallmentsRegularDescription = LocalizationKey(key: "adyen_checkout_card_installments_regular_description")
     /// %@ monthly payments of %@
-    public static let cardInstallmentsRegularDescriptionWithPrice = LocalizationKey(key: "adyen_checkout_card_installments_option_regular_description_with_price")
+    public static let cardInstallmentsRegularDescriptionWithPrice = LocalizationKey(key: "adyen_checkout_card_installments_regular_description_with_price")
     /// Security code
     public static let cardSecurityCodeLabel = LocalizationKey(key: "adyen_checkout_card_security_code_label")
     /// 3 digits on back of card
@@ -523,37 +523,41 @@ public struct LocalizationKey {
     /// Open Settings
     public static let cardScannerCameraAccessDeniedAlertSettingsButtonTitle = LocalizationKey(key: "adyen.card.scanner.camera.access.denied.alert.settingsButton.title")
     /// Other payment options
-    public static let preselectedPaymentMethodOtherOptions = LocalizationKey(key: "adyen.preselectedPaymentMethod.otherOptions")
+    public static let dropinPreselectedPaymentMethodOtherPaymentMethodsButtonLabel = LocalizationKey(key: "adyen_checkout_dropin_preselected_payment_method_other_payment_methods_button_label")
     /// Manage
-    public static let storedPaymentMethodManagementTitle = LocalizationKey(key: "adyen.storedPaymentMethodManagement.title")
+    public static let dropinStoredPaymentMethodManagementTitle = LocalizationKey(key: "adyen_checkout_dropin_stored_payment_method_management_title")
+    /// Manage
+    public static let dropinPaymentMethodListFavoritesSectionActionLabel = LocalizationKey(key: "adyen_checkout_dropin_payment_method_list_favorites_section_action_label")
     /// Manage your favorite payment methods
-    public static let storedPaymentMethodManagementDescription = LocalizationKey(key: "adyen.storedPaymentMethodManagement.description")
+    public static let dropinStoredPaymentMethodManagementDescription = LocalizationKey(key: "adyen_checkout_dropin_stored_payment_method_management_description")
     /// Cards
-    public static let storedPaymentMethodManagementCardsTitle = LocalizationKey(key: "adyen.storedPaymentMethodManagement.cardsTitle")
+    public static let dropinStoredPaymentMethodManagementCardsSectionTitle = LocalizationKey(key: "adyen_checkout_dropin_stored_payment_method_management_cards_section_title")
     /// Other
-    public static let storedPaymentMethodManagementOtherTitle = LocalizationKey(key: "adyen.storedPaymentMethodManagement.otherTitle")
+    public static let dropinStoredPaymentMethodManagementOthersSectionTitle = LocalizationKey(key: "adyen_checkout_dropin_stored_payment_method_management_others_section_title")
     /// Remove %@
-    public static let storedPaymentMethodManagementRemoveConfirmationAction = LocalizationKey(key: "adyen.storedPaymentMethodManagement.removeConfirmationAction")
+    public static let dropinStoredPaymentMethodManagementRemoveConfirmationLabel = LocalizationKey(key: "adyen_checkout_dropin_stored_payment_method_management_remove_confirmation_label")
     /// Nothing here!
-    public static let storedPaymentMethodManagementEmptyTitle = LocalizationKey(key: "adyen.storedPaymentMethodManagement.emptyTitle")
+    public static let dropinStoredPaymentMethodManagementEmptyTitle = LocalizationKey(key: "adyen_checkout_dropin_stored_payment_method_management_empty_title")
     /// You have no saved payment methods.
-    public static let storedPaymentMethodManagementEmptyMessage = LocalizationKey(key: "adyen.storedPaymentMethodManagement.emptyMessage")
+    public static let dropinStoredPaymentMethodManagementEmptyDescription = LocalizationKey(key: "adyen_checkout_dropin_stored_payment_method_management_empty_description")
     /// Payment options
-    public static let storedPaymentMethodManagementPaymentOptions = LocalizationKey(key: "adyen.storedPaymentMethodManagement.paymentOptions")
+    public static let dropinStoredPaymentMethodManagementPaymentOptionsLabel = LocalizationKey(key: "adyen_checkout_dropin_stored_payment_method_management_payment_options_label")
+    /// Payment options
+    public static let dropinPaymentMethodListTitlePaymentOptions = LocalizationKey(key: "adyen_checkout_dropin_payment_method_list_title_payment_options")
     /// We were unable to remove your payment method, try again later.
-    public static let storedPaymentMethodManagementRemovalErrorMessage = LocalizationKey(key: "adyen.storedPaymentMethodManagement.removalErrorMessage")
+    public static let dropinStoredPaymentMethodManagementRemovalError = LocalizationKey(key: "adyen_checkout_dropin_stored_payment_method_management_removal_error")
     /// Expired
-    public static let storedPaymentMethodExpired = LocalizationKey(key: "adyen.storedPaymentMethod.expired")
+    public static let dropinStoredPaymentMethodStatusExpired = LocalizationKey(key: "adyen_checkout_dropin_stored_payment_method_status_expired")
     /// You will be guided to the next step of the process.
-    public static let checkoutDropinGenericPaymentMethodDescription = LocalizationKey(key: "adyen.checkout.dropin.generic.payment.method.description")
+    public static let dropinGenericPaymentMethodDescription = LocalizationKey(key: "adyen_checkout_dropin_generic_payment_method_description")
     /// Processing...
-    public static let checkoutDropinGenericPaymentMethodProgressTitle = LocalizationKey(key: "adyen.checkout.dropin.generic.payment.method.progress.title")
+    public static let dropinGenericPaymentMethodProgressStatus = LocalizationKey(key: "adyen_checkout_dropin_generic_payment_method_progress_status")
     /// Awaiting
-    public static let checkoutAwaitTitle = LocalizationKey(key: "adyen.checkout.await.title")
+    public static let awaitTitle = LocalizationKey(key: "adyen_checkout_await_title")
     /// Complete the payment in the provider's application or website.
-    public static let checkoutAwaitDescription = LocalizationKey(key: "adyen.checkout.await.description")
+    public static let awaitDescription = LocalizationKey(key: "adyen_checkout_await_description")
     /// Awaiting completion…
-    public static let checkoutAwaitStatus = LocalizationKey(key: "adyen.checkout.await.status")
+    public static let awaitStatus = LocalizationKey(key: "adyen_checkout_await_status")
     
     internal let key: String
     

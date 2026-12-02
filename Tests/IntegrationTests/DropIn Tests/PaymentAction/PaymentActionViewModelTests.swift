@@ -16,11 +16,11 @@ struct PaymentActionViewModelTests {
 
     // MARK: - Tests
 
-    @Test("The merchant is only informed about the cancellation once the drop in has been dismissed.")
-    func cancel_shouldDismissActionAndCancelDropIn() {
+    @Test("The merchant is only informed about the dismissal once the drop in has been dismissed.")
+    func cancel_shouldDismissActionAndCallOnDismiss() {
         // Given
-        var onCancelCallsCount = 0
-        let (sut, routerMock) = makeSUT { onCancelCallsCount += 1 }
+        var onDismissCallsCount = 0
+        let (sut, routerMock) = makeSUT { onDismissCallsCount += 1 }
 
         var receivedCompletion: (() -> Void)?
         routerMock.dismissCompletionClosure = { receivedCompletion = $0 }
@@ -30,21 +30,21 @@ struct PaymentActionViewModelTests {
 
         // Then
         #expect(routerMock.dismissCompletionCallsCount == 1)
-        #expect(onCancelCallsCount == 0)
+        #expect(onDismissCallsCount == 0)
 
         receivedCompletion?()
-        #expect(onCancelCallsCount == 1)
+        #expect(onDismissCallsCount == 1)
     }
 
     // MARK: - Helpers
 
     private func makeSUT(
-        onCancel: @escaping () -> Void = {}
+        onDismiss: @escaping () -> Void = {}
     ) -> (
         sut: PaymentActionViewModel,
         routerMock: PaymentActionRoutingMock
     ) {
-        let sut = PaymentActionViewModel(theme: CheckoutTheme(), onCancel: onCancel)
+        let sut = PaymentActionViewModel(theme: CheckoutTheme(), onDismiss: onDismiss)
 
         let routerMock = PaymentActionRoutingMock()
         sut.router = routerMock

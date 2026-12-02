@@ -40,15 +40,15 @@ internal final class StoredPaymentMethodManagementViewModel: ObservableObject {
     }
 
     internal var title: String {
-        localizedString(.storedPaymentMethodManagementTitle, localizationParameters)
+        localizedString(.dropinStoredPaymentMethodManagementTitle, localizationParameters)
     }
 
     internal var description: String {
-        localizedString(.storedPaymentMethodManagementDescription, localizationParameters)
+        localizedString(.dropinStoredPaymentMethodManagementDescription, localizationParameters)
     }
 
     internal var paymentOptionsTitle: String {
-        localizedString(.storedPaymentMethodManagementPaymentOptions, localizationParameters)
+        localizedString(.dropinStoredPaymentMethodManagementPaymentOptionsLabel, localizationParameters)
     }
 
     internal var cancelTitle: String {
@@ -56,11 +56,11 @@ internal final class StoredPaymentMethodManagementViewModel: ObservableObject {
     }
 
     internal var emptyTitle: String {
-        localizedString(.storedPaymentMethodManagementEmptyTitle, localizationParameters)
+        localizedString(.dropinStoredPaymentMethodManagementEmptyTitle, localizationParameters)
     }
 
     internal var emptyMessage: String {
-        localizedString(.storedPaymentMethodManagementEmptyMessage, localizationParameters)
+        localizedString(.dropinStoredPaymentMethodManagementEmptyDescription, localizationParameters)
     }
 
     internal var removeButtonTitle: String {
@@ -68,7 +68,7 @@ internal final class StoredPaymentMethodManagementViewModel: ObservableObject {
     }
 
     internal var removalErrorMessage: String {
-        localizedString(.storedPaymentMethodManagementRemovalErrorMessage, localizationParameters)
+        localizedString(.dropinStoredPaymentMethodManagementRemovalError, localizationParameters)
     }
 
     // MARK: - Initializers
@@ -101,9 +101,9 @@ internal final class StoredPaymentMethodManagementViewModel: ObservableObject {
 
         return switch section.kind {
         case .cards:
-            localizedString(.storedPaymentMethodManagementCardsTitle, localizationParameters)
+            localizedString(.dropinStoredPaymentMethodManagementCardsSectionTitle, localizationParameters)
         case .other:
-            localizedString(.storedPaymentMethodManagementOtherTitle, localizationParameters)
+            localizedString(.dropinStoredPaymentMethodManagementOthersSectionTitle, localizationParameters)
         }
     }
 

@@ -281,7 +281,7 @@ class LocalizationTests: XCTestCase {
     // MARK: - New language support via merchant app bundle
 
     /// Validates the recommended path for adding a language the SDK does not ship:
-    /// merchants place `.strings` or `.xcstrings` with `adyen.*` keys in their app bundle
+    /// merchants place `.strings` or `.xcstrings` with `adyen.*` and `adyen_checkout_*` keys in their app bundle
     /// and the SDK resolves them automatically — no `CheckoutLocalizationProvider` is required.
     func test_newLanguageSupport_usingMerchantBundle_shouldResolveFromBundleWithoutProvider() {
         // Simulates a merchant app bundle that provides Hindi translations.
