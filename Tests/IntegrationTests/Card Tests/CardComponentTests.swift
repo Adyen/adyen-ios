@@ -1570,6 +1570,62 @@ class CardComponentTests: XCTestCase {
         XCTAssertNil(sut.cardViewController.installments)
     }
 
+    func test_installmentsField_withDebitFundingSource_shouldNotShowInstallments() {
+        var configuration = CardConfiguration()
+        configuration.installmentConfiguration = InstallmentConfiguration(defaultOptions: InstallmentOptions(values: [3, 6]))
+        let debitMethod = CardPaymentMethod(type: .scheme, name: "Test name", fundingSource: .debit, brands: [.visa, .masterCard])
+
+        let sut = CardComponent(
+            paymentMethod: debitMethod,
+            context: context,
+            configuration: configuration,
+            binProvider: BinInfoProviderMock()
+        )
+        setupRootViewController(sut.viewController)
+
+        XCTAssertNil(sut.configuration.installmentConfiguration)
+        XCTAssertNil(sut.cardViewController.items.installmentsItem)
+    }
+
+    func test_installmentsField_withCreditFundingSource_shouldShowInstallments() {
+        var configuration = CardConfiguration()
+        configuration.installmentConfiguration = InstallmentConfiguration(defaultOptions: InstallmentOptions(values: [3, 6]))
+        let creditMethod = CardPaymentMethod(type: .scheme, name: "Test name", fundingSource: .credit, brands: [.visa, .masterCard])
+
+        let sut = CardComponent(
+            paymentMethod: creditMethod,
+            context: context,
+            configuration: configuration,
+            binProvider: BinInfoProviderMock()
+        )
+        setupRootViewController(sut.viewController)
+
+        XCTAssertNotNil(sut.configuration.installmentConfiguration)
+        XCTAssertNotNil(sut.cardViewController.items.installmentsItem)
+    }
+
+    func test_installmentsField_withoutFundingSource_shouldShowInstallments() {
+        var configuration = CardConfiguration()
+        configuration.installmentConfiguration = InstallmentConfiguration(defaultOptions: InstallmentOptions(values: [3, 6]))
+        let methodWithoutFundingSource = CardPaymentMethodMock(
+            fundingSource: nil,
+            type: .scheme,
+            name: "Test name",
+            brands: [.visa, .masterCard]
+        )
+
+        let sut = CardComponent(
+            paymentMethod: methodWithoutFundingSource,
+            context: context,
+            configuration: configuration,
+            binProvider: BinInfoProviderMock()
+        )
+        setupRootViewController(sut.viewController)
+
+        XCTAssertNotNil(sut.configuration.installmentConfiguration)
+        XCTAssertNotNil(sut.cardViewController.items.installmentsItem)
+    }
+
     func test_installmentsField_withCardBasedOptions_shouldShowCardSpecificOptions() throws {
         let cardBasedInstallmentOptions: [CardBrand: InstallmentOptions] = [
             .visa:

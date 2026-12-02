@@ -191,6 +191,8 @@ extension CardConfiguration {
     }
     
     /// Sets the installment configuration.
+    ///
+    /// Installments are not shown for debit card payment methods.
     /// - Parameter installmentConfiguration: The installment options to present to the user, or `nil` for no installments.
     /// - Returns: A modified copy of the configuration.
     public func installmentConfiguration(_ installmentConfiguration: InstallmentConfiguration?) -> Self {
