@@ -121,6 +121,81 @@ struct ComponentContainerViewControllerTests {
         #expect(sut.navigationItem.largeTitleDisplayMode == .always)
     }
 
+    @Test("A component showing its title inline keeps it inline in the container.")
+    func navigationItem_givenComponentWithInlineTitle_shouldKeepTheTitleInline() async {
+        // Given
+        let (sut, _, componentViewControllerMock) = await makeSUT()
+        componentViewControllerMock.navigationItem.largeTitleDisplayMode = .never
+
+        // When
+        sut.loadViewIfNeeded()
+
+        // Then
+        #expect(sut.navigationItem.largeTitleDisplayMode == .never)
+    }
+
+    @Test("The navigation bar shows the container's item, so the container adopts the component's search controller.")
+    func navigationItem_givenComponentWithSearchController_shouldAdoptIt() async {
+        // Given
+        let (sut, _, componentViewControllerMock) = await makeSUT()
+        let searchController = UISearchController(searchResultsController: nil)
+        let componentNavigationItem = componentViewControllerMock.navigationItem
+        componentNavigationItem.searchController = searchController
+        componentNavigationItem.preferredSearchBarPlacement = .stacked
+        componentNavigationItem.hidesSearchBarWhenScrolling = false
+        #if compiler(>=6.2)
+            if #available(iOS 26.0, *) {
+                componentNavigationItem.searchBarPlacementAllowsToolbarIntegration = false
+            }
+        #endif
+
+        // When
+        sut.loadViewIfNeeded()
+
+        // Then
+        #expect(sut.navigationItem.searchController === searchController)
+        #expect(sut.navigationItem.preferredSearchBarPlacement == .stacked)
+        #expect(!sut.navigationItem.hidesSearchBarWhenScrolling)
+        #expect(sut.definesPresentationContext)
+        #if compiler(>=6.2)
+            if #available(iOS 26.0, *) {
+                #expect(!sut.navigationItem.searchBarPlacementAllowsToolbarIntegration)
+            }
+        #endif
+    }
+
+    @Test
+    func navigationItem_givenComponentWithoutSearchController_shouldNotShowASearchBar() async {
+        // Given
+        let (sut, _, _) = await makeSUT()
+
+        // When
+        sut.loadViewIfNeeded()
+
+        // Then
+        #expect(sut.navigationItem.searchController == nil)
+        #expect(!sut.definesPresentationContext)
+    }
+
+    @Test("The component's bar appearance is adopted too, for example a solid background behind its search bar.")
+    func navigationItem_shouldAdoptTheBarAppearanceOfTheComponent() async {
+        // Given
+        let (sut, _, componentViewControllerMock) = await makeSUT()
+        let standardAppearance = UINavigationBarAppearance()
+        standardAppearance.backgroundColor = .magenta
+        let scrollEdgeAppearance = UINavigationBarAppearance()
+        scrollEdgeAppearance.backgroundColor = .cyan
+        componentViewControllerMock.navigationItem.standardAppearance = standardAppearance
+        componentViewControllerMock.navigationItem.scrollEdgeAppearance = scrollEdgeAppearance
+
+        // When
+        sut.loadViewIfNeeded()
+
+        // Then
+        #expect(sut.navigationItem.standardAppearance?.backgroundColor == .magenta)
+        #expect(sut.navigationItem.scrollEdgeAppearance?.backgroundColor == .cyan)
+    }
+
     @Test("The injected theme is applied to the container.")
     func viewDidLoad_shouldApplyTheTheme() async {
         // Given
