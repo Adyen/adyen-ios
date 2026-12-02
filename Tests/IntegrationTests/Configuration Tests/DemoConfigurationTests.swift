@@ -186,4 +186,76 @@ final class DemoConfigurationTests: XCTestCase {
 
         XCTAssertNil(result?.applePay?.plainPaymentSheet)
     }
+
+    // MARK: - Split Card Funding Sources
+
+    func test_cardSettings_whenSplitCardFundingSourcesKeyIsMissing_shouldDecodeAndResolveToFalse() throws {
+        let encodedSettings = try JSONEncoder().encode(DemoAppSettings.defaultCardSettings)
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: encodedSettings) as? [String: Any])
+        json.removeValue(forKey: "splitCardFundingSources")
+        let persistedSettings = try JSONSerialization.data(withJSONObject: json)
+
+        let cardSettings = try JSONDecoder().decode(CardSettings.self, from: persistedSettings)
+
+        XCTAssertNil(cardSettings.splitCardFundingSources)
+        XCTAssertFalse(cardSettings.resolvedSplitCardFundingSources)
+    }
+
+    func test_sessionRequest_withSplitCardFundingSourcesEnabled_shouldEncodeFlag() throws {
+        setSplitCardFundingSources(true)
+
+        let json = try encodedJSON(of: SessionRequest())
+
+        XCTAssertEqual(json["splitCardFundingSources"] as? Bool, true)
+    }
+
+    func test_sessionRequest_withSplitCardFundingSourcesDisabled_shouldNotEncodeFlag() throws {
+        setSplitCardFundingSources(false)
+
+        let json = try encodedJSON(of: SessionRequest())
+
+        XCTAssertNil(json["splitCardFundingSources"])
+    }
+
+    func test_paymentMethodsRequest_withSplitCardFundingSourcesEnabled_shouldEncodeFlag() throws {
+        setSplitCardFundingSources(true)
+
+        let json = try encodedJSON(of: PaymentMethodsRequest(amount: ConfigurationConstants.current.amount))
+
+        XCTAssertEqual(json["splitCardFundingSources"] as? Bool, true)
+    }
+
+    func test_paymentMethodsRequest_withSplitCardFundingSourcesDisabled_shouldNotEncodeFlag() throws {
+        setSplitCardFundingSources(false)
+
+        let json = try encodedJSON(of: PaymentMethodsRequest(amount: ConfigurationConstants.current.amount))
+
+        XCTAssertNil(json["splitCardFundingSources"])
+    }
+
+    /// Updates the settings the demo requests read, and restores them after the test.
+    private func setSplitCardFundingSources(_ isEnabled: Bool) {
+        let originalConfiguration = ConfigurationConstants.current
+        addTeardownBlock { ConfigurationConstants.current = originalConfiguration }
+
+        var cardSettings = originalConfiguration.cardSettings
+        cardSettings.splitCardFundingSources = isEnabled
+        ConfigurationConstants.current = DemoAppSettings(
+            countryCode: originalConfiguration.countryCode,
+            value: originalConfiguration.value,
+            currencyCode: originalConfiguration.currencyCode,
+            merchantAccount: originalConfiguration.merchantAccount,
+            cardSettings: cardSettings,
+            dropInSettings: originalConfiguration.dropInSettings,
+            threeDSConfigurationSettings: originalConfiguration.threeDSConfigurationSettings,
+            applePaySettings: originalConfiguration.applePaySettings,
+            analyticsSettings: originalConfiguration.analyticsSettings,
+            themeSettings: originalConfiguration.themeSettings
+        )
+    }
+
+    private func encodedJSON(of request: some Encodable) throws -> [String: Any] {
+        let data = try JSONEncoder().encode(request)
+        return try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    }
 }

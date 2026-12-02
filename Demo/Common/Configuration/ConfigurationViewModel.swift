@@ -35,6 +35,7 @@ internal final class ConfigurationViewModel: ObservableObject {
     @Published internal var analyticsIsEnabled: Bool = true
     @Published internal var installmentOptionsMode: CardInstallmentOptionsMode = .none
     @Published internal var showInstallmentAmount: Bool = false
+    @Published internal var splitCardFundingSources: Bool = false
 
     @Published internal var selectedTheme: ExampleAppTheme = .defaultTheme
 
@@ -75,6 +76,7 @@ internal final class ConfigurationViewModel: ObservableObject {
         self.analyticsIsEnabled = configuration.analyticsSettings.isEnabled
         self.installmentOptionsMode = configuration.cardSettings.resolvedInstallmentOptionsMode
         self.showInstallmentAmount = configuration.cardSettings.showsInstallmentAmount
+        self.splitCardFundingSources = configuration.cardSettings.resolvedSplitCardFundingSources
 
         self.selectedTheme = configuration.themeSettings.theme
     }
@@ -104,7 +106,8 @@ internal final class ConfigurationViewModel: ObservableObject {
                 koreanAuthenticationVisibility: koreanAuthenticationVisibility,
                 enableInstallments: installmentOptionsMode.isEnabled,
                 installmentOptionsMode: installmentOptionsMode,
-                showsInstallmentAmount: showInstallmentAmount
+                showsInstallmentAmount: showInstallmentAmount,
+                splitCardFundingSources: splitCardFundingSources
             ),
             dropInSettings: DropInSettings(
                 showRemovePaymentMethodButton: showRemovePaymentMethodButton,
