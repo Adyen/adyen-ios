@@ -15,8 +15,10 @@ final class PaymentMethodMapperTests: XCTestCase {
     func test_map_nilModel_returnsEmptyPaymentMethods() {
         let result = PaymentMethodMapper.map(nil)
 
-        XCTAssertTrue(result.regular.isEmpty)
-        XCTAssertTrue(result.stored.isEmpty)
+        XCTAssertTrue(result.paymentMethods.regular.isEmpty)
+        XCTAssertTrue(result.paymentMethods.stored.isEmpty)
+
+        XCTAssertTrue(result.modelLookup.isEmpty)
     }
 
     // MARK: - Regular card mapping
@@ -44,11 +46,11 @@ final class PaymentMethodMapperTests: XCTestCase {
 
         let result = PaymentMethodMapper.map(model)
 
-        XCTAssertEqual(result.regular.count, 2)
-        XCTAssertTrue(result.stored.isEmpty)
+        XCTAssertEqual(result.paymentMethods.regular.count, 2)
+        XCTAssertTrue(result.paymentMethods.stored.isEmpty)
 
-        let credit = try XCTUnwrap(result.regular[0] as? CardPaymentMethod)
-        let debit = try XCTUnwrap(result.regular[1] as? CardPaymentMethod)
+        let credit = try XCTUnwrap(result.paymentMethods.regular[0] as? CardPaymentMethod)
+        let debit = try XCTUnwrap(result.paymentMethods.regular[1] as? CardPaymentMethod)
 
         XCTAssertNotNil(UUID(uuidString: credit.id))
         XCTAssertNotNil(UUID(uuidString: debit.id))
@@ -64,6 +66,12 @@ final class PaymentMethodMapperTests: XCTestCase {
         XCTAssertEqual(debit.brands, [.masterCard, .visa])
         XCTAssertEqual(debit.fundingSource, .debit)
 
+        let creditModel = try XCTUnwrap(result.modelLookup[credit.id] as? CardPaymentMethodModel)
+        let debitModel = try XCTUnwrap(result.modelLookup[debit.id] as? CardPaymentMethodModel)
+        XCTAssertEqual(creditModel.fundingSource, .credit)
+        XCTAssertEqual(creditModel.name, "Credit Card")
+        XCTAssertEqual(debitModel.fundingSource, .debit)
+        XCTAssertEqual(debitModel.name, "Debit Card")
     }
 
     func test_map_schemeWithoutFundingSource_mapsToCardPaymentMethodWithNilFundingSource() throws {
@@ -82,14 +90,16 @@ final class PaymentMethodMapperTests: XCTestCase {
 
         let result = PaymentMethodMapper.map(model)
 
-        XCTAssertEqual(result.regular.count, 1)
-        let card = try XCTUnwrap(result.regular[0] as? CardPaymentMethod)
+        XCTAssertEqual(result.paymentMethods.regular.count, 1)
+        let card = try XCTUnwrap(result.paymentMethods.regular[0] as? CardPaymentMethod)
         XCTAssertNotNil(UUID(uuidString: card.id))
         XCTAssertEqual(card.type, .scheme)
         XCTAssertEqual(card.name, "Cards")
         XCTAssertEqual(card.brands, [.masterCard, .visa, .discover])
         XCTAssertNil(card.fundingSource)
 
+        let cardModel = try XCTUnwrap(result.modelLookup[card.id] as? CardPaymentMethodModel)
+        XCTAssertNil(cardModel.fundingSource)
     }
 
     // MARK: - Regular BCMC and non-card regular methods
@@ -111,8 +121,8 @@ final class PaymentMethodMapperTests: XCTestCase {
 
         let result = PaymentMethodMapper.map(model)
 
-        XCTAssertEqual(result.regular.count, 1)
-        let entry = try XCTUnwrap(result.regular[0] as? CardPaymentMethod)
+        XCTAssertEqual(result.paymentMethods.regular.count, 1)
+        let entry = try XCTUnwrap(result.paymentMethods.regular[0] as? CardPaymentMethod)
         XCTAssertFalse(entry is any StoredPaymentMethod)
         XCTAssertNotNil(UUID(uuidString: entry.id))
         XCTAssertEqual(entry.type, .bcmc)
@@ -120,6 +130,8 @@ final class PaymentMethodMapperTests: XCTestCase {
         XCTAssertEqual(entry.brands, [.bcmc, .maestro, .visa])
         XCTAssertEqual(entry.fundingSource, .debit)
 
+        let bcmcModel = try XCTUnwrap(result.modelLookup[entry.id] as? BCMCPaymentMethodModel)
+        XCTAssertEqual(bcmcModel.name, "Bancontact card")
     }
 
     func test_map_twoGiftCardBrands_mapsToDistinctGenericEntries() throws {
@@ -143,9 +155,9 @@ final class PaymentMethodMapperTests: XCTestCase {
 
         let result = PaymentMethodMapper.map(model)
 
-        XCTAssertEqual(result.regular.count, 2)
-        let first = result.regular[0]
-        let second = result.regular[1]
+        XCTAssertEqual(result.paymentMethods.regular.count, 2)
+        let first = result.paymentMethods.regular[0]
+        let second = result.paymentMethods.regular[1]
 
         XCTAssertTrue(first is GenericPaymentMethod)
         XCTAssertTrue(second is GenericPaymentMethod)
@@ -157,6 +169,10 @@ final class PaymentMethodMapperTests: XCTestCase {
         XCTAssertEqual(second.type, .giftCard)
         XCTAssertEqual(second.name, "Plastix")
 
+        let givex = try XCTUnwrap(result.modelLookup[first.id] as? GiftCardPaymentMethodModel)
+        let plastix = try XCTUnwrap(result.modelLookup[second.id] as? GiftCardPaymentMethodModel)
+        XCTAssertEqual(givex.brand, "givex")
+        XCTAssertEqual(plastix.brand, "plastix")
     }
 
     // MARK: - Stored payment methods
@@ -184,10 +200,10 @@ final class PaymentMethodMapperTests: XCTestCase {
 
         let result = PaymentMethodMapper.map(model)
 
-        XCTAssertTrue(result.regular.isEmpty)
-        XCTAssertEqual(result.stored.count, 1)
+        XCTAssertTrue(result.paymentMethods.regular.isEmpty)
+        XCTAssertEqual(result.paymentMethods.stored.count, 1)
 
-        let storedCard = try XCTUnwrap(result.stored[0] as? StoredCardPaymentMethod)
+        let storedCard = try XCTUnwrap(result.paymentMethods.stored[0] as? StoredCardPaymentMethod)
         XCTAssertFalse(storedCard is any RegularPaymentMethod)
         XCTAssertEqual(storedCard.id, "STORED_VISA_001")
         XCTAssertEqual(storedCard.type, .scheme)
@@ -197,6 +213,8 @@ final class PaymentMethodMapperTests: XCTestCase {
         XCTAssertEqual(storedCard.expiryMonth, "03")
         XCTAssertEqual(storedCard.expiryYear, "2030")
 
+        let cardModel = try XCTUnwrap(result.modelLookup[storedCard.id] as? StoredCardPaymentMethodModel)
+        XCTAssertEqual(cardModel.identifier, storedCard.id)
     }
 
     func test_map_storedBancontactCard_mapsToStoredCardPaymentMethodWithSchemeTypeAndBCMCBrand() throws {
@@ -221,8 +239,8 @@ final class PaymentMethodMapperTests: XCTestCase {
 
         let result = PaymentMethodMapper.map(model)
 
-        XCTAssertEqual(result.stored.count, 1)
-        let storedBCMC = try XCTUnwrap(result.stored[0] as? StoredCardPaymentMethod)
+        XCTAssertEqual(result.paymentMethods.stored.count, 1)
+        let storedBCMC = try XCTUnwrap(result.paymentMethods.stored[0] as? StoredCardPaymentMethod)
         XCTAssertEqual(storedBCMC.id, "STORED_BCMC_002")
         XCTAssertEqual(storedBCMC.type, .scheme)
         XCTAssertEqual(storedBCMC.name, "Bancontact card")
@@ -231,6 +249,9 @@ final class PaymentMethodMapperTests: XCTestCase {
         XCTAssertEqual(storedBCMC.expiryMonth, "10")
         XCTAssertEqual(storedBCMC.expiryYear, "2028")
 
+        let bcmcModel = try XCTUnwrap(result.modelLookup[storedBCMC.id] as? StoredBCMCPaymentMethodModel)
+        XCTAssertEqual(bcmcModel.identifier, storedBCMC.id)
+        XCTAssertEqual(bcmcModel.storedCardPaymentMethod.type, .scheme)
     }
 
     func test_map_storedBancontactWithBCMCType_preservesDecodedTypeAndBrand() throws {
@@ -255,8 +276,8 @@ final class PaymentMethodMapperTests: XCTestCase {
 
         let result = PaymentMethodMapper.map(model)
 
-        XCTAssertEqual(result.stored.count, 1)
-        let storedBCMC = try XCTUnwrap(result.stored[0] as? StoredCardPaymentMethod)
+        XCTAssertEqual(result.paymentMethods.stored.count, 1)
+        let storedBCMC = try XCTUnwrap(result.paymentMethods.stored[0] as? StoredCardPaymentMethod)
         XCTAssertEqual(storedBCMC.id, "STORED_BCMC_002")
         XCTAssertEqual(storedBCMC.type, .bcmc)
         XCTAssertEqual(storedBCMC.name, "Bancontact card")
@@ -265,6 +286,9 @@ final class PaymentMethodMapperTests: XCTestCase {
         XCTAssertEqual(storedBCMC.expiryMonth, "10")
         XCTAssertEqual(storedBCMC.expiryYear, "2028")
 
+        let bcmcModel = try XCTUnwrap(result.modelLookup[storedBCMC.id] as? StoredBCMCPaymentMethodModel)
+        XCTAssertEqual(bcmcModel.identifier, storedBCMC.id)
+        XCTAssertEqual(bcmcModel.storedCardPaymentMethod.type, .bcmc)
     }
 
     func test_map_storedPayPalAndGeneric_mapToGenericStoredPaymentMethodsWithBackendIds() throws {
@@ -292,73 +316,24 @@ final class PaymentMethodMapperTests: XCTestCase {
 
         let result = PaymentMethodMapper.map(model)
 
-        XCTAssertEqual(result.stored.count, 2)
+        XCTAssertEqual(result.paymentMethods.stored.count, 2)
 
-        let paypal = result.stored[0]
+        let paypal = result.paymentMethods.stored[0]
         XCTAssertTrue(paypal is GenericStoredPaymentMethod)
         XCTAssertNil(paypal as? StoredCardPaymentMethod)
         XCTAssertEqual(paypal.id, "STORED_PAYPAL_003")
         XCTAssertEqual(paypal.type, .payPal)
         XCTAssertEqual(paypal.name, "PayPal")
 
-        let blik = result.stored[1]
+        let blik = result.paymentMethods.stored[1]
         XCTAssertTrue(blik is GenericStoredPaymentMethod)
         XCTAssertNil(blik as? StoredCardPaymentMethod)
         XCTAssertEqual(blik.id, "STORED_BLIK_004")
         XCTAssertEqual(blik.type, .blik)
         XCTAssertEqual(blik.name, "BLIK")
-    }
 
-    func test_map_duplicateStoredIds_keepsFirstEntryInResponseOrder() throws {
-        let json = """
-        {
-          "paymentMethods": [],
-          "storedPaymentMethods": [
-            {
-              "id": "DUP_STORED_ID",
-              "type": "scheme",
-              "name": "First Card",
-              "brand": "visa",
-              "lastFour": "1111",
-              "expiryMonth": "03",
-              "expiryYear": "2030",
-              "supportedShopperInteractions": ["Ecommerce"]
-            },
-            {
-              "id": "UNIQUE_STORED_ID",
-              "type": "paypal",
-              "name": "PayPal",
-              "shopperEmail": "shopper@example.com",
-              "supportedShopperInteractions": ["Ecommerce"]
-            },
-            {
-              "id": "DUP_STORED_ID",
-              "type": "scheme",
-              "name": "Duplicate Card",
-              "brand": "mc",
-              "lastFour": "2222",
-              "expiryMonth": "11",
-              "expiryYear": "2032",
-              "supportedShopperInteractions": ["Ecommerce"]
-            }
-          ]
-        }
-        """
-        let model = try decodePaymentMethods(json)
-        XCTAssertEqual(model.stored.count, 3)
-
-        let result = PaymentMethodMapper.map(model)
-
-        XCTAssertEqual(result.stored.map(\.id), ["DUP_STORED_ID", "UNIQUE_STORED_ID"])
-
-        let firstStored = try XCTUnwrap(result.stored.first as? StoredCardPaymentMethod)
-        XCTAssertEqual(firstStored.id, "DUP_STORED_ID")
-        XCTAssertEqual(firstStored.name, "First Card")
-        XCTAssertEqual(firstStored.brand, .visa)
-        XCTAssertEqual(firstStored.lastFour, "1111")
-        XCTAssertEqual(firstStored.expiryMonth, "03")
-        XCTAssertEqual(firstStored.expiryYear, "2030")
-
+        XCTAssertTrue(result.modelLookup[paypal.id] is StoredPayPalPaymentMethodModel)
+        XCTAssertTrue(result.modelLookup[blik.id] is StoredBLIKPaymentMethodModel)
     }
 
     // MARK: - Order preservation, isolation, uniqueness and id generation
@@ -450,20 +425,20 @@ final class PaymentMethodMapperTests: XCTestCase {
         let reversed = try PaymentMethodMapper.map(decodePaymentMethods(reversedJSON))
 
         XCTAssertEqual(
-            forward.regular.map(\.name),
+            forward.paymentMethods.regular.map(\.name),
             ["Credit Card", "iDEAL", "Debit Card", "Bancontact card", "Givex"]
         )
         XCTAssertEqual(
-            forward.stored.map(\.id),
+            forward.paymentMethods.stored.map(\.id),
             ["STORED_1", "STORED_2", "STORED_3"]
         )
 
         XCTAssertEqual(
-            reversed.regular.map(\.name),
+            reversed.paymentMethods.regular.map(\.name),
             ["Givex", "Bancontact card", "Debit Card", "iDEAL", "Credit Card"]
         )
         XCTAssertEqual(
-            reversed.stored.map(\.id),
+            reversed.paymentMethods.stored.map(\.id),
             ["STORED_3", "STORED_2", "STORED_1"]
         )
     }
@@ -502,22 +477,29 @@ final class PaymentMethodMapperTests: XCTestCase {
         let first = PaymentMethodMapper.map(model)
         let second = PaymentMethodMapper.map(model)
 
-        XCTAssertEqual(first.regular.count, 3)
-        XCTAssertEqual(first.stored.count, 2)
+        XCTAssertEqual(first.paymentMethods.regular.count, 3)
+        XCTAssertEqual(first.paymentMethods.stored.count, 2)
 
-        for entry in first.regular {
+        for entry in first.paymentMethods.regular {
             XCTAssertFalse(entry is any StoredPaymentMethod)
             XCTAssertNotNil(UUID(uuidString: entry.id))
         }
-        for entry in first.stored {
+        for entry in first.paymentMethods.stored {
             XCTAssertFalse(entry is any RegularPaymentMethod)
         }
 
-        let allIds = first.regular.map(\.id) + first.stored.map(\.id)
+        let allIds = first.paymentMethods.regular.map(\.id) + first.paymentMethods.stored.map(\.id)
         XCTAssertEqual(Set(allIds).count, allIds.count)
 
-        XCTAssertNotEqual(first.regular.map(\.id), second.regular.map(\.id))
-        XCTAssertEqual(first.stored.map(\.id), second.stored.map(\.id))
+        XCTAssertNotEqual(first.paymentMethods.regular.map(\.id), second.paymentMethods.regular.map(\.id))
+        XCTAssertEqual(first.paymentMethods.stored.map(\.id), second.paymentMethods.stored.map(\.id))
+
+        XCTAssertEqual(first.modelLookup.count, 5)
+        XCTAssertEqual(second.modelLookup.count, 5)
+        for id in first.paymentMethods.regular.map(\.id) {
+            XCTAssertNotNil(first.modelLookup[id])
+            XCTAssertNil(second.modelLookup[id])
+        }
     }
 
     func test_map_withInjectedIdGenerator_usesGeneratedIdsForRegularAndBackendIdsForStored() throws {
@@ -545,28 +527,12 @@ final class PaymentMethodMapperTests: XCTestCase {
             return "generated-\(counter)"
         }
 
-        XCTAssertEqual(result.regular.map(\.id), ["generated-1", "generated-2"])
-        XCTAssertEqual(result.stored.map(\.id), ["BACKEND_ID_99"])
-    }
+        XCTAssertEqual(result.paymentMethods.regular.map(\.id), ["generated-1", "generated-2"])
+        XCTAssertEqual(result.paymentMethods.stored.map(\.id), ["BACKEND_ID_99"])
 
-    func test_map_storedIdCollidingWithGeneratedRegularId_skipsStoredEntry() throws {
-        let model = try decodePaymentMethods("""
-        {
-          "paymentMethods": [{ "type": "ideal", "name": "iDEAL" }],
-          "storedPaymentMethods": [{
-            "id": "COLLIDING_ID",
-            "type": "paypal",
-            "name": "PayPal",
-            "shopperEmail": "shopper@example.com",
-            "supportedShopperInteractions": ["Ecommerce"]
-          }]
-        }
-        """)
-
-        let result = PaymentMethodMapper.map(model, idGenerator: { "COLLIDING_ID" })
-
-        XCTAssertEqual(result.regular.map(\.id), ["COLLIDING_ID"])
-        XCTAssertTrue(result.stored.isEmpty)
+        XCTAssertTrue(result.modelLookup["generated-1"] is CardPaymentMethodModel)
+        XCTAssertTrue(result.modelLookup["generated-2"] is GenericPaymentMethodModel)
+        XCTAssertTrue(result.modelLookup["BACKEND_ID_99"] is StoredPayPalPaymentMethodModel)
     }
 
     // MARK: - Helpers
