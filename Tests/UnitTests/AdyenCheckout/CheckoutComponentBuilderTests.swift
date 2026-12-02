@@ -1025,7 +1025,7 @@ final class CheckoutComponentBuilderTests: XCTestCase {
     func test_build_withStoredCardPaymentMethod_resolvesLocalizationParametersFromCheckoutConfiguration() throws {
         // Given
         let storedPaymentMethod = try XCTUnwrap(createStoredCardPaymentMethod())
-        let provider = CheckoutLocalizationProviderMock(values: [.cardSecurityCode: "Stored security code"])
+        let provider = CheckoutLocalizationProviderMock(values: [.cardSecurityCodeLabel: "Stored security code"])
         checkoutConfiguration = makeCheckoutConfiguration().localizationProvider(provider)
 
         // When
@@ -1040,7 +1040,7 @@ final class CheckoutComponentBuilderTests: XCTestCase {
         let storedCardComponent = try XCTUnwrap(component as? StoredCardSecurityCodeComponent)
         let localizationParameters = try XCTUnwrap(storedCardComponent.localizationParameters)
         XCTAssertEqual(localizedString(.cardSecurityCodeLabel, localizationParameters), "Stored security code")
-        XCTAssertTrue(provider.recordedCalls.contains { $0.key == .cardSecurityCode })
+        XCTAssertTrue(provider.recordedCalls.contains { $0.key == .cardSecurityCodeLabel })
     }
     
     func test_build_withGenericStoredPaymentMethod_returnsStoredPaymentMethodComponent() throws {

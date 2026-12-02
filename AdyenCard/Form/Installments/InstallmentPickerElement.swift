@@ -57,9 +57,9 @@ internal struct InstallmentElement: CustomStringConvertible, Equatable {
         internal func title(with localizationParameters: LocalizationParameters?) -> String {
             switch self {
             case .oneTime:
-                return localizedString(.cardInstallmentsOneTime, localizationParameters)
+                return localizedString(.cardInstallmentsOneTimeLabel, localizationParameters)
             case .revolving:
-                return localizedString(.cardInstallmentsRevolving, localizationParameters)
+                return localizedString(.cardInstallmentsRevolvingLabel, localizationParameters)
             }
         }
         
@@ -82,7 +82,7 @@ internal struct InstallmentElement: CustomStringConvertible, Equatable {
         
         internal func title(with localizationParameters: LocalizationParameters?) -> String {
             localizedString(
-                .cardInstallmentsRegular,
+                .cardInstallmentsRegularLabel,
                 localizationParameters,
                 String(monthValue)
             )

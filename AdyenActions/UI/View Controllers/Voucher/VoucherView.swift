@@ -15,8 +15,6 @@ internal protocol VoucherViewDelegate: AnyObject {
     
     func secondaryButtonTap(sourceView: UIView, action: VoucherAction)
     
-    func didComplete()
-    
     func mainButtonTap(sourceView: UIView, action: VoucherAction)
 }
 

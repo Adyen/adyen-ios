@@ -184,13 +184,13 @@ internal final class CardComponentAdvancedFlowExample: InitialDataAdvancedFlowPr
 // Choose the one that best fits your data source.
 //
 // To add support for a *completely new language*, place a `.strings` or `.xcstrings` file
-// with the `adyen.*` keys in your app bundle instead — no provider needed.
+// with the `adyen.*` and `adyen_checkout_*` keys in your app bundle instead — no provider needed.
 
 /// Pattern 1 (active): group by key — co-locates all locale variants for each string.
 /// Natural when you maintain a small, curated list of overrides.
 ///
 /// Keys grouped by where they show up in the card UI:
-/// - field titles (always visible): `.cardNumber`, `.cardExpiryDate`, `.cardSecurityCode`, `.cardHolderName`
+/// - field titles (always visible): `.cardNumber`, `.cardExpiryDate`, `.cardSecurityCodeLabel`, `.cardHolderName`
 /// - the "save card" toggle: `.cardStoreDetailsLabel`
 /// - validation errors (visible when you submit bad input): `.cardNumberInvalid`, `.cardExpiryDateInvalid`
 ///
@@ -209,7 +209,7 @@ private struct DemoLocalizationProvider: CheckoutLocalizationProvider {
             "nl": "Vervaldatum (Aangepast)",
             "fr": "Expiration (perso)"
         ],
-        .cardSecurityCode: [
+        .cardSecurityCodeLabel: [
             "en": "Custom CVC",
             "nl": "CVC (Aangepast)",
             "fr": "CVC (perso)"
@@ -256,7 +256,7 @@ private struct DemoLocaleGroupedProvider: CheckoutLocalizationProvider {
         "en": [
             .cardNumber: "Custom Card Number",
             .cardExpiryDate: "Custom Expiry",
-            .cardSecurityCode: "Custom CVC",
+            .cardSecurityCodeLabel: "Custom CVC",
             .cardHolderName: "Name on card",
             .cardStoreDetailsLabel: "Remember this card",
             .cardNumberInvalid: "Card number looks wrong",
@@ -265,7 +265,7 @@ private struct DemoLocaleGroupedProvider: CheckoutLocalizationProvider {
         "nl": [
             .cardNumber: "Kaartnummer (Aangepast)",
             .cardExpiryDate: "Vervaldatum (Aangepast)",
-            .cardSecurityCode: "CVC (Aangepast)",
+            .cardSecurityCodeLabel: "CVC (Aangepast)",
             .cardHolderName: "Naam op kaart",
             .cardStoreDetailsLabel: "Onthoud deze kaart",
             .cardNumberInvalid: "Kaartnummer klopt niet",
@@ -274,7 +274,7 @@ private struct DemoLocaleGroupedProvider: CheckoutLocalizationProvider {
         "fr": [
             .cardNumber: "Numéro de carte (perso)",
             .cardExpiryDate: "Expiration (perso)",
-            .cardSecurityCode: "CVC (perso)",
+            .cardSecurityCodeLabel: "CVC (perso)",
             .cardHolderName: "Nom sur la carte",
             .cardStoreDetailsLabel: "Mémoriser cette carte",
             .cardNumberInvalid: "Numéro de carte incorrect",
