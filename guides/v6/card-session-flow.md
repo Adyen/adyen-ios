@@ -52,7 +52,12 @@ let checkout = try await Checkout.setup(
     callbacks: callbacks
 )
 
-let component = try checkout.createPaymentComponent(for: .scheme)
+let cards = checkout.paymentMethods.regular
+    .compactMap { $0 as? CardPaymentMethod }
+    .filter { $0.type == .scheme }
+guard let card = cards.first(where: { $0.fundingSource == .debit }) ?? cards.first else { return }
+
+let component = try checkout.createPaymentComponent(for: card)
 ```
 
 ## Session-controlled card settings

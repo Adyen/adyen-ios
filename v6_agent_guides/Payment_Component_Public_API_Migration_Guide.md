@@ -165,6 +165,8 @@ package struct YourComponentFactory: PaymentComponentFactory {
 
 ### Step 4: Register in CheckoutComponentBuilder
 
+This is internal model dispatch. Public integrations select an `any PaymentMethod` from `checkout.paymentMethods` and call `checkout.createPaymentComponent(for: paymentMethod)`; they do not construct components or look up model types.
+
 Add your component to `CheckoutComponentBuilder.swift`:
 
 ```swift
@@ -173,7 +175,7 @@ Add your component to `CheckoutComponentBuilder.swift`:
 switch paymentMethod {
 
 #if canImport(AdyenComponents)
-    case let blikPaymentMethod as BLIKPaymentMethod:
+    case let blikPaymentMethod as BLIKPaymentMethodModel:
         return createComponent(
             using: BLIKComponentFactory(),
             paymentMethod: blikPaymentMethod,

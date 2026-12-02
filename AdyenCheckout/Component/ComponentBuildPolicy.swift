@@ -21,7 +21,7 @@ package struct ComponentBuildPolicy {
 
 extension ComponentBuildPolicy {
 
-    /// The policy for components created with `createPaymentComponent`.
+    /// The policy for components created with `createPaymentComponent(for:)`.
     ///
     /// Standalone components follow the merchant's checkout-wide settings.
     package static func components(_ configuration: CheckoutConfiguration) -> Self {
