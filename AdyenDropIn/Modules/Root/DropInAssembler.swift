@@ -16,7 +16,7 @@ internal struct DropInAssembler {
     // MARK: - Properties
 
     private let title: String
-    private let paymentMethods: PaymentMethods
+    private let paymentMethods: PaymentMethodsModel
     private let context: AdyenContext
     private let configuration: DropInConfiguration
     private let componentManager: ComponentManager
@@ -28,7 +28,7 @@ internal struct DropInAssembler {
 
     internal init(
         title: String,
-        paymentMethods: PaymentMethods,
+        paymentMethods: PaymentMethodsModel,
         context: AdyenContext,
         configuration: DropInConfiguration,
         dropInFlowManager: DropInFlowManaging,

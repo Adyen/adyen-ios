@@ -7,9 +7,9 @@
 import Foundation
 
 /// A stored Bancontact account.
-public struct StoredBCMCPaymentMethod: StoredPaymentMethod, PaymentMethodDisplayOverridable {
+public struct StoredBCMCPaymentMethodModel: StoredPaymentMethodModel, PaymentMethodDisplayOverridable {
     
-    private var storedCardPaymentMethod: StoredCardPaymentMethod
+    private var storedCardPaymentMethod: StoredCardPaymentMethodModel
     
     public let type: PaymentMethodType = .bcmc
     
@@ -60,7 +60,7 @@ public struct StoredBCMCPaymentMethod: StoredPaymentMethod, PaymentMethodDisplay
     // MARK: - Decoding
     
     public init(from decoder: Decoder) throws {
-        self.storedCardPaymentMethod = try StoredCardPaymentMethod(from: decoder)
+        self.storedCardPaymentMethod = try StoredCardPaymentMethodModel(from: decoder)
     }
     
     public func encode(to encoder: Encoder) throws {
@@ -71,7 +71,7 @@ public struct StoredBCMCPaymentMethod: StoredPaymentMethod, PaymentMethodDisplay
 
 // MARK: - PaymentComponentBuildable
 
-extension StoredBCMCPaymentMethod: PaymentComponentBuildable {
+extension StoredBCMCPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }

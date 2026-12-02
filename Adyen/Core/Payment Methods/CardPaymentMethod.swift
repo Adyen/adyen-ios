@@ -7,7 +7,7 @@
 import Foundation
 
 /// A card payment method.
-public struct CardPaymentMethod: AnyCardPaymentMethod, PaymentMethodDisplayOverridable {
+public struct CardPaymentMethodModel: AnyCardPaymentMethodModel, PaymentMethodDisplayOverridable {
     
     public let type: PaymentMethodType
     
@@ -49,7 +49,7 @@ public struct CardPaymentMethod: AnyCardPaymentMethod, PaymentMethodDisplayOverr
 }
 
 /// A stored card.
-public struct StoredCardPaymentMethod: StoredPaymentMethod, AnyCardPaymentMethod, PaymentMethodDisplayOverridable {
+public struct StoredCardPaymentMethodModel: StoredPaymentMethodModel, AnyCardPaymentMethodModel, PaymentMethodDisplayOverridable {
     
     public let type: PaymentMethodType
     
@@ -135,7 +135,7 @@ package struct StoredCardDescriptionProvider {
     }
 
     package func description(
-        for card: StoredCardPaymentMethod,
+        for card: StoredCardPaymentMethodModel,
         using parameters: LocalizationParameters?
     ) -> Description {
         guard isExpired(card) else {
@@ -148,7 +148,7 @@ package struct StoredCardDescriptionProvider {
         )
     }
 
-    private func isExpired(_ card: StoredCardPaymentMethod) -> Bool {
+    private func isExpired(_ card: StoredCardPaymentMethodModel) -> Bool {
         guard
             let expiryDateComponents = expiryDateComponents(for: card),
             let expiryMonthStart = calendar.date(
@@ -162,7 +162,7 @@ package struct StoredCardDescriptionProvider {
         return currentDate >= expiryThreshold
     }
 
-    private func expiryDateComponents(for card: StoredCardPaymentMethod) -> DateComponents? {
+    private func expiryDateComponents(for card: StoredCardPaymentMethodModel) -> DateComponents? {
         guard
             card.expiryMonth.count == 2,
             let expiryMonth = Int(card.expiryMonth),
@@ -193,13 +193,13 @@ package struct StoredCardDescriptionProvider {
 
 // MARK: - PaymentComponentBuildable
 
-extension CardPaymentMethod: PaymentComponentBuildable {
+extension CardPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }
 }
 
-extension StoredCardPaymentMethod: PaymentComponentBuildable {
+extension StoredCardPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }

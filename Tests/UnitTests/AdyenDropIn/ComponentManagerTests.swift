@@ -50,9 +50,9 @@ final class ComponentManagerTests: XCTestCase {
     }
 
     func test_supportedMethods_withCheckoutBuilder_omitUnsupportedRegularMethods() throws {
-        let unsupportedMethod = try AdyenCoder.decode(sepaDirectDebitDictionary) as SEPADirectDebitPaymentMethod
-        let card = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethod
-        let methods = PaymentMethods(regular: [unsupportedMethod, card], stored: [])
+        let unsupportedMethod = try AdyenCoder.decode(sepaDirectDebitDictionary) as SEPADirectDebitPaymentMethodModel
+        let card = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethodModel
+        let methods = PaymentMethodsModel(regular: [unsupportedMethod, card], stored: [])
         let sut = try makeSUT(paymentMethods: methods, paymentComponentProvider: checkoutProvider())
 
         XCTAssertEqual(sut.supportedRegularPaymentMethods.map(\.type), [.scheme])
@@ -60,9 +60,9 @@ final class ComponentManagerTests: XCTestCase {
     }
 
     func test_supportedMethods_withCheckoutBuilder_missingApplePayConfigurationOmitsOnlyApplePay() throws {
-        let applePay = try AdyenCoder.decode(applePayDictionary) as ApplePayPaymentMethod
-        let card = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethod
-        let methods = PaymentMethods(regular: [applePay, card], stored: [])
+        let applePay = try AdyenCoder.decode(applePayDictionary) as ApplePayPaymentMethodModel
+        let card = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethodModel
+        let methods = PaymentMethodsModel(regular: [applePay, card], stored: [])
         let sut = try makeSUT(paymentMethods: methods, paymentComponentProvider: checkoutProvider())
 
         XCTAssertEqual(sut.supportedRegularPaymentMethods.map(\.type), [.scheme])
@@ -75,7 +75,7 @@ final class ComponentManagerTests: XCTestCase {
         let methods = try AdyenCoder.decode([
             "storedPaymentMethods": [storedCreditCardDictionary, unsupportedStoredCard],
             "paymentMethods": []
-        ]) as PaymentMethods
+        ]) as PaymentMethodsModel
         let sut = makeSUT(paymentMethods: methods, paymentComponentBuilder: genericBuilder)
 
         XCTAssertEqual(sut.visibleStoredPaymentMethods.map(\.identifier), [methods.stored[0].identifier])
@@ -90,9 +90,9 @@ final class ComponentManagerTests: XCTestCase {
             transactionLimit: Amount(value: 100, currencyCode: "EUR"),
             amount: Amount(value: 100, currencyCode: "EUR")
         )
-        let stored = try AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethod
-        let regular = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethod
-        var methods = PaymentMethods(regular: [regular], stored: [stored])
+        let stored = try AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethodModel
+        let regular = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethodModel
+        var methods = PaymentMethodsModel(regular: [regular], stored: [stored])
         methods.paid = [paid]
 
         let sut = makeSUT(paymentMethods: methods, paymentComponentBuilder: genericBuilder)
@@ -100,16 +100,16 @@ final class ComponentManagerTests: XCTestCase {
         XCTAssertEqual(sut.sections.map(\.kind), [.paid, .stored, .regular])
         XCTAssertEqual(sut.sections.flatMap(\.paymentMethods).map(\.name), [paid.name, stored.name, regular.name])
 
-        sut.update(paymentMethods: PaymentMethods(regular: [regular], stored: []))
+        sut.update(paymentMethods: PaymentMethodsModel(regular: [regular], stored: []))
 
         XCTAssertEqual(sut.sections.map(\.kind), [.regular])
         XCTAssertNil(sut.sections[0].headerTitle)
     }
 
     func test_buildComponent_forDisplayedMethod_createsFreshComponent() throws {
-        let card = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethod
+        let card = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethodModel
         let sut = makeSUT(
-            paymentMethods: PaymentMethods(regular: [card], stored: []),
+            paymentMethods: PaymentMethodsModel(regular: [card], stored: []),
             paymentComponentBuilder: genericBuilder
         )
         let displayed = try XCTUnwrap(sut.sections.first?.paymentMethods.first)
@@ -128,22 +128,22 @@ final class ComponentManagerTests: XCTestCase {
         let methods = try AdyenCoder.decode([
             "storedPaymentMethods": [firstDictionary, secondDictionary],
             "paymentMethods": []
-        ]) as PaymentMethods
+        ]) as PaymentMethodsModel
         let sut = makeSUT(paymentMethods: methods, paymentComponentBuilder: genericBuilder)
 
         let selected = try XCTUnwrap(sut.buildComponent(for: methods.stored[1]))
         let reopened = try XCTUnwrap(sut.buildComponent(for: methods.stored[1]))
 
         XCTAssertFalse(selected === reopened)
-        XCTAssertEqual((selected.paymentMethod as? any StoredPaymentMethod)?.identifier, "second")
+        XCTAssertEqual((selected.paymentMethod as? any StoredPaymentMethodModel)?.identifier, "second")
     }
 
     func test_updatePaymentMethods_recomputesSupportedMethodsAndSections() throws {
-        let card = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethod
-        let blik = try AdyenCoder.decode(blik) as BLIKPaymentMethod
+        let card = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethodModel
+        let blik = try AdyenCoder.decode(blik) as BLIKPaymentMethodModel
         var buildCount = 0
         let sut = makeSUT(
-            paymentMethods: PaymentMethods(regular: [card], stored: []),
+            paymentMethods: PaymentMethodsModel(regular: [card], stored: []),
             paymentComponentBuilder: { paymentMethod in
                 buildCount += 1
                 return self.genericComponent(for: paymentMethod)
@@ -151,7 +151,7 @@ final class ComponentManagerTests: XCTestCase {
         )
         _ = sut.supportedRegularPaymentMethods
 
-        sut.update(paymentMethods: PaymentMethods(regular: [blik], stored: []))
+        sut.update(paymentMethods: PaymentMethodsModel(regular: [blik], stored: []))
 
         XCTAssertEqual(buildCount, 0)
         XCTAssertEqual(sut.supportedRegularPaymentMethods.map(\.type), [.blik])
@@ -167,7 +167,7 @@ final class ComponentManagerTests: XCTestCase {
         let methods = try AdyenCoder.decode([
             "storedPaymentMethods": [firstDictionary, secondDictionary],
             "paymentMethods": []
-        ]) as PaymentMethods
+        ]) as PaymentMethodsModel
         let sut = makeSUT(paymentMethods: methods, paymentComponentBuilder: genericBuilder)
 
         sut.removeStoredPaymentMethod(withIdentifier: "first")
@@ -176,7 +176,7 @@ final class ComponentManagerTests: XCTestCase {
         XCTAssertEqual(sut.visibleStoredPaymentMethods.map(\.identifier), ["second"])
         XCTAssertEqual(
             sut.sections.first { $0.kind == .stored }?.paymentMethods.compactMap {
-                ($0 as? any StoredPaymentMethod)?.identifier
+                ($0 as? any StoredPaymentMethodModel)?.identifier
             },
             ["second"]
         )
@@ -184,9 +184,9 @@ final class ComponentManagerTests: XCTestCase {
 
     func test_buildComponent_withOrder_preservesOrderOnSupportedComponent() throws {
         let order = PartialPaymentOrder(pspReference: "psp-reference", orderData: "order-data")
-        let card = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethod
+        let card = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethodModel
         let sut = makeSUT(
-            paymentMethods: PaymentMethods(regular: [card], stored: []),
+            paymentMethods: PaymentMethodsModel(regular: [card], stored: []),
             order: order,
             paymentComponentBuilder: genericBuilder
         )
@@ -196,9 +196,9 @@ final class ComponentManagerTests: XCTestCase {
     }
 
     func test_buildComponent_shouldMarkComponentAsDropIn() throws {
-        let card = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethod
+        let card = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethodModel
         let sut = makeSUT(
-            paymentMethods: PaymentMethods(regular: [card], stored: []),
+            paymentMethods: PaymentMethodsModel(regular: [card], stored: []),
             paymentComponentBuilder: genericBuilder
         )
 
@@ -216,9 +216,9 @@ final class ComponentManagerTests: XCTestCase {
             browserInfo: nil,
             analyticsProvider: analyticsProvider
         )
-        let bacs = BACSDirectDebitPaymentMethod(type: .bacsDirectDebit, name: "BACS Direct Debit")
+        let bacs = BACSDirectDebitPaymentMethodModel(type: .bacsDirectDebit, name: "BACS Direct Debit")
         let sut = try makeSUT(
-            paymentMethods: PaymentMethods(regular: [bacs], stored: []),
+            paymentMethods: PaymentMethodsModel(regular: [bacs], stored: []),
             paymentComponentProvider: checkoutProvider()
         )
 
@@ -238,9 +238,9 @@ final class ComponentManagerTests: XCTestCase {
             browserInfo: nil,
             analyticsProvider: analyticsProvider
         )
-        let applePay = try AdyenCoder.decode(applePayDictionary) as ApplePayPaymentMethod
+        let applePay = try AdyenCoder.decode(applePayDictionary) as ApplePayPaymentMethodModel
         let sut = try makeSUT(
-            paymentMethods: PaymentMethods(regular: [applePay], stored: []),
+            paymentMethods: PaymentMethodsModel(regular: [applePay], stored: []),
             paymentComponentProvider: checkoutProvider(includingApplePay: true)
         )
 
@@ -253,7 +253,7 @@ final class ComponentManagerTests: XCTestCase {
     func test_supportedRegularPaymentMethods_withVoucherAndQRCodeMethods_shouldIncludeThem() throws {
         let methods = try AdyenCoder.decode([
             "paymentMethods": [oxxo, ["type": "pix", "name": "PIX"]]
-        ]) as PaymentMethods
+        ]) as PaymentMethodsModel
         var assertionCount = 0
         AdyenAssertion.listener = { _ in assertionCount += 1 }
         let sut = makeSUT(
@@ -275,10 +275,10 @@ final class ComponentManagerTests: XCTestCase {
             .theme(customTheme)
         checkoutConfiguration.configurations[.payment(.scheme)] = CardConfiguration()
         configuration.localizationProvider = dropInProvider
-        let card = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethod
+        let card = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethodModel
         var buildCount = 0
         let sut = makeSUT(
-            paymentMethods: PaymentMethods(regular: [card], stored: []),
+            paymentMethods: PaymentMethodsModel(regular: [card], stored: []),
             paymentComponentBuilder: { paymentMethod in
                 buildCount += 1
                 return try CheckoutComponentBuilder.build(
@@ -324,10 +324,10 @@ final class ComponentManagerTests: XCTestCase {
     }
 
     func test_supportedRegularPaymentMethods_whenProviderReportsUnavailable_shouldOmitOnlyThatMethod() throws {
-        let card = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethod
-        let blik = try AdyenCoder.decode(blik) as BLIKPaymentMethod
+        let card = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethodModel
+        let blik = try AdyenCoder.decode(blik) as BLIKPaymentMethodModel
         let sut = makeSUT(
-            paymentMethods: PaymentMethods(regular: [card, blik], stored: []),
+            paymentMethods: PaymentMethodsModel(regular: [card, blik], stored: []),
             isAvailable: { $0.type != .blik },
             paymentComponentBuilder: genericBuilder
         )
@@ -342,7 +342,7 @@ final class ComponentManagerTests: XCTestCase {
         let methods = try AdyenCoder.decode([
             "storedPaymentMethods": [unsupportedStoredCard],
             "paymentMethods": []
-        ]) as PaymentMethods
+        ]) as PaymentMethodsModel
         var availabilityCount = 0
         let sut = makeSUT(
             paymentMethods: methods,
@@ -360,11 +360,11 @@ final class ComponentManagerTests: XCTestCase {
     // MARK: - Selection
 
     func test_buildComponent_forRetainedMethod_shouldBuildOnceWithoutRecheckingAvailability() throws {
-        let card = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethod
+        let card = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethodModel
         var availabilityCount = 0
         var buildCount = 0
         let sut = makeSUT(
-            paymentMethods: PaymentMethods(regular: [card], stored: []),
+            paymentMethods: PaymentMethodsModel(regular: [card], stored: []),
             isAvailable: { _ in
                 availabilityCount += 1
                 return true
@@ -383,9 +383,9 @@ final class ComponentManagerTests: XCTestCase {
     }
 
     func test_buildComponent_whenBuildThrows_shouldReturnNilAndKeepRetainedMethods() throws {
-        let card = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethod
+        let card = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethodModel
         let sut = makeSUT(
-            paymentMethods: PaymentMethods(regular: [card], stored: []),
+            paymentMethods: PaymentMethodsModel(regular: [card], stored: []),
             paymentComponentBuilder: { _ in
                 throw CheckoutError(code: .paymentMethodFailure, message: "Build failed.")
             }
@@ -397,11 +397,11 @@ final class ComponentManagerTests: XCTestCase {
     }
 
     func test_buildComponent_forMethodNotRetained_shouldNotBuild() throws {
-        let card = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethod
-        let blik = try AdyenCoder.decode(blik) as BLIKPaymentMethod
+        let card = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethodModel
+        let blik = try AdyenCoder.decode(blik) as BLIKPaymentMethodModel
         var buildCount = 0
         let sut = makeSUT(
-            paymentMethods: PaymentMethods(regular: [card], stored: []),
+            paymentMethods: PaymentMethodsModel(regular: [card], stored: []),
             paymentComponentBuilder: { paymentMethod in
                 buildCount += 1
                 return self.genericComponent(for: paymentMethod)
@@ -414,19 +414,19 @@ final class ComponentManagerTests: XCTestCase {
 
     // MARK: - Helpers
 
-    private var genericBuilder: @MainActor (PaymentMethod) throws -> PaymentComponent {
+    private var genericBuilder: @MainActor (PaymentMethodModel) throws -> PaymentComponent {
         { paymentMethod in self.genericComponent(for: paymentMethod) }
     }
 
-    private func genericComponent(for paymentMethod: PaymentMethod) -> PaymentComponent {
+    private func genericComponent(for paymentMethod: PaymentMethodModel) -> PaymentComponent {
         GenericPaymentComponent(paymentMethod: paymentMethod, context: context, order: nil)
     }
 
     private func makeSUT(
-        paymentMethods: PaymentMethods,
+        paymentMethods: PaymentMethodsModel,
         order: PartialPaymentOrder? = nil,
-        isAvailable: @escaping @MainActor (PaymentMethod) -> Bool = { _ in true },
-        paymentComponentBuilder: @escaping @MainActor (PaymentMethod) throws -> PaymentComponent
+        isAvailable: @escaping @MainActor (PaymentMethodModel) -> Bool = { _ in true },
+        paymentComponentBuilder: @escaping @MainActor (PaymentMethodModel) throws -> PaymentComponent
     ) -> ComponentManager {
         makeSUT(
             paymentMethods: paymentMethods,
@@ -439,7 +439,7 @@ final class ComponentManagerTests: XCTestCase {
     }
 
     private func makeSUT(
-        paymentMethods: PaymentMethods,
+        paymentMethods: PaymentMethodsModel,
         order: PartialPaymentOrder? = nil,
         paymentComponentProvider: DropInPaymentComponentProvider
     ) -> ComponentManager {
@@ -452,15 +452,15 @@ final class ComponentManagerTests: XCTestCase {
         )
     }
 
-    private func supportedPaymentMethods() throws -> PaymentMethods {
-        let card = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethod
-        let applePay = try AdyenCoder.decode(applePayDictionary) as ApplePayPaymentMethod
-        let ach = try AdyenCoder.decode(achDirectDebit) as ACHDirectDebitPaymentMethod
-        let blik = try AdyenCoder.decode(blik) as BLIKPaymentMethod
-        let generic = try AdyenCoder.decode(["type": "ideal", "name": "iDEAL"]) as GenericPaymentMethod
-        let storedCard = try AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethod
-        let storedGeneric = try AdyenCoder.decode(storedPayPalDictionary) as StoredPayPalPaymentMethod
-        return PaymentMethods(
+    private func supportedPaymentMethods() throws -> PaymentMethodsModel {
+        let card = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethodModel
+        let applePay = try AdyenCoder.decode(applePayDictionary) as ApplePayPaymentMethodModel
+        let ach = try AdyenCoder.decode(achDirectDebit) as ACHDirectDebitPaymentMethodModel
+        let blik = try AdyenCoder.decode(blik) as BLIKPaymentMethodModel
+        let generic = try AdyenCoder.decode(["type": "ideal", "name": "iDEAL"]) as GenericPaymentMethodModel
+        let storedCard = try AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethodModel
+        let storedGeneric = try AdyenCoder.decode(storedPayPalDictionary) as StoredPayPalPaymentMethodModel
+        return PaymentMethodsModel(
             regular: [card, applePay, ach, blik, generic],
             stored: [storedCard, storedGeneric]
         )

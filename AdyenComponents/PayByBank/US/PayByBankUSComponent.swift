@@ -17,7 +17,7 @@ package final class PayByBankUSComponent: PaymentComponent {
     package let context: AdyenContext
 
     /// The payment method object for this component.
-    package let paymentMethod: PaymentMethod
+    package let paymentMethod: PaymentMethodModel
 
     /// The ready to submit payment data.
     package var paymentData: PaymentComponentData {
@@ -49,7 +49,7 @@ package final class PayByBankUSComponent: PaymentComponent {
         return .init(model: .init(
             title: paymentMethod.name,
             headerImageUrl: logoUrlProvider.logoURL(withName: paymentMethod.type.rawValue),
-            supportedBankLogoNames: PayByBankUSPaymentMethod.logoNames,
+            supportedBankLogoNames: PayByBankUSPaymentMethodModel.logoNames,
             style: configuration.style,
             localizationParameters: configuration.localizationParameters,
             logoUrlProvider: logoUrlProvider,
@@ -67,7 +67,7 @@ package final class PayByBankUSComponent: PaymentComponent {
     /// - Parameter context: The context object for this component.
     /// - Parameter configuration: The configuration for the component.
     package init(
-        paymentMethod: PayByBankUSPaymentMethod,
+        paymentMethod: PayByBankUSPaymentMethodModel,
         context: AdyenContext,
         configuration: Configuration = .init()
     ) {

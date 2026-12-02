@@ -12,23 +12,23 @@ import Foundation
  - SeeAlso:
  [API Reference](https://docs.adyen.com/api-explorer/#/CheckoutService/latest/post/paymentMethods__section_resParams)
  */
-public struct PaymentMethods: Codable {
+public struct PaymentMethodsModel: Codable {
 
     /// The already paid payment methods, in case of partial payments.
-    public var paid: [PaymentMethod] = []
+    public var paid: [PaymentMethodModel] = []
     
     /// The regular payment methods.
-    public var regular: [PaymentMethod]
+    public var regular: [PaymentMethodModel]
     
     /// The stored payment methods.
-    public var stored: [StoredPaymentMethod]
+    public var stored: [StoredPaymentMethodModel]
     
-    /// Initializes the PaymentMethods.
+    /// Initializes the PaymentMethodsModel.
     ///
     /// - Parameters:
     ///   - regular: An array of the regular payment methods.
     ///   - stored: An array of the stored payment methods.
-    public init(regular: [PaymentMethod], stored: [StoredPaymentMethod]) {
+    public init(regular: [PaymentMethodModel], stored: [StoredPaymentMethodModel]) {
         self.regular = regular
         self.stored = stored
     }
@@ -37,7 +37,7 @@ public struct PaymentMethods: Codable {
     ///
     /// - Parameter type: The type of payment method to retrieve.
     /// - Returns: The first available payment method of the given type, or `nil` if none could be found.
-    public func paymentMethod<T: PaymentMethod>(ofType type: T.Type) -> T? {
+    public func paymentMethod<T: PaymentMethodModel>(ofType type: T.Type) -> T? {
         regular.first { $0 is T } as? T
     }
     
@@ -45,11 +45,11 @@ public struct PaymentMethods: Codable {
     ///
     /// - Parameters:
     ///   - type: The type of payment method to retrieve.
-    ///   - predicate: A closure that takes a `PaymentMethod` of the payment methods list as
+    ///   - predicate: A closure that takes a `PaymentMethodModel` of the payment methods list as
     ///   its argument and returns a Boolean value indicating whether the
-    ///   `PaymentMethod` is a match.
+    ///   `PaymentMethodModel` is a match.
     /// - Returns: The first available payment method of the given type and passes the predicate closure, or `nil` if none could be found.
-    public func paymentMethod<T: PaymentMethod>(
+    public func paymentMethod<T: PaymentMethodModel>(
         ofType type: T.Type,
         where predicate: (T) -> Bool
     ) -> T? {
@@ -60,7 +60,7 @@ public struct PaymentMethods: Codable {
     ///
     /// - Parameter type: The `PaymentMethodType` of payment method to retrieve.
     /// - Returns: The first available payment method of the given type, or `nil` if none could be found.
-    public func paymentMethod(ofType type: PaymentMethodType) -> PaymentMethod? {
+    public func paymentMethod(ofType type: PaymentMethodType) -> PaymentMethodModel? {
         regular.first { $0.type == type }
     }
     
@@ -68,11 +68,11 @@ public struct PaymentMethods: Codable {
     ///
     /// - Parameters:
     ///   - type: The `PaymentMethodType` of payment method to retrieve.
-    ///   - predicate: A closure that takes a `PaymentMethod` of the payment methods list as
+    ///   - predicate: A closure that takes a `PaymentMethodModel` of the payment methods list as
     ///   its argument and returns a Boolean value indicating whether the
-    ///   `PaymentMethod` is a match.
+    ///   `PaymentMethodModel` is a match.
     /// - Returns: The first available payment method of the given type and passes the predicate closure, or `nil` if none could be found.
-    public func paymentMethod<T: PaymentMethod>(
+    public func paymentMethod<T: PaymentMethodModel>(
         ofType type: PaymentMethodType,
         where predicate: (T) -> Bool
     ) -> T? {
@@ -93,7 +93,7 @@ public struct PaymentMethods: Codable {
             [AnyPaymentMethod].self,
             forKey: .stored
         )?.compactMap {
-            $0.value as? StoredPaymentMethod
+            $0.value as? StoredPaymentMethodModel
         } ?? []
     }
     

@@ -5,7 +5,7 @@
 //
 
 import Adyen
-@_spi(AdyenInternal) import protocol Adyen.PaymentMethod
+@_spi(AdyenInternal) import protocol Adyen.PaymentMethodModel
 import AdyenEncryption
 import AdyenUI
 @_spi(AdyenInternal) import class AdyenUI.FormValueItem
@@ -30,7 +30,7 @@ internal protocol StoredCardInputViewModelProtocol: AnyObject {
 internal final class StoredCardInputViewModel: StoredCardInputViewModelProtocol {
 
     private let localizationParameters: LocalizationParameters?
-    private var storedCardPaymentMethod: StoredCardPaymentMethod
+    private var storedCardPaymentMethod: StoredCardPaymentMethodModel
     private let analyticsProvider: AnyAnalyticsProvider?
     private let amount: Amount?
     private let publicKey: String
@@ -49,7 +49,7 @@ internal final class StoredCardInputViewModel: StoredCardInputViewModelProtocol 
 
     internal init(
         theme: CheckoutTheme,
-        storedCardPaymentMethod: StoredCardPaymentMethod,
+        storedCardPaymentMethod: StoredCardPaymentMethodModel,
         publicKey: String,
         amount: Amount?,
         analyticsProvider: AnyAnalyticsProvider?,

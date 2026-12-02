@@ -91,17 +91,17 @@ class PaymentMethodTests: XCTestCase {
         ]
     }
     
-    private func getPaymentMethods() throws -> PaymentMethods {
-        try AdyenCoder.decode(paymentMethodsDictionary) as PaymentMethods
+    private func getPaymentMethods() throws -> PaymentMethodsModel {
+        try AdyenCoder.decode(paymentMethodsDictionary) as PaymentMethodsModel
     }
     
     // MARK: - Payment Methods
     
     func test_paymentMethodsCoding() throws {
-        let paymentMethods: PaymentMethods = try getPaymentMethods()
+        let paymentMethods: PaymentMethodsModel = try getPaymentMethods()
         
         let encodedPaymentMethods: Data = try AdyenCoder.encode(paymentMethods)
-        let decodedPaymentMethods: PaymentMethods = try AdyenCoder.decode(encodedPaymentMethods)
+        let decodedPaymentMethods: PaymentMethodsModel = try AdyenCoder.decode(encodedPaymentMethods)
         
         XCTAssertEqual(paymentMethods, decodedPaymentMethods)
     }
@@ -112,13 +112,13 @@ class PaymentMethodTests: XCTestCase {
         let paymentMethods = try getPaymentMethods()
         
         XCTAssertEqual(paymentMethods.stored.count, 9)
-        XCTAssertTrue(paymentMethods.stored[0] is StoredCardPaymentMethod)
+        XCTAssertTrue(paymentMethods.stored[0] is StoredCardPaymentMethodModel)
         
-        XCTAssertTrue(paymentMethods.stored[1] is StoredCardPaymentMethod)
-        XCTAssertEqual((paymentMethods.stored[1] as? StoredCardPaymentMethod)?.fundingSource, .credit)
+        XCTAssertTrue(paymentMethods.stored[1] is StoredCardPaymentMethodModel)
+        XCTAssertEqual((paymentMethods.stored[1] as? StoredCardPaymentMethodModel)?.fundingSource, .credit)
         
-        // Test StoredCardPaymentMethod localization
-        var storedCardPaymentMethod = try XCTUnwrap(paymentMethods.stored[1] as? StoredCardPaymentMethod)
+        // Test StoredCardPaymentMethodModel localization
+        var storedCardPaymentMethod = try XCTUnwrap(paymentMethods.stored[1] as? StoredCardPaymentMethodModel)
         storedCardPaymentMethod.descriptionProvider = try descriptionProvider(year: 2018, month: 8)
         let expectedLocalizationParameters = LocalizationParameters(tableName: "AdyenUIHost", keySeparator: nil)
         XCTAssertEqual(
@@ -126,25 +126,25 @@ class PaymentMethodTests: XCTestCase {
             expectedStoredCardPaymentMethodDisplayInfo(method: storedCardPaymentMethod, localizationParameters: expectedLocalizationParameters)
         )
         
-        XCTAssertTrue(paymentMethods.stored[2] is StoredPayPalPaymentMethod)
-        XCTAssertEqual((paymentMethods.stored[2] as? StoredPayPalPaymentMethod)?.displayInformation(using: expectedLocalizationParameters).subtitle, "example@shopper.com")
-        XCTAssertTrue(paymentMethods.stored[3] is StoredGenericPaymentMethod)
-        XCTAssertTrue(paymentMethods.stored[4] is StoredBCMCPaymentMethod)
+        XCTAssertTrue(paymentMethods.stored[2] is StoredPayPalPaymentMethodModel)
+        XCTAssertEqual((paymentMethods.stored[2] as? StoredPayPalPaymentMethodModel)?.displayInformation(using: expectedLocalizationParameters).subtitle, "example@shopper.com")
+        XCTAssertTrue(paymentMethods.stored[3] is StoredGenericPaymentMethodModel)
+        XCTAssertTrue(paymentMethods.stored[4] is StoredBCMCPaymentMethodModel)
         
-        XCTAssertTrue(paymentMethods.stored[5] is StoredCardPaymentMethod)
-        XCTAssertEqual((paymentMethods.stored[5] as? StoredCardPaymentMethod)?.fundingSource, .debit)
+        XCTAssertTrue(paymentMethods.stored[5] is StoredCardPaymentMethodModel)
+        XCTAssertEqual((paymentMethods.stored[5] as? StoredCardPaymentMethodModel)?.fundingSource, .debit)
 
-        XCTAssertTrue(paymentMethods.stored[6] is StoredBLIKPaymentMethod)
-        XCTAssertEqual((paymentMethods.stored[6] as? StoredBLIKPaymentMethod)?.identifier, "8315892878479934")
+        XCTAssertTrue(paymentMethods.stored[6] is StoredBLIKPaymentMethodModel)
+        XCTAssertEqual((paymentMethods.stored[6] as? StoredBLIKPaymentMethodModel)?.identifier, "8315892878479934")
         
-        XCTAssertTrue(paymentMethods.stored[7] is StoredACHDirectDebitPaymentMethod)
-        XCTAssertEqual((paymentMethods.stored[7] as? StoredACHDirectDebitPaymentMethod)?.identifier, "CWG8SF2PR2M84H82")
+        XCTAssertTrue(paymentMethods.stored[7] is StoredACHDirectDebitPaymentMethodModel)
+        XCTAssertEqual((paymentMethods.stored[7] as? StoredACHDirectDebitPaymentMethodModel)?.identifier, "CWG8SF2PR2M84H82")
         
-        XCTAssertTrue(paymentMethods.stored[8] is StoredPayToPaymentMethod)
-        XCTAssertEqual((paymentMethods.stored[8] as? StoredPayToPaymentMethod)?.identifier, "CM3QNF29XWNZJMV5")
+        XCTAssertTrue(paymentMethods.stored[8] is StoredPayToPaymentMethodModel)
+        XCTAssertEqual((paymentMethods.stored[8] as? StoredPayToPaymentMethodModel)?.identifier, "CM3QNF29XWNZJMV5")
         
-        // Test StoredBCMCPaymentMethod localization
-        var storedBCMCPaymentMethod = try XCTUnwrap(paymentMethods.stored[4] as? StoredBCMCPaymentMethod)
+        // Test StoredBCMCPaymentMethodModel localization
+        var storedBCMCPaymentMethod = try XCTUnwrap(paymentMethods.stored[4] as? StoredBCMCPaymentMethodModel)
         storedBCMCPaymentMethod.descriptionProvider = try descriptionProvider(year: 2020, month: 10)
         XCTAssertEqual(
             storedBCMCPaymentMethod.displayInformation(using: nil),
@@ -158,7 +158,7 @@ class PaymentMethodTests: XCTestCase {
         XCTAssertEqual(paymentMethods.stored[3].type.rawValue, "unknown")
         XCTAssertEqual(paymentMethods.stored[3].name, "Stored Redirect Payment Method")
         
-        let storedBancontact = try XCTUnwrap(paymentMethods.stored[4] as? StoredBCMCPaymentMethod)
+        let storedBancontact = try XCTUnwrap(paymentMethods.stored[4] as? StoredBCMCPaymentMethodModel)
         XCTAssertEqual(storedBancontact.type.rawValue, "bcmc")
         XCTAssertEqual(storedBancontact.brand, "bcmc")
         XCTAssertEqual(storedBancontact.name, "Maestro")
@@ -173,47 +173,47 @@ class PaymentMethodTests: XCTestCase {
         
         XCTAssertEqual(paymentMethods.regular.count, 40)
 
-        let creditCardPaymentMethod = try XCTUnwrap(paymentMethods.regular[0] as? CardPaymentMethod)
+        let creditCardPaymentMethod = try XCTUnwrap(paymentMethods.regular[0] as? CardPaymentMethodModel)
         XCTAssertEqual(creditCardPaymentMethod.fundingSource, .credit)
         
-        XCTAssertTrue(paymentMethods.regular[1] is IssuerListPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[1] is IssuerListPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[1].type.rawValue, "onlineBanking_PL")
         XCTAssertEqual(paymentMethods.regular[1].name, "Online Banking")
         
-        XCTAssertTrue(paymentMethods.regular[2] is SEPADirectDebitPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[2] is SEPADirectDebitPaymentMethodModel)
         
         // Unknown redirect
-        XCTAssertTrue(paymentMethods.regular[3] is GenericPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[3] is GenericPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[3].type.rawValue, "unknown")
         XCTAssertEqual(paymentMethods.regular[3].name, "Redirect Payment Method")
         
         // Bancontact
-        XCTAssertTrue(paymentMethods.regular[4] is BCMCPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[4] is BCMCPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[4].type.rawValue, "bcmc")
         XCTAssertEqual(paymentMethods.regular[4].name, "Bancontact card")
         
         // Apple Pay
-        XCTAssertTrue(paymentMethods.regular[5] is ApplePayPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[5] is ApplePayPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[5].type.rawValue, "applepay")
         XCTAssertEqual(paymentMethods.regular[5].name, "Apple Pay")
         
         // PayPal
-        XCTAssertTrue(paymentMethods.regular[6] is GenericPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[6] is GenericPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[6].type.rawValue, "paypal")
         XCTAssertEqual(paymentMethods.regular[6].name, "PayPal")
         
         // GiroPay
-        XCTAssertTrue(paymentMethods.regular[7] is GenericPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[7] is GenericPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[7].type.rawValue, "giropay")
         XCTAssertEqual(paymentMethods.regular[7].name, "GiroPay")
 
         // GiroPay with non optional details
-        XCTAssertTrue(paymentMethods.regular[8] is GenericPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[8] is GenericPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[8].type.rawValue, "giropay")
         XCTAssertEqual(paymentMethods.regular[8].name, "GiroPay with non optional details")
         
         // Qiwi Wallet
-        let qiwiMethod = try XCTUnwrap(paymentMethods.regular[9] as? QiwiWalletPaymentMethod)
+        let qiwiMethod = try XCTUnwrap(paymentMethods.regular[9] as? QiwiWalletPaymentMethodModel)
         XCTAssertEqual(qiwiMethod.type.rawValue, "qiwiwallet")
         XCTAssertEqual(qiwiMethod.name, "Qiwi Wallet")
         XCTAssertEqual(qiwiMethod.phoneExtensions.count, 3)
@@ -226,42 +226,42 @@ class PaymentMethodTests: XCTestCase {
         XCTAssertEqual(qiwiMethod.phoneExtensions[1].countryCode, "GE")
         XCTAssertEqual(qiwiMethod.phoneExtensions[2].countryCode, "PA")
         
-        XCTAssertTrue(paymentMethods.regular[10] is WeChatPayPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[10] is WeChatPayPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[10].type.rawValue, "wechatpaySDK")
         XCTAssertEqual(paymentMethods.regular[10].name, "WeChat Pay")
         
-        let debitCardPaymentMethod = try XCTUnwrap(paymentMethods.regular[11] as? CardPaymentMethod)
+        let debitCardPaymentMethod = try XCTUnwrap(paymentMethods.regular[11] as? CardPaymentMethodModel)
         XCTAssertEqual(debitCardPaymentMethod.fundingSource, .debit)
 
-        XCTAssertTrue(paymentMethods.regular[12] is MBWayPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[12] is MBWayPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[12].name, "MB WAY")
         XCTAssertEqual(paymentMethods.regular[12].type.rawValue, "mbway")
 
-        XCTAssertTrue(paymentMethods.regular[13] is BLIKPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[13] is BLIKPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[13].name, "Blik")
         XCTAssertEqual(paymentMethods.regular[13].type.rawValue, "blik")
 
-        XCTAssertTrue(paymentMethods.regular[14] is GiftCardPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[14] is GiftCardPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[14].name, "Generic GiftCard")
         XCTAssertEqual(paymentMethods.regular[14].type.rawValue, "giftcard")
 
-        XCTAssertTrue(paymentMethods.regular[15] is DokuPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[15] is DokuPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[15].name, "DOKU wallet")
         XCTAssertEqual(paymentMethods.regular[15].type.rawValue, "doku_wallet")
 
-        XCTAssertTrue(paymentMethods.regular[16] is SevenElevenPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[16] is SevenElevenPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[16].name, "7-Eleven")
         XCTAssertEqual(paymentMethods.regular[16].type.rawValue, "econtext_seven_eleven")
 
-        XCTAssertTrue(paymentMethods.regular[17] is EContextPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[17] is EContextPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[17].name, "Pay-easy ATM")
         XCTAssertEqual(paymentMethods.regular[17].type.rawValue, "econtext_atm")
 
-        XCTAssertTrue(paymentMethods.regular[18] is EContextPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[18] is EContextPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[18].name, "Convenience Stores")
         XCTAssertEqual(paymentMethods.regular[18].type.rawValue, "econtext_stores")
 
-        XCTAssertTrue(paymentMethods.regular[19] is EContextPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[19] is EContextPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[19].name, "Online Banking")
         XCTAssertEqual(paymentMethods.regular[19].type.rawValue, "econtext_online")
         
@@ -269,73 +269,73 @@ class PaymentMethodTests: XCTestCase {
         XCTAssertEqual(paymentMethods.regular[20].name, "OXXO")
         XCTAssertEqual(paymentMethods.regular[20].type.rawValue, "oxxo")
         
-        XCTAssertTrue(paymentMethods.regular[21] is ACHDirectDebitPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[21] is ACHDirectDebitPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[21].name, "ACH Direct Debit")
         XCTAssertEqual(paymentMethods.regular[21].type.rawValue, "ach")
         
-        XCTAssertTrue(paymentMethods.regular[22] is BACSDirectDebitPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[22] is BACSDirectDebitPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[22].name, "BACS Direct Debit")
         XCTAssertEqual(paymentMethods.regular[22].type.rawValue, "directdebit_GB")
         
-        XCTAssertTrue(paymentMethods.regular[23] is GiftCardPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[23] is GiftCardPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[23].name, "GiftFor2")
         XCTAssertEqual(paymentMethods.regular[23].type.rawValue, "giftcard")
         
-        XCTAssertTrue(paymentMethods.regular[24] is GiftCardPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[24] is GiftCardPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[24].name, "Givex")
         XCTAssertEqual(paymentMethods.regular[24].type.rawValue, "giftcard")
         
-        XCTAssertTrue(paymentMethods.regular[25] is MealVoucherPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[25] is MealVoucherPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[25].name, "Sodexo")
         XCTAssertEqual(paymentMethods.regular[25].type.rawValue, "mealVoucher_FR_sodexo")
         
-        XCTAssertTrue(paymentMethods.regular[26] is BoletoPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[26] is BoletoPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[26].name, "Boleto Bancario")
         XCTAssertEqual(paymentMethods.regular[26].type.rawValue, "boletobancario")
 
-        XCTAssertTrue(paymentMethods.regular[27] is BoletoPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[27] is BoletoPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[27].name, "Boleto Bancario")
         XCTAssertEqual(paymentMethods.regular[27].type.rawValue, "boletobancario_santander")
 
-        XCTAssertTrue(paymentMethods.regular[28] is BoletoPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[28] is BoletoPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[28].name, "Boleto Bancario")
         XCTAssertEqual(paymentMethods.regular[28].type.rawValue, "primeiropay_boleto")
 
-        XCTAssertTrue(paymentMethods.regular[29] is BoletoPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[29] is BoletoPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[29].name, "Boleto Bancario")
         XCTAssertEqual(paymentMethods.regular[29].type.rawValue, "boletobancario_itau")
 
-        XCTAssertTrue(paymentMethods.regular[30] is AffirmPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[30] is AffirmPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[30].name, "Affirm")
         XCTAssertEqual(paymentMethods.regular[30].type.rawValue, "affirm")
 
-        XCTAssertTrue(paymentMethods.regular[31] is AtomePaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[31] is AtomePaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[31].name, "Atome")
         XCTAssertEqual(paymentMethods.regular[31].type.rawValue, "atome")
 
-        XCTAssertTrue(paymentMethods.regular[32] is UPIPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[32] is UPIPaymentMethodModel)
         XCTAssertEqual(paymentMethods.regular[32].name, "UPI")
         XCTAssertEqual(paymentMethods.regular[32].type.rawValue, "upi")
 
-        let cashAppPay = try XCTUnwrap(paymentMethods.regular[33] as? CashAppPayPaymentMethod)
+        let cashAppPay = try XCTUnwrap(paymentMethods.regular[33] as? CashAppPayPaymentMethodModel)
         XCTAssertEqual(cashAppPay.name, "Cash App Pay")
         XCTAssertEqual(cashAppPay.type.rawValue, "cashapp")
         XCTAssertEqual(cashAppPay.clientId, "testClient")
         XCTAssertEqual(cashAppPay.scopeId, "testScope")
         
-        let iDealPaymentMethod = try XCTUnwrap(paymentMethods.regular[34] as? GenericPaymentMethod)
+        let iDealPaymentMethod = try XCTUnwrap(paymentMethods.regular[34] as? GenericPaymentMethodModel)
         XCTAssertEqual(iDealPaymentMethod.type, .ideal)
         XCTAssertEqual(iDealPaymentMethod.name, "iDeal")
 
-        let payToPaymentMethod = try XCTUnwrap(paymentMethods.regular[35] as? PayToPaymentMethod)
+        let payToPaymentMethod = try XCTUnwrap(paymentMethods.regular[35] as? PayToPaymentMethodModel)
         XCTAssertEqual(payToPaymentMethod.type.rawValue, "payto")
         XCTAssertEqual(payToPaymentMethod.name, "payto")
 
-        let irisPaymentMethod = try XCTUnwrap(paymentMethods.regular[36] as? GenericPaymentMethod)
+        let irisPaymentMethod = try XCTUnwrap(paymentMethods.regular[36] as? GenericPaymentMethodModel)
         XCTAssertEqual(irisPaymentMethod.type.rawValue, "iris")
         XCTAssertEqual(irisPaymentMethod.name, "IRIS")
 
-        let bizumPaymentMethod = try XCTUnwrap(paymentMethods.regular[37] as? GenericPaymentMethod)
+        let bizumPaymentMethod = try XCTUnwrap(paymentMethods.regular[37] as? GenericPaymentMethodModel)
         XCTAssertEqual(bizumPaymentMethod.type.rawValue, "bizum")
         XCTAssertEqual(bizumPaymentMethod.name, "Bizum")
     }
@@ -369,16 +369,16 @@ class PaymentMethodTests: XCTestCase {
         }
         """
 
-        let paymentMethods = try JSONDecoder().decode(PaymentMethods.self, from: XCTUnwrap(json.data(using: .utf8)))
+        let paymentMethods = try JSONDecoder().decode(PaymentMethodsModel.self, from: XCTUnwrap(json.data(using: .utf8)))
         XCTAssertEqual(paymentMethods.regular.count, 1)
         XCTAssertEqual(paymentMethods.stored.count, 0)
-        XCTAssertTrue(paymentMethods.regular[0] is CardPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[0] is CardPaymentMethodModel)
     }
     
     func test_equality() {
         XCTAssertFalse(
-            BLIKPaymentMethod(type: .blik, name: "blik") ==
-                StoredBLIKPaymentMethod(
+            BLIKPaymentMethodModel(type: .blik, name: "blik") ==
+                StoredBLIKPaymentMethodModel(
                     type: .blik,
                     name: "blik",
                     identifier: "efefew",
@@ -386,24 +386,24 @@ class PaymentMethodTests: XCTestCase {
                 )
         )
         XCTAssertFalse(
-            StoredPayPalPaymentMethod(
+            StoredPayPalPaymentMethodModel(
                 type: .payPal,
                 name: "payPal",
                 identifier: "12334",
                 supportedShopperInteractions: [.shopperPresent],
                 emailAddress: "email"
             ) ==
-                GenericPaymentMethod(type: .payPal, name: "payPal")
+                GenericPaymentMethodModel(type: .payPal, name: "payPal")
         )
         XCTAssertTrue(
-            StoredPayPalPaymentMethod(
+            StoredPayPalPaymentMethodModel(
                 type: .payPal,
                 name: "payPal",
                 identifier: "12334",
                 supportedShopperInteractions: [.shopperPresent],
                 emailAddress: "email"
             ) ==
-                StoredPayPalPaymentMethod(
+                StoredPayPalPaymentMethodModel(
                     type: .payPal,
                     name: "payPal",
                     identifier: "12334",
@@ -412,14 +412,14 @@ class PaymentMethodTests: XCTestCase {
                 )
         )
         XCTAssertFalse(
-            StoredPayPalPaymentMethod(
+            StoredPayPalPaymentMethodModel(
                 type: .payPal,
                 name: "payPal",
                 identifier: "XXX",
                 supportedShopperInteractions: [.shopperPresent],
                 emailAddress: "email"
             ) ==
-                StoredPayPalPaymentMethod(
+                StoredPayPalPaymentMethodModel(
                     type: .payPal,
                     name: "payPal",
                     identifier: "12334",
@@ -428,14 +428,14 @@ class PaymentMethodTests: XCTestCase {
                 )
         )
         XCTAssertFalse(
-            StoredPayPalPaymentMethod(
+            StoredPayPalPaymentMethodModel(
                 type: PaymentMethodType(rawValue: "payPalx"),
                 name: "payPal",
                 identifier: "XXX",
                 supportedShopperInteractions: [.shopperPresent],
                 emailAddress: "email"
             ) ==
-                StoredPayPalPaymentMethod(
+                StoredPayPalPaymentMethodModel(
                     type: .payPal,
                     name: "payPal",
                     identifier: "12334",
@@ -444,14 +444,14 @@ class PaymentMethodTests: XCTestCase {
                 )
         )
         XCTAssertFalse(
-            StoredPayPalPaymentMethod(
+            StoredPayPalPaymentMethodModel(
                 type: .payPal,
                 name: "payPal",
                 identifier: "XXX",
                 supportedShopperInteractions: [.shopperPresent],
                 emailAddress: "email"
             ) ==
-                StoredPayPalPaymentMethod(
+                StoredPayPalPaymentMethodModel(
                     type: .payPal,
                     name: "payPal",
                     identifier: "12334",
@@ -460,14 +460,14 @@ class PaymentMethodTests: XCTestCase {
                 )
         )
         XCTAssertFalse(
-            StoredPayPalPaymentMethod(
+            StoredPayPalPaymentMethodModel(
                 type: .payPal,
                 name: "payPal",
                 identifier: "payPal_id",
                 supportedShopperInteractions: [.shopperPresent],
                 emailAddress: "email"
             ) ==
-                StoredBLIKPaymentMethod(
+                StoredBLIKPaymentMethodModel(
                     type: .payPal,
                     name: "payPal",
                     identifier: "payPal_id",
@@ -479,7 +479,7 @@ class PaymentMethodTests: XCTestCase {
     // MARK: - Card
     
     func test_decodingCreditCardPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethodModel
         XCTAssertEqual(paymentMethod.type.rawValue, "scheme")
         XCTAssertEqual(paymentMethod.name, "Credit Card")
         XCTAssertEqual(paymentMethod.fundingSource, .credit)
@@ -488,7 +488,7 @@ class PaymentMethodTests: XCTestCase {
     }
     
     func test_decodingDebitCardPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(debitCardDictionary) as CardPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(debitCardDictionary) as CardPaymentMethodModel
         XCTAssertEqual(paymentMethod.type.rawValue, "scheme")
         XCTAssertEqual(paymentMethod.name, "Credit Card")
         XCTAssertEqual(paymentMethod.fundingSource, .debit)
@@ -497,7 +497,7 @@ class PaymentMethodTests: XCTestCase {
     }
     
     func test_decodingBCMCCardPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(bcmcCardDictionary) as CardPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(bcmcCardDictionary) as CardPaymentMethodModel
         XCTAssertEqual(paymentMethod.type.rawValue, "bcmc")
         XCTAssertEqual(paymentMethod.name, "Bancontact card")
         XCTAssertEqual(paymentMethod.brands, [])
@@ -508,7 +508,7 @@ class PaymentMethodTests: XCTestCase {
         var dictionary = creditCardDictionary
         dictionary.removeValue(forKey: "brands")
         
-        let paymentMethod = try AdyenCoder.decode(dictionary) as CardPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(dictionary) as CardPaymentMethodModel
         XCTAssertEqual(paymentMethod.type.rawValue, "scheme")
         XCTAssertEqual(paymentMethod.name, "Credit Card")
         XCTAssertTrue(paymentMethod.brands.isEmpty)
@@ -516,7 +516,7 @@ class PaymentMethodTests: XCTestCase {
     }
     
     func test_decodingStoredCreditCardPaymentMethod() throws {
-        var paymentMethod = try AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethod
+        var paymentMethod = try AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethodModel
         paymentMethod.descriptionProvider = try descriptionProvider(year: 2018, month: 8)
         let expectedLocalizationParameters = LocalizationParameters(tableName: "AdyenUIHost", keySeparator: nil)
         XCTAssertEqual(paymentMethod.type.rawValue, "scheme")
@@ -534,7 +534,7 @@ class PaymentMethodTests: XCTestCase {
     }
     
     func test_decodingStoredDebitCardPaymentMethod() throws {
-        var paymentMethod = try AdyenCoder.decode(storedDebitCardDictionary) as StoredCardPaymentMethod
+        var paymentMethod = try AdyenCoder.decode(storedDebitCardDictionary) as StoredCardPaymentMethodModel
         paymentMethod.descriptionProvider = try descriptionProvider(year: 2018, month: 8)
         let expectedLocalizationParameters = LocalizationParameters(tableName: "AdyenUIHost", keySeparator: nil)
         XCTAssertEqual(paymentMethod.type.rawValue, "scheme")
@@ -551,7 +551,7 @@ class PaymentMethodTests: XCTestCase {
         testCoding(paymentMethod)
     }
     
-    func expectedStoredCardPaymentMethodDisplayInfo(method: StoredCardPaymentMethod, localizationParameters: LocalizationParameters?) -> DisplayInformation {
+    func expectedStoredCardPaymentMethodDisplayInfo(method: StoredCardPaymentMethodModel, localizationParameters: LocalizationParameters?) -> DisplayInformation {
         let accessibilityLabel = "\(method.name), Last 4 digits: \(method.lastFour.map { String($0) }.joined(separator: ", "))"
 
         return DisplayInformation(
@@ -563,7 +563,7 @@ class PaymentMethodTests: XCTestCase {
     }
     
     func test_storedCardDisplayInformation_showsExpiredStartingTheFollowingMonth() throws {
-        var paymentMethod = try AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethod
+        var paymentMethod = try AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethodModel
         let calendar = Calendar(identifier: .gregorian)
         paymentMethod.descriptionProvider = try StoredCardDescriptionProvider(
             currentDate: date(year: 2018, month: 9, day: 1, calendar: calendar),
@@ -579,7 +579,7 @@ class PaymentMethodTests: XCTestCase {
     }
 
     func test_storedCardDisplayInformation_keepsExpiryMonthValid() throws {
-        var paymentMethod = try AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethod
+        var paymentMethod = try AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethodModel
         let calendar = Calendar(identifier: .gregorian)
         paymentMethod.descriptionProvider = try StoredCardDescriptionProvider(
             currentDate: date(year: 2018, month: 8, day: 31, calendar: calendar),
@@ -653,7 +653,7 @@ class PaymentMethodTests: XCTestCase {
     }
 
     func test_storedBCMCDisplayInformation_showsExpiredStartingTheFollowingMonth() throws {
-        var paymentMethod = try AdyenCoder.decode(storedBcmcDictionary) as StoredBCMCPaymentMethod
+        var paymentMethod = try AdyenCoder.decode(storedBcmcDictionary) as StoredBCMCPaymentMethodModel
         let calendar = Calendar(identifier: .gregorian)
         paymentMethod.descriptionProvider = try StoredCardDescriptionProvider(
             currentDate: date(year: 2020, month: 11, day: 1, calendar: calendar),
@@ -670,7 +670,7 @@ class PaymentMethodTests: XCTestCase {
     // MARK: - Issuer List
     
     func test_decodingIssuerListPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(issuerListDictionary) as IssuerListPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(issuerListDictionary) as IssuerListPaymentMethodModel
         XCTAssertEqual(paymentMethod.type.rawValue, "onlineBanking_PL")
         XCTAssertEqual(paymentMethod.name, "Online Banking")
         
@@ -686,7 +686,7 @@ class PaymentMethodTests: XCTestCase {
     }
 
     func test_decodingIssuerListPaymentMethod_withoutDetailsObject() throws {
-        let paymentMethod = try AdyenCoder.decode(issuerListDictionaryWithoutDetailsObject) as IssuerListPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(issuerListDictionaryWithoutDetailsObject) as IssuerListPaymentMethodModel
         XCTAssertEqual(paymentMethod.type.rawValue, "ideal_100")
         XCTAssertEqual(paymentMethod.name, "iDEAL_100")
 
@@ -709,7 +709,7 @@ class PaymentMethodTests: XCTestCase {
     ] as [String: Any]
     
     func test_decodingSEPADirectDebitPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(sepaDirectDebitDictionary) as SEPADirectDebitPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(sepaDirectDebitDictionary) as SEPADirectDebitPaymentMethodModel
         XCTAssertEqual(paymentMethod.type.rawValue, "sepadirectdebit")
         XCTAssertEqual(paymentMethod.name, "SEPA Direct Debit")
         testCoding(paymentMethod)
@@ -718,7 +718,7 @@ class PaymentMethodTests: XCTestCase {
     // MARK: - Stored PayPal
     
     func test_decodingPayPalPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(storedPayPalDictionary) as StoredPayPalPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(storedPayPalDictionary) as StoredPayPalPaymentMethodModel
         XCTAssertEqual(paymentMethod.type.rawValue, "paypal")
         XCTAssertEqual(paymentMethod.identifier, "9314881977134903")
         XCTAssertEqual(paymentMethod.name, "PayPal")
@@ -730,7 +730,7 @@ class PaymentMethodTests: XCTestCase {
     // MARK: - Apple Pay
     
     func test_decodingApplePayPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(applePayDictionary) as ApplePayPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(applePayDictionary) as ApplePayPaymentMethodModel
         XCTAssertEqual(paymentMethod.type.rawValue, "applepay")
         XCTAssertEqual(paymentMethod.name, "Apple Pay")
         testCoding(paymentMethod)
@@ -739,7 +739,7 @@ class PaymentMethodTests: XCTestCase {
     // MARK: - Bancontact
     
     func test_decodingBancontactPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(bcmcCardDictionary) as BCMCPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(bcmcCardDictionary) as BCMCPaymentMethodModel
         XCTAssertEqual(paymentMethod.type.rawValue, "bcmc")
         XCTAssertEqual(paymentMethod.name, "Bancontact card")
         testCoding(paymentMethod)
@@ -748,7 +748,7 @@ class PaymentMethodTests: XCTestCase {
     // MARK: - GiroPay
     
     func test_decodingGiropayPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(giroPayDictionaryWithOptionalDetails) as GenericPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(giroPayDictionaryWithOptionalDetails) as GenericPaymentMethodModel
         XCTAssertEqual(paymentMethod.type.rawValue, "giropay")
         XCTAssertEqual(paymentMethod.name, "GiroPay")
         testCoding(paymentMethod)
@@ -757,7 +757,7 @@ class PaymentMethodTests: XCTestCase {
     // MARK: - Seven Eleven
 
     func test_decodingSevenElevenPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(sevenElevenDictionary) as SevenElevenPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(sevenElevenDictionary) as SevenElevenPaymentMethodModel
         XCTAssertEqual(paymentMethod.name, "7-Eleven")
         XCTAssertEqual(paymentMethod.type.rawValue, "econtext_seven_eleven")
         testCoding(paymentMethod)
@@ -766,7 +766,7 @@ class PaymentMethodTests: XCTestCase {
     // MARK: - E-Context Online
 
     func test_decodingEContextOnlinePaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(econtextOnline) as EContextPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(econtextOnline) as EContextPaymentMethodModel
         XCTAssertEqual(paymentMethod.name, "Online Banking")
         XCTAssertEqual(paymentMethod.type.rawValue, "econtext_online")
         testCoding(paymentMethod)
@@ -784,7 +784,7 @@ class PaymentMethodTests: XCTestCase {
     // MARK: - E-Context ATM
 
     func test_decodingEContextATMPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(econtextATM) as EContextPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(econtextATM) as EContextPaymentMethodModel
         XCTAssertEqual(paymentMethod.name, "Pay-easy ATM")
         XCTAssertEqual(paymentMethod.type.rawValue, "econtext_atm")
         testCoding(paymentMethod)
@@ -793,7 +793,7 @@ class PaymentMethodTests: XCTestCase {
     // MARK: - E-Context Stores
 
     func test_decodingEContextStoresPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(econtextStores) as EContextPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(econtextStores) as EContextPaymentMethodModel
         XCTAssertEqual(paymentMethod.name, "Convenience Stores")
         XCTAssertEqual(paymentMethod.type.rawValue, "econtext_stores")
         testCoding(paymentMethod)
@@ -802,7 +802,7 @@ class PaymentMethodTests: XCTestCase {
     // MARK: - Stored Bancontact
     
     func test_decodingStoredBancontactPaymentMethod() throws {
-        var paymentMethod = try AdyenCoder.decode(storedBcmcDictionary) as StoredBCMCPaymentMethod
+        var paymentMethod = try AdyenCoder.decode(storedBcmcDictionary) as StoredBCMCPaymentMethodModel
         paymentMethod.descriptionProvider = try descriptionProvider(year: 2020, month: 10)
         let expectedLocalizationParameters = LocalizationParameters(tableName: "AdyenUIHost", keySeparator: nil)
         XCTAssertEqual(paymentMethod.type.rawValue, "bcmc")
@@ -826,7 +826,7 @@ class PaymentMethodTests: XCTestCase {
     // MARK: - MBWay
 
     func test_decodingMBWayPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(mbway) as MBWayPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(mbway) as MBWayPaymentMethodModel
         XCTAssertEqual(paymentMethod.type.rawValue, "mbway")
         XCTAssertEqual(paymentMethod.name, "MB WAY")
         testCoding(paymentMethod)
@@ -835,14 +835,14 @@ class PaymentMethodTests: XCTestCase {
     // MARK: - Doku wallet
 
     func test_decodingDokuWalletPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(dokuWallet) as DokuPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(dokuWallet) as DokuPaymentMethodModel
         XCTAssertEqual(paymentMethod.type.rawValue, "doku_wallet")
         XCTAssertEqual(paymentMethod.name, "DOKU wallet")
         testCoding(paymentMethod)
     }
     
     func expectedBancontactCardDisplayInfo(
-        method: StoredBCMCPaymentMethod,
+        method: StoredBCMCPaymentMethodModel,
         localizationParameters: LocalizationParameters?
     ) -> DisplayInformation {
         let accessibilityLabel = "\(method.name), Last 4 digits: \(method.lastFour.map { String($0) }.joined(separator: ", "))"
@@ -858,7 +858,7 @@ class PaymentMethodTests: XCTestCase {
     // MARK: - GiftCard
 
     func test_decodingGiftCardPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(giftCard) as GiftCardPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(giftCard) as GiftCardPaymentMethodModel
         XCTAssertEqual(paymentMethod.type.rawValue, "giftcard")
         XCTAssertEqual(paymentMethod.name, "Generic GiftCard")
         XCTAssertEqual(paymentMethod.displayInformation(using: nil).title, "Generic GiftCard")
@@ -867,7 +867,7 @@ class PaymentMethodTests: XCTestCase {
     }
     
     func test_decodingMealVoucherPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(mealVoucherSodexo) as MealVoucherPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(mealVoucherSodexo) as MealVoucherPaymentMethodModel
         XCTAssertEqual(paymentMethod.type.rawValue, "mealVoucher_FR_sodexo")
         XCTAssertEqual(paymentMethod.name, "Sodexo")
         XCTAssertEqual(paymentMethod.displayInformation(using: nil).title, "Sodexo")
@@ -878,7 +878,7 @@ class PaymentMethodTests: XCTestCase {
     // MARK: - Boleto
 
     func test_decodingBoletoBancarioPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(boletoBancario) as BoletoPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(boletoBancario) as BoletoPaymentMethodModel
         XCTAssertEqual(paymentMethod.type.rawValue, "boletobancario")
         XCTAssertEqual(paymentMethod.name, "Boleto Bancario")
         XCTAssertEqual(paymentMethod.displayInformation(using: nil).title, "Boleto Bancario")
@@ -887,7 +887,7 @@ class PaymentMethodTests: XCTestCase {
     }
 
     func test_decodingBoletoBancarioSantanderPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(boletoBancarioSantander) as BoletoPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(boletoBancarioSantander) as BoletoPaymentMethodModel
         XCTAssertEqual(paymentMethod.type.rawValue, "boletobancario_santander")
         XCTAssertEqual(paymentMethod.name, "Boleto Bancario")
         XCTAssertEqual(paymentMethod.displayInformation(using: nil).title, "Boleto Bancario")
@@ -896,7 +896,7 @@ class PaymentMethodTests: XCTestCase {
     }
 
     func test_decodingBoletoBancarioItauPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(boletoBancarioItau) as BoletoPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(boletoBancarioItau) as BoletoPaymentMethodModel
         XCTAssertEqual(paymentMethod.type.rawValue, "boletobancario_itau")
         XCTAssertEqual(paymentMethod.name, "Boleto Bancario")
         XCTAssertEqual(paymentMethod.displayInformation(using: nil).title, "Boleto Bancario")
@@ -905,7 +905,7 @@ class PaymentMethodTests: XCTestCase {
     }
 
     func test_decodingPrimeiroPayBoletoPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(primeiroPayBoleto) as BoletoPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(primeiroPayBoleto) as BoletoPaymentMethodModel
         XCTAssertEqual(paymentMethod.type.rawValue, "primeiropay_boleto")
         XCTAssertEqual(paymentMethod.name, "Boleto Bancario")
         XCTAssertEqual(paymentMethod.displayInformation(using: nil).title, "Boleto Bancario")
@@ -916,7 +916,7 @@ class PaymentMethodTests: XCTestCase {
     // MARK: - BACS Direct Debit
 
     func test_decodingBACSDirectDebitPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(bacsDirectDebit) as BACSDirectDebitPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(bacsDirectDebit) as BACSDirectDebitPaymentMethodModel
         XCTAssertEqual(paymentMethod.type.rawValue, "directdebit_GB")
         XCTAssertEqual(paymentMethod.name, "BACS Direct Debit")
         testCoding(paymentMethod)
@@ -925,14 +925,14 @@ class PaymentMethodTests: XCTestCase {
     // MARK: - ACH Direct Debit
 
     func test_decodingACHDirectDebitPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(achDirectDebit) as ACHDirectDebitPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(achDirectDebit) as ACHDirectDebitPaymentMethodModel
         XCTAssertEqual(paymentMethod.type.rawValue, "ach")
         XCTAssertEqual(paymentMethod.name, "ACH Direct Debit")
         testCoding(paymentMethod)
     }
     
     func test_decodingStoredACHDirectDebitPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(storedACHDictionary) as StoredACHDirectDebitPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(storedACHDictionary) as StoredACHDirectDebitPaymentMethodModel
         XCTAssertEqual(paymentMethod.type.rawValue, "ach")
         XCTAssertEqual(paymentMethod.name, "ACH Direct Debit")
         XCTAssertEqual(paymentMethod.bankAccountNumber, "123456789")
@@ -942,7 +942,7 @@ class PaymentMethodTests: XCTestCase {
     // MARK: - Cash App
     
     func test_decodingCashAppPayPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(cashAppPay) as CashAppPayPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(cashAppPay) as CashAppPayPaymentMethodModel
         XCTAssertEqual(paymentMethod.type.rawValue, "cashapp")
         XCTAssertEqual(paymentMethod.name, "Cash App Pay")
         testCoding(paymentMethod)
@@ -951,7 +951,7 @@ class PaymentMethodTests: XCTestCase {
     // MARK: - Qiwi App
     
     func test_decodingQiwiPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(qiwiWallet) as QiwiWalletPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(qiwiWallet) as QiwiWalletPaymentMethodModel
         XCTAssertEqual(paymentMethod.type.rawValue, "qiwiwallet")
         XCTAssertEqual(paymentMethod.name, "Qiwi Wallet")
         testCoding(paymentMethod)
@@ -960,14 +960,14 @@ class PaymentMethodTests: XCTestCase {
     // MARK: PayTo
     
     func test_decodingPayToPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(payto) as PayToPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(payto) as PayToPaymentMethodModel
         XCTAssertEqual(paymentMethod.type.rawValue, "payto")
         XCTAssertEqual(paymentMethod.name, "payto")
         testCoding(paymentMethod)
     }
     
     func test_decodingStoredPayToPaymentMethod() throws {
-        let paymentMethod = try AdyenCoder.decode(storedPayToDictionary) as StoredPayToPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(storedPayToDictionary) as StoredPayToPaymentMethodModel
         XCTAssertEqual(paymentMethod.type.rawValue, "payto")
         XCTAssertEqual(paymentMethod.name, "payto")
         XCTAssertEqual(paymentMethod.label, "•••••••2311")
@@ -1006,9 +1006,9 @@ class PaymentMethodTests: XCTestCase {
         // Germany variant - no issuer selection
         let paymentMethods = try AdyenCoder.decode([
             "paymentMethods": [payByBankGeneric]
-        ]) as PaymentMethods
+        ]) as PaymentMethodsModel
         
-        let paymentMethod = try XCTUnwrap(paymentMethods.regular.first as? GenericPaymentMethod)
+        let paymentMethod = try XCTUnwrap(paymentMethods.regular.first as? GenericPaymentMethodModel)
         XCTAssertEqual(paymentMethod.type, .payByBank)
         XCTAssertEqual(paymentMethod.name, "Pay by Bank")
     }
@@ -1017,9 +1017,9 @@ class PaymentMethodTests: XCTestCase {
         // UK variant - with issuer selection
         let paymentMethods = try AdyenCoder.decode([
             "paymentMethods": [payByBankIssuerList]
-        ]) as PaymentMethods
+        ]) as PaymentMethodsModel
         
-        let paymentMethod = try XCTUnwrap(paymentMethods.regular.first as? IssuerListPaymentMethod)
+        let paymentMethod = try XCTUnwrap(paymentMethods.regular.first as? IssuerListPaymentMethodModel)
         XCTAssertEqual(paymentMethod.type, .payByBank)
         XCTAssertEqual(paymentMethod.name, "Pay by Bank")
         XCTAssertEqual(paymentMethod.issuers.count, 4)
@@ -1036,29 +1036,29 @@ class PaymentMethodTests: XCTestCase {
             "name": "Cash App Pay",
             "cashtag": "$shopper",
             "supportedShopperInteractions": ["Ecommerce"]
-        ]) as StoredCashAppPayPaymentMethod
+        ]) as StoredCashAppPayPaymentMethodModel
         let payByBank = try AdyenCoder.decode([
             "type": "paybybank",
             "id": "pay-by-bank-id",
             "name": "Pay by Bank US",
             "label": "Primary checking",
             "supportedShopperInteractions": ["Ecommerce"]
-        ]) as StoredPayByBankUSPaymentMethod
+        ]) as StoredPayByBankUSPaymentMethodModel
         let payByBankWithoutLabel = try AdyenCoder.decode([
             "type": "paybybank",
             "id": "pay-by-bank-no-label-id",
             "name": "Pay by Bank US",
             "supportedShopperInteractions": ["Ecommerce"]
-        ]) as StoredPayByBankUSPaymentMethod
-        let payTo = try AdyenCoder.decode(storedPayToDictionary) as StoredPayToPaymentMethod
-        let ach = try AdyenCoder.decode(storedACHDictionary) as StoredACHDirectDebitPaymentMethod
-        let payPal = try AdyenCoder.decode(storedPayPalDictionary) as StoredPayPalPaymentMethod
+        ]) as StoredPayByBankUSPaymentMethodModel
+        let payTo = try AdyenCoder.decode(storedPayToDictionary) as StoredPayToPaymentMethodModel
+        let ach = try AdyenCoder.decode(storedACHDictionary) as StoredACHDirectDebitPaymentMethodModel
+        let payPal = try AdyenCoder.decode(storedPayPalDictionary) as StoredPayPalPaymentMethodModel
         let generic = try AdyenCoder.decode([
             "type": "custom",
             "id": "generic-id",
             "name": "Generic payment method",
             "supportedShopperInteractions": ["Ecommerce"]
-        ]) as StoredGenericPaymentMethod
+        ]) as StoredGenericPaymentMethodModel
 
         assertDisplayInformation(cashAppPay, title: "$shopper", subtitle: "Cash App Pay", logoName: "cashapp")
         assertDisplayInformation(payByBank, title: "Primary checking", subtitle: "Pay by Bank US", logoName: "paybybank")
@@ -1127,7 +1127,7 @@ class PaymentMethodTests: XCTestCase {
     }
 
     func test_decodingPaymentMethods_withGooglePayTypes_shouldSkipBoth() throws {
-        let paymentMethods: PaymentMethods = try AdyenCoder.decode([
+        let paymentMethods: PaymentMethodsModel = try AdyenCoder.decode([
             "paymentMethods": [
                 ["type": "googlepay", "name": "Google Pay"],
                 ["type": "paywithgoogle", "name": "Google Pay"],
@@ -1139,14 +1139,14 @@ class PaymentMethodTests: XCTestCase {
     }
 
     func test_decodingPaymentMethods_withCardType_shouldDecodeAsGenericPaymentMethod() throws {
-        let paymentMethods: PaymentMethods = try AdyenCoder.decode([
+        let paymentMethods: PaymentMethodsModel = try AdyenCoder.decode([
             "paymentMethods": [
                 ["type": "card", "name": "Card"]
             ]
         ] as [String: Any])
 
         XCTAssertEqual(paymentMethods.regular.count, 1)
-        XCTAssertTrue(paymentMethods.regular[0] is GenericPaymentMethod)
+        XCTAssertTrue(paymentMethods.regular[0] is GenericPaymentMethodModel)
     }
 
     func test_paymentMethodTypeName_withUnknownType_shouldReplaceUnderscores() {
@@ -1168,7 +1168,7 @@ private extension PaymentMethodTests {
         var dictionary = storedCreditCardDictionary
         dictionary["expiryMonth"] = expiryMonth
         dictionary["expiryYear"] = expiryYear
-        var paymentMethod = try AdyenCoder.decode(dictionary) as StoredCardPaymentMethod
+        var paymentMethod = try AdyenCoder.decode(dictionary) as StoredCardPaymentMethodModel
         paymentMethod.descriptionProvider = StoredCardDescriptionProvider(
             currentDate: currentDate,
             calendar: calendar
@@ -1189,7 +1189,7 @@ private extension PaymentMethodTests {
     }
     
     func assertDisplayInformation(
-        _ paymentMethod: any StoredPaymentMethod,
+        _ paymentMethod: any StoredPaymentMethodModel,
         title: String,
         subtitle: String?,
         logoName: String,
@@ -1202,7 +1202,7 @@ private extension PaymentMethodTests {
         XCTAssertEqual(displayInformation.logoName, logoName, file: file, line: line)
     }
 
-    func testCoding<T: PaymentMethod>(_ paymentMethod: T) {
+    func testCoding<T: PaymentMethodModel>(_ paymentMethod: T) {
         do {
             let encoded: Data = try AdyenCoder.encode(paymentMethod)
             let decoded: T = try AdyenCoder.decode(encoded)

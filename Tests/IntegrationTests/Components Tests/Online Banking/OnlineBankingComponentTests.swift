@@ -13,13 +13,13 @@ import XCTest
 class OnlineBankingComponentTests: XCTestCase {
 
     private var context: AdyenContext!
-    private var paymentMethod: OnlineBankingPaymentMethod!
+    private var paymentMethod: OnlineBankingPaymentMethodModel!
     private var style: FormComponentStyle!
     private var sut: OnlineBankingComponent!
     private var analyticsProviderMock: AnalyticsProviderMock!
 
     override func setUpWithError() throws {
-        paymentMethod = try! AdyenCoder.decode(onlineBankingDictionary) as OnlineBankingPaymentMethod
+        paymentMethod = try! AdyenCoder.decode(onlineBankingDictionary) as OnlineBankingPaymentMethodModel
         analyticsProviderMock = AnalyticsProviderMock()
         context = AdyenContext(
             apiContext: Dummy.apiContext,

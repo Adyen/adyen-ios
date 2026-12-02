@@ -7,7 +7,7 @@
 import Foundation
 
 /// A payment method that does not require any handling and could be submitted directly.
-public struct GenericPaymentMethod: PaymentMethod {
+public struct GenericPaymentMethodModel: PaymentMethodModel {
 
     public let type: PaymentMethodType
 
@@ -21,7 +21,7 @@ public struct GenericPaymentMethod: PaymentMethod {
 
 // MARK: - PaymentComponentBuildable
 
-extension GenericPaymentMethod: PaymentComponentBuildable {
+extension GenericPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }

@@ -11,7 +11,7 @@ import XCTest
 class ApplePayDetailsTest: XCTestCase {
     
     func testSerialization() throws {
-        let paymentMethod = ApplePayPaymentMethod(type: .applePay, name: "test_name", brands: nil)
+        let paymentMethod = ApplePayPaymentMethodModel(type: .applePay, name: "test_name", brands: nil)
         let sut = ApplePayDetails(
             paymentMethod: paymentMethod,
             token: "test_token",

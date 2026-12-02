@@ -143,12 +143,12 @@ final class CardComponentFactoryTests: XCTestCase {
         XCTAssertEqual(receivedQueries, ["last-Amsterdam"])
     }
 
-    private func createCardPaymentMethod() -> CardPaymentMethod? {
+    private func createCardPaymentMethod() -> CardPaymentMethodModel? {
         let dictionary: [String: Any] = [
             "type": "scheme",
             "name": "Cards",
             "brands": ["mc", "visa"]
         ]
-        return try? AdyenCoder.decode(dictionary) as CardPaymentMethod
+        return try? AdyenCoder.decode(dictionary) as CardPaymentMethodModel
     }
 }

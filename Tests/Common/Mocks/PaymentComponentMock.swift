@@ -11,7 +11,7 @@ class PaymentComponentMock: PaymentComponent {
 
     var context: AdyenContext = Dummy.context
 
-    var paymentMethod: PaymentMethod
+    var paymentMethod: PaymentMethodModel
 
     var delegate: PaymentComponentDelegate?
 
@@ -25,7 +25,7 @@ class PaymentComponentMock: PaymentComponent {
         false
     }
 
-    init(paymentMethod: PaymentMethod) {
+    init(paymentMethod: PaymentMethodModel) {
         self.paymentMethod = paymentMethod
     }
 
@@ -47,7 +47,7 @@ class PaymentComponentMock: PaymentComponent {
 
         if shouldCallDelegateOnSubmit {
             let details: PaymentMethodDetails
-            if let storedPaymentMethod = paymentMethod as? StoredPaymentMethod {
+            if let storedPaymentMethod = paymentMethod as? StoredPaymentMethodModel {
                 details = StoredPaymentDetails(paymentMethod: storedPaymentMethod)
             } else {
                 details = GenericPaymentDetails(type: paymentMethod.type)
@@ -73,7 +73,7 @@ class PresentablePaymentComponentMock: PaymentComponentMock, LoadingComponent {
     // MARK: - Initializers
 
     init(
-        paymentMethod: PaymentMethod,
+        paymentMethod: PaymentMethodModel,
         viewController: UIViewController
     ) {
         super.init(paymentMethod: paymentMethod)
@@ -108,7 +108,7 @@ class StoredComponentMock: PaymentComponentMock, StoredPaymentComponent {
     }
 
     init(
-        paymentMethod: PaymentMethod,
+        paymentMethod: PaymentMethodModel,
         viewController: UIViewController
     ) {
         super.init(paymentMethod: paymentMethod)

@@ -5,7 +5,7 @@
 //
 
 /// A stored Cash App Pay account.
-public struct StoredCashAppPayPaymentMethod: StoredPaymentMethod, PaymentMethodDisplayOverridable {
+public struct StoredCashAppPayPaymentMethodModel: StoredPaymentMethodModel, PaymentMethodDisplayOverridable {
     
     public let type: PaymentMethodType
 
@@ -44,7 +44,7 @@ public struct StoredCashAppPayPaymentMethod: StoredPaymentMethod, PaymentMethodD
 
 // MARK: - PaymentComponentBuildable
 
-extension StoredCashAppPayPaymentMethod: PaymentComponentBuildable {
+extension StoredCashAppPayPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }

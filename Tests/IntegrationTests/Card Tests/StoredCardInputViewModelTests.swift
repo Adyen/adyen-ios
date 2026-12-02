@@ -284,7 +284,7 @@ struct StoredCardInputViewModelTests {
         analyticsProvider: AnyAnalyticsProvider? = AnalyticsProviderMock(),
         localizationParameters: LocalizationParameters? = nil
     ) -> StoredCardInputViewModel {
-        let storedCardPaymentMethod = StoredCardPaymentMethod(
+        let storedCardPaymentMethod = StoredCardPaymentMethodModel(
             type: .scheme,
             name: name,
             identifier: "test_id",

@@ -5,8 +5,8 @@
 //
 
 import Adyen
-import Foundation
 @_spi(AdyenInternal) import protocol Adyen.ShopperInformation
+import Foundation
 
 /// Collection of the generic personal details supplied by components.
 public struct BasicPersonalInfoFormDetails: PaymentMethodDetails, ShopperInformation {
@@ -19,8 +19,7 @@ public struct BasicPersonalInfoFormDetails: PaymentMethodDetails, ShopperInforma
 
     /// The shopper Name.
     public var shopperName: ShopperName? {
-        guard let firstName else { return nil }
-        guard let lastName else { return nil }
+        guard let firstName, let lastName else { return nil }
         return ShopperName(firstName: firstName, lastName: lastName)
     }
 
@@ -50,7 +49,7 @@ public struct BasicPersonalInfoFormDetails: PaymentMethodDetails, ShopperInforma
     ///   - emailAddress: The email address.
     ///   - telephoneNumber: The email address.
     public init(
-        paymentMethod: PaymentMethod,
+        paymentMethod: PaymentMethodModel,
         firstName: String,
         lastName: String,
         emailAddress: String,

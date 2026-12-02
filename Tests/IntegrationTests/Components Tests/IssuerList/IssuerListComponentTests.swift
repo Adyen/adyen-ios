@@ -13,7 +13,7 @@ import XCTest
 class IssuerListComponentTests: XCTestCase {
 
     private var context: AdyenContext!
-    private var paymentMethod: IssuerListPaymentMethod!
+    private var paymentMethod: IssuerListPaymentMethodModel!
     private var sut: IssuerListComponent!
 
     override func run() {
@@ -28,7 +28,7 @@ class IssuerListComponentTests: XCTestCase {
         try super.setUpWithError()
         context = Dummy.context
 
-        paymentMethod = try! AdyenCoder.decode(issuerListDictionary) as IssuerListPaymentMethod
+        paymentMethod = try! AdyenCoder.decode(issuerListDictionary) as IssuerListPaymentMethodModel
         sut = IssuerListComponent(paymentMethod: paymentMethod, context: context)
     }
 

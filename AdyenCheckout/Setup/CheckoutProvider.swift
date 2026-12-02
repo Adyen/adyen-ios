@@ -73,7 +73,7 @@ internal class CheckoutProvider: CheckoutProviding {
     /// - Returns: A checkout core configured for the advanced flow.
     /// - Throws: `CheckoutError` if the configuration requires callbacks that are missing, or if context setup fails.
     internal func setup(
-        with paymentMethods: PaymentMethods,
+        with paymentMethods: PaymentMethodsModel,
         configuration: CheckoutConfiguration,
         callbacks: AdvancedCheckoutCallbacks
     ) async throws -> CheckoutCoreProtocol {

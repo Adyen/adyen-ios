@@ -16,7 +16,7 @@ package final class MBWayComponent: AbstractPersonalInformationComponent {
     /// Configuration for MB Way Component
     package typealias Configuration = PersonalInformationConfiguration
 
-    private let mbWayPaymentMethod: MBWayPaymentMethod
+    private let mbWayPaymentMethod: MBWayPaymentMethodModel
 
     /// Initializes the MB Way component.
     /// - Parameters:
@@ -24,7 +24,7 @@ package final class MBWayComponent: AbstractPersonalInformationComponent {
     ///   - context: The context object for this component.
     ///   - configuration: The component's configuration.
     package init(
-        paymentMethod: MBWayPaymentMethod,
+        paymentMethod: MBWayPaymentMethodModel,
         context: AdyenContext,
         configuration: Configuration = .init()
     ) {

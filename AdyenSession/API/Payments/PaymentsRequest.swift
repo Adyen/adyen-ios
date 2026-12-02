@@ -109,7 +109,7 @@ internal struct PaymentsResponse: SessionDataAware, SessionResultAware {
 }
 
 internal extension PaymentsResponse {
-    func asSubmitResult(paymentMethods: PaymentMethods) -> SubmitResult {
+    func asSubmitResult(paymentMethods: PaymentMethodsModel) -> SubmitResult {
         if let action {
             return .action(action)
         }

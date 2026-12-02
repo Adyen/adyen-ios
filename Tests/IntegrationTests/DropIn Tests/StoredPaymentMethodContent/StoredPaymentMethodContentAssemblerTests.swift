@@ -71,7 +71,7 @@ internal struct StoredPaymentMethodContentAssemblerTests {
     @Test
     internal func storedComponentWithoutInput_whenResolved_thenReturnsContentRouter() {
         let component = StoredPaymentMethodComponent(
-            paymentMethod: StoredCashAppPayPaymentMethod(
+            paymentMethod: StoredCashAppPayPaymentMethodModel(
                 type: .cashAppPay,
                 name: "Cash App Pay",
                 cashtag: "$arjenLandstra",

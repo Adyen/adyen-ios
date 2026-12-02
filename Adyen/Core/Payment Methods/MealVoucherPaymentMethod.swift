@@ -7,7 +7,7 @@
 import Foundation
 
 /// Any Mealvoucher payment method.
-public struct MealVoucherPaymentMethod: PartialPaymentMethod, PaymentMethodDisplayOverridable {
+public struct MealVoucherPaymentMethodModel: PartialPaymentMethodModel, PaymentMethodDisplayOverridable {
 
     public let type: PaymentMethodType
 
@@ -28,7 +28,7 @@ public struct MealVoucherPaymentMethod: PartialPaymentMethod, PaymentMethodDispl
 
 // MARK: - PaymentComponentBuildable
 
-extension MealVoucherPaymentMethod: PaymentComponentBuildable {
+extension MealVoucherPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }
