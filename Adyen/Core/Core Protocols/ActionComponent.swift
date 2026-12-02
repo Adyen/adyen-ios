@@ -25,14 +25,6 @@ package protocol ActionComponentDelegate: AnyObject {
     ///   - component: The component that handled the action.
     func didProvide(_ data: ActionComponentData, from component: ActionComponent)
 
-    /// Invoked when the action component finishes,
-    /// without any further steps needed by the application, for example in case of voucher payment methods.
-    /// The application just needs to dismiss the presented component.
-    ///
-    /// - Parameters:
-    ///   - component: The component that handled the action.
-    func didComplete(from component: ActionComponent)
-    
     /// Invoked when the action component fails.
     ///
     /// - Parameters:

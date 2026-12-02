@@ -314,33 +314,6 @@ class GenericPaymentMethodRoutingMock: GenericPaymentMethodRouting {
 
 }
 
-class PaymentActionAssemblerProtocolMock: PaymentActionAssemblerProtocol {
-
-    // MARK: - resolvePaymentActionRouter
-
-    var resolvePaymentActionRouterForListenerOnCancelCallsCount = 0
-    var resolvePaymentActionRouterForListenerOnCancelCalled: Bool {
-        resolvePaymentActionRouterForListenerOnCancelCallsCount > 0
-    }
-
-    var resolvePaymentActionRouterForListenerOnCancelReceivedArguments: (actionViewController: UIViewController, listener: PaymentActionRouterListener, onCancel: () -> Void)?
-    var resolvePaymentActionRouterForListenerOnCancelReceivedInvocations: [(actionViewController: UIViewController, listener: PaymentActionRouterListener, onCancel: () -> Void)] = []
-    var resolvePaymentActionRouterForListenerOnCancelReturnValue: Router!
-    var resolvePaymentActionRouterForListenerOnCancelClosure: ((UIViewController, PaymentActionRouterListener, @escaping () -> Void) -> Router)?
-
-    func resolvePaymentActionRouter(for actionViewController: UIViewController, listener: PaymentActionRouterListener, onCancel: @escaping () -> Void) -> Router {
-        resolvePaymentActionRouterForListenerOnCancelCallsCount += 1
-        resolvePaymentActionRouterForListenerOnCancelReceivedArguments = (actionViewController: actionViewController, listener: listener, onCancel: onCancel)
-        resolvePaymentActionRouterForListenerOnCancelReceivedInvocations.append((actionViewController: actionViewController, listener: listener, onCancel: onCancel))
-        if let resolvePaymentActionRouterForListenerOnCancelClosure {
-            return resolvePaymentActionRouterForListenerOnCancelClosure(actionViewController, listener, onCancel)
-        } else {
-            return resolvePaymentActionRouterForListenerOnCancelReturnValue
-        }
-    }
-
-}
-
 class PaymentActionPresentingMock: PaymentActionPresenting {
 
     // MARK: - present

@@ -265,7 +265,7 @@ struct StoredCardInputViewModelTests {
     func securityCodeItem_usesProviderBackedLocalizationParameters() {
         // Given
         let localizationParameters = LocalizationParameters().withProvider(
-            StoredCardLocalizationProviderMock(values: [.cardSecurityCode: "Stored security code"])
+            StoredCardLocalizationProviderMock(values: [.cardSecurityCodeLabel: "Stored security code"])
         )
         let sut = makeSUT(localizationParameters: localizationParameters)
 

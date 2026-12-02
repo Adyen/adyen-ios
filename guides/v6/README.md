@@ -175,7 +175,7 @@ struct DemoLocalizationProvider: CheckoutLocalizationProvider {
         switch (key, locale.languageCode) {
         case (.cardNumber, "en"):
             return "Custom Card Number"
-        case (.cardSecurityCode, "en"):
+        case (.cardSecurityCodeLabel, "en"):
             return "Custom CVC"
         default:
             return nil
