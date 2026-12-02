@@ -231,10 +231,6 @@ extension RedirectComponent: ActionComponentDelegate {
         delegate?.didProvide(data, from: self)
     }
 
-    package func didComplete(from component: ActionComponent) {
-        delegate?.didComplete(from: self)
-    }
-    
     package func didFail(with error: Swift.Error, from component: ActionComponent) {
         delegate?.didFail(with: error, from: self)
     }

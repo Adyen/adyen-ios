@@ -62,7 +62,7 @@ struct DropInFlowManagerTests {
 
         // Then
         #expect(environment.dropInFlowRouter.presentPaymentActionRouterCallsCount == 0)
-        #expect(environment.paymentActionAssembler.resolvePaymentActionRouterForListenerOnCancelCallsCount == 0)
+        #expect(environment.paymentActionAssembler.resolvePaymentActionRouterCallsCount == 0)
     }
 
     @Test
@@ -72,23 +72,6 @@ struct DropInFlowManagerTests {
         let component = makePaymentComponent()
         environment.sut.submit(makePaymentComponentData(), from: component)
         environment.sut.discardPendingSubmission()
-
-        // When
-        environment.sut.receive(action: makeAction())
-
-        // Then
-        #expect(environment.dropInFlowRouter.presentPaymentActionRouterCallsCount == 0)
-    }
-
-    @Test
-    func receive_afterTheActionFlowCompleted_shouldNotHandleTheAction() throws {
-        // Given
-        let environment = makeSUT()
-        let actionComponent = ActionComponentMock()
-        // The details of a 3DS2 fingerprint are provided, so a follow up action is expected,
-        try environment.sut.didProvide(ActionComponentData(details: makeActionDetails(), paymentData: nil), from: actionComponent)
-        // until the action flow reports completion.
-        environment.sut.didComplete(from: actionComponent)
 
         // When
         environment.sut.receive(action: makeAction())
@@ -242,20 +225,6 @@ struct DropInFlowManagerTests {
     }
 
     @Test
-    func didComplete_shouldNotifyTheMerchant() {
-        // Given
-        let environment = makeSUT()
-        let actionComponent = ActionComponentMock()
-
-        // When
-        environment.sut.didComplete(from: actionComponent)
-
-        // Then
-        #expect(environment.dropInComponentDelegate.didCompleteFromInCallsCount == 1)
-        #expect(environment.dropInComponentDelegate.didCompleteFromInReceivedArguments?.component === actionComponent)
-    }
-
-    @Test
     func didFailAction_givenAnError_shouldNotifyTheMerchantWithoutDismissingTheDropIn() {
         // Given
         let environment = makeSUT()
@@ -310,8 +279,8 @@ struct DropInFlowManagerTests {
         environment.sut.present(actionViewController: actionViewController, actionData: makeActionData())
 
         // Then
-        #expect(environment.paymentActionAssembler.resolvePaymentActionRouterForListenerOnCancelCallsCount == 1)
-        let receivedArguments = try #require(environment.paymentActionAssembler.resolvePaymentActionRouterForListenerOnCancelReceivedArguments)
+        #expect(environment.paymentActionAssembler.resolvePaymentActionRouterCallsCount == 1)
+        let receivedArguments = try #require(environment.paymentActionAssembler.resolvePaymentActionRouterReceivedArguments)
         #expect(receivedArguments.actionViewController === actionViewController)
         #expect(receivedArguments.listener === environment.dropInFlowRouter)
     }
@@ -321,7 +290,7 @@ struct DropInFlowManagerTests {
         // Given
         let environment = makeSUT()
         let paymentActionRouter = RouterMock()
-        environment.paymentActionAssembler.resolvePaymentActionRouterForListenerOnCancelReturnValue = paymentActionRouter
+        environment.paymentActionAssembler.resolvePaymentActionRouterReturnValue = paymentActionRouter
 
         // When
         environment.sut.present(actionViewController: UIViewController(), actionData: makeActionData())
@@ -336,14 +305,106 @@ struct DropInFlowManagerTests {
         // Given
         let environment = makeSUT()
         environment.sut.present(actionViewController: UIViewController(), actionData: makeActionData())
-        let onCancel = try #require(environment.paymentActionAssembler.resolvePaymentActionRouterForListenerOnCancelReceivedArguments?.onCancel)
+        let onDismiss = try #require(environment.paymentActionAssembler.resolvePaymentActionRouterReceivedArguments?.onDismiss)
 
         // When
-        onCancel()
+        onDismiss()
 
         // Then
         #expect(isCancellation(environment.dropInComponentDelegate.didFailWithFromReceivedArguments?.error))
         #expect(environment.dropInFlowRouter.dismissDropInCompletionCallsCount == 0)
+    }
+
+    @Test("A voucher has no further step once it is presented, so closing it completes the payment instead of cancelling it.")
+    func present_whenAVoucherActionIsDismissed_shouldNotifyTheMerchantOfTheCompletion() throws {
+        // Given
+        let environment = makeSUT()
+        let onDismiss = try presentAction(ofType: .voucher, in: environment)
+
+        // When
+        onDismiss()
+
+        // Then
+        #expect(environment.dropInComponentDelegate.didCompleteFromInCallsCount == 1)
+        let receivedArguments = environment.dropInComponentDelegate.didCompleteFromInReceivedArguments
+        #expect(receivedArguments?.component === environment.sut.actionComponent)
+        #expect(receivedArguments?.dropInComponent === environment.dropInComponent)
+        #expect(environment.dropInComponentDelegate.didFailWithFromCallsCount == 0)
+        #expect(environment.dropInFlowRouter.dismissDropInCompletionCallsCount == 0)
+    }
+
+    @Test
+    func present_whenAVoucherActionIsDismissed_shouldSendAClosedAnalyticsEvent() throws {
+        // Given
+        let environment = makeSUT()
+        let onDismiss = try presentAction(ofType: .voucher, in: environment)
+
+        // When
+        onDismiss()
+
+        // Then
+        let closedLogs = environment.analyticsProvider.logs.filter { $0.type == .closed }
+        #expect(closedLogs.map(\.component) == ["dropin"])
+    }
+
+    @Test("A voucher can be dismissed more than once, for example by a second tap on the cancel button before the drop in is gone.")
+    func present_whenAVoucherActionIsDismissedRepeatedly_shouldOnlyNotifyTheMerchantOnce() throws {
+        // Given
+        let environment = makeSUT()
+        let onDismiss = try presentAction(ofType: .voucher, in: environment)
+
+        // When
+        onDismiss()
+        onDismiss()
+
+        // Then
+        #expect(environment.dropInComponentDelegate.didCompleteFromInCallsCount == 1)
+        #expect(environment.dropInComponentDelegate.didFailWithFromCallsCount == 0)
+    }
+
+    @Test("Cancelling the drop in after its voucher was closed must not turn the completed payment into a cancellation.")
+    func cancelDropIn_afterAVoucherActionWasDismissed_shouldNotNotifyTheMerchantOfACancellation() throws {
+        // Given
+        let environment = makeSUT()
+        let onDismiss = try presentAction(ofType: .voucher, in: environment)
+        onDismiss()
+
+        // When
+        environment.sut.cancelDropIn()
+
+        // Then
+        #expect(environment.dropInComponentDelegate.didFailWithFromCallsCount == 0)
+    }
+
+    @Test("Completing the payment ends its submission, so an action that arrives afterwards is ignored.")
+    func receive_afterAVoucherActionWasDismissed_shouldNotHandleTheAction() throws {
+        // Given
+        let environment = makeSUT()
+        let onDismiss = try presentAction(ofType: .voucher, in: environment)
+        try environment.sut.didProvide(ActionComponentData(details: makeActionDetails(), paymentData: nil), from: ActionComponentMock())
+        onDismiss()
+        let currentActionComponent = ActionComponentMock()
+        environment.sut.actionComponent?.currentActionComponent = currentActionComponent
+
+        // When
+        environment.sut.receive(action: makeAction())
+
+        // Then
+        #expect(environment.sut.actionComponent?.currentActionComponent === currentActionComponent)
+    }
+
+    @Test("Only a voucher is finished once it is presented, so closing any other action still cancels the payment.")
+    func present_whenAnotherActionIsDismissed_shouldNotifyTheMerchantOfTheCancellation() throws {
+        // Given
+        let environment = makeSUT()
+        let onDismiss = try presentAction(ofType: .qrCode, in: environment)
+
+        // When
+        onDismiss()
+
+        // Then
+        #expect(environment.dropInComponentDelegate.didCompleteFromInCallsCount == 0)
+        #expect(isCancellation(environment.dropInComponentDelegate.didFailWithFromReceivedArguments?.error))
     }
 
     @Test
@@ -356,7 +417,7 @@ struct DropInFlowManagerTests {
         environment.sut.present(actionViewController: UIViewController(), actionData: makeActionData())
 
         // Then
-        #expect(environment.paymentActionAssembler.resolvePaymentActionRouterForListenerOnCancelCallsCount == 0)
+        #expect(environment.paymentActionAssembler.resolvePaymentActionRouterCallsCount == 0)
     }
 
     // MARK: - Payment In Progress Tests
@@ -482,7 +543,6 @@ struct DropInFlowManagerTests {
         dropInComponent.delegate = dropInComponentDelegate
 
         let paymentActionAssembler = PaymentActionAssemblerProtocolMock()
-        paymentActionAssembler.resolvePaymentActionRouterForListenerOnCancelReturnValue = RouterMock()
 
         let sut = DropInFlowManager(
             dropInComponent: dropInComponent,
@@ -525,6 +585,13 @@ struct DropInFlowManagerTests {
 
     private func makeActionDetails() throws -> AdditionalDetails {
         try RedirectDetails(returnURL: URL(string: "https://adyen.com?redirectResult=result")!)
+    }
+
+    private func presentAction(ofType actionType: ActionType, in environment: Environment) throws -> () -> Void {
+        environment.sut.submit(makePaymentComponentData(), from: makePaymentComponent())
+        environment.sut.receive(action: makeAction())
+        environment.sut.present(actionViewController: UIViewController(), actionData: ActionData(type: actionType))
+        return try #require(environment.paymentActionAssembler.resolvePaymentActionRouterReceivedArguments?.onDismiss)
     }
 
     private func isCancellation(_ error: Error?) -> Bool {

@@ -173,7 +173,7 @@ internal class PaymentMethodListViewModel: PaymentMethodListViewModelProtocol {
             }
 
             return .init(
-                title: localizedString(.storedPaymentMethodManagementTitle, localizationParameters),
+                title: localizedString(.dropinPaymentMethodListFavoritesSectionActionLabel, localizationParameters),
                 handler: { [weak self] in
                     self?.router?.presentStoredPaymentMethodManagement()
                 }

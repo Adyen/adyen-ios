@@ -170,6 +170,24 @@ struct PreselectedPaymentMethodIntegrationTests {
         #expect(mockedRouter.presentComponentCallsCount == 0)
     }
 
+    @Test("PaymentComponent - show all payment methods button uses the localization provider override")
+    func paymentComponent_withLocalizationProvider_showAllPaymentMethodsButtonUsesOverride() throws {
+        // Given
+        let provider = PreselectedPaymentMethodLocalizationProviderMock(values: [
+            .dropinPreselectedPaymentMethodOtherPaymentMethodsButtonLabel: "See all payment methods"
+        ])
+        let (preSelectedViewController, _, _) = makeSUT(
+            component: PaymentComponentTestData.visa.paymentComponent,
+            localizationProvider: provider
+        )
+
+        // When
+        preSelectedViewController.load()
+
+        // Then
+        try #expect(preSelectedViewController.showAllPaymentMethodsButtonText == "See all payment methods")
+    }
+
     // MARK: - Sending event on didLoad
 
     @Test("On preselected payment method load - we send an info event on load")
@@ -215,7 +233,8 @@ struct PreselectedPaymentMethodIntegrationTests {
     /// A setup with the payment method router mocked to test actions made by the user for a paymentComponent that is PaymentComponent
     private func makeSUT(
         mockedRouter: PreselectedPaymentMethodRoutingMock? = nil,
-        component: PaymentComponent
+        component: PaymentComponent,
+        localizationProvider: (any CheckoutLocalizationProvider)? = nil
     ) -> (
         preSelectedViewController: PreSelectedPaymentViewControllerProxy,
         dropInFlowManagerMock: DropInFlowManagingMock,
@@ -225,7 +244,8 @@ struct PreselectedPaymentMethodIntegrationTests {
         let dropInFlowManagerMock = DropInFlowManagingMock()
         let analyticsProviderMock = AnalyticsProviderMock()
         let routerMock = RouterMock()
-        let configuration: DropInConfiguration = .init()
+        var configuration = DropInConfiguration()
+        configuration.localizationProvider = localizationProvider
 
         let viewModel = PreselectedPaymentMethodViewModel(
             component: component,
@@ -452,5 +472,18 @@ private final class StoredPaymentMethodContentAssemblerSpy: StoredPaymentMethodC
         resolveCallsCount += 1
         receivedIsPresentedModally = isPresentedModally
         return router
+    }
+}
+
+private final class PreselectedPaymentMethodLocalizationProviderMock: CheckoutLocalizationProvider {
+
+    private let values: [CheckoutLocalizationKey: String]
+
+    init(values: [CheckoutLocalizationKey: String]) {
+        self.values = values
+    }
+
+    func localizedString(_ key: CheckoutLocalizationKey, locale: Locale) -> String? {
+        values[key]
     }
 }

@@ -215,6 +215,25 @@ struct AmountAwarePaymentStringsPolicyTests {
     }
 
     @Test
+    func paymentMethodListHeaderTitle_withNilAmountAndLocalizationProvider_then_usesOnlyTheListTitleOverride() {
+        // Given
+        let sut = makeSUT()
+        let provider = PaymentStringsLocalizationProviderMock(values: [
+            .dropinPaymentMethodListTitlePaymentOptions: "List title",
+            .dropinStoredPaymentMethodManagementPaymentOptionsLabel: "Management payment options"
+        ])
+
+        // When
+        let headerTitle = sut.paymentMethodListHeaderTitle(
+            with: nil,
+            localizationParameters: LocalizationParameters().withProvider(provider)
+        )
+
+        // Then
+        #expect(headerTitle == "List title")
+    }
+
+    @Test
     func paymentMethodListStrings_withZeroAmount_then_showsSaveDetails() {
         // Given
         let sut = makeSUT()
@@ -301,5 +320,18 @@ struct AmountAwarePaymentStringsPolicyTests {
 
     private func makeSUT() -> AmountAwarePaymentStringsPolicy.Type {
         AmountAwarePaymentStringsPolicy.self
+    }
+}
+
+private final class PaymentStringsLocalizationProviderMock: CheckoutLocalizationProvider {
+
+    private let values: [CheckoutLocalizationKey: String]
+
+    init(values: [CheckoutLocalizationKey: String]) {
+        self.values = values
+    }
+
+    func localizedString(_ key: CheckoutLocalizationKey, locale: Locale) -> String? {
+        values[key]
     }
 }

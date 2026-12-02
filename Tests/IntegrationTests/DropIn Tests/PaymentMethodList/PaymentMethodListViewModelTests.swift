@@ -195,7 +195,7 @@ struct PaymentMethodListViewModelTests {
         let (sut, _, _) = makeSUT(amount: .init(value: 0, currencyCode: "EUR"))
 
         // Then
-        let expected = localizedString(.dropInPaymentMethodListTitleSaveDetails, LocalizationParameters())
+        let expected = localizedString(.dropinPaymentMethodListTitleSaveDetails, LocalizationParameters())
         #expect(sut.headerTitle == expected)
     }
 
@@ -216,7 +216,7 @@ struct PaymentMethodListViewModelTests {
         let (sut, _, _) = makeSUT(amount: .init(value: 0, currencyCode: "EUR"))
 
         // Then
-        let expected = localizedString(.dropInPaymentMethodListDescriptionSaveDetails, LocalizationParameters())
+        let expected = localizedString(.dropinPaymentMethodListDescriptionSaveDetails, LocalizationParameters())
         #expect(sut.subtitle == expected)
     }
 
@@ -226,7 +226,7 @@ struct PaymentMethodListViewModelTests {
         let (sut, _, _) = makeSUT(amount: .init(value: 100, currencyCode: "EUR"))
 
         // Then
-        let expected = localizedString(.dropInPaymentMethodListDescriptionCompletePayment, LocalizationParameters())
+        let expected = localizedString(.dropinPaymentMethodListDescriptionCompletePayment, LocalizationParameters())
         #expect(sut.subtitle == expected)
     }
 
@@ -236,7 +236,7 @@ struct PaymentMethodListViewModelTests {
         let (sut, _, _) = makeSUT(amount: nil)
 
         // Then
-        let expected = localizedString(.dropInPaymentMethodListDescriptionCompletePayment, LocalizationParameters())
+        let expected = localizedString(.dropinPaymentMethodListDescriptionCompletePayment, LocalizationParameters())
         #expect(sut.subtitle == expected)
     }
 
@@ -395,7 +395,7 @@ struct PaymentMethodListViewModelTests {
         // Given
         let (sut, _, _) = makeSUT(supportsStoredPaymentMethodManagement: true)
         let favoritesTitle = localizedString(.paymentMethodsStoredMethods, LocalizationParameters())
-        let manageTitle = localizedString(.storedPaymentMethodManagementTitle, LocalizationParameters())
+        let manageTitle = localizedString(.dropinPaymentMethodListFavoritesSectionActionLabel, LocalizationParameters())
 
         // When
         sut.didLoad()
@@ -405,6 +405,27 @@ struct PaymentMethodListViewModelTests {
         let favorites = try #require(sections.first { $0.headerTitle == favoritesTitle })
         #expect(favorites.headerTrailingButton?.title == manageTitle)
         #expect(sections.filter { $0.headerTrailingButton != nil }.count == 1)
+    }
+
+    @Test
+    func didLoad_withLocalizationProvider_shouldUseOnlyTheFavoritesActionOverrideForManageButton() throws {
+        // Given
+        let provider = PaymentMethodListLocalizationProviderMock(values: [
+            .dropinPaymentMethodListFavoritesSectionActionLabel: "Manage button",
+            .dropinStoredPaymentMethodManagementTitle: "Management title"
+        ])
+        let (sut, _, _) = makeSUT(
+            supportsStoredPaymentMethodManagement: true,
+            localizationParameters: LocalizationParameters().withProvider(provider)
+        )
+
+        // When
+        sut.didLoad()
+
+        // Then
+        let sections = try #require(sut.state.loadedSections)
+        let manageButton = try #require(sections.compactMap(\.headerTrailingButton).first)
+        #expect(manageButton.title == "Manage button")
     }
 
     @Test
@@ -522,7 +543,8 @@ struct PaymentMethodListViewModelTests {
         regularPaymentMethods: [any PaymentMethod]? = nil,
         supportsStoredPaymentMethodManagement: Bool = false,
         amount: Amount? = .init(value: 100, currencyCode: "EUR"),
-        configuration: DropInConfiguration = .init()
+        configuration: DropInConfiguration = .init(),
+        localizationParameters: LocalizationParameters = LocalizationParameters()
     ) -> (
         sut: PaymentMethodListViewModel,
         dropInFlowManagerMock: DropInFlowManagingMock,
@@ -569,7 +591,7 @@ struct PaymentMethodListViewModelTests {
 
         let sut = PaymentMethodListViewModel(
             context: context,
-            localizationParameters: LocalizationParameters(),
+            localizationParameters: localizationParameters,
             componentManager: componentManagerMock,
             configuration: configuration,
             dropInFlowManager: dropInFlowManagerMock,
@@ -670,5 +692,18 @@ extension PaymentMethodListState: Equatable {
             return sections
         }
         return nil
+    }
+}
+
+private final class PaymentMethodListLocalizationProviderMock: CheckoutLocalizationProvider {
+
+    private let values: [CheckoutLocalizationKey: String]
+
+    init(values: [CheckoutLocalizationKey: String]) {
+        self.values = values
+    }
+
+    func localizedString(_ key: CheckoutLocalizationKey, locale: Locale) -> String? {
+        values[key]
     }
 }
