@@ -147,7 +147,11 @@ internal final class ApplePayComponentAdvancedFlowExample: InitialDataAdvancedFl
 
         self.checkout = checkout
 
-        return try checkout.createPaymentComponent(for: .applePay)
+        guard let paymentMethod = checkout.paymentMethods.regular.first(where: { $0.type == .applePay }) else {
+            throw CheckoutError(code: .paymentMethodFailure, message: "Payment method applepay is not available.")
+        }
+
+        return try checkout.createPaymentComponent(for: paymentMethod)
     }
 
     // MARK: - Backend calls

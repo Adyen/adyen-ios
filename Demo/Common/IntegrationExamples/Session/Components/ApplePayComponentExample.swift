@@ -127,7 +127,11 @@ internal final class ApplePayComponentExample: InitialDataFlowProtocol {
 
         self.checkout = checkout
 
-        return try checkout.createPaymentComponent(for: .applePay)
+        guard let paymentMethod = checkout.paymentMethods.regular.first(where: { $0.type == .applePay }) else {
+            throw CheckoutError(code: .paymentMethodFailure, message: "Payment method applepay is not available.")
+        }
+
+        return try checkout.createPaymentComponent(for: paymentMethod)
     }
 
     private func addingSheetUpdateCallbacks(

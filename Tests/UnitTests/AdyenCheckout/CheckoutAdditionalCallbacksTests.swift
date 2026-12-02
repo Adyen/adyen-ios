@@ -42,8 +42,9 @@ final class CheckoutAdditionalCallbacksTests: XCTestCase {
         }
         let core = try makeCore(additionalCallbacks: AdditionalCallbacksStore(callbacks.additionalCallbacks))
 
+        let scheme = try XCTUnwrap(core.publicPaymentMethods.regular.first { $0.type == .scheme })
         for bin in ["411111", "555555"] {
-            let component = try core.createPaymentComponent(for: .scheme)
+            let component = try core.createPaymentComponent(for: scheme)
             let card = try XCTUnwrap(component.paymentComponent as? CardComponent)
             card.didChange(bin: bin)
         }
@@ -233,7 +234,8 @@ final class CheckoutAdditionalCallbacksTests: XCTestCase {
                 return []
             })
         ]))
-        let facade = try core.createPaymentComponent(for: .scheme)
+        let scheme = try XCTUnwrap(core.publicPaymentMethods.regular.first { $0.type == .scheme })
+        let facade = try core.createPaymentComponent(for: scheme)
         let card = try XCTUnwrap(facade.paymentComponent as? CardComponent)
 
         card.didChange(bin: "411111")

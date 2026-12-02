@@ -89,7 +89,11 @@ internal final class CardComponentExample: InitialDataFlowProtocol {
         
         self.checkout = checkout
         
-        return try checkout.createPaymentComponent(for: .scheme)
+        guard let paymentMethod = checkout.paymentMethods.regular.first(where: { $0.type == .scheme }) else {
+            throw CheckoutError(code: .paymentMethodFailure, message: "Payment method scheme is not available.")
+        }
+
+        return try checkout.createPaymentComponent(for: paymentMethod)
     }
 
     private func startLoading() {

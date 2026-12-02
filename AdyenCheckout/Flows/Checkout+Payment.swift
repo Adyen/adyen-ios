@@ -10,59 +10,51 @@ import Foundation
 
 extension Checkout {
 
-    /// The payment methods available for this checkout flow.
-    public var paymentMethods: [PaymentMethodModel] {
-        core.paymentMethods?.regular ?? []
-    }
-
-    /// The stored payment methods available for this checkout flow.
-    public var storedPaymentMethods: [StoredPaymentMethodModel] {
-        core.paymentMethods?.stored ?? []
+    /// The regular and stored payment methods available for this checkout.
+    ///
+    /// Entries are returned in response order and keep the same `id` values for the lifetime of this
+    /// ``Checkout`` instance. Pass an entry from ``PaymentMethods/regular`` or ``PaymentMethods/stored``
+    /// to ``isPaymentMethodAvailable(for:)`` or ``createPaymentComponent(for:)``.
+    public var paymentMethods: PaymentMethods {
+        core.publicPaymentMethods
     }
 
     /// Returns whether a payment method from this checkout can be used on the current device.
     ///
-    /// Use this to decide whether to show a payment method before creating its component.
-    /// Payment methods without device or configuration requirements are always available.
+    /// Lookup matches by `paymentMethod.id` against this checkout's payment methods. Use this to decide
+    /// whether to show a payment method before creating its component. Payment methods without device or
+    /// configuration requirements are available when supported; gift cards are not yet supported and return `false`.
     /// The result is a snapshot: device or wallet state can change afterwards.
     ///
     /// ```swift
-    /// if checkout.isPaymentMethodAvailable(for: .applePay) {
-    ///     let component = try checkout.createPaymentComponent(for: .applePay)
+    /// if let applePay = checkout.paymentMethods.regular.first(where: { $0.type == .applePay }),
+    ///    checkout.isPaymentMethodAvailable(for: applePay) {
+    ///     let component = try checkout.createPaymentComponent(for: applePay)
     /// }
     /// ```
     ///
-    /// - Parameter type: The payment method type from the payment methods response.
-    /// - Returns: `true` if a component can be created for the payment method; `false` if the payment method
-    ///   isn't in this checkout's payment methods, or the device or configuration doesn't meet its requirements.
-    public func isPaymentMethodAvailable(for type: PaymentMethodType) -> Bool {
-        core.isPaymentMethodAvailable(for: type)
+    /// - Parameter paymentMethod: A payment method from this checkout's ``paymentMethods``.
+    /// - Returns: `true` if a component can be created for the payment method; `false` if its `id` is not
+    ///   found in this checkout's payment methods, the payment method is not supported (such as gift cards),
+    ///   or the device or configuration doesn't meet its requirements.
+    public func isPaymentMethodAvailable(for paymentMethod: any PaymentMethod) -> Bool {
+        core.isPaymentMethodAvailable(for: paymentMethod)
     }
 
-    /// Creates a payment component for the specified payment method type.
+    /// Creates a payment component for a payment method from this checkout.
     ///
-    /// - Parameter type: The type of payment method to create a component for.
-    /// - Returns: A configured ``CheckoutPaymentComponent``.
-    /// - Throws: ``CheckoutError`` with code ``CheckoutError/Code/paymentMethodFailure`` if the payment method
-    ///   is not available in the current payment methods, is not supported, or cannot be
-    ///   initialized on this device (e.g. Apple Pay hardware check failed).
-    public func createPaymentComponent(for type: PaymentMethodType) throws -> CheckoutPaymentComponent {
-        do {
-            return try core.createPaymentComponent(for: type)
-        } catch {
-            throw CheckoutError(error: error)
-        }
-    }
-
-    /// Creates a payment component for a stored payment method identifier.
+    /// Lookup resolves the entry in this checkout's payment methods by `paymentMethod.id` only, so
+    /// multiple entries sharing a `type` (such as split credit and debit cards) can be selected independently.
     ///
-    /// - Parameter identifier: The unique identifier of the stored payment method.
+    /// - Parameter paymentMethod: A regular or stored payment method from this checkout's ``paymentMethods``.
     /// - Returns: A configured ``CheckoutPaymentComponent``.
-    /// - Throws: ``CheckoutError`` with code ``CheckoutError/Code/paymentMethodFailure`` if no stored
-    ///   payment method matching `identifier` exists.
-    public func createPaymentComponent(for identifier: String) throws -> CheckoutPaymentComponent {
+    /// - Throws: ``CheckoutError`` with code ``CheckoutError/Code/paymentMethodFailure`` if `paymentMethod.id`
+    ///   is not found in this checkout's payment methods (for example, an entry from another ``Checkout`` instance),
+    ///   if the payment method is not supported (such as gift cards), or if it cannot be initialized on this device;
+    ///   or ``CheckoutError/Code/invalidConfiguration`` if required component configuration is missing or invalid.
+    public func createPaymentComponent(for paymentMethod: any PaymentMethod) throws -> CheckoutPaymentComponent {
         do {
-            return try core.createPaymentComponent(for: identifier)
+            return try core.createPaymentComponent(for: paymentMethod)
         } catch {
             throw CheckoutError(error: error)
         }

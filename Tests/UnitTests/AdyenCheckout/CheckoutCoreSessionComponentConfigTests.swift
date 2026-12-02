@@ -37,7 +37,7 @@ final class CheckoutCoreSessionComponentConfigTests: XCTestCase {
         )
         let sut = makeSessionCheckoutCore(installmentOptions: installments)
 
-        let component = try sut.createPaymentComponent(for: .scheme)
+        let component = try sut.createPaymentComponent(for: paymentMethod(ofType: .scheme, in: sut))
         let cardComponent = try XCTUnwrap(component.paymentComponent as? CardComponent)
 
         XCTAssertEqual(cardComponent.configuration.installmentConfiguration, installments)
@@ -46,7 +46,7 @@ final class CheckoutCoreSessionComponentConfigTests: XCTestCase {
     func test_cardComponent_sessionFlow_showStorePaymentMethod_falseAppliedFromSession() throws {
         let sut = makeSessionCheckoutCore(enableStoreDetails: false)
 
-        let component = try sut.createPaymentComponent(for: .scheme)
+        let component = try sut.createPaymentComponent(for: paymentMethod(ofType: .scheme, in: sut))
         let cardComponent = try XCTUnwrap(component.paymentComponent as? CardComponent)
 
         XCTAssertFalse(cardComponent.configuration.showStorePaymentMethod)
@@ -55,7 +55,7 @@ final class CheckoutCoreSessionComponentConfigTests: XCTestCase {
     func test_cardComponent_sessionFlow_showStorePaymentMethod_trueAppliedFromSession() throws {
         let sut = makeSessionCheckoutCore(enableStoreDetails: true)
 
-        let component = try sut.createPaymentComponent(for: .scheme)
+        let component = try sut.createPaymentComponent(for: paymentMethod(ofType: .scheme, in: sut))
         let cardComponent = try XCTUnwrap(component.paymentComponent as? CardComponent)
 
         XCTAssertTrue(cardComponent.configuration.showStorePaymentMethod)
@@ -70,7 +70,7 @@ final class CheckoutCoreSessionComponentConfigTests: XCTestCase {
         let sut = makeAdvancedCheckoutCore()
 
         // When
-        let component = try sut.createPaymentComponent(for: .scheme)
+        let component = try sut.createPaymentComponent(for: paymentMethod(ofType: .scheme, in: sut))
         let cardComponent = try XCTUnwrap(component.paymentComponent as? CardComponent)
 
         XCTAssertEqual(cardComponent.configuration.installmentConfiguration, merchantInstallments)
@@ -82,10 +82,54 @@ final class CheckoutCoreSessionComponentConfigTests: XCTestCase {
         let sut = makeAdvancedCheckoutCore()
 
         // When
-        let component = try sut.createPaymentComponent(for: .scheme)
+        let component = try sut.createPaymentComponent(for: paymentMethod(ofType: .scheme, in: sut))
         let cardComponent = try XCTUnwrap(component.paymentComponent as? CardComponent)
 
         XCTAssertFalse(cardComponent.configuration.showStorePaymentMethod)
+    }
+
+    func test_cardComponent_sessionFlow_splitCreditAndDebit_bothReceiveSessionConfiguration() throws {
+        let json = """
+        {
+          "paymentMethods": [
+            {
+              "type": "scheme",
+              "name": "Credit Card",
+              "brands": ["visa", "mc"],
+              "fundingSource": "credit"
+            },
+            {
+              "type": "scheme",
+              "name": "Debit Card",
+              "brands": ["mc", "visa"],
+              "fundingSource": "debit"
+            }
+          ]
+        }
+        """
+        let splitPaymentMethods = try JSONDecoder().decode(PaymentMethodsModel.self, from: XCTUnwrap(json.data(using: .utf8)))
+        let installments = InstallmentConfiguration(
+            defaultOptions: InstallmentOptions(maxInstallments: 6)
+        )
+        let sut = makeSessionCheckoutCore(
+            paymentMethods: splitPaymentMethods,
+            installmentOptions: installments,
+            enableStoreDetails: false
+        )
+
+        let cards = sut.publicPaymentMethods.regular.compactMap { $0 as? CardPaymentMethod }
+        let credit = try XCTUnwrap(cards.first { $0.fundingSource == "credit" })
+        let debit = try XCTUnwrap(cards.first { $0.fundingSource == "debit" })
+
+        let creditComponent = try XCTUnwrap(try sut.createPaymentComponent(for: credit).paymentComponent as? CardComponent)
+        let debitComponent = try XCTUnwrap(try sut.createPaymentComponent(for: debit).paymentComponent as? CardComponent)
+
+        XCTAssertEqual(creditComponent.configuration.installmentConfiguration, installments)
+        XCTAssertEqual(debitComponent.configuration.installmentConfiguration, installments)
+        XCTAssertFalse(creditComponent.configuration.showStorePaymentMethod)
+        XCTAssertFalse(debitComponent.configuration.showStorePaymentMethod)
+        XCTAssertEqual((creditComponent.paymentMethod as? CardPaymentMethodModel)?.fundingSource, .credit)
+        XCTAssertEqual((debitComponent.paymentMethod as? CardPaymentMethodModel)?.fundingSource, .debit)
     }
 
     // MARK: - ACH component configuration
@@ -93,7 +137,7 @@ final class CheckoutCoreSessionComponentConfigTests: XCTestCase {
     func test_achComponent_sessionFlow_showStorePaymentMethod_falseAppliedFromSession() throws {
         let sut = makeSessionCheckoutCore(enableStoreDetails: false)
 
-        let component = try sut.createPaymentComponent(for: .achDirectDebit)
+        let component = try sut.createPaymentComponent(for: paymentMethod(ofType: .achDirectDebit, in: sut))
         let achComponent = try XCTUnwrap(component.paymentComponent as? ACHDirectDebitComponent)
 
         XCTAssertFalse(achComponent.configuration.showStorePaymentMethod)
@@ -104,7 +148,7 @@ final class CheckoutCoreSessionComponentConfigTests: XCTestCase {
             .showStorePaymentMethod(false)
         let sut = makeAdvancedCheckoutCore()
 
-        let component = try sut.createPaymentComponent(for: .achDirectDebit)
+        let component = try sut.createPaymentComponent(for: paymentMethod(ofType: .achDirectDebit, in: sut))
         let achComponent = try XCTUnwrap(component.paymentComponent as? ACHDirectDebitComponent)
 
         XCTAssertFalse(achComponent.configuration.showStorePaymentMethod)
@@ -112,17 +156,23 @@ final class CheckoutCoreSessionComponentConfigTests: XCTestCase {
 
     // MARK: - Helpers
 
+    private func paymentMethod(ofType type: PaymentMethodType, in core: CheckoutCore) throws -> any PaymentMethod {
+        try XCTUnwrap(core.publicPaymentMethods.regular.first { $0.type == type })
+    }
+
     private func makeSessionCheckoutCore(
+        paymentMethods customPaymentMethods: PaymentMethodsModel? = nil,
         installmentOptions: InstallmentConfiguration? = nil,
         enableStoreDetails: Bool = true
     ) -> CheckoutCore {
+        let resolvedPaymentMethods = customPaymentMethods ?? paymentMethods!
         let session = AdyenSessionMock(state: .init(
             data: "test_data",
             identifier: "test_id",
             countryCode: "US",
             shopperLocale: "en_US",
             amount: Dummy.amount,
-            paymentMethods: paymentMethods,
+            paymentMethods: resolvedPaymentMethods,
             responseConfiguration: .init(
                 installmentOptions: installmentOptions,
                 enableStoreDetails: enableStoreDetails
@@ -132,7 +182,7 @@ final class CheckoutCoreSessionComponentConfigTests: XCTestCase {
         return CheckoutCore(
             configuration: configuration,
             session: session,
-            paymentMethods: paymentMethods,
+            paymentMethods: resolvedPaymentMethods,
             adyenContext: Dummy.context,
             resultCallbacks: callbacks,
             callbackHandler: BeforeSubmitCallbackHandler(

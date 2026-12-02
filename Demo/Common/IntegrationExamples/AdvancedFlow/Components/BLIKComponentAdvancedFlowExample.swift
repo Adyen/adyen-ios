@@ -98,7 +98,11 @@ internal final class BLIKComponentAdvancedFlowExample: InitialDataAdvancedFlowPr
 
         self.checkout = checkout
 
-        return try checkout.createPaymentComponent(for: .blik)
+        guard let paymentMethod = checkout.paymentMethods.regular.first(where: { $0.type == .blik }) else {
+            throw CheckoutError(code: .paymentMethodFailure, message: "Payment method blik is not available.")
+        }
+
+        return try checkout.createPaymentComponent(for: paymentMethod)
     }
 
     // MARK: - Backend calls
