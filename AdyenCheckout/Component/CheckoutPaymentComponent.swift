@@ -21,8 +21,8 @@ public final class CheckoutPaymentComponent {
     
     /// The view controller of the component.
     ///
-    /// It is recommended to show it in a `UINavigationController`. Some components place their title and search bar
-    /// in the navigation bar, and these are not shown without one.
+    /// - Important: You can optionally embed this view controller in a `UINavigationController`
+    /// to display any navigation bar items configured by the component.
     public var viewController: UIViewController {
         paymentComponent.viewController
     }
