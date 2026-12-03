@@ -448,7 +448,7 @@ struct PreselectedPaymentMethodIntegrationTests {
         }
 
         var showAllPaymentMethodsButtonText: String {
-            "Other payment options"
+            "Other payment solutions"
         }
     }
 }
