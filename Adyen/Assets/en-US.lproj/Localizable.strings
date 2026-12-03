@@ -94,6 +94,10 @@
 "adyen_checkout_dropin_generic_payment_method_description" = "You will be guided to the next step of the process.";
 /* Loading screen shown after the shopper selects a payment method that needs no further input: status text below the loading indicator. */
 "adyen_checkout_dropin_generic_payment_method_progress_status" = "Processing…";
+/* Selection screen where the shopper picks their bank or provider from a list and then presses the continue button: description above the list. */
+"adyen_checkout_issuer_list_description" = "Select your preferred option and press continue";
+/* Selection screen where the shopper picks their bank or provider from a list and then presses the continue button: error message that replaces the description above the list when the shopper presses the continue button without selecting an option. */
+"adyen_checkout_issuer_list_error_no_selection" = "Select an option to continue";
 /* Waiting screen shown while the shopper completes the payment outside the checkout, in the payment provider's app or website: screen title. */
 "adyen_checkout_await_title" = "Awaiting";
 /* Waiting screen shown while the shopper completes the payment outside the checkout, in the payment provider's app or website: description below the screen title. */

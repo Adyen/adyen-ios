@@ -552,6 +552,10 @@ public struct LocalizationKey {
     public static let dropinGenericPaymentMethodDescription = LocalizationKey(key: "adyen_checkout_dropin_generic_payment_method_description")
     /// Processing…
     public static let dropinGenericPaymentMethodProgressStatus = LocalizationKey(key: "adyen_checkout_dropin_generic_payment_method_progress_status")
+    /// Select your preferred option and press continue
+    public static let issuerListDescription = LocalizationKey(key: "adyen_checkout_issuer_list_description")
+    /// Select an option to continue
+    public static let issuerListErrorNoSelection = LocalizationKey(key: "adyen_checkout_issuer_list_error_no_selection")
     /// Awaiting
     public static let awaitTitle = LocalizationKey(key: "adyen_checkout_await_title")
     /// Complete the payment in the provider's application or website.
