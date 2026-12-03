@@ -522,7 +522,7 @@ public struct LocalizationKey {
     public static let cardScannerCameraAccessDeniedAlertMessage = LocalizationKey(key: "adyen.card.scanner.camera.access.denied.alert.message")
     /// Open Settings
     public static let cardScannerCameraAccessDeniedAlertSettingsButtonTitle = LocalizationKey(key: "adyen.card.scanner.camera.access.denied.alert.settingsButton.title")
-    /// Other payment options
+    /// Other payment solutions
     public static let dropinPreselectedPaymentMethodOtherPaymentMethodsButtonLabel = LocalizationKey(key: "adyen_checkout_dropin_preselected_payment_method_other_payment_methods_button_label")
     /// Manage
     public static let dropinStoredPaymentMethodManagementTitle = LocalizationKey(key: "adyen_checkout_dropin_stored_payment_method_management_title")
@@ -550,7 +550,7 @@ public struct LocalizationKey {
     public static let dropinStoredPaymentMethodStatusExpired = LocalizationKey(key: "adyen_checkout_dropin_stored_payment_method_status_expired")
     /// You will be guided to the next step of the process.
     public static let dropinGenericPaymentMethodDescription = LocalizationKey(key: "adyen_checkout_dropin_generic_payment_method_description")
-    /// Processing...
+    /// Processing…
     public static let dropinGenericPaymentMethodProgressStatus = LocalizationKey(key: "adyen_checkout_dropin_generic_payment_method_progress_status")
     /// Select your preferred option and press continue
     public static let issuerListDescription = LocalizationKey(key: "adyen_checkout_issuer_list_description")

@@ -17,6 +17,7 @@ internal final class ConfigurationViewModel: ObservableObject {
     @Published internal var showStorePaymentMethod = true
     @Published internal var showSecurityCodeForStoredCard = true
     @Published internal var showSecurityCode = true
+    @Published internal var showCardScanner = true
     @Published internal var billingAddress: BillingAddressModeDemoSetting = .none
     @Published internal var socialSecurityNumberVisibility: CardConfiguration.FieldVisibility = .auto
     @Published internal var koreanAuthenticationVisibility: CardConfiguration.FieldVisibility = .auto
@@ -59,6 +60,7 @@ internal final class ConfigurationViewModel: ObservableObject {
         self.showStorePaymentMethod = configuration.cardSettings.showStorePaymentMethod
         self.showSecurityCodeForStoredCard = configuration.cardSettings.showSecurityCodeForStoredCard
         self.showSecurityCode = configuration.cardSettings.showSecurityCode
+        self.showCardScanner = configuration.cardSettings.showCardScanner
         self.billingAddress = configuration.cardSettings.billingAddress
         self.socialSecurityNumberVisibility = configuration.cardSettings.socialSecurityNumberVisibility
         self.koreanAuthenticationVisibility = configuration.cardSettings.koreanAuthenticationVisibility
@@ -96,6 +98,7 @@ internal final class ConfigurationViewModel: ObservableObject {
                 showStorePaymentMethod: showStorePaymentMethod,
                 showSecurityCodeForStoredCard: showSecurityCodeForStoredCard,
                 showSecurityCode: showSecurityCode,
+                showCardScanner: showCardScanner,
                 billingAddress: billingAddress,
                 socialSecurityNumberVisibility: socialSecurityNumberVisibility,
                 koreanAuthenticationVisibility: koreanAuthenticationVisibility,

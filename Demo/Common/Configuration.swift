@@ -122,6 +122,7 @@ internal struct CardSettings: Codable {
     internal var showStorePaymentMethod = true
     internal var showSecurityCodeForStoredCard = true
     internal var showSecurityCode = true
+    internal var showCardScanner = true
     internal var billingAddress: BillingAddressModeDemoSetting = .none
     internal var socialSecurityNumberVisibility: CardConfiguration.FieldVisibility = .auto
     internal var koreanAuthenticationVisibility: CardConfiguration.FieldVisibility = .auto
@@ -255,6 +256,7 @@ internal struct DemoAppSettings: Codable {
         showStorePaymentMethod: true,
         showSecurityCodeForStoredCard: true,
         showSecurityCode: true,
+        showCardScanner: true,
         billingAddress: .none,
         socialSecurityNumberVisibility: .auto,
         koreanAuthenticationVisibility: .auto,
@@ -325,6 +327,7 @@ internal struct DemoAppSettings: Codable {
             .showCardholderName(cardSettings.showCardholderName)
             .showStorePaymentMethod(cardSettings.showStorePaymentMethod)
             .showSecurityCode(cardSettings.showSecurityCode)
+            .showCardScanner(cardSettings.showCardScanner)
             .koreanAuthenticationVisibility(cardSettings.koreanAuthenticationVisibility)
             .socialSecurityNumberVisibility(cardSettings.socialSecurityNumberVisibility)
             .showSecurityCodeForStoredCard(cardSettings.showSecurityCodeForStoredCard)

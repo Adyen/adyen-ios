@@ -31,7 +31,7 @@
 "adyen_checkout_card_security_code_error_empty_four_digits" = "Enter the security code. 4 digits on front of card";
 "adyen_checkout_card_security_code_error_incomplete_three_digits" = "Enter a valid security code. 3 digits on back of card";
 "adyen_checkout_card_security_code_error_incomplete_four_digits" = "Enter a valid security code. 4 digits on front of card";
-"adyen_checkout_dropin_preselected_payment_method_other_payment_methods_button_label" = "Other payment options";
+"adyen_checkout_dropin_preselected_payment_method_other_payment_methods_button_label" = "Other payment solutions";
 "adyen_checkout_dropin_stored_payment_method_management_title" = "Manage";
 "adyen_checkout_dropin_payment_method_list_favorites_section_action_label" = "Manage";
 "adyen_checkout_dropin_stored_payment_method_management_description" = "Manage your favorite payment methods";
@@ -45,7 +45,7 @@
 "adyen_checkout_dropin_stored_payment_method_management_removal_error" = "We were unable to remove your payment method, try again later.";
 "adyen_checkout_dropin_stored_payment_method_status_expired" = "Expired";
 "adyen_checkout_dropin_generic_payment_method_description" = "You will be guided to the next step of the process.";
-"adyen_checkout_dropin_generic_payment_method_progress_status" = "Processing...";
+"adyen_checkout_dropin_generic_payment_method_progress_status" = "Processing…";
 "adyen_checkout_issuer_list_description" = "Select your preferred option and press continue";
 "adyen_checkout_issuer_list_error_no_selection" = "Select an option to continue";
 "adyen_checkout_await_title" = "Awaiting";
