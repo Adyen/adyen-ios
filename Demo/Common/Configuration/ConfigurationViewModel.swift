@@ -76,7 +76,7 @@ internal final class ConfigurationViewModel: ObservableObject {
         self.analyticsIsEnabled = configuration.analyticsSettings.isEnabled
         self.installmentOptionsMode = configuration.cardSettings.resolvedInstallmentOptionsMode
         self.showInstallmentAmount = configuration.cardSettings.showsInstallmentAmount
-        self.splitCardFundingSources = configuration.cardSettings.resolvedSplitCardFundingSources
+        self.splitCardFundingSources = configuration.cardSettings.splitCardFundingSources
 
         self.selectedTheme = configuration.themeSettings.theme
     }

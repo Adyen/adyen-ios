@@ -130,15 +130,10 @@ internal struct CardSettings: Codable {
     internal var enableInstallments = false
     internal var installmentOptionsMode: CardInstallmentOptionsMode? = nil
     internal var showsInstallmentAmount = false
-    /// Optional so settings persisted before this key existed still decode.
-    internal var splitCardFundingSources: Bool? = nil
+    internal var splitCardFundingSources = false
 
     internal var resolvedInstallmentOptionsMode: CardInstallmentOptionsMode {
         installmentOptionsMode ?? (enableInstallments ? .defaultOptions : .none)
-    }
-
-    internal var resolvedSplitCardFundingSources: Bool {
-        splitCardFundingSources ?? false
     }
 }
 

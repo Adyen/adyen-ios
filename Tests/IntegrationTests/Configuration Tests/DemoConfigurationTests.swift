@@ -189,18 +189,6 @@ final class DemoConfigurationTests: XCTestCase {
 
     // MARK: - Split Card Funding Sources
 
-    func test_cardSettings_whenSplitCardFundingSourcesKeyIsMissing_shouldDecodeAndResolveToFalse() throws {
-        let encodedSettings = try JSONEncoder().encode(DemoAppSettings.defaultCardSettings)
-        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: encodedSettings) as? [String: Any])
-        json.removeValue(forKey: "splitCardFundingSources")
-        let persistedSettings = try JSONSerialization.data(withJSONObject: json)
-
-        let cardSettings = try JSONDecoder().decode(CardSettings.self, from: persistedSettings)
-
-        XCTAssertNil(cardSettings.splitCardFundingSources)
-        XCTAssertFalse(cardSettings.resolvedSplitCardFundingSources)
-    }
-
     func test_sessionRequest_withSplitCardFundingSourcesEnabled_shouldEncodeFlag() throws {
         setSplitCardFundingSources(true)
 
