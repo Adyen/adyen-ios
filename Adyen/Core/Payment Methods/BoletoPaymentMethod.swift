@@ -7,7 +7,7 @@
 import Foundation
 
 /// A Boleto payment method.
-public struct BoletoPaymentMethod: PaymentMethod {
+public struct BoletoPaymentMethodModel: PaymentMethodModel {
 
     public let type: PaymentMethodType
 
@@ -22,7 +22,7 @@ public struct BoletoPaymentMethod: PaymentMethod {
 
 // MARK: - PaymentComponentBuildable
 
-extension BoletoPaymentMethod: PaymentComponentBuildable {
+extension BoletoPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }

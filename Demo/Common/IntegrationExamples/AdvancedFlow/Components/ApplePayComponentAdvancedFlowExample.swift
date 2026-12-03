@@ -48,7 +48,7 @@ internal final class ApplePayComponentAdvancedFlowExample: InitialDataAdvancedFl
         }
     }
 
-    private func applePayComponent(from paymentMethods: PaymentMethods) async throws -> CheckoutPaymentComponent {
+    private func applePayComponent(from paymentMethods: PaymentMethodsModel) async throws -> CheckoutPaymentComponent {
         let configuration = try CheckoutConfiguration(
             environment: ConfigurationConstants.componentsEnvironment,
             clientKey: ConfigurationConstants.clientKey,

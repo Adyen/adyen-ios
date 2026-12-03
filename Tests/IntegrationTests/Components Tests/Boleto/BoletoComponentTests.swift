@@ -13,7 +13,7 @@ import XCTest
 @MainActor
 class BoletoComponentTests: XCTestCase {
 
-    private var method = BoletoPaymentMethod(type: .boletoBancarioSantander, name: "Boleto Bancario")
+    private var method = BoletoPaymentMethodModel(type: .boletoBancarioSantander, name: "Boleto Bancario")
     
     func testFullPrefilledInfo() throws {
         // Given

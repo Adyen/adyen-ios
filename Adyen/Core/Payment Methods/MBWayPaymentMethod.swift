@@ -7,7 +7,7 @@
 import Foundation
 
 /// A MB Way payment method.
-public struct MBWayPaymentMethod: PaymentMethod {
+public struct MBWayPaymentMethodModel: PaymentMethodModel {
     
     public let type: PaymentMethodType
     
@@ -21,7 +21,7 @@ public struct MBWayPaymentMethod: PaymentMethod {
 
 // MARK: - PaymentComponentBuildable
 
-extension MBWayPaymentMethod: PaymentComponentBuildable {
+extension MBWayPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }

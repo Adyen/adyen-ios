@@ -7,7 +7,7 @@
 import Foundation
 
 /// Any Gift Card payment method.
-public struct GiftCardPaymentMethod: PartialPaymentMethod, PaymentMethodDisplayOverridable {
+public struct GiftCardPaymentMethodModel: PartialPaymentMethodModel, PaymentMethodDisplayOverridable {
 
     public let type: PaymentMethodType
 
@@ -32,7 +32,7 @@ public struct GiftCardPaymentMethod: PartialPaymentMethod, PaymentMethodDisplayO
 
 // MARK: - PaymentComponentBuildable
 
-extension GiftCardPaymentMethod: PaymentComponentBuildable {
+extension GiftCardPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }

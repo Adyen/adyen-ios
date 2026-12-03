@@ -32,7 +32,7 @@ public struct PayToDetails: PaymentMethodDetails, ShopperInformation {
     ///   - accountIdentifier: account identifier .
     ///   - shopperName: shopper name .
     public init(
-        paymentMethod: PaymentMethod,
+        paymentMethod: PaymentMethodModel,
         accountIdentifier: String,
         shopperName: ShopperName?
     ) {

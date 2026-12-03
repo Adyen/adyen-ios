@@ -47,7 +47,7 @@ internal final class GenericPaymentComponentAdvancedFlow: InitialDataAdvancedFlo
         }
     }
 
-    private func genericPaymentComponent(from paymentMethods: PaymentMethods) async throws -> CheckoutPaymentComponent {
+    private func genericPaymentComponent(from paymentMethods: PaymentMethodsModel) async throws -> CheckoutPaymentComponent {
         let configuration = try CheckoutConfiguration(
             environment: ConfigurationConstants.componentsEnvironment,
             clientKey: ConfigurationConstants.clientKey,

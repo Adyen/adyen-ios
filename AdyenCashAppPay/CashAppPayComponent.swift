@@ -35,7 +35,7 @@ package final class CashAppPayComponent: PaymentComponent,
     package var context: AdyenContext
 
     /// The payment method object for this component.
-    package var paymentMethod: PaymentMethod {
+    package var paymentMethod: PaymentMethodModel {
         cashAppPayPaymentMethod
     }
 
@@ -57,7 +57,7 @@ package final class CashAppPayComponent: PaymentComponent,
         style: configuration.style
     )
 
-    private let cashAppPayPaymentMethod: CashAppPayPaymentMethod
+    private let cashAppPayPaymentMethod: CashAppPayPaymentMethodModel
 
     private var shouldStorePayment: Bool {
         // Use the visible toggle or hidden configuration value.
@@ -122,7 +122,7 @@ package final class CashAppPayComponent: PaymentComponent,
     /// - Parameter context: The context object for this component.
     /// - Parameter configuration: The configuration for the component.
     package init(
-        paymentMethod: CashAppPayPaymentMethod,
+        paymentMethod: CashAppPayPaymentMethodModel,
         context: AdyenContext,
         configuration: CashAppPayConfiguration
     ) {

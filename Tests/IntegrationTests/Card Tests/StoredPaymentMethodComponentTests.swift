@@ -184,7 +184,7 @@ internal struct StoredPaymentMethodComponentTests {
     // MARK: - SUT
 
     private func makeSUT(
-        paymentMethod: StoredPaymentMethod = StoredPaymentMethodMock(
+        paymentMethod: StoredPaymentMethodModel = StoredPaymentMethodMock(
             identifier: "id",
             supportedShopperInteractions: [.shopperPresent],
             type: PaymentMethodType(rawValue: "type"),
@@ -261,10 +261,10 @@ internal enum DirectStoredPaymentMethod: String, CaseIterable, CustomTestStringC
         "\(rawValue)-id"
     }
 
-    internal var paymentMethod: StoredPaymentMethod {
+    internal var paymentMethod: StoredPaymentMethodModel {
         switch self {
         case .achDirectDebit:
-            StoredACHDirectDebitPaymentMethod(
+            StoredACHDirectDebitPaymentMethodModel(
                 type: expectedType,
                 name: "ACH Direct Debit",
                 identifier: expectedIdentifier,
@@ -272,7 +272,7 @@ internal enum DirectStoredPaymentMethod: String, CaseIterable, CustomTestStringC
                 bankAccountNumber: "123456789"
             )
         case .cashAppPay:
-            StoredCashAppPayPaymentMethod(
+            StoredCashAppPayPaymentMethodModel(
                 type: expectedType,
                 name: "Cash App Pay",
                 cashtag: "$adyen",
@@ -280,14 +280,14 @@ internal enum DirectStoredPaymentMethod: String, CaseIterable, CustomTestStringC
                 supportedShopperInteractions: [.shopperPresent]
             )
         case .twint:
-            StoredTwintPaymentMethod(
+            StoredTwintPaymentMethodModel(
                 type: expectedType,
                 name: "Twint",
                 identifier: expectedIdentifier,
                 supportedShopperInteractions: [.shopperPresent]
             )
         case .payTo:
-            StoredPayToPaymentMethod(
+            StoredPayToPaymentMethodModel(
                 type: expectedType,
                 name: "PayTo",
                 identifier: expectedIdentifier,

@@ -549,7 +549,7 @@ final class CardComponentEventTests: XCTestCase {
         )
     }
 
-    private var method: CardPaymentMethod {
+    private var method: CardPaymentMethodModel {
         .init(
             type: .scheme,
             name: "Test name",

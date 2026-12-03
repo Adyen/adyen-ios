@@ -353,14 +353,14 @@ struct PaymentMethodListViewModelTests {
     func remove_givenRemainingStoredMethods_shouldRefreshListAndRetainFavorites() throws {
         // Given
         let (sut, _, _) = makeSUT()
-        let paymentMethod = try #require(sut.paymentMethodSections.flatMap(\.paymentMethods).first as? any StoredPaymentMethod)
+        let paymentMethod = try #require(sut.paymentMethodSections.flatMap(\.paymentMethods).first as? any StoredPaymentMethodModel)
         let favoritesTitle = localizedString(.paymentMethodsStoredMethods, LocalizationParameters())
 
         // When
         sut.remove(storedPaymentMethod: paymentMethod)
 
         // Then
-        #expect(sut.paymentMethodSections.flatMap(\.paymentMethods).contains(where: { ($0 as? any StoredPaymentMethod)?.identifier == paymentMethod.identifier }) == false)
+        #expect(sut.paymentMethodSections.flatMap(\.paymentMethods).contains(where: { ($0 as? any StoredPaymentMethodModel)?.identifier == paymentMethod.identifier }) == false)
         guard case let .loaded(sections) = sut.state else {
             Issue.record("Expected the refreshed list state")
             return
@@ -511,7 +511,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func didLoad_givenUSDebitCardBrands_shouldExcludeUSDebitLogos() throws {
         // Given
-        let cardPaymentMethod = CardPaymentMethod(
+        let cardPaymentMethod = CardPaymentMethodModel(
             type: .scheme,
             name: "Cards",
             fundingSource: .credit,
@@ -539,8 +539,8 @@ struct PaymentMethodListViewModelTests {
 
     private func makeSUT(
         includeApplePay: Bool = true,
-        storedPaymentMethods: [any StoredPaymentMethod]? = nil,
-        regularPaymentMethods: [any PaymentMethod]? = nil,
+        storedPaymentMethods: [any StoredPaymentMethodModel]? = nil,
+        regularPaymentMethods: [any PaymentMethodModel]? = nil,
         supportsStoredPaymentMethodManagement: Bool = false,
         amount: Amount? = .init(value: 100, currencyCode: "EUR"),
         configuration: DropInConfiguration = .init(),
@@ -573,7 +573,7 @@ struct PaymentMethodListViewModelTests {
             paymentComponentProvider: DropInPaymentComponentProvider(
                 isAvailable: { _ in true },
                 build: { paymentMethod in
-                    if paymentMethod is any StoredPaymentMethod {
+                    if paymentMethod is any StoredPaymentMethodModel {
                         return StoredComponentMock(
                             paymentMethod: paymentMethod,
                             viewController: UIViewController()
@@ -630,12 +630,12 @@ struct PaymentMethodListViewModelTests {
         )
     }
 
-    private var paymentMethods: PaymentMethods {
+    private var paymentMethods: PaymentMethodsModel {
         let paymentMethodsDictionary = PaymentMethodsMock.paymentMethodsDictionary
-        return try! AdyenCoder.decode(paymentMethodsDictionary) as PaymentMethods
+        return try! AdyenCoder.decode(paymentMethodsDictionary) as PaymentMethodsModel
     }
 
-    private var paymentMethodsWithoutApplePay: PaymentMethods {
+    private var paymentMethodsWithoutApplePay: PaymentMethodsModel {
         var methods = paymentMethods
         methods.regular = methods.regular.filter { $0.type != .applePay }
         return methods

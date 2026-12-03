@@ -13,7 +13,7 @@ import XCTest
 class PayByBankUSComponentTests: XCTestCase {
     
     let context = Dummy.context
-    let paymentMethod = PayByBankUSPaymentMethod(type: .payByBankAISDD, name: "Plaid")
+    let paymentMethod = PayByBankUSPaymentMethodModel(type: .payByBankAISDD, name: "Plaid")
     
     func test_initiatePaymentShouldCallPaymentComponentDelegateDidSubmit() throws {
 

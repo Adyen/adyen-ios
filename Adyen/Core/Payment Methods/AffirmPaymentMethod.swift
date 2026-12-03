@@ -7,7 +7,7 @@
 import Foundation
 
 /// Affirm payment method.
-public struct AffirmPaymentMethod: PaymentMethod {
+public struct AffirmPaymentMethodModel: PaymentMethodModel {
     
     public let type: PaymentMethodType
     
@@ -23,7 +23,7 @@ public struct AffirmPaymentMethod: PaymentMethod {
 
 // MARK: - PaymentComponentBuildable
 
-extension AffirmPaymentMethod: PaymentComponentBuildable {
+extension AffirmPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }

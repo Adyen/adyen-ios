@@ -8,13 +8,13 @@ import Adyen
 import AdyenUI
 
 /// A payment method for OXXO.
-package typealias OXXOPaymentMethod = GenericPaymentMethod
+package typealias OXXOPaymentMethod = GenericPaymentMethodModel
 
 /// A component for handling OXXO payment.
 package typealias OXXOComponent = GenericPaymentComponent
 
 /// A  payment method for Multibanco.
-package typealias MultibancoPaymentMethod = GenericPaymentMethod
+package typealias MultibancoPaymentMethod = GenericPaymentMethodModel
 
 /// A component for handling Multibanco payment.
 package typealias MultibancoComponent = GenericPaymentComponent

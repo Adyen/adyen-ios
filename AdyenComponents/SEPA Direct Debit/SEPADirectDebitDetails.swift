@@ -33,7 +33,7 @@ public struct SEPADirectDebitDetails: PaymentMethodDetails {
     ///   - paymentMethod: The SEPA Direct Debit payment method.
     ///   - iban: The account IBAN number.
     ///   - ownerName: The account owner name.
-    public init(paymentMethod: SEPADirectDebitPaymentMethod, iban: String, ownerName: String) {
+    public init(paymentMethod: SEPADirectDebitPaymentMethodModel, iban: String, ownerName: String) {
         self.type = paymentMethod.type
         self.iban = iban
         self.ownerName = ownerName

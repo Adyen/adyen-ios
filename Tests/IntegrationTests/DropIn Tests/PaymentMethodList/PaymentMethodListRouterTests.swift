@@ -370,7 +370,7 @@ struct PaymentMethodListRouterTests {
         genericPaymentMethodAssembler: GenericPaymentMethodAssemblerProtocol? = nil,
         storedPaymentMethodManagementAssembler: StoredPaymentMethodManagementAssemblerProtocol? = nil,
         supportsStoredPaymentMethodManagement: Bool = true,
-        onStoredPaymentMethodRemoved: @escaping (any StoredPaymentMethod) -> Void = { _ in }
+        onStoredPaymentMethodRemoved: @escaping (any StoredPaymentMethodModel) -> Void = { _ in }
     ) -> PaymentMethodListRouter {
         viewController.setNavigationController(navigationController)
         let componentContainerAssembler = componentContainerAssembler ?? makeComponentContainerAssembler()
@@ -444,7 +444,7 @@ private final class StoredPaymentMethodManagementAssemblerSpy: StoredPaymentMeth
     }
 
     func resolveStoredPaymentMethodManagementRouter(
-        paymentMethods: [any StoredPaymentMethod],
+        paymentMethods: [any StoredPaymentMethodModel],
         capability: StoredPaymentMethodManagementCapability,
         listener: StoredPaymentMethodManagementListener
     ) -> Router {

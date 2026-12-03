@@ -7,7 +7,7 @@
 import Foundation
 
 /// A payment method that is available to use.
-public protocol PaymentMethod: Codable {
+public protocol PaymentMethodModel: Codable {
     
     /// A string identifying the type of payment method, such as `"scheme"`, `"ideal"`, `"applepay"`.
     var type: PaymentMethodType { get }
@@ -22,7 +22,7 @@ package protocol PaymentComponentBuildable {
 }
 
 /// A protocol to define any partial payment method such as gift cards, `MealVoucher` etc.
-public protocol PartialPaymentMethod: PaymentMethod {}
+public protocol PartialPaymentMethodModel: PaymentMethodModel {}
 
 // MARK: - Display Information
 
@@ -31,7 +31,7 @@ package protocol PaymentMethodDisplayOverridable {
     func overriddenDisplayInformation(using parameters: LocalizationParameters?) -> DisplayInformation
 }
 
-package extension PaymentMethod {
+package extension PaymentMethodModel {
     
     /// Returns the display information for this payment method.
     /// If the payment method conforms to `PaymentMethodDisplayOverridable`, its custom implementation is used.
@@ -48,7 +48,7 @@ package extension PaymentMethod {
 // MARK: - Stored Payment Method
 
 /// A payment method that has been stored for later use.
-public protocol StoredPaymentMethod: PaymentMethod {
+public protocol StoredPaymentMethodModel: PaymentMethodModel {
     
     /// A unique identifier of the stored payment method.
     var identifier: String { get }
@@ -58,7 +58,7 @@ public protocol StoredPaymentMethod: PaymentMethod {
     
 }
 
-package func == (lhs: StoredPaymentMethod, rhs: StoredPaymentMethod) -> Bool {
+package func == (lhs: StoredPaymentMethodModel, rhs: StoredPaymentMethodModel) -> Bool {
     lhs.type == rhs.type &&
         lhs.name == rhs.name &&
         lhs.identifier == rhs.identifier &&
@@ -66,16 +66,16 @@ package func == (lhs: StoredPaymentMethod, rhs: StoredPaymentMethod) -> Bool {
         String(describing: type(of: lhs)) == String(describing: type(of: rhs))
 }
 
-package func != (lhs: StoredPaymentMethod, rhs: StoredPaymentMethod) -> Bool {
+package func != (lhs: StoredPaymentMethodModel, rhs: StoredPaymentMethodModel) -> Bool {
     !(lhs == rhs)
 }
 
-package func == (lhs: PaymentMethod, rhs: PaymentMethod) -> Bool {
+package func == (lhs: PaymentMethodModel, rhs: PaymentMethodModel) -> Bool {
     lhs.type == rhs.type &&
         lhs.name == rhs.name &&
         String(describing: type(of: lhs)) == String(describing: type(of: rhs))
 }
 
-package func != (lhs: PaymentMethod, rhs: PaymentMethod) -> Bool {
+package func != (lhs: PaymentMethodModel, rhs: PaymentMethodModel) -> Bool {
     !(lhs == rhs)
 }

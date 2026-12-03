@@ -50,8 +50,8 @@ extension TrackableComponent where Self: PaymentMethodAware & Component {
 
     package func sendDidLoadEvent() {
         var infoEvent = AnalyticsEventInfo(component: paymentMethod.type.rawValue, type: .rendered)
-        infoEvent.isStoredPaymentMethod = (paymentMethod is StoredPaymentMethod) ? true : nil
-        infoEvent.brand = (paymentMethod as? StoredCardPaymentMethod)?.brand.rawValue
+        infoEvent.isStoredPaymentMethod = (paymentMethod is StoredPaymentMethodModel) ? true : nil
+        infoEvent.brand = (paymentMethod as? StoredCardPaymentMethodModel)?.brand.rawValue
         context.analyticsProvider?.add(info: infoEvent)
     }
 }

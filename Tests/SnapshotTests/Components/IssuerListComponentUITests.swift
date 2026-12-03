@@ -17,8 +17,8 @@ final class IssuerListComponentUITests: XCTestCase {
         Dummy.context
     }
 
-    private var paymentMethod: IssuerListPaymentMethod {
-        try! AdyenCoder.decode(issuerListDictionary) as IssuerListPaymentMethod
+    private var paymentMethod: IssuerListPaymentMethodModel {
+        try! AdyenCoder.decode(issuerListDictionary) as IssuerListPaymentMethodModel
     }
 
     override func run() {

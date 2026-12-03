@@ -8,12 +8,12 @@ import Adyen
 import AdyenActions
 import AdyenDropIn
 
+@MainActor
 extension CheckoutComponentBuilder {
 
-    @MainActor
     // swiftlint:disable:next function_parameter_count
     package static func buildDropIn(
-        paymentMethods: PaymentMethods,
+        paymentMethods: PaymentMethodsModel,
         configuration: CheckoutConfiguration,
         context: AdyenContext,
         actionComponentConfiguration: CheckoutActionComponent.Configuration,

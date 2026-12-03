@@ -57,8 +57,8 @@ struct CardComponentShowCardScannerTests {
 
     // MARK: - Private
 
-    private static func makeCardPaymentMethod() -> CardPaymentMethod {
-        CardPaymentMethod(
+    private static func makeCardPaymentMethod() -> CardPaymentMethodModel {
+        CardPaymentMethodModel(
             type: .bcmc,
             name: "Test name",
             fundingSource: .credit,

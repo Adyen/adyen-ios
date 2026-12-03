@@ -7,7 +7,7 @@
 import Foundation
 
 /// UPI  payment method.
-public struct UPIPaymentMethod: PaymentMethod {
+public struct UPIPaymentMethodModel: PaymentMethodModel {
 
     public let type: PaymentMethodType
 
@@ -28,7 +28,7 @@ public struct UPIPaymentMethod: PaymentMethod {
 
 // MARK: - PaymentComponentBuildable
 
-extension UPIPaymentMethod: PaymentComponentBuildable {
+extension UPIPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }

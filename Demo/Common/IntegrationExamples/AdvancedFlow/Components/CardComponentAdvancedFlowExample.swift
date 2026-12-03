@@ -47,7 +47,7 @@ internal final class CardComponentAdvancedFlowExample: InitialDataAdvancedFlowPr
     
     // MARK: - Presentation
     
-    private func cardComponent(from paymentMethods: PaymentMethods) async throws
+    private func cardComponent(from paymentMethods: PaymentMethodsModel) async throws
         -> CheckoutPaymentComponent {
 
         let configuration = try CheckoutConfiguration(

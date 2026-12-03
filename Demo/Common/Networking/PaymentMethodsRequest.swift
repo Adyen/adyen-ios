@@ -52,10 +52,10 @@ internal struct PaymentMethodsRequest: APIRequest {
 
 internal struct PaymentMethodsResponse: Response {
     
-    internal let paymentMethods: PaymentMethods
+    internal let paymentMethods: PaymentMethodsModel
     
     internal init(from decoder: Decoder) throws {
-        self.paymentMethods = try PaymentMethods(from: decoder)
+        self.paymentMethods = try PaymentMethodsModel(from: decoder)
     }
     
 }

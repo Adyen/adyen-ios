@@ -27,7 +27,7 @@ final class DropInViewModelTests: XCTestCase {
         guard case let .preselected(component) = sut.root else {
             return XCTFail("Expected the preselected payment method")
         }
-        XCTAssertEqual((component.paymentMethod as? any StoredPaymentMethod)?.identifier, storedPaymentMethod.identifier)
+        XCTAssertEqual((component.paymentMethod as? any StoredPaymentMethodModel)?.identifier, storedPaymentMethod.identifier)
     }
 
     func test_root_withPreselectionDisabled_shouldShowPaymentMethodList() throws {
@@ -44,7 +44,7 @@ final class DropInViewModelTests: XCTestCase {
     }
 
     func test_root_withSingleRegularPaymentMethod_shouldSkipPaymentMethodList() throws {
-        let paymentMethod = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethodModel
         let (sut, _) = makeSUT(regularPaymentMethods: [paymentMethod])
 
         guard case let .component(component) = sut.root else {
@@ -87,11 +87,11 @@ final class DropInViewModelTests: XCTestCase {
     }
 
     private func makeSUT(
-        regularPaymentMethods: [PaymentMethod] = [],
-        storedPaymentMethods: [any StoredPaymentMethod] = [],
+        regularPaymentMethods: [PaymentMethodModel] = [],
+        storedPaymentMethods: [any StoredPaymentMethodModel] = [],
         configuration: DropInConfiguration = .init()
     ) -> (DropInViewModel, ComponentManager) {
-        let paymentMethods = PaymentMethods(
+        let paymentMethods = PaymentMethodsModel(
             regular: regularPaymentMethods,
             stored: storedPaymentMethods
         )
@@ -121,7 +121,7 @@ final class DropInViewModelTests: XCTestCase {
         return (sut, componentManager)
     }
 
-    private func makeStoredPaymentMethod() throws -> StoredCardPaymentMethod {
-        try AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethod
+    private func makeStoredPaymentMethod() throws -> StoredCardPaymentMethodModel {
+        try AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethodModel
     }
 }

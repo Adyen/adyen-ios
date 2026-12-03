@@ -12,7 +12,7 @@ import XCTest
 @MainActor
 class BLIKComponentTests: XCTestCase {
 
-    lazy var paymentMethod = BLIKPaymentMethod(type: .blik, name: "test_name")
+    lazy var paymentMethod = BLIKPaymentMethodModel(type: .blik, name: "test_name")
     let amount = Amount(value: 2, currencyCode: "PLN")
     var context: AdyenContext {
         Dummy.context(with: amount)

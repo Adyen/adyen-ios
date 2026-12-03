@@ -6,7 +6,7 @@
 
 import Adyen
 
-package typealias StoredPaymentMethodRemovalHandler = @MainActor @Sendable (StoredPaymentMethod) async throws -> Void
+package typealias StoredPaymentMethodRemovalHandler = @MainActor @Sendable (StoredPaymentMethodModel) async throws -> Void
 
 package struct StoredPaymentMethodManagementCapability {
 

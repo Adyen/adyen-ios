@@ -22,7 +22,7 @@ package class AbstractPersonalInformationComponent: PaymentComponent {
     /// The context object for this component.
     package let context: AdyenContext
 
-    package let paymentMethod: PaymentMethod
+    package let paymentMethod: PaymentMethodModel
 
     package weak var delegate: PaymentComponentDelegate?
 
@@ -61,7 +61,7 @@ package class AbstractPersonalInformationComponent: PaymentComponent {
     /// - Parameter fields: The component's fields.
     /// - Parameter configuration: The Component's configuration.
     package init(
-        paymentMethod: PaymentMethod,
+        paymentMethod: PaymentMethodModel,
         context: AdyenContext,
         fields: [PersonalInformation],
         configuration: Configuration

@@ -13,7 +13,7 @@ import UIKit
 // swiftlint:disable:next type_name
 internal protocol StoredPaymentMethodManagementAssemblerProtocol {
     func resolveStoredPaymentMethodManagementRouter(
-        paymentMethods: [any StoredPaymentMethod],
+        paymentMethods: [any StoredPaymentMethodModel],
         capability: StoredPaymentMethodManagementCapability,
         listener: StoredPaymentMethodManagementListener
     ) -> Router
@@ -46,7 +46,7 @@ internal struct StoredPaymentMethodManagementAssembler: StoredPaymentMethodManag
     // MARK: - StoredPaymentMethodManagementAssemblerProtocol
 
     internal func resolveStoredPaymentMethodManagementRouter(
-        paymentMethods: [any StoredPaymentMethod],
+        paymentMethods: [any StoredPaymentMethodModel],
         capability: StoredPaymentMethodManagementCapability,
         listener: StoredPaymentMethodManagementListener
     ) -> Router {

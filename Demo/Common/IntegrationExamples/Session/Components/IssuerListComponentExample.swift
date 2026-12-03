@@ -87,8 +87,8 @@ internal final class IssuerListComponentExample: InitialDataFlowProtocol {
 
     private func issuerListComponent(from session: Session) throws -> IssuerListComponent {
         let paymentMethods = session.state.paymentMethods
-        guard let paymentMethod = paymentMethods.paymentMethod(ofType: IssuerListPaymentMethod.self) else {
-            throw IntegrationError.paymentMethodNotAvailable(paymentMethod: IssuerListPaymentMethod.self)
+        guard let paymentMethod = paymentMethods.paymentMethod(ofType: IssuerListPaymentMethodModel.self) else {
+            throw IntegrationError.paymentMethodNotAvailable(paymentMethod: IssuerListPaymentMethodModel.self)
         }
         guard let context else {
             fatalError("AdyenContext is not initialized")

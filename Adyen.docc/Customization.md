@@ -52,7 +52,7 @@ The following examples provide custom information to show for a specific payment
                 title: "Custom Giftcard title",
                 subtitle: "Custom Giftcard subtitle"
                 ),
-            where: { (paymentMethod: GiftCardPaymentMethod) -> Bool in
+            where: { (paymentMethod: GiftCardPaymentMethodModel) -> Bool in
                 paymentMethod.brand == "genericgiftcard"
             }
         )

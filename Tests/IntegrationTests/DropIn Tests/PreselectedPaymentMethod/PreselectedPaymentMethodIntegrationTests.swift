@@ -387,7 +387,7 @@ struct PreselectedPaymentMethodIntegrationTests {
         var paymentComponent: PaymentComponent {
             switch self {
             case .visa:
-                let storedCardPaymentMethod = try! AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethod
+                let storedCardPaymentMethod = try! AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethodModel
                 return StoredCardSecurityCodeComponent(
                     storedCardPaymentMethod: storedCardPaymentMethod,
                     context: Dummy.context(with: Amount(value: 100, currencyCode: "EUR")),
@@ -395,7 +395,7 @@ struct PreselectedPaymentMethodIntegrationTests {
                 )
 
             case .visaWithoutAmount:
-                let storedCardPaymentMethod = try! AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethod
+                let storedCardPaymentMethod = try! AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethodModel
                 return StoredCardSecurityCodeComponent(
                     storedCardPaymentMethod: storedCardPaymentMethod,
                     context: Dummy.context(with: nil),
@@ -403,7 +403,7 @@ struct PreselectedPaymentMethodIntegrationTests {
                 )
 
             case .visaWithZeroAmount:
-                let storedCardPaymentMethod = try! AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethod
+                let storedCardPaymentMethod = try! AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethodModel
                 return StoredCardSecurityCodeComponent(
                     storedCardPaymentMethod: storedCardPaymentMethod,
                     context: Dummy.context(with: Amount(value: 0, currencyCode: "EUR")),
@@ -411,14 +411,14 @@ struct PreselectedPaymentMethodIntegrationTests {
                 )
 
             case .bcmc:
-                let paymentMethod = try! AdyenCoder.decode(storedBcmcDictionary) as StoredBCMCPaymentMethod
+                let paymentMethod = try! AdyenCoder.decode(storedBcmcDictionary) as StoredBCMCPaymentMethodModel
                 return StoredPaymentMethodComponent(
                     paymentMethod: paymentMethod,
                     context: Dummy.context
                 )
 
             case .initiableBCMC:
-                let paymentMethod = try! AdyenCoder.decode(storedBcmcDictionary) as StoredBCMCPaymentMethod
+                let paymentMethod = try! AdyenCoder.decode(storedBcmcDictionary) as StoredBCMCPaymentMethodModel
                 return PaymentComponentMock(paymentMethod: paymentMethod)
             }
         }

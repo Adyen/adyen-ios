@@ -7,7 +7,7 @@
 import Foundation
 
 /// A Doku Wallet, Doku Alfamart, or Doku Indomaret payment method.
-public struct DokuPaymentMethod: PaymentMethod {
+public struct DokuPaymentMethodModel: PaymentMethodModel {
 
     public let type: PaymentMethodType
 
@@ -19,18 +19,9 @@ public struct DokuPaymentMethod: PaymentMethod {
     }
 }
 
-/// A Doku Wallet payment method.
-public typealias DokuWalletPaymentMethod = DokuPaymentMethod
-
-/// A Doku Alfamart payment method.
-public typealias AlfamartPaymentMethod = DokuPaymentMethod
-
-/// A Doku Indomaret payment method.
-public typealias IndomaretPaymentMethod = DokuPaymentMethod
-
 // MARK: - PaymentComponentBuildable
 
-extension DokuPaymentMethod: PaymentComponentBuildable {
+extension DokuPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }

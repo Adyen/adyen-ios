@@ -12,13 +12,13 @@ import XCTest
 @MainActor
 class AtomeComponentUITests: XCTestCase {
 
-    private var paymentMethod: PaymentMethod!
+    private var paymentMethod: PaymentMethodModel!
     private var context: AdyenContext!
     private var style: FormComponentStyle!
 
     override func setUpWithError() throws {
         try super.setUpWithError()
-        paymentMethod = AtomePaymentMethod(type: .atome, name: "Atome")
+        paymentMethod = AtomePaymentMethodModel(type: .atome, name: "Atome")
         context = Dummy.context
         style = FormComponentStyle()
     }

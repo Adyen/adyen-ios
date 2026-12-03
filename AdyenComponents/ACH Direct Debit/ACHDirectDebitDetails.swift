@@ -39,7 +39,7 @@ public struct ACHDirectDebitDetails: PaymentMethodDetails, ShopperInformation {
     ///   - encryptedBankAccountNumber: Encrypted bank account number.
     ///   - encryptedBankRoutingNumber: Encrypted bank routing number.
     ///   - billingAddress: Billing address.
-    public init(paymentMethod: ACHDirectDebitPaymentMethod, holderName: String, encryptedBankAccountNumber: String, encryptedBankRoutingNumber: String?, billingAddress: PostalAddress?) {
+    public init(paymentMethod: ACHDirectDebitPaymentMethodModel, holderName: String, encryptedBankAccountNumber: String, encryptedBankRoutingNumber: String?, billingAddress: PostalAddress?) {
         self.type = paymentMethod.type
         self.holderName = holderName
         self.encryptedBankAccountNumber = encryptedBankAccountNumber

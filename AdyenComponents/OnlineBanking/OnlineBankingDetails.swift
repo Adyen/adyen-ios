@@ -27,7 +27,7 @@ public struct OnlineBankingDetails: PaymentMethodDetails {
     ///   - paymentMethod: Online Banking payment method.
     ///   - issuerName: The issuer's identifier.
     public init(
-        paymentMethod: PaymentMethod,
+        paymentMethod: PaymentMethodModel,
         issuer: String
     ) {
         self.type = paymentMethod.type

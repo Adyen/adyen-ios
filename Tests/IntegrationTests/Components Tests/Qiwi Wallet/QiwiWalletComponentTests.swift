@@ -25,7 +25,7 @@ class QiwiWalletComponentTests: XCTestCase {
     }
     
     lazy var phoneExtensions = [PhoneExtension(value: "+1", countryCode: "US"), PhoneExtension(value: "+3", countryCode: "UK")]
-    lazy var method = QiwiWalletPaymentMethod(type: .qiwiWallet, name: "test_name", phoneExtensions: phoneExtensions)
+    lazy var method = QiwiWalletPaymentMethodModel(type: .qiwiWallet, name: "test_name", phoneExtensions: phoneExtensions)
     
     func testLocalizationWithCustomTableName() throws {
         let config = QiwiWalletComponent.Configuration(localizationParameters: LocalizationParameters(tableName: "AdyenUIHost", keySeparator: nil))
@@ -140,7 +140,7 @@ class QiwiWalletComponentTests: XCTestCase {
 
     func testSubmit() throws {
         let phoneExtensions = [PhoneExtension(value: "+3", countryCode: "UK")]
-        let method = QiwiWalletPaymentMethod(type: .qiwiWallet, name: "test_name", phoneExtensions: phoneExtensions)
+        let method = QiwiWalletPaymentMethodModel(type: .qiwiWallet, name: "test_name", phoneExtensions: phoneExtensions)
         let sut = QiwiWalletComponent(paymentMethod: method, context: context, configuration: QiwiWalletComponent.Configuration())
         let delegate = PaymentComponentDelegateMock()
         sut.delegate = delegate
@@ -174,7 +174,7 @@ class QiwiWalletComponentTests: XCTestCase {
         let analyticsProviderMock = AnalyticsProviderMock()
         let context = Dummy.context(analyticsProvider: analyticsProviderMock)
         let phoneExtensions = [PhoneExtension(value: "+3", countryCode: "UK")]
-        let paymentMethod = QiwiWalletPaymentMethod(type: .qiwiWallet, name: "test_name", phoneExtensions: phoneExtensions)
+        let paymentMethod = QiwiWalletPaymentMethodModel(type: .qiwiWallet, name: "test_name", phoneExtensions: phoneExtensions)
         let sut = QiwiWalletComponent(
             paymentMethod: paymentMethod,
             context: context,

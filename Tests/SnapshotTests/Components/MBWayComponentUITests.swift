@@ -13,13 +13,13 @@ import XCTest
 @MainActor
 final class MBWayComponentUITests: XCTestCase {
 
-    private var paymentMethod: MBWayPaymentMethod!
+    private var paymentMethod: MBWayPaymentMethodModel!
     private var context: AdyenContext!
     private var style: FormComponentStyle!
 
     override func setUpWithError() throws {
         context = Dummy.context
-        paymentMethod = MBWayPaymentMethod(type: .mbWay, name: "test_name")
+        paymentMethod = MBWayPaymentMethodModel(type: .mbWay, name: "test_name")
         style = FormComponentStyle()
         try super.setUpWithError()
     }
