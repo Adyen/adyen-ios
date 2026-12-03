@@ -423,7 +423,7 @@ final class CheckoutComponentBuilderTests: XCTestCase {
         XCTAssertFalse(cardComponent.configuration.showStorePaymentMethod)
     }
 
-    func test_build_withSessionConfiguration_andDebitFundingSource_dropsInstallments() throws {
+    func test_build_withDebitFundingSource_shouldDropSessionInstallments() throws {
         let paymentMethod = try XCTUnwrap(createCardPaymentMethod(fundingSource: "debit"))
         let sessionInstallments = InstallmentConfiguration(
             defaultOptions: InstallmentOptions(maxInstallments: 6)
