@@ -84,8 +84,8 @@ package final class DropInComponent: NSObject,
     package init(
         paymentMethods: PaymentMethods,
         context: AdyenContext,
-        configuration: DropInConfiguration = .init(),
-        actionComponentConfiguration: CheckoutActionComponent.Configuration = .init(),
+        configuration: DropInConfiguration,
+        actionComponentConfiguration: CheckoutActionComponent.Configuration,
         storedPaymentMethodManagementCapability: StoredPaymentMethodManagementCapability? = nil,
         paymentComponentProvider: DropInPaymentComponentProvider,
         title: String? = nil

@@ -89,7 +89,7 @@ final class DropInViewModelTests: XCTestCase {
     private func makeSUT(
         regularPaymentMethods: [PaymentMethod] = [],
         storedPaymentMethods: [any StoredPaymentMethod] = [],
-        configuration: DropInConfiguration = .init()
+        configuration: DropInConfiguration? = nil
     ) -> (DropInViewModel, ComponentManager) {
         let paymentMethods = PaymentMethods(
             regular: regularPaymentMethods,
@@ -98,7 +98,7 @@ final class DropInViewModelTests: XCTestCase {
         let componentManager = ComponentManager(
             paymentMethods: paymentMethods,
             context: Dummy.context,
-            configuration: configuration,
+            configuration: configuration ?? .init(),
             order: nil,
             paymentComponentProvider: DropInPaymentComponentProvider(
                 isAvailable: { _ in true },
@@ -116,7 +116,7 @@ final class DropInViewModelTests: XCTestCase {
             apiClient: APIClientMock(),
             paymentMethods: paymentMethods,
             context: Dummy.context,
-            configuration: configuration
+            configuration: configuration ?? .init()
         )
         return (sut, componentManager)
     }

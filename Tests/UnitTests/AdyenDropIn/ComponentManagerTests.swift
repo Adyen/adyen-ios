@@ -499,7 +499,8 @@ final class ComponentManagerTests: XCTestCase {
             apiContext: Dummy.apiContext,
             analyticsApiContext: nil,
             analyticsConfiguration: .init(),
-            configurations: configurations
+            configurations: configurations,
+            dropInConfiguration: .init()
         )
     }
 }

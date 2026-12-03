@@ -42,6 +42,7 @@ public struct ApplePayConfiguration: PaymentComponentConfiguration {
     /// - Throws: ``CheckoutError`` with the ``CheckoutError/Code/invalidConfiguration`` code if the payment request is invalid:
     ///   `merchantIdentifier` is empty, the country or currency code is invalid, `paymentSummaryItems` is empty,
     ///   the grand total is negative, or a summary item has an invalid amount.
+    @MainActor
     public init(
         paymentRequest: PKPaymentRequest
     ) throws {

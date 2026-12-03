@@ -11,7 +11,7 @@ import UIKit
 internal protocol CardScannerAssembling {
     func resolveCardScannerViewController(
         localizationBundle: Bundle,
-        completion: @escaping (Result<CardScanDetails, CardScannerError>) -> Void
+        completion: @escaping @MainActor (Result<CardScanDetails, CardScannerError>) -> Void
     ) -> UIViewController?
 }
 
@@ -33,7 +33,7 @@ internal class CardScannerAssembler: CardScannerAssembling {
 
     internal func resolveCardScannerViewController(
         localizationBundle: Bundle,
-        completion: @escaping (Result<CardScanDetails, CardScannerError>) -> Void
+        completion: @escaping @MainActor (Result<CardScanDetails, CardScannerError>) -> Void
     ) -> UIViewController? {
         guard let captureDevice else { return nil }
 

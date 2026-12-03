@@ -21,7 +21,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func title_shouldReturnLocalizedPaymentMethodsTitle() {
         // Given
-        let (sut, _, _) = makeSUT()
+        let (sut, _, _) = makeSUT(configuration: .init())
 
         // Then
         let expectedTitle = localizedString(.paymentMethodsTitle, LocalizationParameters())
@@ -31,7 +31,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func paymentMethodSections_shouldMatchComponentManagerSections() {
         // Given
-        let (sut, _, _) = makeSUT()
+        let (sut, _, _) = makeSUT(configuration: .init())
 
         // Then
         #expect(sut.paymentMethodSections.isEmpty == false)
@@ -42,7 +42,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func initialState_shouldBeIdle() {
         // Given
-        let (sut, _, _) = makeSUT()
+        let (sut, _, _) = makeSUT(configuration: .init())
 
         // Then
         #expect(sut.state == .idle)
@@ -51,7 +51,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func didLoad_shouldTransitionToLoadedState() {
         // Given
-        let (sut, _, _) = makeSUT()
+        let (sut, _, _) = makeSUT(configuration: .init())
 
         // When
         sut.didLoad()
@@ -65,7 +65,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func cancel_shouldCallRouterDismiss() {
         // Given
-        let (sut, _, routerMock) = makeSUT()
+        let (sut, _, routerMock) = makeSUT(configuration: .init())
 
         // When
         sut.cancel()
@@ -77,7 +77,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func cancel_shouldCancelDropIn() {
         // Given
-        let (sut, dropInFlowManagerMock, _) = makeSUT()
+        let (sut, dropInFlowManagerMock, _) = makeSUT(configuration: .init())
 
         // When
         sut.cancel()
@@ -89,7 +89,7 @@ struct PaymentMethodListViewModelTests {
     @Test("The router dismissal already tears down the drop in, so it is not dismissed twice.")
     func cancel_shouldNotDismissTheDropInThroughTheFlowManager() {
         // Given
-        let (sut, dropInFlowManagerMock, _) = makeSUT()
+        let (sut, dropInFlowManagerMock, _) = makeSUT(configuration: .init())
 
         // When
         sut.cancel()
@@ -103,7 +103,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func didSubmit_shouldCallDropInFlowManagerSubmit() {
         // Given
-        let (sut, dropInFlowManagerMock, _) = makeSUT()
+        let (sut, dropInFlowManagerMock, _) = makeSUT(configuration: .init())
         let paymentComponentMock = makePaymentComponentMock()
         let data = makePaymentComponentDataMock()
 
@@ -118,7 +118,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func didFail_givenError_shouldCallDropInFlowManagerFail() {
         // Given
-        let (sut, dropInFlowManagerMock, _) = makeSUT()
+        let (sut, dropInFlowManagerMock, _) = makeSUT(configuration: .init())
         let paymentComponentMock = makePaymentComponentMock()
         let error = ErrorMock(errorDescription: "Failure")
 
@@ -132,7 +132,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func didFail_givenError_shouldTransitionToIdleState() {
         // Given
-        let (sut, _, _) = makeSUT()
+        let (sut, _, _) = makeSUT(configuration: .init())
         let paymentComponentMock = makePaymentComponentMock()
         let error = ErrorMock(errorDescription: "Failure")
 
@@ -146,7 +146,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func didFail_givenCancellation_shouldNotCallDropInFlowManagerFail() {
         // Given
-        let (sut, dropInFlowManagerMock, _) = makeSUT()
+        let (sut, dropInFlowManagerMock, _) = makeSUT(configuration: .init())
         let paymentComponentMock = makePaymentComponentMock()
 
         // When
@@ -159,7 +159,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func didFail_givenCancellation_shouldTransitionToIdleState() {
         // Given
-        let (sut, _, _) = makeSUT()
+        let (sut, _, _) = makeSUT(configuration: .init())
         let paymentComponentMock = makePaymentComponentMock()
 
         // When
@@ -174,7 +174,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func headerTitle_shouldReturnFormattedContextAmount() {
         // Given
-        let (sut, _, _) = makeSUT()
+        let (sut, _, _) = makeSUT(configuration: .init())
 
         // Then
         #expect(sut.headerTitle.isEmpty == false)
@@ -183,7 +183,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func headerTitle_givenNilAmount_shouldReturnPaymentOptions() {
         // Given
-        let (sut, _, _) = makeSUT(amount: nil)
+        let (sut, _, _) = makeSUT(configuration: .init(), amount: nil)
 
         // Then
         #expect(sut.headerTitle == "Payment options")
@@ -192,7 +192,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func headerTitle_givenZeroAmount_shouldReturnSaveDetailsLocalizedString() {
         // Given
-        let (sut, _, _) = makeSUT(amount: .init(value: 0, currencyCode: "EUR"))
+        let (sut, _, _) = makeSUT(configuration: .init(), amount: .init(value: 0, currencyCode: "EUR"))
 
         // Then
         let expected = localizedString(.dropinPaymentMethodListTitleSaveDetails, LocalizationParameters())
@@ -204,7 +204,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func subtitle_shouldReturnNonEmptyString() {
         // Given
-        let (sut, _, _) = makeSUT()
+        let (sut, _, _) = makeSUT(configuration: .init())
 
         // Then - verify subtitle is not empty (actual string may change with localization)
         #expect(sut.subtitle.isEmpty == false, "Subtitle should not be empty")
@@ -213,7 +213,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func subtitle_givenZeroAmount_shouldReturnSaveDetailsLocalizedString() {
         // Given
-        let (sut, _, _) = makeSUT(amount: .init(value: 0, currencyCode: "EUR"))
+        let (sut, _, _) = makeSUT(configuration: .init(), amount: .init(value: 0, currencyCode: "EUR"))
 
         // Then
         let expected = localizedString(.dropinPaymentMethodListDescriptionSaveDetails, LocalizationParameters())
@@ -223,7 +223,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func subtitle_givenNonZeroAmount_shouldReturnCompletePaymentLocalizedString() {
         // Given
-        let (sut, _, _) = makeSUT(amount: .init(value: 100, currencyCode: "EUR"))
+        let (sut, _, _) = makeSUT(configuration: .init(), amount: .init(value: 100, currencyCode: "EUR"))
 
         // Then
         let expected = localizedString(.dropinPaymentMethodListDescriptionCompletePayment, LocalizationParameters())
@@ -233,7 +233,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func subtitle_givenNilAmount_shouldReturnCompletePaymentLocalizedString() {
         // Given
-        let (sut, _, _) = makeSUT(amount: nil)
+        let (sut, _, _) = makeSUT(configuration: .init(), amount: nil)
 
         // Then
         let expected = localizedString(.dropinPaymentMethodListDescriptionCompletePayment, LocalizationParameters())
@@ -245,7 +245,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func applePayViewController_givenNoApplePay_shouldReturnNil() {
         // Given - paymentMethods without Apple Pay
-        let (sut, _, _) = makeSUT(includeApplePay: false)
+        let (sut, _, _) = makeSUT(configuration: .init(), includeApplePay: false)
 
         // Then
         #expect(sut.applePayViewController == nil)
@@ -254,7 +254,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func applePayViewController_givenApplePay_shouldReturnComponentViewController() {
         // Given - paymentMethods with Apple Pay
-        let (sut, _, _) = makeSUT(includeApplePay: true)
+        let (sut, _, _) = makeSUT(configuration: .init(), includeApplePay: true)
 
         // Then
         #expect(sut.applePayViewController != nil)
@@ -263,7 +263,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func applePayViewController_givenMultipleAccesses_shouldReturnSameInstance() {
         // Given
-        let (sut, _, _) = makeSUT(includeApplePay: true)
+        let (sut, _, _) = makeSUT(configuration: .init(), includeApplePay: true)
 
         // When
         let first = sut.applePayViewController
@@ -277,7 +277,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func applePayViewController_givenCancelledApplePay_shouldKeepSameInstanceAndBeIdle() throws {
         // Given
-        let (sut, dropInFlowManagerMock, _) = makeSUT(includeApplePay: true)
+        let (sut, dropInFlowManagerMock, _) = makeSUT(configuration: .init(), includeApplePay: true)
         let viewController = try #require(sut.applePayViewController)
         let component = makePaymentComponentMock()
 
@@ -295,7 +295,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func selectPaymentMethod_givenRegularComponent_shouldCallRouterPresent() throws {
         // Given
-        let (sut, _, routerMock) = makeSUT()
+        let (sut, _, routerMock) = makeSUT(configuration: .init())
         sut.didLoad()
         let paymentMethod = try #require(sut.paymentMethodSections.flatMap(\.paymentMethods).first { $0.type == .scheme })
 
@@ -311,7 +311,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func didLoad_shouldFilterOutApplePayFromSections() {
         // Given
-        let (sut, _, _) = makeSUT(includeApplePay: true)
+        let (sut, _, _) = makeSUT(configuration: .init(), includeApplePay: true)
 
         // When
         sut.didLoad()
@@ -328,7 +328,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func didLoad_shouldUseSharedStoredPaymentMethodPresentation() {
         // Given
-        let (sut, _, _) = makeSUT()
+        let (sut, _, _) = makeSUT(configuration: .init())
 
         // When
         sut.didLoad()
@@ -352,7 +352,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func remove_givenRemainingStoredMethods_shouldRefreshListAndRetainFavorites() throws {
         // Given
-        let (sut, _, _) = makeSUT()
+        let (sut, _, _) = makeSUT(configuration: .init())
         let paymentMethod = try #require(sut.paymentMethodSections.flatMap(\.paymentMethods).first as? any StoredPaymentMethod)
         let favoritesTitle = localizedString(.paymentMethodsStoredMethods, LocalizationParameters())
 
@@ -372,7 +372,7 @@ struct PaymentMethodListViewModelTests {
     func remove_givenFinalStoredMethod_shouldRemoveFavoritesFromList() throws {
         // Given
         let finalStoredPaymentMethod = try #require(paymentMethods.stored.first)
-        let (sut, _, _) = makeSUT(storedPaymentMethods: [finalStoredPaymentMethod])
+        let (sut, _, _) = makeSUT(configuration: .init(), storedPaymentMethods: [finalStoredPaymentMethod])
         let paymentMethod = finalStoredPaymentMethod
         let favoritesTitle = localizedString(.paymentMethodsStoredMethods, LocalizationParameters())
 
@@ -393,7 +393,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func didLoad_givenManagementSupport_shouldExposeManageButtonOnFavorites() throws {
         // Given
-        let (sut, _, _) = makeSUT(supportsStoredPaymentMethodManagement: true)
+        let (sut, _, _) = makeSUT(configuration: .init(), supportsStoredPaymentMethodManagement: true)
         let favoritesTitle = localizedString(.paymentMethodsStoredMethods, LocalizationParameters())
         let manageTitle = localizedString(.dropinPaymentMethodListFavoritesSectionActionLabel, LocalizationParameters())
 
@@ -415,6 +415,7 @@ struct PaymentMethodListViewModelTests {
             .dropinStoredPaymentMethodManagementTitle: "Management title"
         ])
         let (sut, _, _) = makeSUT(
+            configuration: .init(),
             supportsStoredPaymentMethodManagement: true,
             localizationParameters: LocalizationParameters().withProvider(provider)
         )
@@ -431,7 +432,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func didLoad_givenNoManagementSupport_shouldNotExposeManageButton() throws {
         // Given
-        let (sut, _, _) = makeSUT()
+        let (sut, _, _) = makeSUT(configuration: .init())
 
         // When
         sut.didLoad()
@@ -446,8 +447,8 @@ struct PaymentMethodListViewModelTests {
         // Given
         let configuration = DropInConfiguration().hideStoredPaymentMethods(true)
         let (sut, _, _) = makeSUT(
-            supportsStoredPaymentMethodManagement: true,
-            configuration: configuration
+            configuration: configuration,
+            supportsStoredPaymentMethodManagement: true
         )
         let favoritesTitle = localizedString(.paymentMethodsStoredMethods, LocalizationParameters())
 
@@ -463,7 +464,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func didLoad_givenNoStoredPaymentMethods_shouldNotExposeManageButton() throws {
         // Given
-        let (sut, _, _) = makeSUT(storedPaymentMethods: [], supportsStoredPaymentMethodManagement: true)
+        let (sut, _, _) = makeSUT(configuration: .init(), storedPaymentMethods: [], supportsStoredPaymentMethodManagement: true)
 
         // When
         sut.didLoad()
@@ -476,7 +477,7 @@ struct PaymentMethodListViewModelTests {
     @Test
     func manageButton_shouldRouteToStoredPaymentMethodManagement() throws {
         // Given
-        let (sut, _, routerMock) = makeSUT(supportsStoredPaymentMethodManagement: true)
+        let (sut, _, routerMock) = makeSUT(configuration: .init(), supportsStoredPaymentMethodManagement: true)
         sut.didLoad()
         let sections = try #require(sut.state.loadedSections)
         let manageButton = try #require(sections.compactMap(\.headerTrailingButton).first)
@@ -493,6 +494,7 @@ struct PaymentMethodListViewModelTests {
         // Given
         let finalStoredPaymentMethod = try #require(paymentMethods.stored.first)
         let (sut, _, _) = makeSUT(
+            configuration: .init(),
             storedPaymentMethods: [finalStoredPaymentMethod],
             supportsStoredPaymentMethodManagement: true
         )
@@ -517,7 +519,7 @@ struct PaymentMethodListViewModelTests {
             fundingSource: .credit,
             brands: [.accel, .visa, .pulse, .masterCard, .star, .nyce]
         )
-        let (sut, _, _) = makeSUT(regularPaymentMethods: [cardPaymentMethod])
+        let (sut, _, _) = makeSUT(configuration: .init(), regularPaymentMethods: [cardPaymentMethod])
 
         // When
         sut.didLoad()
@@ -538,12 +540,12 @@ struct PaymentMethodListViewModelTests {
     // MARK: - Helpers
 
     private func makeSUT(
+        configuration: DropInConfiguration,
         includeApplePay: Bool = true,
         storedPaymentMethods: [any StoredPaymentMethod]? = nil,
         regularPaymentMethods: [any PaymentMethod]? = nil,
         supportsStoredPaymentMethodManagement: Bool = false,
         amount: Amount? = .init(value: 100, currencyCode: "EUR"),
-        configuration: DropInConfiguration = .init(),
         localizationParameters: LocalizationParameters = LocalizationParameters()
     ) -> (
         sut: PaymentMethodListViewModel,

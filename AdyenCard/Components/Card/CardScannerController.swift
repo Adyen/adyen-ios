@@ -9,6 +9,7 @@ import AdyenCardScanner
 import Foundation
 import UIKit
 
+@MainActor
 internal protocol CardScannerAvailability {
     var isScannerAvailable: Bool { get }
 }
@@ -16,10 +17,12 @@ internal protocol CardScannerAvailability {
 internal typealias CardScannerAnalyticsHandler = (_ subtype: AnalyticsEventLog.LogSubType) -> Void
 internal typealias CardScannerCardDetails = (number: String?, expirationDate: Date?)
 
+@MainActor
 internal protocol CardScannerProviding {
-    func createCardScanner(completion: @escaping (Result<CardScannerCardDetails, Error>) -> Void) -> UIViewController?
+    func createCardScanner(completion: @escaping @MainActor (Result<CardScannerCardDetails, Error>) -> Void) -> UIViewController?
 }
 
+@MainActor
 internal protocol CardScannerControlling: CardScannerAvailability {
     func openCardScanner()
     func dismiss(completion: (() -> Void)?)
@@ -27,12 +30,13 @@ internal protocol CardScannerControlling: CardScannerAvailability {
     var onScanComplete: ((Result<CardScannerCardDetails, Error>) -> Void)? { get set }
 }
 
-private struct CardScannerAvailabilityWrapper: CardScannerAvailability {
+internal struct CardScannerAvailabilityWrapper: CardScannerAvailability {
     var isScannerAvailable: Bool {
         AdyenCardScanner.CardScanner.isAvailable
     }
 }
 
+@MainActor
 internal class CardScannerProviderDispatchOnce: CardScannerProviding {
     private let scannerProvider: CardScannerProviding
 
@@ -42,7 +46,7 @@ internal class CardScannerProviderDispatchOnce: CardScannerProviding {
 
     private var isDispatched = false
 
-    internal func createCardScanner(completion: @escaping (Result<CardScannerCardDetails, any Error>) -> Void) -> UIViewController? {
+    internal func createCardScanner(completion: @escaping @MainActor (Result<CardScannerCardDetails, any Error>) -> Void) -> UIViewController? {
 
         isDispatched = false
 
@@ -54,8 +58,9 @@ internal class CardScannerProviderDispatchOnce: CardScannerProviding {
     }
 }
 
+@MainActor
 internal struct CardScannerProviderWrapper: CardScannerProviding {
-    internal func createCardScanner(completion: @escaping (Result<CardScannerCardDetails, Error>) -> Void) -> UIViewController? {
+    internal func createCardScanner(completion: @escaping @MainActor (Result<CardScannerCardDetails, Error>) -> Void) -> UIViewController? {
 
         let localizationBundle = Bundle.coreInternalResources
         return AdyenCardScanner.CardScanner.createCardScanner(
@@ -69,6 +74,7 @@ internal struct CardScannerProviderWrapper: CardScannerProviding {
     }
 }
 
+@MainActor
 internal final class CardScannerController: CardScannerControlling {
     internal enum CardScannerError: Error {
         case scanningError
@@ -94,12 +100,11 @@ internal final class CardScannerController: CardScannerControlling {
 
     internal var onScanComplete: ((Result<CardScannerCardDetails, Error>) -> Void)?
 
+    @MainActor
     internal init(
         presenter: UIViewController,
-        availabilityProvider: CardScannerAvailability = CardScannerAvailabilityWrapper(),
-        cardScannerProvider: CardScannerProviding = CardScannerProviderDispatchOnce(
-            scannerProvider: CardScannerProviderWrapper()
-        ),
+        availabilityProvider: CardScannerAvailability,
+        cardScannerProvider: CardScannerProviding,
         analyticsHandler: @escaping CardScannerAnalyticsHandler
     ) {
         self.presenter = presenter

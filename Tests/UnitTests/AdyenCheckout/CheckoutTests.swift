@@ -37,7 +37,8 @@ final class CheckoutTests: XCTestCase {
         configuration = CheckoutConfiguration(
             apiContext: Dummy.apiContext,
             analyticsApiContext: nil,
-            analyticsConfiguration: .init()
+            analyticsConfiguration: .init(),
+            dropInConfiguration: .init()
         )
         paymentMethods = try! AdyenCoder.decode(paymentMethodsDictionary) as PaymentMethods
     }

@@ -12,6 +12,7 @@
 @testable import AdyenUI
 import XCTest
 
+@MainActor
 final class CheckoutConfigurationTests: XCTestCase {
     
     var context: AdyenContext!
@@ -379,7 +380,8 @@ final class CheckoutConfigurationTests: XCTestCase {
             apiContext: Dummy.apiContext,
             analyticsApiContext: nil,
             analyticsConfiguration: .init(),
-            configurations: configurations
+            configurations: configurations,
+            dropInConfiguration: .init()
         )
     }
 }

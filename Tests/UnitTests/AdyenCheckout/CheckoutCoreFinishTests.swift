@@ -8,6 +8,7 @@
 @testable import AdyenActions
 @testable import AdyenCheckout
 @testable import AdyenComponents
+@testable import AdyenDropIn
 @testable import AdyenSession
 import UIKit
 import XCTest
@@ -417,7 +418,8 @@ final class CheckoutCoreFinishTests: XCTestCase {
         CheckoutConfiguration(
             apiContext: Dummy.apiContext,
             analyticsApiContext: nil,
-            analyticsConfiguration: .init()
+            analyticsConfiguration: .init(),
+            dropInConfiguration: .init()
         )
     }
 

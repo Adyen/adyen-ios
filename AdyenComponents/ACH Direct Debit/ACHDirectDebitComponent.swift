@@ -67,12 +67,11 @@ package final class ACHDirectDebitComponent: PaymentComponent,
     package init(
         paymentMethod: ACHDirectDebitPaymentMethod,
         context: AdyenContext,
-        configuration: ACHDirectDebitConfiguration = .init()
+        configuration: ACHDirectDebitConfiguration
     ) {
         self.configuration = configuration
         self.achDirectDebitPaymentMethod = paymentMethod
         self.context = context
-        self.configuration = configuration
     }
 
     package func stopLoading() {

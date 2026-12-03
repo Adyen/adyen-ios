@@ -8,6 +8,7 @@
 @testable import AdyenCard
 @testable import AdyenCheckout
 @testable import AdyenComponents
+@testable import AdyenDropIn
 @testable import AdyenSession
 import XCTest
 
@@ -25,7 +26,8 @@ final class CheckoutCoreSessionComponentConfigTests: XCTestCase {
         configuration = CheckoutConfiguration(
             apiContext: Dummy.apiContext,
             analyticsApiContext: nil,
-            analyticsConfiguration: .init()
+            analyticsConfiguration: .init(),
+            dropInConfiguration: .init()
         )
     }
 

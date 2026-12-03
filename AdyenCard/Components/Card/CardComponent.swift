@@ -73,7 +73,7 @@ package class CardComponent: PaymentComponent,
     package convenience init(
         paymentMethod: AnyCardPaymentMethod,
         context: AdyenContext,
-        configuration: CardConfiguration = .init(),
+        configuration: CardConfiguration,
         callbacks: CardCallbacks
     ) {
         let binInfoProvider = BinInfoProvider(
