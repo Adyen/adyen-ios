@@ -194,8 +194,6 @@ The entry points for integrating the SDK.
 - ``CheckoutTheme``
 - ``CheckoutColors``
 - ``CheckoutConfigurable``
-- ``AdyenFonts``
-- ``FontSize``
 - ``ViewStyle``
 - ``TintableStyle``
 - ``ContainerView``

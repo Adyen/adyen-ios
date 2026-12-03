@@ -127,7 +127,6 @@ internal enum ExampleAppTheme: String, CaseIterable {
                 textSecondary: ExampleColors.gray
             )
         )
-        .cornerRadius(8.0)
     }
 
     /// Sunset theme - Warm orange tones (Dynamic)
@@ -149,7 +148,6 @@ internal enum ExampleAppTheme: String, CaseIterable {
                 textSecondary: ExampleColors.gray
             )
         )
-        .cornerRadius(12.0)
     }
 
     /// Static Brand theme - Non-dynamic colors (does NOT adapt to dark mode)
@@ -179,6 +177,5 @@ internal enum ExampleAppTheme: String, CaseIterable {
                 textSecondary: brandTextSecondary
             )
         )
-        .cornerRadius(10.0)
     }
 }
