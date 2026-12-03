@@ -19,7 +19,7 @@ internal typealias CardScannerCardDetails = (number: String?, expirationDate: Da
 
 @MainActor
 internal protocol CardScannerProviding {
-    func createCardScanner(completion: @escaping @MainActor @Sendable (Result<CardScannerCardDetails, Error>) -> Void) -> UIViewController?
+    func createCardScanner(completion: @escaping @MainActor (Result<CardScannerCardDetails, Error>) -> Void) -> UIViewController?
 }
 
 @MainActor
@@ -46,7 +46,7 @@ internal class CardScannerProviderDispatchOnce: CardScannerProviding {
 
     private var isDispatched = false
 
-    internal func createCardScanner(completion: @escaping @MainActor @Sendable (Result<CardScannerCardDetails, any Error>) -> Void) -> UIViewController? {
+    internal func createCardScanner(completion: @escaping @MainActor (Result<CardScannerCardDetails, any Error>) -> Void) -> UIViewController? {
 
         isDispatched = false
 
@@ -60,7 +60,7 @@ internal class CardScannerProviderDispatchOnce: CardScannerProviding {
 
 @MainActor
 internal struct CardScannerProviderWrapper: CardScannerProviding {
-    internal func createCardScanner(completion: @escaping @MainActor @Sendable (Result<CardScannerCardDetails, Error>) -> Void) -> UIViewController? {
+    internal func createCardScanner(completion: @escaping @MainActor (Result<CardScannerCardDetails, Error>) -> Void) -> UIViewController? {
 
         let localizationBundle = Bundle.coreInternalResources
         return AdyenCardScanner.CardScanner.createCardScanner(

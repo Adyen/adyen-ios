@@ -34,7 +34,7 @@ public enum CardScanner {
     /// - Returns: A `UIViewController` that presents the card scanner, or `nil` if scanning is not available.
     public static func createCardScanner(
         localizationBundle: Bundle,
-        completion: @escaping @MainActor @Sendable (Result<CardScanDetails, CardScannerError>) -> Void
+        completion: @escaping @MainActor (Result<CardScanDetails, CardScannerError>) -> Void
     ) -> UIViewController? {
         assertCameraUsageDescription()
         return cardScannerAssembler.resolveCardScannerViewController(

@@ -9,10 +9,10 @@
 
 @MainActor
 internal class CardScannerProviderSpy: CardScannerProviding {
-    private var completion: (@MainActor @Sendable (Result<AdyenCardScanner.CardScanDetails, Error>) -> Void)?
+    private var completion: (@MainActor (Result<AdyenCardScanner.CardScanDetails, Error>) -> Void)?
 
     func createCardScanner(
-        completion: @escaping @MainActor @Sendable (Result<CardScannerCardDetails, Error>) -> Void
+        completion: @escaping @MainActor (Result<CardScannerCardDetails, Error>) -> Void
     ) -> UIViewController? {
         self.completion = completion
         return UIViewController()
