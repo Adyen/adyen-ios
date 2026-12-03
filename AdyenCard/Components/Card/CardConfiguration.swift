@@ -236,4 +236,9 @@ extension CardConfiguration {
         showStorePaymentMethod(session.showStorePaymentMethod)
             .installmentConfiguration(session.installmentConfiguration)
     }
+
+    /// Returns a copy without installments when the payment method is a debit card.
+    internal func applying(_ paymentMethod: AnyCardPaymentMethod) -> Self {
+        paymentMethod.fundingSource == .debit ? installmentConfiguration(nil) : self
+    }
 }

@@ -108,9 +108,7 @@ package class CardComponent: PaymentComponent,
     ) {
         self.cardPaymentMethod = paymentMethod
         self.context = context
-        self.configuration = paymentMethod.fundingSource == .debit
-            ? configuration.installmentConfiguration(nil)
-            : configuration
+        self.configuration = configuration
         self.binInfoProvider = binProvider
         self.callbacks = callbacks
 
