@@ -38,7 +38,7 @@ internal final class ConfigurationViewModel: ObservableObject {
     @Published internal var showInstallmentAmount: Bool = false
 
     @Published internal var selectedTheme: ExampleAppTheme = .defaultTheme
-    /// The Custom theme colors being edited, or `nil` until Custom is first selected.
+    /// The Custom theme colors being edited. Nil when Custom has no colors yet.
     @Published internal var customThemeColors: CustomThemeColors?
 
     private let onDone: (DemoAppSettings) -> Void
@@ -83,10 +83,13 @@ internal final class ConfigurationViewModel: ObservableObject {
         self.customThemeColors = configuration.themeSettings.customColors
     }
     
-    /// Selects a theme. The first time Custom is selected, it starts from the previously selected theme's colors.
+    /// Selects a theme. When Custom is selected, it starts from the saved theme's colors
+    /// unless the custom colors were already copied or edited during this visit.
+    /// If the saved theme is Custom, the saved custom colors are kept.
     internal func selectTheme(_ theme: ExampleAppTheme, traitCollection: UITraitCollection) {
-        if theme == .custom, selectedTheme != .custom, customThemeColors == nil {
-            customThemeColors = CustomThemeColors(preset: selectedTheme, traitCollection: traitCollection)
+        let saved = configuration.themeSettings
+        if theme == .custom, saved.theme != .custom, customThemeColors == saved.customColors {
+            customThemeColors = CustomThemeColors(preset: saved.theme, traitCollection: traitCollection)
         }
         selectedTheme = theme
     }
