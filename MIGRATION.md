@@ -437,6 +437,7 @@ Drop-in presents actions within its own navigation stack, so `onAction(_:)` is n
 - `CheckoutConfiguration` replaces flow-specific setup objects as the main integration entry point.
 - Closure callbacks replace the public delegate-first flow setup for submission and completion handling.
 - `Checkout` creates payment components for the active flow. The advanced flow is not available in this release.
+- `Checkout.handleReturn(url:)` replaces `RedirectComponent.applicationDidOpen(from:)`, which is no longer public. Call it wherever your app receives incoming URLs; see [Redirect return URLs](guides/v6/README.md#redirect-return-urls).
 - `isPaymentMethodAvailable(for:)` checks whether a payment method can be used on the device before creating its component.
 - `onAction(_:)` exposes the action's `ActionData` and the `UIViewController` the SDK built for it.
 - `PresentationDelegate` and the `presentationDelegate:` parameter of `Checkout.setup(...)` are removed in favour of `onAction(_:)`.
