@@ -29,13 +29,13 @@ internal struct AwaitComponentViewModel {
     /// - Parameter environment: The environment used to build the logo URL.
     /// - Parameter localizationParameters: The localization parameters to control some aspects of how strings are localized
     internal init(
-        paymentMethodType: AwaitPaymentMethod,
+        paymentMethodType: PaymentMethodType,
         environment: AnyAPIEnvironment,
         localizationParameters: LocalizationParameters? = nil
     ) {
         self.logoURL = LogoURLProvider.logoURL(withName: paymentMethodType.rawValue, environment: environment)
-        self.title = localizedString(.checkoutAwaitTitle, localizationParameters)
-        self.description = localizedString(.checkoutAwaitDescription, localizationParameters)
-        self.progressTitle = localizedString(.checkoutAwaitStatus, localizationParameters)
+        self.title = localizedString(.awaitTitle, localizationParameters)
+        self.description = localizedString(.awaitDescription, localizationParameters)
+        self.progressTitle = localizedString(.awaitStatus, localizationParameters)
     }
 }

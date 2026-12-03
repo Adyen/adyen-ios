@@ -143,7 +143,7 @@ package struct StoredCardDescriptionProvider {
         }
 
         return Description(
-            subtitle: localizedString(.storedPaymentMethodExpired, parameters),
+            subtitle: localizedString(.dropinStoredPaymentMethodStatusExpired, parameters),
             subtitleStatus: .warning
         )
     }

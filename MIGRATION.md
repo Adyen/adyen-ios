@@ -30,9 +30,25 @@
 
 - `AdyenContext`, `AdyenContextAware` and `Component` are no longer public. Components are created through `Checkout` and cannot be constructed or subclassed directly, so these types are not needed in integrations.
 
+### Actions
+
+- `Action` is a struct instead of an enum, so Adyen can add action types without breaking your code. Decode it from the `action` object of the `/payments` response and pass it to `handle(action:)` as before. You can no longer switch over its cases. To check what kind of action it is, use its `type` property.
+- The types that describe each kind of action are no longer public: `RedirectAction`, `ThreeDS2Action`, `ThreeDS2FingerprintAction`, `ThreeDS2ChallengeAction`, `SDKAction`, `WeChatPaySDKAction`, `WeChatPaySDKData`, `TwintSDKAction`, `TwintSDKData`, `AwaitAction`, `RedirectableAwaitAction`, `QRCodeAction`, `DocumentAction`, `VoucherAction`, `AnyVoucherAction`, `GenericVoucherAction`, `BoletoVoucherAction`, `DokuVoucherAction`, `EContextStoresVoucherAction`, `EContextATMVoucherAction`, `OXXOVoucherAction` and `MultibancoVoucherAction`.
+- `AwaitPaymentMethod`, `QRCodePaymentMethod`, `VoucherPaymentMethod` and `DocumentPaymentMethod` are removed. Use the matching `PaymentMethodType` static properties instead. Most property names stay the same. These differ:
+
+| Before | After |
+|---|---|
+| `AwaitPaymentMethod.mbway` | `PaymentMethodType.mbWay` |
+| `AwaitPaymentMethod.upicollect` | `PaymentMethodType.upiCollect` |
+| `VoucherPaymentMethod.boletoBancairoSantander` | `PaymentMethodType.boletoBancarioSantander` |
+| `DocumentPaymentMethod.bacs` | `PaymentMethodType.bacsDirectDebit` |
+| `QRCodePaymentMethod.upiQRCode` | `PaymentMethodType.upiQR` |
+
+- Await actions are decoded for any payment method. Before, an await action for a payment method that was not listed in `AwaitPaymentMethod` failed to decode.
+
 ### Await action screen
 
-- The await action screen shows the same texts for every payment method. Override them with `CheckoutLocalizationKey.awaitTitle`, `.awaitDescription` and `.awaitStatus` in your `CheckoutLocalizationProvider`, or with the `adyen.checkout.await.title`, `adyen.checkout.await.description` and `adyen.checkout.await.status` keys in your strings file.
+- The await action screen shows the same texts for every payment method. Override them with `CheckoutLocalizationKey.awaitTitle`, `.awaitDescription` and `.awaitStatus` in your `CheckoutLocalizationProvider`, or with the `adyen_checkout_await_title`, `adyen_checkout_await_description` and `adyen_checkout_await_status` keys in your strings file.
 - `CheckoutLocalizationKey.awaitLoading` is removed. Use `CheckoutLocalizationKey.awaitStatus` instead.
 - The previous await texts are removed, together with their `LocalizationKey` constants:
   - `adyen.await.waitForConfirmation` (`awaitWaitForConfirmation`)
@@ -42,9 +58,119 @@
   - `adyen.upi.vpaWaitingMessage` (`upiVpaWaitingMessage`)
   - `adyen.payto.await.description` (`paytoAwaitDescription`)
 
+### Drop-in vouchers
+
+- Closing a voucher in Drop-in with the Cancel button calls `onComplete`. `CheckoutResult.resultCode` holds the result code of the `/payments` response that returned the voucher, typically `presentToShopper`. BACS Direct Debit mandates behave the same way, as they are presented as vouchers.
+
+### Issuer list component
+
+Before, selecting an issuer in an issuer list, such as EPS or Online Banking Poland, started the payment right away.
+
+Now the shopper selects an issuer and confirms with the Continue button:
+
+- Selecting an issuer no longer starts the payment. The payment starts when the shopper taps Continue. Without a
+  selection, the component shows an error.
+- To use your own submit button, set `showsSubmitButton(false)` on `CheckoutConfiguration` and call `submit()` on the
+  component when the shopper taps it. The Continue button is hidden, so the payment only starts when you call `submit()`.
+- The title and the search bar are navigation bar items. To display them, embed the component's `viewController` in a
+  `UINavigationController`.
+- Drop-in always shows the Continue button.
+
+### Payment method type
+
+- `PaymentMethodType` is a struct instead of an enum, so Adyen can add payment method types without breaking your code. Known types are static properties, for example `PaymentMethodType.scheme`. A `switch` over a `PaymentMethodType` needs a `default` case.
+- `PaymentMethodType.other(_:)` is removed. Use `PaymentMethodType(_:)` instead, for example `PaymentMethodType("ideal")`. It keeps any `txVariant`, including types the SDK doesn't know. `PaymentMethodType(rawValue:)` does the same.
+- `PaymentMethodType(rawValue:)` no longer returns an optional.
+- A `PaymentMethodType` can be created from a string literal, so `paymentMethod.type == "ideal"` and `case "ideal":` in a `switch` compile.
+- New properties are added for types returned in actions: `pix`, `promptPay`, `duitNow` and `payNow`.
+- `PaymentMethodType.boleto` is removed. Use `PaymentMethodType.boletoBancarioSantander` instead.
+- `PaymentMethodType.card` is removed. Cards use `PaymentMethodType.scheme`. A payment method with type `card` is no longer handled as a card payment method.
+- Some properties are renamed:
+
+| Before | After |
+|---|---|
+| `PaymentMethodType.giftcard` | `PaymentMethodType.giftCard` |
+| `PaymentMethodType.onlineBankingPoland` | `PaymentMethodType.onlineBankingPL` |
+| `PaymentMethodType.upiQr` | `PaymentMethodType.upiQR` |
+
+- The SDK doesn't support the following payment method types and leaves them out of the payment methods list, so they are no longer public: `bcmcMobileQR`, `weChatMiniProgram`, `weChatQR`, `weChatPayWeb`, `googlePay`, `afterpay`, `androidPay` and `amazonPay`. To check for one of them, compare the raw value, for example `type.rawValue == "wechatpayQR"`.
+
 ### Colors
 
 - `UIColor.Adyen` is no longer public. Customize colors through `CheckoutTheme` and `CheckoutColors` instead, and pass the theme with `CheckoutConfiguration.theme(_:)`.
+
+### Store payment method strings
+
+- The card store payment method toggle now reads "Remember my card details for future payments" in English. Its localization key was renamed from `adyen.card.storeDetailsButton` to `adyen_checkout_card_store_details_label`, and `CheckoutLocalizationKey.cardStorePaymentMethod` was renamed to `CheckoutLocalizationKey.cardStoreDetailsLabel`. If you override this string in your own strings table or through a `CheckoutLocalizationProvider`, rename your overrides to keep the custom text.
+- ACH Direct Debit and Cash App Pay no longer use the card store details key for their store payment method toggle. They use the new `adyen_checkout_store_details_label` key. If you override this string in your own strings table, add the new key to keep the custom text for these components.
+- `CheckoutLocalizationKey.cardStoreDetailsLabel` now only changes the card toggle.
+
+### Card expiry date hint
+
+- The card expiry date field now shows a hint below the field that reads "Front of card in MM/YY format" in English. Its localization key was renamed from `adyen.card.expiryItem.placeholder` to `adyen_checkout_card_expiry_date_hint`. If you override this string in your own strings table, rename your override to keep the custom text. Overrides through `CheckoutLocalizationKey.cardExpiryDateHint` keep working.
+
+### Renamed localization keys
+
+- Some `CheckoutLocalizationKey` members are renamed to match the Android SDK. Rename them in your `CheckoutLocalizationProvider`:
+
+| Before | After |
+|---|---|
+| `cardSecurityCode` | `cardSecurityCodeLabel` |
+| `dropInManageFavoritesTitle` | `dropinStoredPaymentMethodManagementTitle` |
+| `dropInManageFavoritesCardsSectionTitle` | `dropinStoredPaymentMethodManagementCardsSectionTitle` |
+| `dropInManageFavoritesOthersSectionTitle` | `dropinStoredPaymentMethodManagementOthersSectionTitle` |
+| `dropInManageFavoritesRemoveConfirmation` | `dropinStoredPaymentMethodManagementRemoveConfirmationLabel` |
+| `dropInOtherPaymentMethods` | `dropinPreselectedPaymentMethodOtherPaymentMethodsButtonLabel` |
+| `dropInPaymentMethodListFavoritesSectionAction` | `dropinPaymentMethodListFavoritesSectionActionLabel` |
+
+- Apart from `cardSecurityCodeLabel`, these members now take effect. Before, the SDK didn't request them, so a value returned for them had no effect.
+- The button that shows all payment methods on the preselected payment method screen uses the `adyen_checkout_dropin_preselected_payment_method_other_payment_methods_button_label` key instead of `adyen.preselectedPaymentMethod.otherOptions`. If you override this string in your own strings table, rename your override to keep the custom text.
+
+### Removed localization keys
+
+- `CheckoutLocalizationKey.cardNumberInvalidUnsupportedBrand`, `CheckoutLocalizationKey.cardDualBrandSelectorTitle` and `CheckoutLocalizationKey.dropInPaymentMethodListDescription` are removed. The SDK did not request these strings, so a value returned for them from a `CheckoutLocalizationProvider` had no effect.
+- The following localization keys are no longer used by the SDK and are removed from the SDK strings in every language, together with their `LocalizationKey` constants. Overrides for them in your own strings table have no effect and can be deleted:
+  - `adyen.paymentMethod.removeButton` (`paymentMethodRemoveButton`)
+  - `adyen.sepa.consentLabel` (`sepaConsentLabel`)
+  - `adyen.card.cvcItem.title` (`cardCvcItemTitle`), replaced by `adyen_checkout_card_security_code_label`
+  - `adyen.card.cvcItem.placeholder.digits` (`cardCvcItemPlaceholderDigits`)
+  - `adyen.card.securityCode.title` (`cardSecurityCodeTitle`)
+  - `adyen.card.securityCode.description` (`cardSecurityCodeDescription`)
+  - `adyen.card.stored.title` (`cardStoredTitle`)
+  - `adyen.card.stored.message` (`cardStoredMessage`)
+  - `adyen.card.stored.expires` (`cardStoredExpires`)
+  - `adyen.card.numberItem.unsupportedBrand` (`cardNumberItemUnsupportedBrand`)
+  - `adyen.creditCard.dualBrand.title` (`creditCardDualBrandTitle`)
+  - `adyen.card.taxNumber.label` (`cardTaxNumberLabel`)
+  - `adyen.card.installments.numberOfInstallments` (`cardInstallmentsNumberOfInstallments`)
+  - `adyen.card.installments.monthsAndPrice` (`cardInstallmentsMonthsAndPrice`)
+  - `adyen.card.installments.months` (`cardInstallmentsMonths`)
+  - `adyen.card.installments.plan` (`cardInstallmentsPlan`)
+  - `adyen.card.installments.oneTime`, replaced by `adyen_checkout_card_installments_one_time_label`
+  - `adyen.card.installments.title`, replaced by `adyen_checkout_card_installments_title`
+  - `adyen.card.installments.revolving`, replaced by `adyen_checkout_card_installments_revolving_label`
+  - `adyen.dropIn.stored.title` (`dropInStoredTitle`)
+  - `adyen.dropIn.preselected.openAll.title` (`dropInPreselectedOpenAllTitle`)
+  - `adyen.preselectedPaymentMethod.subtitle` (`preselectedPaymentMethodSubtitle`)
+  - `adyen.applePay.total` (`applePayTotal`)
+  - `adyen.preauthorizeWith` (`preauthorizeWith`)
+  - `adyen.confirmPreauthorization` (`confirmPreauthorization`)
+  - `adyen.voucher.finish` (`voucherFinish`)
+  - `adyen.amount` (`amount`)
+  - `adyen.countryField.title` (`countryFieldTitle`)
+  - `adyen.stateField.placeholder` (`stateFieldPlaceholder`)
+  - `adyen.stateOrProvinceField.title` (`stateOrProvinceFieldTitle`)
+  - `adyen.stateOrProvinceField.placeholder` (`stateOrProvinceFieldPlaceholder`)
+  - `adyen.errorFeedback.emptyField` (`errorFeedbackEmptyField`)
+  - `adyen.errorFeedback.incorrectFormat` (`errorFeedbackIncorrectFormat`)
+  - `adyen.boleto.personalDetails` (`boletoPersonalDetails`)
+  - `adyen.giftcard.remove.title` (`giftcardRemoveTitle`)
+  - `adyen.giftcard.remove.message` (`giftcardRemoveMessage`)
+  - `adyen.giftcard.paymentMethod.title` (`giftcardPaymentMethodTitle`)
+  - `adyen.partialPayment.payRemainingAmount` (`partialPaymentPayRemainingAmount`)
+  - `adyen.cashAppPay.title` (`cashAppPayTitle`)
+  - `adyen.threeds2.DA.opticID` (`threeds2DAOpticID`)
+  - `adyen.payto.bsb.label.bankAccountNumber` (`paytoBsbLabelBankAccountNumber`)
 
 ### Encryption
 
@@ -360,6 +486,8 @@ let configuration = CardConfiguration()
     .socialSecurityNumberVisibility(.auto)
 ```
 
+The card scanner is bundled with `AdyenCard` by default. `CardConfiguration` offers `showCardScanner(_:)` (default `true`) to control whether the card scanner button is shown in the card number field. To use the scanner, set `NSCameraUsageDescription` in your app's `Info.plist`; without it the scanner button is hidden.
+
 #### Sessions flow
 
 ##### Before (v5)
@@ -401,6 +529,9 @@ let component = try checkout.createPaymentComponent(for: .scheme)
 #### Callback migration
 
 - `CardComponentDelegate.didChangeBIN` -> `CardCallbacks.onBinChange(_:)`
+  The callback receives the first 6 digits of the card number and fires only when that value changes, so it is
+  silent for digits 7–15. It sends the first 8 digits once the card number is valid and has at least 16 digits,
+  goes back to 6 digits if the number is no longer valid, and sends an empty string when the field is cleared.
 - card brand detection callbacks -> `CardCallbacks.onBinLookup(_:)`
 - component styling moves from per-component form styling to checkout-wide `CheckoutTheme`
 
@@ -418,8 +549,8 @@ let callbacks = CheckoutCallbacks(
     }
 ) {
     CardCallbacks()
-        .onBinChange { bin in
-            print(bin)
+        .onBinChange { binValue in
+            print(binValue)
         }
         .onBinLookup { data in
             print(data.brands)

@@ -343,8 +343,8 @@ class AddressInputFormViewControllerTests: XCTestCase {
         let title = "Choose a country"
         let description = "Select where you live."
         let provider = CountryPickerLocalizationProviderMock(values: [
-            .addressCountryPickerTitle: title,
-            .addressCountryPickerDescription: description
+            .countryPickerTitle: title,
+            .countryPickerDescription: description
         ])
         let localizationParameters = LocalizationParameters().withProvider(provider)
         let viewController = AddressInputFormViewController(

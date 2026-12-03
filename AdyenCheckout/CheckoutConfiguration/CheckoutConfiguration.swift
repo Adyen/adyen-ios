@@ -26,8 +26,8 @@ import Foundation
 ///     environment: .test,
 ///     clientKey: "<client-key>"
 /// ) {
-///     CardComponentConfiguration()
-///     ApplePayComponentConfiguration()
+///     CardConfiguration()
+///     ApplePayConfiguration()
 /// }
 /// ```
 ///
@@ -195,7 +195,7 @@ extension CheckoutConfiguration {
     /// payment and action components.
     ///
     /// - Note: To add support for a *completely new language*, place a `.strings` or
-    ///   `.xcstrings` file with `adyen.*` keys in your app bundle instead of using this provider.
+    ///   `.xcstrings` file with `adyen.*` and `adyen_checkout_*` keys in your app bundle instead of using this provider.
     public func localizationProvider(_ localizationProvider: any CheckoutLocalizationProvider) -> Self {
         var copy = self
         copy.localizationProvider = localizationProvider

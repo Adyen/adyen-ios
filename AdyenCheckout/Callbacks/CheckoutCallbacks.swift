@@ -31,8 +31,8 @@ import UIKit
 ///     }
 /// ) {
 ///     CardCallbacks()
-///         .onBinChange { bin in
-///             print(bin)
+///         .onBinChange { binValue in
+///             print(binValue)
 ///         }
 /// }
 /// .onBeforeSubmit { data in
@@ -50,7 +50,7 @@ public struct CheckoutCallbacks: CheckoutResultCallbacks, Sendable {
 
     /// Creates a CheckoutCallbacks instance.
     /// - Parameters:
-    ///   - onComplete: Called after the payment component finalizes.
+    ///   - onComplete: Called after the payment component finalizes, including when the shopper closes a voucher in Drop-in.
     ///     - result: The ``CheckoutResult`` containing the ``CheckoutResult/resultCode``, ``CheckoutResult/sessionId``,
     ///       and ``CheckoutResult/sessionResult`` used to retrieve the payment outcome on your server.
     ///   - onFailure: Called after the payment component finalizes, when checkout fails or the shopper cancels.

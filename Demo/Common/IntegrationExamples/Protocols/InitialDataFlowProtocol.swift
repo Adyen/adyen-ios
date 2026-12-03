@@ -35,6 +35,6 @@ extension InitialDataFlowProtocol {
 
 extension CheckoutResultCode {
     var isSuccess: Bool {
-        self == .authorised || self == .received || self == .pending
+        [.authorised, .received, .pending, .presentToShopper].contains(self)
     }
 }

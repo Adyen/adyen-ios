@@ -79,7 +79,7 @@ package final class AwaitComponent: ActionComponent, Cancellable {
         self.actionPresentationDelegate = actionPresentationDelegate
         self.configuration = configuration
         self.appLauncher = appLauncher
-        self.pollingHandler = pollingHandlerProvider.handler(for: flow.paymentMethodType)
+        self.pollingHandler = pollingHandlerProvider.handler()
         pollingHandler.delegate = self
     }
 
@@ -109,7 +109,6 @@ package final class AwaitComponent: ActionComponent, Cancellable {
                 )
                 
                 self.handle(awaitAction)
-                self.delegate?.didOpenExternalApplication(component: self)
             } else {
                 self.delegate?.didFail(with: RedirectComponent.Error.appNotFound, from: self)
                 self.didCancel()
@@ -150,28 +149,10 @@ extension AwaitComponent: ActionComponentDelegate {
         delegate?.didProvide(data, from: self)
     }
     
-    package func didComplete(
-        from component: any ActionComponent
-    ) {
-        delegate?.didComplete(from: self)
-    }
-    
     package func didFail(
         with error: any Error,
         from component: any ActionComponent
     ) {
         delegate?.didFail(with: error, from: self)
-    }
-}
-
-private extension AwaitComponent.Flow {
-
-    var paymentMethodType: AwaitPaymentMethod {
-        switch self {
-        case let .standard(action):
-            return action.paymentMethodType
-        case let .redirectable(action):
-            return action.paymentMethodType
-        }
     }
 }

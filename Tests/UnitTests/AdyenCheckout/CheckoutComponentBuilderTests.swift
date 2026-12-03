@@ -617,6 +617,81 @@ final class CheckoutComponentBuilderTests: XCTestCase {
         XCTAssertFalse(genericComponent.configuration.showsSubmitButton)
     }
 
+    // MARK: - Issuer List Component Tests
+
+    func test_build_withIssuerListPaymentMethod_returnsIssuerListComponent() throws {
+        // Given
+        let paymentMethod = try createIssuerListPaymentMethod()
+
+        // When
+        let component = try CheckoutComponentBuilder.build(
+            for: paymentMethod,
+            configuration: checkoutConfiguration,
+            policy: .components(checkoutConfiguration),
+            context: context
+        )
+
+        // Then
+        let issuerListComponent = try XCTUnwrap(component as? IssuerListComponent)
+        XCTAssertEqual(issuerListComponent.paymentMethod.type, .eps)
+        XCTAssertTrue(issuerListComponent.configuration.showsSubmitButton)
+    }
+
+    func test_build_withIssuerListAndGlobalSubmitButtonHidden_shouldHideSubmitButton() throws {
+        // Given
+        let paymentMethod = try createIssuerListPaymentMethod()
+        checkoutConfiguration = makeCheckoutConfiguration().showsSubmitButton(false)
+
+        // When
+        let component = try CheckoutComponentBuilder.build(
+            for: paymentMethod,
+            configuration: checkoutConfiguration,
+            policy: .components(checkoutConfiguration),
+            context: context
+        )
+
+        // Then
+        let issuerListComponent = try XCTUnwrap(component as? IssuerListComponent)
+        XCTAssertFalse(issuerListComponent.configuration.showsSubmitButton)
+    }
+
+    func test_build_withIssuerListAndDropInPolicy_shouldShowSubmitButtonWhenGlobalSettingHidesIt() throws {
+        // Given
+        let paymentMethod = try createIssuerListPaymentMethod()
+        checkoutConfiguration = makeCheckoutConfiguration().showsSubmitButton(false)
+
+        // When
+        let component = try CheckoutComponentBuilder.build(
+            for: paymentMethod,
+            configuration: checkoutConfiguration,
+            policy: .dropIn,
+            context: context
+        )
+
+        // Then
+        let issuerListComponent = try XCTUnwrap(component as? IssuerListComponent)
+        XCTAssertTrue(issuerListComponent.configuration.showsSubmitButton)
+    }
+
+    func test_build_withCustomTheme_propagatesThemeToIssuerListComponent() throws {
+        // Given
+        let paymentMethod = try createIssuerListPaymentMethod()
+        checkoutConfiguration = makeCheckoutConfiguration()
+        checkoutConfiguration.theme = CheckoutTheme(colors: CheckoutColors(primary: .yellow))
+
+        // When
+        let component = try CheckoutComponentBuilder.build(
+            for: paymentMethod,
+            configuration: checkoutConfiguration,
+            policy: .components(checkoutConfiguration),
+            context: context
+        )
+
+        // Then
+        let issuerListComponent = try XCTUnwrap(component as? IssuerListComponent)
+        XCTAssertEqual(issuerListComponent.configuration.theme.colors.primary, UIColor.yellow)
+    }
+
     // MARK: - Twint Component Tests
 
     func test_build_withTwintPaymentMethod_returnsTwintComponent() throws {
@@ -950,7 +1025,7 @@ final class CheckoutComponentBuilderTests: XCTestCase {
     func test_build_withStoredCardPaymentMethod_resolvesLocalizationParametersFromCheckoutConfiguration() throws {
         // Given
         let storedPaymentMethod = try XCTUnwrap(createStoredCardPaymentMethod())
-        let provider = CheckoutLocalizationProviderMock(values: [.cardSecurityCode: "Stored security code"])
+        let provider = CheckoutLocalizationProviderMock(values: [.cardSecurityCodeLabel: "Stored security code"])
         checkoutConfiguration = makeCheckoutConfiguration().localizationProvider(provider)
 
         // When
@@ -965,7 +1040,7 @@ final class CheckoutComponentBuilderTests: XCTestCase {
         let storedCardComponent = try XCTUnwrap(component as? StoredCardSecurityCodeComponent)
         let localizationParameters = try XCTUnwrap(storedCardComponent.localizationParameters)
         XCTAssertEqual(localizedString(.cardSecurityCodeLabel, localizationParameters), "Stored security code")
-        XCTAssertTrue(provider.recordedCalls.contains { $0.key == .cardSecurityCode })
+        XCTAssertTrue(provider.recordedCalls.contains { $0.key == .cardSecurityCodeLabel })
     }
     
     func test_build_withGenericStoredPaymentMethod_returnsStoredPaymentMethodComponent() throws {
@@ -1106,6 +1181,14 @@ final class CheckoutComponentBuilderTests: XCTestCase {
             "name": "BLIK"
         ]
         return try? AdyenCoder.decode(dict) as BLIKPaymentMethod
+    }
+
+    private func createIssuerListPaymentMethod() throws -> IssuerListPaymentMethod {
+        try AdyenCoder.decode([
+            "type": "eps",
+            "name": "EPS",
+            "issuers": [["id": "issuer_1", "name": "Issuer 1"]]
+        ] as [String: Any]) as IssuerListPaymentMethod
     }
 
     private func createTwintPaymentMethod() -> TwintPaymentMethod {
