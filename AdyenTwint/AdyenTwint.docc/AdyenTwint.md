@@ -49,8 +49,7 @@ componentConfig.actionComponent.twint = .init(callbackAppScheme: yourReturnURLSc
 
 ```
 func application(_ app: UIApplication, open url: URL, options: [UIApplicationOpenURLOptionsKey: Any] = [:]) -> Bool {
-    Checkout.handleReturn(url: url)
-    return true
+    return Checkout.handleReturn(url: url)
 }
 ```
 
