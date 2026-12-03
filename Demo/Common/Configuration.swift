@@ -190,9 +190,21 @@ internal struct AnalyticsSettings: Codable {
 
 internal struct ThemeSettings: Codable {
     internal var selectedTheme: String = ExampleAppTheme.defaultOption.rawValue
+    /// The colors picked for the Custom theme, or `nil` until Custom is first selected.
+    ///
+    /// Optional so that settings saved before this property existed still decode.
+    internal var customColors: CustomThemeColors?
     
     internal var theme: ExampleAppTheme {
         ExampleAppTheme(rawValue: selectedTheme) ?? .defaultTheme
+    }
+    
+    /// The theme applied to every demo example.
+    ///
+    /// The single place that turns the selected theme, including Custom, into a `CheckoutTheme`.
+    internal var checkoutTheme: CheckoutTheme {
+        guard theme == .custom, let customColors else { return theme.theme }
+        return CheckoutTheme(colors: customColors.checkoutColors)
     }
 }
 
@@ -339,23 +351,12 @@ internal struct DemoAppSettings: Codable {
         var dropInConfiguration = DropInConfiguration()
             .hideStoredPaymentMethods(dropInSettings.hideStoredPaymentMethods)
             .startWithLastStoredPaymentMethod(dropInSettings.startWithLastStoredPaymentMethod)
-        dropInConfiguration.theme = themeSettings.theme.theme
+        dropInConfiguration.theme = themeSettings.checkoutTheme
         return dropInConfiguration
     }
 
     internal var addressCallbacks: AddressCallbacks? {
         cardSettings.billingAddress.addressCallbacks
-    }
-
-    internal var dropInActionComponentConfiguration: CheckoutActionComponent.Configuration {
-        var authenticationConfiguration = AuthenticationConfiguration(theme: themeSettings.theme.theme)
-        authenticationConfiguration.delegatedAuthentication = ConfigurationConstants.delegatedAuthenticationConfigurations
-        authenticationConfiguration.requestorAppURL = ConfigurationConstants.returnUrl
-
-        return CheckoutActionComponent.Configuration(
-            authentication: authenticationConfiguration,
-            twint: .init(callbackAppScheme: ConfigurationConstants.returnUrl.scheme!)
-        )
     }
 
     internal func applePayConfiguration(using request: PKPaymentRequest) throws -> ApplePayConfiguration {

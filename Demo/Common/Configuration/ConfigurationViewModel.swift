@@ -6,6 +6,7 @@
 
 import AdyenCard
 import SwiftUI
+import UIKit
 
 internal final class ConfigurationViewModel: ObservableObject {
     
@@ -37,6 +38,8 @@ internal final class ConfigurationViewModel: ObservableObject {
     @Published internal var showInstallmentAmount: Bool = false
 
     @Published internal var selectedTheme: ExampleAppTheme = .defaultTheme
+    /// The Custom theme colors being edited, or `nil` until Custom is first selected.
+    @Published internal var customThemeColors: CustomThemeColors?
 
     private let onDone: (DemoAppSettings) -> Void
     private let configuration: DemoAppSettings
@@ -77,6 +80,15 @@ internal final class ConfigurationViewModel: ObservableObject {
         self.showInstallmentAmount = configuration.cardSettings.showsInstallmentAmount
 
         self.selectedTheme = configuration.themeSettings.theme
+        self.customThemeColors = configuration.themeSettings.customColors
+    }
+    
+    /// Selects a theme. The first time Custom is selected, it starts from the previously selected theme's colors.
+    internal func selectTheme(_ theme: ExampleAppTheme, traitCollection: UITraitCollection) {
+        if theme == .custom, selectedTheme != .custom, customThemeColors == nil {
+            customThemeColors = CustomThemeColors(preset: selectedTheme, traitCollection: traitCollection)
+        }
+        selectedTheme = theme
     }
     
     internal func doneTapped() {
@@ -121,7 +133,10 @@ internal final class ConfigurationViewModel: ObservableObject {
                 onBeforeSubmitMode: applePayOnBeforeSubmitMode
             ),
             analyticsSettings: AnalyticsSettings(isEnabled: analyticsIsEnabled),
-            themeSettings: ThemeSettings(selectedTheme: selectedTheme.rawValue)
+            themeSettings: ThemeSettings(
+                selectedTheme: selectedTheme.rawValue,
+                customColors: customThemeColors
+            )
         )
     }
 
