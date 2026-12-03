@@ -568,7 +568,7 @@ struct PaymentMethodListViewModelTests {
         let componentManagerMock = ComponentManager(
             paymentMethods: methods,
             context: context,
-            configuration: configuration,
+            configuration: configuration ?? .init(),
             order: nil,
             paymentComponentProvider: DropInPaymentComponentProvider(
                 isAvailable: { _ in true },
@@ -593,7 +593,7 @@ struct PaymentMethodListViewModelTests {
             context: context,
             localizationParameters: localizationParameters,
             componentManager: componentManagerMock,
-            configuration: configuration,
+            configuration: configuration ?? .init(),
             dropInFlowManager: dropInFlowManagerMock,
             logoURLProvider: logoURLProvider,
             supportsStoredPaymentMethodManagement: supportsStoredPaymentMethodManagement,

@@ -216,7 +216,7 @@ final class CheckoutDropInComponentTests: XCTestCase {
 
     private func makeConfiguration(
         configurations: [CheckoutComponentType: CheckoutComponentConfiguration] = [:],
-        dropInConfiguration: DropInConfiguration = .init()
+        dropInConfiguration: DropInConfiguration? = nil
     ) -> CheckoutConfiguration {
         CheckoutConfiguration(
             apiContext: Dummy.apiContext,

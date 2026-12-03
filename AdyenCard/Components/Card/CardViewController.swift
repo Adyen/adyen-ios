@@ -34,7 +34,14 @@ internal class CardViewController: FormViewController {
     private let addressCallbacks: AddressCallbacks?
 
     private lazy var cardScannerController: CardScannerControlling = {
-        var controller: CardScannerControlling = CardScannerController(presenter: self, analyticsHandler: cardScannerAnalyticsHandler)
+        var controller: CardScannerControlling = CardScannerController(
+            presenter: self,
+            availabilityProvider: CardScannerAvailabilityWrapper(),
+            cardScannerProvider: CardScannerProviderDispatchOnce(
+                scannerProvider: CardScannerProviderWrapper()
+            ),
+            analyticsHandler: cardScannerAnalyticsHandler
+        )
         controller.title = localizedString(.cardScanYourCardButton, localizationParameters)
         controller.onScanComplete = { [weak self] result in
             self?.handleCardScanningResult(result)

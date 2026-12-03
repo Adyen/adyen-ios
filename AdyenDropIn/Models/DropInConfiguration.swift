@@ -29,6 +29,7 @@ public struct DropInConfiguration: CheckoutConfigurable {
     package var startWithLastStoredPaymentMethod: Bool = true
 
     /// Creates a Drop-in configuration with default behavior.
+    @MainActor
     public init() {}
 
     /// Sets whether stored payment methods are hidden from the payment method list.

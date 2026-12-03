@@ -20,7 +20,7 @@ package final class BCMCComponent: CardComponent {
     package init(
         paymentMethod: BCMCPaymentMethod,
         context: AdyenContext,
-        configuration: CardConfiguration = .init(),
+        configuration: CardConfiguration,
         callbacks: CardCallbacks
     ) {
         let configuration = configuration.bcmcConfiguration()
@@ -60,6 +60,7 @@ package final class BCMCComponent: CardComponent {
 
 private extension CardConfiguration {
     
+    @MainActor
     func bcmcConfiguration() -> CardConfiguration {
         var configuration = CardConfiguration()
         configuration.style = style

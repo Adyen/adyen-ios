@@ -132,7 +132,7 @@ public final class Checkout {
     /// Only use it during development.
     ///
     /// - Parameter level: The minimum level of the SDK logs.
-    public nonisolated static func setLogLevel(_ level: CheckoutLogLevel) {
+    public static func setLogLevel(_ level: CheckoutLogLevel) {
         switch level {
         case .verbose:
             AdyenLogging.isEnabled = true

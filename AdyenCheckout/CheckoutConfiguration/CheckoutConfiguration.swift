@@ -58,6 +58,7 @@ public struct CheckoutConfiguration {
     /// - Throws: `CheckoutError` with one of the following codes if the configuration is invalid:
     ///   - ``CheckoutError/Code/invalidClientKey`` — the client key is malformed.
     ///   - ``CheckoutError/Code/invalidConfiguration`` — a component configuration (e.g. Apple Pay) is invalid.
+    @MainActor
     public init(
         environment: Environment,
         clientKey: String,
@@ -94,12 +95,13 @@ public struct CheckoutConfiguration {
         )
     }
     
+    @MainActor
     internal init(
         apiContext: APIContext,
         analyticsApiContext: APIContext?,
         analyticsConfiguration: AnalyticsConfiguration,
         configurations: [CheckoutComponentType: CheckoutComponentConfiguration] = [:],
-        dropInConfiguration: DropInConfiguration = .init(),
+        dropInConfiguration: DropInConfiguration,
         localizationProvider: (any CheckoutLocalizationProvider)? = nil,
         theme: CheckoutTheme = .default
     ) {
@@ -148,7 +150,7 @@ public struct CheckoutConfiguration {
         return (base ?? LocalizationParameters()).withProvider(localizationProvider)
     }
 
-    package static func createAnalyticsAPIContext(
+    @MainActor package static func createAnalyticsAPIContext(
         apiContext: APIContext
     ) -> APIContext? {
         guard

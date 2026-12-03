@@ -33,7 +33,7 @@ internal class CardScannerViewModel: CardScannerViewModelProtocol {
     private var captureSessionManager: CaptureSessionManaging
     private let appOpener: AppOpener
     private let localizationBundle: Bundle
-    private let completion: (Result<CardScanDetails, CardScannerError>) -> Void
+    private let completion: @MainActor (Result<CardScanDetails, CardScannerError>) -> Void
 
     private var previewFrame: CGRect = .zero
     private var roiInPreviewFrame: CGRect = .zero
@@ -45,7 +45,7 @@ internal class CardScannerViewModel: CardScannerViewModelProtocol {
         captureSessionManager: CaptureSessionManaging,
         appOpener: AppOpener,
         localizationBundle: Bundle,
-        completion: @escaping (Result<CardScanDetails, CardScannerError>) -> Void
+        completion: @escaping @MainActor (Result<CardScanDetails, CardScannerError>) -> Void
     ) {
         self.cardImageParser = cardImageParser
         self.captureSessionManager = captureSessionManager
@@ -116,7 +116,7 @@ internal class CardScannerViewModel: CardScannerViewModelProtocol {
             previewFrame: previewFrame
         )
 
-        cardImageParser.parse(image: croppedImage) { [weak self] creditCard in
+        cardImageParser.parse(image: croppedImage) { @MainActor [weak self] creditCard in
             let cardDetails = (
                 number: creditCard.number,
                 expirationDate: creditCard.expirationDate
