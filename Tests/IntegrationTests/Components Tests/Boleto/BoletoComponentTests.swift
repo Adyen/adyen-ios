@@ -169,28 +169,38 @@ class BoletoComponentTests: XCTestCase {
         XCTAssertEqual(delegateMock.didSubmitCallsCount, 1)
     }
 
+    /// The shopper's details are already filled in.
+    /// The shopper opens another screen, like the billing address screen, and goes back without changing anything.
+    /// The details they saw before must still be there.
     func test_shopperDetails_afterReturningToForm_shouldKeepPrefilledValues() throws {
         // Given
+        // A form that already shows the shopper's details.
         let prefilledInformation = Dummy.dummyFullPrefilledInformation
         let form = try makeSUT(shopperInformation: prefilledInformation)
 
         // When
+        // The shopper opens another screen and goes back.
         form.navigateAwayAndBack()
 
         // Then
+        // The tax ID (CPF/CNPJ) and email are unchanged.
         let formattedSocialSecurityNumber = try BrazilSocialSecurityNumberFormatter().formattedValue(for: XCTUnwrap(prefilledInformation.socialSecurityNumber))
         XCTAssertEqual(form.socialSecurityNumberText, formattedSocialSecurityNumber)
         XCTAssertEqual(form.emailText, prefilledInformation.emailAddress)
     }
 
+    /// The shopper changes the filled-in details: they turn on "send a copy to my email",
+    /// type a different email and a different tax ID (CPF/CNPJ), then open another screen and go back.
+    /// Everything they changed must still be there, not the old filled-in details.
     func test_shopperDetails_afterReturningToForm_shouldKeepEditedValues() throws {
         // Given
         let form = try makeSUT(shopperInformation: Dummy.dummyFullPrefilledInformation)
 
-        // initially form contains the prefilled information
+        // The form starts with the shopper's details filled in.
         XCTAssertEqual(form.email, Dummy.dummyFullPrefilledInformation.emailAddress)
         XCTAssertEqual(form.socialSecurityNumber, Dummy.dummyFullPrefilledInformation.socialSecurityNumber)
 
+        // The shopper turns on the email copy and types a new email and tax ID.
         form.enableEmailCopy()
         form.enterEmail("edited@adyen.com")
         let editedEmail = form.email
@@ -199,12 +209,47 @@ class BoletoComponentTests: XCTestCase {
         let editedSocialSecurityNumber = form.socialSecurityNumber
 
         // When
+        // The shopper opens another screen and goes back.
         form.navigateAwayAndBack()
 
-        // Then form contains the edited values.
+        // Then
+        // The email copy is still on, and the new email and tax ID are still there.
         XCTAssertTrue(form.isEmailCopyEnabled)
         XCTAssertEqual(form.email, editedEmail)
         XCTAssertEqual(form.socialSecurityNumber, editedSocialSecurityNumber)
+    }
+
+    /// In Drop-in, the shopper taps the billing address field.
+    /// The address screen must open inside Drop-in, on the same screen stack as the form, not as a separate sheet.
+    /// Drop-in does this by redirecting the component's presenter, so Boleto must give Drop-in the presenter its address field uses.
+    func test_billingAddress_whenRoutedByDropIn_shouldOpenThroughDropInPresenter() throws {
+        // Given
+        let sut = BoletoComponent(
+            paymentMethod: method,
+            context: Dummy.context(analyticsProvider: AnalyticsProviderMock()),
+            configuration: Dummy.getConfiguration(showEmailAddress: false)
+        )
+        var presentedViewControllers: [UIViewController] = []
+        let dropInPresenter = PresenterMock(
+            present: { viewController, _ in presentedViewControllers.append(viewController) },
+            dismiss: { _ in }
+        )
+        // Drop-in finds the component's presenter the same way, and redirects it to its own screen stack.
+        let routableComponent = try XCTUnwrap((sut as PaymentComponent) as? SecondaryScreenPresentingComponent)
+        routableComponent.presenter.route(through: dropInPresenter)
+
+        setupRootViewController(sut.viewController)
+        let addressPickerItem: FormAddressPickerItemView = try XCTUnwrap(
+            sut.viewController.view.findView(by: ViewIdentifier.addressItem)
+        )
+
+        // When
+        // The shopper taps the billing address field.
+        addressPickerItem.item.selectionHandler()
+
+        // Then
+        // The address screen opens through Drop-in's presenter.
+        XCTAssertEqual(presentedViewControllers.count, 1)
     }
 
     func testViewDidLoadShouldSendInitialCall() {
@@ -307,6 +352,7 @@ class BoletoComponentTests: XCTestCase {
             socialSecurityNumberItemView.textField.sendActions(for: .editingChanged)
         }
 
+        /// The shopper leaves the form for another screen, like the billing address screen, and then goes back to the form.
         func navigateAwayAndBack() {
             let pushedViewController = UIViewController()
             navigationController.pushViewController(pushedViewController, animated: false)

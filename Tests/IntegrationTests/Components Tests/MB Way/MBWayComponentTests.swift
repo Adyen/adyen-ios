@@ -115,28 +115,39 @@ class MBWayComponentTests: XCTestCase {
         XCTAssertTrue(phoneNumber.isEmpty)
     }
 
+    /// The phone number is already filled in for the shopper.
+    /// The shopper opens the country code picker and goes back without changing anything.
+    /// The phone number they saw before must still be there.
     func test_phoneNumber_afterReturningToForm_shouldKeepPrefilledValue() throws {
         // Given
+        // A form that already shows the shopper's phone number.
         let form = try makeSUT(shopperInformation: shopperInformation)
 
         // When
+        // The shopper opens the country code picker and goes back.
         form.navigateAwayAndBack()
 
         // Then
+        // The phone number is unchanged.
         let expectedPhoneNumber = try XCTUnwrap(shopperInformation.phoneNumber?.value)
         XCTAssertEqual(form.phoneNumber, expectedPhoneNumber)
     }
 
+    /// The shopper replaces the filled-in phone number with a new one, then opens the country code picker and goes back.
+    /// The new number they typed must still be there, not the old filled-in one.
     func test_phoneNumber_afterReturningToForm_shouldKeepEditedValue() throws {
         // Given
+        // The shopper types a new phone number over the filled-in one.
         let form = try makeSUT(shopperInformation: shopperInformation)
         form.enterPhoneNumber("987654321")
         let editedValue = form.phoneNumber
 
         // When
+        // The shopper opens the country code picker and goes back.
         form.navigateAwayAndBack()
 
         // Then
+        // The form still shows the number the shopper typed.
         XCTAssertEqual(form.phoneNumber, editedValue)
     }
 
@@ -204,6 +215,7 @@ class MBWayComponentTests: XCTestCase {
             phoneNumberView.textField.sendActions(for: .editingChanged)
         }
 
+        /// The shopper leaves the form for another screen, like the country code picker, and then goes back to the form.
         func navigateAwayAndBack() {
             let pushedViewController = UIViewController()
             navigationController.pushViewController(pushedViewController, animated: false)

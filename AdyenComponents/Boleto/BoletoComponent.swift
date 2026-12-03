@@ -13,7 +13,7 @@ import UIKit
 
 /// A component that provides a form for Boleto payment.
 @MainActor
-package final class BoletoComponent: PaymentComponent,
+package final class BoletoComponent: SecondaryScreenPresentingComponent,
     LoadingComponent,
     AdyenObserver {
 
@@ -109,6 +109,11 @@ package final class BoletoComponent: PaymentComponent,
     }()
     
     package lazy var viewController: UIViewController = formComponent.viewController
+
+    /// Shows the billing address screen. The inner form owns it, because the form builds the address field.
+    package var presenter: RoutablePresenter {
+        formComponent.presenter
+    }
 
     /// Constructs the fields for the form based on the configuration
     private var formFields: [PersonalInformation] {
