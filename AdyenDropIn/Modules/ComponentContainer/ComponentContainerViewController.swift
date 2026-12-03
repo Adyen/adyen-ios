@@ -58,10 +58,10 @@ internal class ComponentContainerViewController: UIViewController {
     
     override public func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
-        let isRemovedFromNavigation = navigationController?.viewControllers.contains(self) != true
-        guard isRemovedFromNavigation || isBeingDismissed || navigationController?.isBeingDismissed == true else { return }
+        // Only cancel when the shopper leaves the payment form, not when a secondary screen or an action covers it.
+        guard isLeavingScreen else { return }
         componentViewController.resignFirstResponder()
-        viewModel.viewDidDisappear(isLeavingScreen: isLeavingScreen)
+        viewModel.cancel()
     }
     
     // MARK: - Internal

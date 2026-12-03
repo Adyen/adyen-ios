@@ -13,7 +13,7 @@ import UIKit
 struct ComponentContainerAssemblerTests {
 
     /// The shopper opens a secondary screen, like a picker, from the payment form: the resolved router
-    /// pushes it on the drop in stack with a back arrow, instead of covering the form with a sheet.
+    /// pushes it on the Drop-in stack with a back arrow, instead of covering the form with a sheet.
     @Test
     func componentWithSecondaryScreens_whenResolved_shouldRouteThemThroughTheRouter() {
         // Given
@@ -65,18 +65,5 @@ struct ComponentContainerAssemblerTests {
 
     private final class ComponentContainerRouterListenerSpy: ComponentContainerRouterListener {
         func didDismissComponentContainer(completion: (() -> Void)?) {}
-    }
-
-    private final class PresenterSpy: ViewControllerPresenter {
-        var presentedViewController: UIViewController?
-        var dismissedViewController: UIViewController?
-
-        func presentViewController(_ viewController: UIViewController, animated: Bool) {
-            presentedViewController = viewController
-        }
-
-        func dismissViewController(_ viewController: UIViewController, animated: Bool) {
-            dismissedViewController = viewController
-        }
     }
 }

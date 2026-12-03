@@ -92,12 +92,10 @@ struct ComponentContainerRouterTests {
             paymentInProgressSubject.eraseToAnyPublisher()
         }
 
-        var viewDidDisappearCallsCount = 0
-        var viewDidDisappearReceivedIsLeavingScreen: Bool?
+        var cancelCallsCount = 0
 
-        func viewDidDisappear(isLeavingScreen: Bool) {
-            viewDidDisappearCallsCount += 1
-            viewDidDisappearReceivedIsLeavingScreen = isLeavingScreen
+        func cancel() {
+            cancelCallsCount += 1
         }
 
         func cancelDropIn() {}

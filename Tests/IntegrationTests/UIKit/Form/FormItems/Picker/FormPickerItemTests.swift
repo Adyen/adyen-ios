@@ -19,22 +19,10 @@ class FormPickerItemTests: XCTestCase {
         }
     }
     
-    /// When a shopper opens a picker and chooses an option, the field must update and the presenter must close that same picker.
-    /// The picker is content-only, so it delegates dismissal rather than assuming it is presented modally or pushed.
+    /// The shopper taps a picker field, like the installments picker, and chooses an option.
+    /// The field shows the chosen option, and the picker that opened closes again.
+    /// The picker doesn't close itself; it asks whoever opened it, so it works both in a sheet and inside Drop-in.
     func test_pickerItem_whenOptionSelected_shouldUpdateValueAndDismissPresentedPicker() throws {
-        final class PresenterSpy: ViewControllerPresenter {
-            var presentations: [(viewController: UIViewController, animated: Bool)] = []
-            var dismissals: [(viewController: UIViewController, animated: Bool)] = []
-
-            func presentViewController(_ viewController: UIViewController, animated: Bool) {
-                presentations.append((viewController, animated))
-            }
-
-            func dismissViewController(_ viewController: UIViewController, animated: Bool) {
-                dismissals.append((viewController, animated))
-            }
-        }
-
         let presenter = PresenterSpy()
         let option = FormPickerElement(identifier: "Identifier", title: "Title", subtitle: "Subtitle")
         let item = FormPickerItem<FormPickerElement>(

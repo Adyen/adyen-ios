@@ -183,17 +183,4 @@ struct DropInSecondaryScreenRoutingTests {
             super.init(paymentMethod: PaymentMethodMock(type: .payPal, name: "PayPal"))
         }
     }
-
-    private final class PresenterSpy: ViewControllerPresenter {
-        var presentedViewController: UIViewController?
-        var dismissedViewController: UIViewController?
-
-        func presentViewController(_ viewController: UIViewController, animated: Bool) {
-            presentedViewController = viewController
-        }
-
-        func dismissViewController(_ viewController: UIViewController, animated: Bool) {
-            dismissedViewController = viewController
-        }
-    }
 }

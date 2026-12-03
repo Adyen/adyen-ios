@@ -11,8 +11,8 @@ import UIKit
 @MainActor
 struct ModalSecondaryScreenPresenterTests {
 
-    /// A standalone component opens a secondary screen, like a picker: it shows modally
-    /// in its own navigation bar with a close button, since the component knows nothing else.
+    /// A component used on its own, outside Drop-in, opens a secondary screen like a picker.
+    /// The screen opens in a sheet with its own navigation bar and a close button, so the shopper can close it.
     @Test
     func present_shouldShowTheScreenInASheetWithACloseButton() async throws {
         // Given
@@ -109,6 +109,33 @@ struct ModalSecondaryScreenPresenterTests {
         #expect(source.presentedViewController === plainSheet)
     }
 
+    /// The shopper closes the sheet, and while it is still sliding away the screen inside asks to close too,
+    /// like a picker reporting a selection at the same moment. The sheet is asked to close only once.
+    @Test
+    func dismissViewController_whileTheSheetIsAlreadyClosing_shouldNotCloseItAgain() async throws {
+        // Given
+        // The payment form counts how often it is asked to close the sheet it shows.
+        let paymentForm = DismissCountingViewController()
+        let window = show(paymentForm)
+        defer { close(window) }
+        let sut = ModalSecondaryScreenPresenter(source: paymentForm)
+        let screen = UIViewController()
+        sut.presentViewController(screen, animated: false)
+        await waitUntil { paymentForm.presentedViewController != nil }
+        let sheet = try #require(paymentForm.presentedViewController)
+
+        // When
+        // The shopper closes the sheet, and the screen inside asks to close while the sheet is still sliding away.
+        paymentForm.dismiss(animated: true)
+        await waitUntil { sheet.isBeingDismissed }
+        sut.dismissViewController(screen, animated: false)
+
+        // Then
+        // Only the shopper's close reached the payment form; the presenter did not ask again.
+        #expect(paymentForm.dismissCallsCount == 1)
+        await waitUntil { paymentForm.presentedViewController == nil }
+    }
+
     /// The component builds its presenter before its own screen exists, so the source can
     /// still be gone when a screen is opened: nothing is shown and nothing crashes.
     @Test
@@ -161,5 +188,15 @@ struct ModalSecondaryScreenPresenterTests {
             try? await Task.sleep(nanoseconds: 10000000)
         }
         #expect(condition())
+    }
+
+    /// Counts the requests to close the screen it presents.
+    private final class DismissCountingViewController: UIViewController {
+        private(set) var dismissCallsCount = 0
+
+        override func dismiss(animated flag: Bool, completion: (() -> Void)? = nil) {
+            dismissCallsCount += 1
+            super.dismiss(animated: flag, completion: completion)
+        }
     }
 }

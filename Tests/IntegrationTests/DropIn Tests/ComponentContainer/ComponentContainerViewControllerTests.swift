@@ -17,24 +17,8 @@ struct ComponentContainerViewControllerTests {
 
     // MARK: - Tests
 
-    /// The container forwards disappearance to its view model, distinguishing it from permanently leaving the screen.
-    @Test
-    func viewDidDisappear_shouldForwardToViewModel() async {
-        // Given
-        let (sut, viewModelMock, _) = await makeSUT()
-
-        // When
-        // Trigger disappearance without a pop or dismissal; the argument only indicates whether the transition is animated.
-        sut.viewDidDisappear(true)
-
-        // Then
-        // Forward the lifecycle event once with isLeavingScreen false so the view model can avoid cancelling the payment.
-        #expect(viewModelMock.viewDidDisappearCallsCount == 1)
-        #expect(viewModelMock.viewDidDisappearReceivedIsLeavingScreen == false)
-    }
-
-    @Test("Pushing an action on top hides the container without leaving it, so the view model must not be notified.")
-    func viewDidDisappear_whenCoveredByAPushedViewController_shouldNotForwardToViewModel() async {
+    @Test("Pushing an action on top hides the container without leaving it, so the component must not be cancelled.")
+    func viewDidDisappear_whenCoveredByAPushedViewController_shouldNotCallViewModelCancel() async {
         // Given
         let (sut, viewModelMock, _) = await makeSUT()
         let navigationController = UINavigationController(rootViewController: sut)
@@ -48,11 +32,11 @@ struct ComponentContainerViewControllerTests {
 
         // Then
         await waitUntil { pushedViewController.viewIfLoaded?.window != nil && sut.view.window == nil }
-        #expect(viewModelMock.viewDidDisappearCallsCount == 0)
+        #expect(viewModelMock.cancelCallsCount == 0)
     }
 
     @Test
-    func viewDidDisappear_whenPoppedFromTheNavigationStack_shouldReportLeavingScreen() async {
+    func viewDidDisappear_whenPoppedFromTheNavigationStack_shouldCallViewModelCancel() async {
         // Given
         let (sut, viewModelMock, _) = await makeSUT()
         let navigationController = UINavigationController()
@@ -65,12 +49,12 @@ struct ComponentContainerViewControllerTests {
         navigationController.popViewController(animated: false)
 
         // Then
-        await waitUntil { viewModelMock.viewDidDisappearCallsCount > 0 }
-        #expect(viewModelMock.viewDidDisappearReceivedIsLeavingScreen == true)
+        await waitUntil { viewModelMock.cancelCallsCount > 0 }
+        #expect(viewModelMock.cancelCallsCount == 1)
     }
 
-    @Test("Dismissing the sheet the container is shown in, for example by swiping it down, reports leaving the screen.")
-    func viewDidDisappear_whenItsNavigationControllerIsDismissed_shouldReportLeavingScreen() async throws {
+    @Test("Dismissing the sheet the container is shown in, for example by swiping it down, cancels the component.")
+    func viewDidDisappear_whenItsNavigationControllerIsDismissed_shouldCallViewModelCancel() async throws {
         // Given
         let (sut, viewModelMock, _) = await makeSUT()
         let navigationController = UINavigationController(rootViewController: sut)
@@ -91,8 +75,8 @@ struct ComponentContainerViewControllerTests {
         }
 
         // Then
-        await waitUntil { viewModelMock.viewDidDisappearCallsCount > 0 }
-        #expect(viewModelMock.viewDidDisappearReceivedIsLeavingScreen == true)
+        await waitUntil { viewModelMock.cancelCallsCount > 0 }
+        #expect(viewModelMock.cancelCallsCount == 1)
     }
 
     @Test
@@ -375,12 +359,10 @@ struct ComponentContainerViewControllerTests {
             paymentInProgressSubject.eraseToAnyPublisher()
         }
 
-        var viewDidDisappearCallsCount = 0
-        var viewDidDisappearReceivedIsLeavingScreen: Bool?
+        var cancelCallsCount = 0
 
-        func viewDidDisappear(isLeavingScreen: Bool) {
-            viewDidDisappearCallsCount += 1
-            viewDidDisappearReceivedIsLeavingScreen = isLeavingScreen
+        func cancel() {
+            cancelCallsCount += 1
         }
 
         var cancelDropInCallsCount = 0
