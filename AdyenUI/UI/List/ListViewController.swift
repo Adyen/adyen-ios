@@ -174,7 +174,7 @@ package final class ListViewController: UITableViewController {
     }
 
     override package func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        tableView.deselectRow(at: indexPath, animated: true)
+        tableView.deselectRow(at: indexPath, animated: false)
 
         let item = sections[indexPath.section].items[indexPath.item]
         item.selectionHandler?()

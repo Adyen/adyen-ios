@@ -46,6 +46,8 @@
 "adyen_checkout_dropin_stored_payment_method_status_expired" = "Expired";
 "adyen_checkout_dropin_generic_payment_method_description" = "You will be guided to the next step of the process.";
 "adyen_checkout_dropin_generic_payment_method_progress_status" = "Processing…";
+"adyen_checkout_issuer_list_description" = "Select your preferred option and press continue";
+"adyen_checkout_issuer_list_error_no_selection" = "Select an option to continue";
 "adyen_checkout_await_title" = "Awaiting";
 "adyen_checkout_await_description" = "Complete the payment in the provider's application or website.";
 "adyen_checkout_await_status" = "Awaiting completion…";
