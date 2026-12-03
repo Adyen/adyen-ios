@@ -39,9 +39,7 @@ internal struct PaymentMethodsRequest: APIRequest {
         try container.encode(amount, forKey: .amount)
         try container.encodeIfPresent(order?.compactOrder, forKey: .order)
 
-        if currentConfiguration.cardSettings.resolvedSplitCardFundingSources {
-            try container.encode(true, forKey: .splitCardFundingSources)
-        }
+        try container.encode(currentConfiguration.cardSettings.resolvedSplitCardFundingSources, forKey: .splitCardFundingSources)
     }
     
     internal enum CodingKeys: CodingKey {

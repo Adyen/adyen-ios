@@ -74,9 +74,7 @@ internal struct SessionRequest: APIRequest {
         try container.encode(ConfigurationConstants.lineItems, forKey: .lineItems)
         try container.encode(ConfigurationConstants.mandate, forKey: .mandate)
 
-        if currentConfiguration.cardSettings.resolvedSplitCardFundingSources {
-            try container.encode(true, forKey: .splitCardFundingSources)
-        }
+        try container.encode(currentConfiguration.cardSettings.resolvedSplitCardFundingSources, forKey: .splitCardFundingSources)
         
         if let installmentOptions = currentConfiguration.sessionInstallmentOptions {
             try container.encode(installmentOptions, forKey: .installmentOptions)

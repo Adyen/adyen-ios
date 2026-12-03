@@ -209,12 +209,12 @@ final class DemoConfigurationTests: XCTestCase {
         XCTAssertEqual(json["splitCardFundingSources"] as? Bool, true)
     }
 
-    func test_sessionRequest_withSplitCardFundingSourcesDisabled_shouldNotEncodeFlag() throws {
+    func test_sessionRequest_withSplitCardFundingSourcesDisabled_shouldEncodeFalse() throws {
         setSplitCardFundingSources(false)
 
         let json = try encodedJSON(of: SessionRequest())
 
-        XCTAssertNil(json["splitCardFundingSources"])
+        XCTAssertEqual(json["splitCardFundingSources"] as? Bool, false)
     }
 
     func test_paymentMethodsRequest_withSplitCardFundingSourcesEnabled_shouldEncodeFlag() throws {
@@ -225,12 +225,12 @@ final class DemoConfigurationTests: XCTestCase {
         XCTAssertEqual(json["splitCardFundingSources"] as? Bool, true)
     }
 
-    func test_paymentMethodsRequest_withSplitCardFundingSourcesDisabled_shouldNotEncodeFlag() throws {
+    func test_paymentMethodsRequest_withSplitCardFundingSourcesDisabled_shouldEncodeFalse() throws {
         setSplitCardFundingSources(false)
 
         let json = try encodedJSON(of: PaymentMethodsRequest(amount: ConfigurationConstants.current.amount))
 
-        XCTAssertNil(json["splitCardFundingSources"])
+        XCTAssertEqual(json["splitCardFundingSources"] as? Bool, false)
     }
 
     /// Updates the settings the demo requests read, and restores them after the test.
