@@ -223,7 +223,7 @@ final class CheckoutDropInComponentTests: XCTestCase {
             analyticsApiContext: nil,
             analyticsConfiguration: .init(),
             configurations: configurations,
-            dropInConfiguration: dropInConfiguration
+            dropInConfiguration: dropInConfiguration ?? .init()
         )
     }
 

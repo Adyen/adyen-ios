@@ -8,6 +8,7 @@
 @_spi(AdyenInternal) @testable import AdyenUI
 @_spi(AdyenInternal) @testable import AdyenCard
 @_spi(AdyenInternal) @testable import AdyenCheckout
+@testable import AdyenDropIn
 import XCTest
 
 @MainActor
@@ -140,7 +141,8 @@ final class CardComponentLocalizationFlowTests: XCTestCase {
             apiContext: Dummy.apiContext,
             analyticsApiContext: nil,
             analyticsConfiguration: .init(),
-            configurations: configurations
+            configurations: configurations,
+            dropInConfiguration: .init()
         )
     }
 

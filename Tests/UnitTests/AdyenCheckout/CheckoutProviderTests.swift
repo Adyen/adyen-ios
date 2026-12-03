@@ -7,6 +7,7 @@
 @testable import Adyen
 @testable import AdyenCard
 @testable import AdyenCheckout
+@testable import AdyenDropIn
 import AdyenNetworking
 @testable import AdyenUI
 import XCTest
@@ -183,7 +184,8 @@ final class CheckoutProviderTests: XCTestCase {
             apiContext: Dummy.apiContext,
             analyticsApiContext: nil,
             analyticsConfiguration: .init(),
-            configurations: configurations
+            configurations: configurations,
+            dropInConfiguration: .init()
         )
     }
 

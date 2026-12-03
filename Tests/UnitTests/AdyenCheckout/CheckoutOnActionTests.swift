@@ -6,6 +6,7 @@
 
 @_spi(AdyenInternal) @testable import Adyen
 @testable import AdyenCheckout
+@testable import AdyenDropIn
 import UIKit
 import XCTest
 
@@ -19,7 +20,8 @@ final class CheckoutOnActionTests: XCTestCase {
         configuration = CheckoutConfiguration(
             apiContext: Dummy.apiContext,
             analyticsApiContext: nil,
-            analyticsConfiguration: .init()
+            analyticsConfiguration: .init(),
+            dropInConfiguration: .init()
         )
     }
 

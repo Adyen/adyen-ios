@@ -267,7 +267,7 @@ final class CheckoutAdditionalCallbacksTests: XCTestCase {
     }
 
     private var configuration: CheckoutConfiguration {
-        CheckoutConfiguration(apiContext: Dummy.apiContext, analyticsApiContext: nil, analyticsConfiguration: .init())
+        CheckoutConfiguration(apiContext: Dummy.apiContext, analyticsApiContext: nil, analyticsConfiguration: .init(), dropInConfiguration: .init())
     }
 
     private func makeCore(additionalCallbacks: AdditionalCallbacksStore = .init()) throws -> CheckoutCore {

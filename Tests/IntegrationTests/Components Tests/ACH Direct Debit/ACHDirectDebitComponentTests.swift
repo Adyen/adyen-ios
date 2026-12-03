@@ -179,7 +179,8 @@ class ACHDirectDebitComponentTests: XCTestCase {
         let paymentMethod = ACHDirectDebitPaymentMethod(type: .achDirectDebit, name: "Test name")
         let sut = ACHDirectDebitComponent(
             paymentMethod: paymentMethod,
-            context: context
+            context: context,
+            configuration: .init()
         )
 
         setupRootViewController(sut.viewController)

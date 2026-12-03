@@ -21,7 +21,8 @@ final class CheckoutComponentBuilderDropInTests: XCTestCase {
         var checkoutConfiguration = CheckoutConfiguration(
             apiContext: Dummy.apiContext,
             analyticsApiContext: nil,
-            analyticsConfiguration: .init()
+            analyticsConfiguration: .init(),
+            dropInConfiguration: .init()
         )
         checkoutConfiguration = checkoutConfiguration
             .localizationProvider(provider)

@@ -7,6 +7,7 @@
 @_spi(AdyenInternal) @testable import Adyen
 @testable import AdyenCheckout
 @testable import AdyenComponents
+@testable import AdyenDropIn
 @_spi(AdyenInternal) @testable import AdyenUI
 import XCTest
 
@@ -41,7 +42,8 @@ final class ComponentBuildPolicyTests: XCTestCase {
         CheckoutConfiguration(
             apiContext: Dummy.apiContext,
             analyticsApiContext: nil,
-            analyticsConfiguration: .init()
+            analyticsConfiguration: .init(),
+            dropInConfiguration: .init()
         )
     }
 }

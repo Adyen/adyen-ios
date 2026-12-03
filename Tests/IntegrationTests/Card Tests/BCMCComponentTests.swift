@@ -259,6 +259,7 @@ class BCMCComponentTests: XCTestCase {
         let sut = BCMCComponent(
             paymentMethod: paymentMethod,
             context: context,
+            configuration: .init(),
             callbacks: CardCallbacks().onBinLookup { _ in
                 expectation.fulfill()
             }
@@ -279,6 +280,7 @@ class BCMCComponentTests: XCTestCase {
         let sut = BCMCComponent(
             paymentMethod: paymentMethod,
             context: context,
+            configuration: .init(),
             callbacks: CardCallbacks().onBinChange { value in
                 XCTAssertTrue("67034444".hasPrefix(value))
                 XCTAssertTrue(value.count <= 8)
@@ -303,6 +305,7 @@ class BCMCComponentTests: XCTestCase {
         let sut = BCMCComponent(
             paymentMethod: paymentMethod,
             context: context,
+            configuration: .init(),
             callbacks: CardCallbacks().onBinChange { value in
                 receivedBins.append(value)
             }
@@ -399,6 +402,7 @@ class BCMCComponentTests: XCTestCase {
         let sut = BCMCComponent(
             paymentMethod: paymentMethod,
             context: context,
+            configuration: .init(),
             callbacks: CardCallbacks().onBinLookup { _ in
                 expectation.fulfill()
             }

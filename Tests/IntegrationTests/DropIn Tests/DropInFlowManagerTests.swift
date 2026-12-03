@@ -533,6 +533,8 @@ struct DropInFlowManagerTests {
         let dropInComponent = DropInComponent(
             paymentMethods: PaymentMethods(regular: [], stored: []),
             context: context,
+            configuration: .init(),
+            actionComponentConfiguration: .init(),
             paymentComponentProvider: DropInPaymentComponentProvider(
                 isAvailable: { _ in true },
                 build: { PaymentComponentMock(paymentMethod: $0) }
