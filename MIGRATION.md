@@ -443,6 +443,8 @@ Both `CheckoutCallbacks` and `ActionOnlyCheckoutCallbacks` expose the optional `
 
 `onAction(_:)` replaces the `presentationDelegate:` parameter of `Checkout.setup(...)`, which has been removed along with the public `PresentationDelegate` protocol. Drop the argument and the conformance from your integration.
 
+`onAction(_:)` is invoked only for actions with a view controller for you to present. It is not invoked for 3D Secure 2, where device fingerprinting has no UI and the SDK presents the challenge itself, for redirects that open another app, or for WeChat Pay and Twint payments that switch to the app directly. Do not use it to detect that an action has started.
+
 Drop-in presents actions within its own navigation stack, so `onAction(_:)` is not invoked for actions raised inside a Drop-in flow.
 
 #### Summary
