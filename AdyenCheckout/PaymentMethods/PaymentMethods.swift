@@ -7,7 +7,7 @@
 import Foundation
 
 /// The collection of regular and stored payment methods available in a checkout.
-public struct PaymentMethods {
+public struct PaymentMethods: Sendable {
 
     /// The regular payment methods in response order.
     public let regular: [any RegularPaymentMethod]

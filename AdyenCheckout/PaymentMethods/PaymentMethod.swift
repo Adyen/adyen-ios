@@ -11,7 +11,7 @@ import Foundation
 ///
 /// Each payment method is identified by an opaque ``id``.
 /// Use this value when checking availability or creating a payment component through ``Checkout``.
-public protocol PaymentMethod {
+public protocol PaymentMethod: Sendable {
 
     /// An opaque identifier for this payment method.
     ///
