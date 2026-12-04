@@ -47,7 +47,7 @@ let configuration = try CheckoutConfiguration(
 | `koreanAuthenticationVisibility(_:)` | Configure Korean card authentication field visibility. |
 | `socialSecurityNumberVisibility(_:)` | Configure CPF/CNPJ visibility for Brazilian cards. |
 | `supportedCardBrands(_:)` | Override the card brands exposed by the payment method response. |
-| `installmentConfiguration(_:)` | Configure installments. |
+| `installmentConfiguration(_:)` | Configure installments. Not shown for debit card payment methods. |
 | `billingAddressMode(_:)` | Control billing address collection. |
 | `shopperInformation(_:)` | Prefill shopper details. |
 

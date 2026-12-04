@@ -174,11 +174,9 @@ internal struct ConfigurationView: View {
     }
     
     private var themesSection: some View {
-        Picker("Theme", selection: $viewModel.selectedTheme) {
-            ForEach(ExampleAppTheme.allCases, id: \.self) { theme in
-                Text(theme.rawValue).tag(theme)
-            }
-        }.navigationLinkStyle()
+        NavigationLink(destination: ThemeSettingsView(viewModel: viewModel)) {
+            LabeledContent("Theme", value: viewModel.selectedTheme.rawValue)
+        }
     }
 
     private func pickerWithSearchBar<T: Hashable>(

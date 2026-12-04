@@ -613,6 +613,7 @@ let configuration = CardConfiguration()
 - The `regularInstallmentMonths` property is renamed to `values`, and the `includesRevolving` property is replaced by `plans`.
 - The `InstallmentConfiguration` initializer parameters are reordered to
   `(defaultOptions, cardBasedOptions, showInstallmentAmount)`.
+- Installments are no longer shown for card payment methods with a `debit` funding source.
 
 ### Apple Pay component
 

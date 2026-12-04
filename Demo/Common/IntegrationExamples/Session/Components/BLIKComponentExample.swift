@@ -44,6 +44,7 @@ internal final class BLIKComponentExample: InitialDataFlowProtocol {
                 isEnabled: ConfigurationConstants.current.analyticsSettings.isEnabled
             )
         ) {}
+            .theme(ConfigurationConstants.current.themeSettings.checkoutTheme)
         
         let callbacks = CheckoutCallbacks(
             onComplete: { [weak self] result in

@@ -43,6 +43,16 @@ internal struct CardSettingsView: View {
                     }
                 }
             }
+            Section(header: Text("Funding Source")) {
+                Toggle(isOn: $viewModel.splitCardFundingSources) {
+                    VStack(alignment: .leading) {
+                        Text("Split Card Funding Sources")
+                        Text("(Returns separate credit and debit card payment methods)")
+                            .foregroundColor(.gray)
+                            .font(.footnote)
+                    }
+                }
+            }
             Section(header: Text("Input Modes")) {
                 NavigationLink {
                     BillingAddressModeSettingsView(billingAddress: $viewModel.billingAddress)
