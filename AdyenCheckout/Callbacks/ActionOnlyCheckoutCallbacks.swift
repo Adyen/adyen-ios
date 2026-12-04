@@ -69,6 +69,12 @@ public struct ActionOnlyCheckoutCallbacks: CheckoutResultCallbacks, Sendable {
 
     /// Sets a callback to present an action's view controller.
     ///
+    /// The callback is invoked only when an action has a view controller for you to present.
+    /// It is not invoked for actions that complete without one:
+    /// - 3D Secure 2: device fingerprinting has no UI, and the SDK presents the challenge itself.
+    /// - Redirects that open another app through a universal link or a custom URL scheme.
+    /// - WeChat Pay, and Twint when a single Twint app is installed, which switch to the app directly.
+    ///
     /// - Parameter handler: The callback invoked before action presentation.
     ///   - actionData: The ``ActionData`` describing the action, including its ``ActionData/type``.
     ///   - actionViewController: The `UIViewController` the SDK built for the action.
