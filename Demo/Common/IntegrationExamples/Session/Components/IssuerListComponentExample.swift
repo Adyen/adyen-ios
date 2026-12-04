@@ -94,7 +94,13 @@ internal final class IssuerListComponentExample: InitialDataFlowProtocol {
             fatalError("AdyenContext is not initialized")
         }
 
-        return IssuerListComponent(paymentMethod: paymentMethod, context: context)
+        return IssuerListComponent(
+            paymentMethod: paymentMethod,
+            context: context,
+            configuration: IssuerListConfiguration(
+                theme: ConfigurationConstants.current.themeSettings.checkoutTheme
+            )
+        )
         // TODO: Migrate to Checkout — Session no longer conforms to PaymentComponentDelegate in v6.
         // component.delegate = session
     }

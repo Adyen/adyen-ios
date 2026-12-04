@@ -6,6 +6,7 @@
 
 import AdyenCard
 import SwiftUI
+import UIKit
 
 internal final class ConfigurationViewModel: ObservableObject {
     
@@ -37,6 +38,8 @@ internal final class ConfigurationViewModel: ObservableObject {
     @Published internal var showInstallmentAmount: Bool = false
 
     @Published internal var selectedTheme: ExampleAppTheme = .defaultTheme
+    /// The Custom theme colors being edited. Nil when Custom has no colors yet.
+    @Published internal var customThemeColors: CustomThemeColors?
 
     private let onDone: (DemoAppSettings) -> Void
     private let configuration: DemoAppSettings
@@ -77,6 +80,18 @@ internal final class ConfigurationViewModel: ObservableObject {
         self.showInstallmentAmount = configuration.cardSettings.showsInstallmentAmount
 
         self.selectedTheme = configuration.themeSettings.theme
+        self.customThemeColors = configuration.themeSettings.customColors
+    }
+    
+    /// Selects a theme. When Custom is selected, it starts from the saved theme's colors
+    /// unless the custom colors were already copied or edited during this visit.
+    /// If the saved theme is Custom, the saved custom colors are kept.
+    internal func selectTheme(_ theme: ExampleAppTheme, traitCollection: UITraitCollection) {
+        let saved = configuration.themeSettings
+        if theme == .custom, saved.theme != .custom, customThemeColors == saved.customColors {
+            customThemeColors = CustomThemeColors(preset: saved.theme, traitCollection: traitCollection)
+        }
+        selectedTheme = theme
     }
     
     internal func doneTapped() {
@@ -121,7 +136,10 @@ internal final class ConfigurationViewModel: ObservableObject {
                 onBeforeSubmitMode: applePayOnBeforeSubmitMode
             ),
             analyticsSettings: AnalyticsSettings(isEnabled: analyticsIsEnabled),
-            themeSettings: ThemeSettings(selectedTheme: selectedTheme.rawValue)
+            themeSettings: ThemeSettings(
+                selectedTheme: selectedTheme.rawValue,
+                customColors: customThemeColors
+            )
         )
     }
 
