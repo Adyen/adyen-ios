@@ -20,8 +20,8 @@
 "adyen_checkout_dropin_payment_method_list_title_save_details" = "Save details";
 /* Saved payment method screen: text below the saved payment method, shown when the amount is unknown. %@ is replaced with the payment method name, for example "Visa" or "PayPal". */
 "adyen_checkout_dropin_stored_payment_method_description" = "Use %@ to pay";
-/* Saved payment method screen: text below the saved payment method. The first %@ is replaced with the payment method name, for example "Visa" or "PayPal". The second %@ is replaced with the formatted amount including the currency, for example "$140.98". */
-"adyen_checkout_dropin_stored_payment_method_description_with_amount" = "Use %@ to pay %@";
+/* Saved payment method screen: text below the saved payment method. %1$@ is replaced with the payment method name, for example "Visa" or "PayPal". %2$@ is replaced with the formatted amount including the currency, for example "$140.98". */
+"adyen_checkout_dropin_stored_payment_method_description_with_amount" = "Use %1$@ to pay %2$@";
 /* Saved payment method screen: text below the saved payment method, shown when the amount is zero: the shopper is not charged and only saves their payment details. %@ is replaced with the payment method name, for example "Visa" or "PayPal". */
 "adyen_checkout_dropin_stored_payment_method_description_save_details" = "Use %@ to save details";
 /* Saved payment method screen, shown first when the shopper has a saved payment method: label of the main button that continues with that payment method. %@ is replaced with the payment method name, for example "Visa". Keep it short. */
@@ -48,8 +48,8 @@
 "adyen_checkout_card_installments_regular_label" = "%@ Installments";
 /* Installments: description of an option to pay in installments, shown below the option name when the amount of each payment is not shown. %@ is replaced with the number of monthly payments, for example "3 monthly payments". */
 "adyen_checkout_card_installments_regular_description" = "%@ monthly payments";
-/* Installments: description of an option to pay in installments, shown below the option name. The first %@ is replaced with the number of monthly payments. The second %@ is replaced with the formatted amount of each payment including the currency. Example: "3 monthly payments of $33.95". */
-"adyen_checkout_card_installments_regular_description_with_price" = "%@ monthly payments of %@";
+/* Installments: description of an option to pay in installments, shown below the option name. %1$@ is replaced with the number of monthly payments. %2$@ is replaced with the formatted amount of each payment including the currency. Example: "3 monthly payments of $33.95". */
+"adyen_checkout_card_installments_regular_description_with_price" = "%1$@ monthly payments of %2$@";
 /* Card form: label of the field for the card security code (CVC/CVV). */
 "adyen_checkout_card_security_code_label" = "Security code";
 /* Card form: helper text below the security code field, for cards with a 3-digit code on the back. */
