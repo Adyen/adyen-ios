@@ -36,6 +36,7 @@ internal final class ConfigurationViewModel: ObservableObject {
     @Published internal var analyticsIsEnabled: Bool = true
     @Published internal var installmentOptionsMode: CardInstallmentOptionsMode = .none
     @Published internal var showInstallmentAmount: Bool = false
+    @Published internal var splitCardFundingSources: Bool = false
 
     @Published internal var selectedTheme: ExampleAppTheme = .defaultTheme
     /// The Custom theme colors being edited. Nil when Custom has no colors yet.
@@ -78,6 +79,7 @@ internal final class ConfigurationViewModel: ObservableObject {
         self.analyticsIsEnabled = configuration.analyticsSettings.isEnabled
         self.installmentOptionsMode = configuration.cardSettings.resolvedInstallmentOptionsMode
         self.showInstallmentAmount = configuration.cardSettings.showsInstallmentAmount
+        self.splitCardFundingSources = configuration.cardSettings.splitCardFundingSources
 
         self.selectedTheme = configuration.themeSettings.theme
         self.customThemeColors = configuration.themeSettings.customColors
@@ -119,7 +121,8 @@ internal final class ConfigurationViewModel: ObservableObject {
                 koreanAuthenticationVisibility: koreanAuthenticationVisibility,
                 enableInstallments: installmentOptionsMode.isEnabled,
                 installmentOptionsMode: installmentOptionsMode,
-                showsInstallmentAmount: showInstallmentAmount
+                showsInstallmentAmount: showInstallmentAmount,
+                splitCardFundingSources: splitCardFundingSources
             ),
             dropInSettings: DropInSettings(
                 showRemovePaymentMethodButton: showRemovePaymentMethodButton,

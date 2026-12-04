@@ -130,6 +130,7 @@ internal struct CardSettings: Codable {
     internal var enableInstallments = false
     internal var installmentOptionsMode: CardInstallmentOptionsMode? = nil
     internal var showsInstallmentAmount = false
+    internal var splitCardFundingSources = false
 
     internal var resolvedInstallmentOptionsMode: CardInstallmentOptionsMode {
         installmentOptionsMode ?? (enableInstallments ? .defaultOptions : .none)
@@ -273,7 +274,8 @@ internal struct DemoAppSettings: Codable {
         socialSecurityNumberVisibility: .auto,
         koreanAuthenticationVisibility: .auto,
         enableInstallments: false,
-        showsInstallmentAmount: false
+        showsInstallmentAmount: false,
+        splitCardFundingSources: false
     )
 
     internal static let defaultDropInSettings = DropInSettings(
