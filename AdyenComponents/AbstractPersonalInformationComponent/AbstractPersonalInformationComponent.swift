@@ -258,19 +258,6 @@ package class AbstractPersonalInformationComponent: SecondaryScreenPresentingCom
     package func showValidation() {
         formViewController.showValidation()
     }
-
-    internal func populateFields() {
-        guard let shopperInformation = configuration.shopperInformation else { return }
-
-        shopperInformation.shopperName.map {
-            firstNameItem?.value = $0.firstName
-            lastNameItem?.value = $0.lastName
-        }
-        shopperInformation.emailAddress.map { emailItem?.value = $0 }
-        shopperInformation.phoneNumber.map { phoneItem?.value = $0.value }
-        shopperInformation.billingAddress.map { addressItem?.value = $0 }
-        shopperInformation.deliveryAddress.map { deliveryAddressItem?.value = $0 }
-    }
 }
 
 extension AbstractPersonalInformationComponent: ViewControllerDelegate {
@@ -278,7 +265,6 @@ extension AbstractPersonalInformationComponent: ViewControllerDelegate {
     // MARK: - ViewControllerDelegate
 
     package func viewDidLoad(viewController: UIViewController) {
-        populateFields()
         sendInitialAnalytics()
         sendDidLoadEvent()
     }
