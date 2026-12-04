@@ -44,7 +44,8 @@ public final class ListCell: UITableViewCell {
             backgroundColor = item?.style.backgroundColor
             resetAccessoryView()
             
-            accessibilityLabel = item?.accessibilityLabel
+            accessibilityLabel = itemView.accessibilityLabel
+            accessibilityCustomActions = itemView.accessibilityCustomActions
             isAccessibilityElement = item != nil
         }
     }
@@ -142,6 +143,10 @@ public final class ListCell: UITableViewCell {
             itemView.bottomAnchor.constraint(equalTo: bottomAnchor),
             contentView.heightAnchor
                 .constraint(greaterThanOrEqualToConstant: 48.0)
+                .adyen.with(priority: .defaultHigh),
+            // Lets the cell grow with an item view that is taller than the minimum height.
+            contentView.heightAnchor
+                .constraint(greaterThanOrEqualTo: itemView.heightAnchor)
                 .adyen.with(priority: .defaultHigh)
         ]
         

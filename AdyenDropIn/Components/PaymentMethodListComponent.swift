@@ -6,6 +6,7 @@
 
 @_spi(AdyenInternal) import Adyen
 import Foundation
+import SafariServices
 import UIKit
 
 /// Payment methods list related configurations.
@@ -105,6 +106,10 @@ internal final class PaymentMethodListComponent: ComponentLoader, PresentableCom
             style: style.listItem,
             accessibilityLabel: displayInformation.accessibilityLabel
         )
+        listItem.disclaimer = component.paymentMethod.disclaimer
+        listItem.disclaimerLinkHandler = { [weak self] url in
+            self?.presentDisclaimerLink(url)
+        }
         listItem.identifier = ViewIdentifierBuilder.build(
             scopeInstance: self,
             postfix: listItem.title
@@ -119,6 +124,15 @@ internal final class PaymentMethodListComponent: ComponentLoader, PresentableCom
         }
         
         return listItem
+    }
+    
+    internal func presentDisclaimerLink(_ url: URL) {
+        // `SFSafariViewController` raises an exception for any other scheme.
+        guard let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme) else { return }
+        
+        let safariViewController = SFSafariViewController(url: url)
+        safariViewController.modalPresentationStyle = .formSheet
+        listViewController.present(safariViewController, animated: true)
     }
     
     private func delete(component: PaymentComponent?, at indexPath: IndexPath, completion: @escaping Completion<Bool>) {

@@ -15,6 +15,8 @@ public struct IssuerListPaymentMethod: PaymentMethod {
     
     public var merchantProvidedDisplayInformation: MerchantCustomDisplayInformation?
     
+    internal var sharedConfiguration = PaymentMethodConfiguration()
+    
     /// The available issuers.
     public let issuers: [Issuer]
     

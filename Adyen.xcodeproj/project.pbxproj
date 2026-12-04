@@ -475,6 +475,7 @@
 		B6D8080D2BCD147D00F3F5EB /* AdyenContextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81DC5A502A73C52500DBF2D1 /* AdyenContextTests.swift */; };
 		B6D8080E2BCD147D00F3F5EB /* APIContextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5AF730E92667C3F10091C573 /* APIContextTests.swift */; };
 		B6D8080F2BCD147D00F3F5EB /* PaymentMethodTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E262128C22A8FE6700F2B133 /* PaymentMethodTests.swift */; };
+		26FBC01998DA0DA93AA18DE3 /* PaymentMethodDisclaimerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 102B86652A50C944703AC3D9 /* PaymentMethodDisclaimerTests.swift */; };
 		B6D808102BCD147D00F3F5EB /* BackoffSchedulerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9639B4624E283060073F38A /* BackoffSchedulerTests.swift */; };
 		B6D808112BCD147D00F3F5EB /* BankDetailsEncryptorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A009837E27986B50007E68C4 /* BankDetailsEncryptorTests.swift */; };
 		B6D808122BCD147D00F3F5EB /* BrowserInfoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F90FB7BD2446EBB9005BFE0E /* BrowserInfoTests.swift */; };
@@ -667,6 +668,7 @@
 		E28098BB220DB9F30087928F /* ListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E28098BA220DB9F30087928F /* ListViewController.swift */; };
 		E28098C2220DC1080087928F /* ListCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = E28098C1220DC1080087928F /* ListCell.swift */; };
 		E28098C4220DC66E0087928F /* ListItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E28098C3220DC66E0087928F /* ListItemView.swift */; };
+		869FC349BC3A89F34DC64B95 /* ListItemDisclaimerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E7C1FB7DDA2D58470CA8B6F /* ListItemDisclaimerView.swift */; };
 		E288EB962267652D000E960C /* AdyenObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = E288EB952267652D000E960C /* AdyenObserver.swift */; };
 		E2B317A02265BB0B00C1BB30 /* LengthValidator.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2B3179F2265BB0B00C1BB30 /* LengthValidator.swift */; };
 		E2B317A92265EBD200C1BB30 /* EventPublisher.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2B317A82265EBD200C1BB30 /* EventPublisher.swift */; };
@@ -776,6 +778,8 @@
 		E787C9D3246EC71B00B401E0 /* UIFontHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = E787C9D2246EC71B00B401E0 /* UIFontHelpers.swift */; };
 		E788A3B2265565DF00089448 /* EContextPaymentMethod.swift in Sources */ = {isa = PBXBuildFile; fileRef = E788A3B1265565DF00089448 /* EContextPaymentMethod.swift */; };
 		E788A4EF2658030100089448 /* DisplayInformation.swift in Sources */ = {isa = PBXBuildFile; fileRef = E788A4EE2658030100089448 /* DisplayInformation.swift */; };
+		1CE881C1863DBBB4D94FBBAC /* PaymentMethodDisclaimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F292FE5D148F73EDA240F327 /* PaymentMethodDisclaimer.swift */; };
+		51904B1235B7B81EDE2932DA /* PaymentMethodConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88B3CEA0575B5149D5045A81 /* PaymentMethodConfiguration.swift */; };
 		E788A4FB2658034400089448 /* ShopperInformation.swift in Sources */ = {isa = PBXBuildFile; fileRef = E788A4FA2658034400089448 /* ShopperInformation.swift */; };
 		E788A5072658045D00089448 /* Amount.swift in Sources */ = {isa = PBXBuildFile; fileRef = E788A5062658045D00089448 /* Amount.swift */; };
 		E795A27626404E9400321C48 /* AddressViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E795A27526404E9400321C48 /* AddressViewModel.swift */; };
@@ -1238,6 +1242,7 @@
 		F9FE25A82625B448001874BB /* GiftCardDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9FE24562624BCEC001874BB /* GiftCardDetails.swift */; };
 		F9FE25D62626CD49001874BB /* ReadyToSubmitPaymentComponentDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9FE25D52626CD49001874BB /* ReadyToSubmitPaymentComponentDelegate.swift */; };
 		F9FE39E32679E09200F02A9B /* LoadingViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9FE39E22679E09200F02A9B /* LoadingViewTests.swift */; };
+		524DEA16A1D1A2F796760CBC /* ListItemDisclaimerViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39AC1EE339AA16066C77CF46 /* ListItemDisclaimerViewTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -2152,6 +2157,7 @@
 		E24FED0722704C9800A65122 /* ComponentError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComponentError.swift; sourceTree = "<group>"; };
 		E24FED0C2270915A00A65122 /* CodingHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodingHelpers.swift; sourceTree = "<group>"; };
 		E262128C22A8FE6700F2B133 /* PaymentMethodTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentMethodTests.swift; sourceTree = "<group>"; };
+		102B86652A50C944703AC3D9 /* PaymentMethodDisclaimerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentMethodDisclaimerTests.swift; sourceTree = "<group>"; };
 		E262128E22A90D8800F2B133 /* PaymentMethod.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentMethod.swift; sourceTree = "<group>"; };
 		E26EAD91233A1A340060BBA7 /* CoreColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreColors.swift; sourceTree = "<group>"; };
 		E270FDE3225CACB0006C2CD0 /* AdyenObservable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdyenObservable.swift; sourceTree = "<group>"; };
@@ -2170,6 +2176,7 @@
 		E28098BF220DBF970087928F /* ListItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListItem.swift; sourceTree = "<group>"; };
 		E28098C1220DC1080087928F /* ListCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListCell.swift; sourceTree = "<group>"; };
 		E28098C3220DC66E0087928F /* ListItemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListItemView.swift; sourceTree = "<group>"; };
+		9E7C1FB7DDA2D58470CA8B6F /* ListItemDisclaimerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListItemDisclaimerView.swift; sourceTree = "<group>"; };
 		E288EB952267652D000E960C /* AdyenObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdyenObserver.swift; sourceTree = "<group>"; };
 		E2B3179F2265BB0B00C1BB30 /* LengthValidator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LengthValidator.swift; sourceTree = "<group>"; };
 		E2B317A12265BC9400C1BB30 /* LengthValidatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LengthValidatorTests.swift; sourceTree = "<group>"; };
@@ -2302,6 +2309,8 @@
 		E787C9D2246EC71B00B401E0 /* UIFontHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIFontHelpers.swift; sourceTree = "<group>"; };
 		E788A3B1265565DF00089448 /* EContextPaymentMethod.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = EContextPaymentMethod.swift; sourceTree = "<group>"; };
 		E788A4EE2658030100089448 /* DisplayInformation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DisplayInformation.swift; sourceTree = "<group>"; };
+		F292FE5D148F73EDA240F327 /* PaymentMethodDisclaimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentMethodDisclaimer.swift; sourceTree = "<group>"; };
+		88B3CEA0575B5149D5045A81 /* PaymentMethodConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentMethodConfiguration.swift; sourceTree = "<group>"; };
 		E788A4FA2658034400089448 /* ShopperInformation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShopperInformation.swift; sourceTree = "<group>"; };
 		E788A5062658045D00089448 /* Amount.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Amount.swift; sourceTree = "<group>"; };
 		E795A27526404E9400321C48 /* AddressViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressViewModel.swift; sourceTree = "<group>"; };
@@ -2734,6 +2743,7 @@
 		F9FE25B32625ECE7001874BB /* GiftCardConfirmationPaymentMethod.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GiftCardConfirmationPaymentMethod.swift; sourceTree = "<group>"; };
 		F9FE25D52626CD49001874BB /* ReadyToSubmitPaymentComponentDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadyToSubmitPaymentComponentDelegate.swift; sourceTree = "<group>"; };
 		F9FE39E22679E09200F02A9B /* LoadingViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingViewTests.swift; sourceTree = "<group>"; };
+		39AC1EE339AA16066C77CF46 /* ListItemDisclaimerViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListItemDisclaimerViewTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -3330,6 +3340,7 @@
 			isa = PBXGroup;
 			children = (
 				F9FE39E22679E09200F02A9B /* LoadingViewTests.swift */,
+				39AC1EE339AA16066C77CF46 /* ListItemDisclaimerViewTests.swift */,
 				81A2E3BD2A5C453200CF5F9C /* LinkTextViewTests.swift */,
 				8128977D2CCA6FE400275487 /* SupportedPaymentMethodLogosViewTests.swift */,
 			);
@@ -4400,6 +4411,7 @@
 				E28098BF220DBF970087928F /* ListItem.swift */,
 				813EF9E72A5FE03B00C65D15 /* ListItem+Icon.swift */,
 				E28098C3220DC66E0087928F /* ListItemView.swift */,
+				9E7C1FB7DDA2D58470CA8B6F /* ListItemDisclaimerView.swift */,
 				F96F44D823BDEDA200871C1F /* ListItemStyle.swift */,
 				E28098BA220DB9F30087928F /* ListViewController.swift */,
 				F90E95F127280BD5007E382B /* CoreListDataSource.swift */,
@@ -4829,6 +4841,8 @@
 				E9E3DAAE221D5C5E00697074 /* CardType.swift */,
 				E27BFD8F22B114DC00692E0D /* ShopperInteraction.swift */,
 				E788A4EE2658030100089448 /* DisplayInformation.swift */,
+				F292FE5D148F73EDA240F327 /* PaymentMethodDisclaimer.swift */,
+				88B3CEA0575B5149D5045A81 /* PaymentMethodConfiguration.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -5169,6 +5183,7 @@
 				B6ABA1C22CA6B058003514E5 /* ListItemTests.swift */,
 				81A91AB62BEBEA21001E00C8 /* OpenExternalAppDetectorTests.swift */,
 				E262128C22A8FE6700F2B133 /* PaymentMethodTests.swift */,
+				102B86652A50C944703AC3D9 /* PaymentMethodDisclaimerTests.swift */,
 				C9B56F2D305C0F1800EFEA7E /* Providers */,
 				F9639B4C24E298C70073F38A /* SimpleSchedulerTests.swift */,
 			);
@@ -7450,6 +7465,7 @@
 				B6D808262BCD165F00F3F5EB /* DummyPaymentMethods.swift in Sources */,
 				B6D808172BCD151F00F3F5EB /* PresenterMock.swift in Sources */,
 				B6D8080F2BCD147D00F3F5EB /* PaymentMethodTests.swift in Sources */,
+				26FBC01998DA0DA93AA18DE3 /* PaymentMethodDisclaimerTests.swift in Sources */,
 				C92245BE2EE9CB0900815A51 /* PKPaymentNetworkExtensionsTests.swift in Sources */,
 				C92245B62EE988F200815A51 /* ApplePayNetworksProvidingMock.swift in Sources */,
 				B6D808062BCD147600F3F5EB /* UIButtonHelpersTests.swift in Sources */,
@@ -7636,6 +7652,7 @@
 				A0414C302790429A00DF3FE9 /* PublicKeyConsumer.swift in Sources */,
 				813EF9E82A5FE03B00C65D15 /* ListItem+Icon.swift in Sources */,
 				E28098C4220DC66E0087928F /* ListItemView.swift in Sources */,
+				869FC349BC3A89F34DC64B95 /* ListItemDisclaimerView.swift in Sources */,
 				813EF9F02A6551C300C65D15 /* ViewControllerPresenter.swift in Sources */,
 				E28098C2220DC1080087928F /* ListCell.swift in Sources */,
 				E270FDE4225CACB0006C2CD0 /* AdyenObservable.swift in Sources */,
@@ -7829,6 +7846,8 @@
 				F97CCD3C24360A4000BC560A /* BundleHelpers.swift in Sources */,
 				C9B6683727C8D7FB006950B9 /* AnalyticsData.swift in Sources */,
 				E788A4EF2658030100089448 /* DisplayInformation.swift in Sources */,
+				1CE881C1863DBBB4D94FBBAC /* PaymentMethodDisclaimer.swift in Sources */,
+				51904B1235B7B81EDE2932DA /* PaymentMethodConfiguration.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -7973,6 +7992,7 @@
 				F924C072246BEEF0006DDAB8 /* CardDetailsTests.swift in Sources */,
 				21CBEF662D8B6B3A00178809 /* ThreeDSServiceProviderTests.swift in Sources */,
 				F9FE39E32679E09200F02A9B /* LoadingViewTests.swift in Sources */,
+				524DEA16A1D1A2F796760CBC /* ListItemDisclaimerViewTests.swift in Sources */,
 				B6EE0F3D2BBEBF5100B9810D /* AnalyticsProviderMock.swift in Sources */,
 				B60946132DA562FD00CEE6CF /* CardScannerProviderDispatchOnceTests.swift in Sources */,
 				A0290DF82C413056005BE269 /* StoredPaymentMethodDelegateMock.swift in Sources */,

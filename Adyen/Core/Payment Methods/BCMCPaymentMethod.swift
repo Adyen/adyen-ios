@@ -24,6 +24,11 @@ public struct BCMCPaymentMethod: AnyCardPaymentMethod {
         set { cardPaymentMethod.merchantProvidedDisplayInformation = newValue }
     }
     
+    internal var sharedConfiguration: PaymentMethodConfiguration {
+        get { cardPaymentMethod.sharedConfiguration }
+        set { cardPaymentMethod.sharedConfiguration = newValue }
+    }
+    
     /// An array containing the supported brands, such as `"mc"`, `"visa"`, `"amex"`, `"bcmc"`.
     ///
     /// Used to configure the `allowedCardTypes` on the `BCMCComponent`'s configuration

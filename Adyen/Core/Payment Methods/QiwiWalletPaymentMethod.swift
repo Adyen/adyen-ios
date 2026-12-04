@@ -15,6 +15,8 @@ public struct QiwiWalletPaymentMethod: PaymentMethod {
     
     public var merchantProvidedDisplayInformation: MerchantCustomDisplayInformation?
     
+    internal var sharedConfiguration = PaymentMethodConfiguration()
+    
     /// Qiwi Wallet details.
     public let phoneExtensions: [PhoneExtension]
     

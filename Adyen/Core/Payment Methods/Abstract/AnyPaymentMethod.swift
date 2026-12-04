@@ -104,6 +104,10 @@ internal enum AnyPaymentMethod: Codable {
     }
 
     internal func encode(to encoder: Encoder) throws {
+        // Before iOS 13, `JSONEncoder` replaces a nested container that is requested again for the same key.
+        // Writing the shared configuration first makes sure the values a payment method writes
+        // to its own `configuration` are never lost, only the shared ones.
+        try (value as? PaymentMethodConfigurationProviding)?.sharedConfiguration.encode(to: encoder)
         try value?.encode(to: encoder)
     }
 

@@ -15,6 +15,8 @@ public struct ApplePayPaymentMethod: PaymentMethod {
     
     public var merchantProvidedDisplayInformation: MerchantCustomDisplayInformation?
 
+    internal var sharedConfiguration = PaymentMethodConfiguration()
+
     /// List of networks enabled on CA.
     public let brands: [String]?
 

@@ -21,6 +21,11 @@ public struct StoredBCMCPaymentMethod: StoredPaymentMethod {
         get { storedCardPaymentMethod.merchantProvidedDisplayInformation }
         set { storedCardPaymentMethod.merchantProvidedDisplayInformation = newValue }
     }
+    
+    internal var sharedConfiguration: PaymentMethodConfiguration {
+        get { storedCardPaymentMethod.sharedConfiguration }
+        set { storedCardPaymentMethod.sharedConfiguration = newValue }
+    }
 
     public var identifier: String {
         storedCardPaymentMethod.identifier

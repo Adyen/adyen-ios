@@ -6,6 +6,7 @@
 
 @_spi(AdyenInternal) @testable import Adyen
 @testable import AdyenDropIn
+import SafariServices
 import XCTest
 
 class PaymentMethodListComponentTests: XCTestCase {
@@ -218,5 +219,135 @@ class PaymentMethodListComponentTests: XCTestCase {
         XCTAssertEqual(sut.componentSections.flatMap(\.components).map(\.paymentMethod.name).reduce("") { result, element in result + element }, storedComponent.paymentMethod.name + regularComponent.paymentMethod.name)
 
     }
-    
+
+    // MARK: - Disclaimer
+
+    private func instantPaymentMethod(type: String, configuration: [String: Any]? = nil) throws -> PaymentMethod {
+        var dictionary: [String: Any] = ["type": type, "name": "Name of \(type)"]
+        dictionary["configuration"] = configuration
+        let paymentMethods = try AdyenCoder.decode(["paymentMethods": [dictionary]]) as PaymentMethods
+        return try XCTUnwrap(paymentMethods.regular.first)
+    }
+
+    private var disclaimerConfiguration: [String: Any] {
+        [
+            "disclaimerMessage": "Achtung! Kreditaufnahme kostet Geld. Bitte lesen Sie vor dem Abschluss sorgfältig die %{linkText}.",
+            "disclaimerLinkText": "AGB",
+            "disclaimerLink": "https://www.adyen.com/terms"
+        ]
+    }
+
+    func testDisclaimerIsShownForPaymentMethodsThatReturnOne() throws {
+        let klarna = try PaymentComponentMock(paymentMethod: instantPaymentMethod(type: "klarna", configuration: disclaimerConfiguration))
+        let ideal = try PaymentComponentMock(paymentMethod: instantPaymentMethod(type: "ideal"))
+        let sut = PaymentMethodListComponent(context: Dummy.context, components: [ComponentsSection(components: [klarna, ideal])])
+
+        let items = sut.listViewController.sections.flatMap(\.items)
+        XCTAssertEqual(
+            items[0].disclaimer?.displayText,
+            "Achtung! Kreditaufnahme kostet Geld. Bitte lesen Sie vor dem Abschluss sorgfältig die AGB."
+        )
+        XCTAssertEqual(items[0].disclaimer?.displayLink?.url, URL(string: "https://www.adyen.com/terms"))
+        XCTAssertNil(items[1].disclaimer)
+
+        setupRootViewController(sut.listViewController)
+        let tableView = try XCTUnwrap(sut.listViewController.tableView)
+        tableView.layoutIfNeeded()
+
+        let klarnaCell = try XCTUnwrap(tableView.cellForRow(at: IndexPath(row: 0, section: 0)) as? ListCell)
+        let idealCell = try XCTUnwrap(tableView.cellForRow(at: IndexPath(row: 1, section: 0)) as? ListCell)
+        let klarnaItemView = try XCTUnwrap(klarnaCell.contentView.subviews.first { $0 is ListItemView } as? ListItemView)
+        let idealItemView = try XCTUnwrap(idealCell.contentView.subviews.first { $0 is ListItemView } as? ListItemView)
+
+        XCTAssertFalse(klarnaItemView.disclaimerView.isHidden)
+        XCTAssertTrue(idealItemView.disclaimerView.isHidden)
+
+        // The row grows to fit the disclaimer, while rows without one keep their height.
+        XCTAssertEqual(idealCell.frame.height, 48, accuracy: 0.5)
+        XCTAssertGreaterThan(klarnaCell.frame.height, 60)
+        let disclaimerFrame = klarnaItemView.disclaimerView.convert(klarnaItemView.disclaimerView.bounds, to: klarnaCell)
+        XCTAssertGreaterThan(disclaimerFrame.height, 20)
+        XCTAssertGreaterThanOrEqual(disclaimerFrame.minY, 0)
+        XCTAssertLessThanOrEqual(disclaimerFrame.maxY, klarnaCell.bounds.maxY)
+    }
+
+    func testSelectingRowWithDisclaimerStillSelectsPaymentMethod() throws {
+        let klarna = try PaymentComponentMock(paymentMethod: instantPaymentMethod(type: "klarna", configuration: disclaimerConfiguration))
+        let sut = PaymentMethodListComponent(context: Dummy.context, components: [ComponentsSection(components: [klarna])])
+        let delegateMock = PaymentMethodListComponentDelegateMock()
+        var selectedComponents: [PaymentComponent] = []
+        delegateMock.onDidSelect = { component, _ in selectedComponents.append(component) }
+        sut.delegate = delegateMock
+
+        setupRootViewController(sut.listViewController)
+        let tableView = try XCTUnwrap(sut.listViewController.tableView)
+        tableView.layoutIfNeeded()
+
+        // A touch on the disclaimer text outside of the link ends up on the cell, not on the disclaimer.
+        let cell = try XCTUnwrap(tableView.cellForRow(at: IndexPath(row: 0, section: 0)) as? ListCell)
+        let itemView = try XCTUnwrap(cell.contentView.subviews.first { $0 is ListItemView } as? ListItemView)
+        let disclaimerView = itemView.disclaimerView
+        let textPoint = disclaimerView.convert(CGPoint(x: 1, y: 4), to: tableView)
+        let hitView = try XCTUnwrap(tableView.hitTest(textPoint, with: nil))
+        XCTAssertFalse(hitView === disclaimerView)
+        XCTAssertTrue(hitView.isDescendant(of: cell))
+
+        tableView.delegate?.tableView?(tableView, didSelectRowAt: IndexPath(row: 0, section: 0))
+        XCTAssertEqual(selectedComponents.count, 1)
+        XCTAssertTrue(selectedComponents.first === klarna)
+        XCTAssertNil(sut.listViewController.presentedViewController)
+    }
+
+    func testDisclaimerLinkOpensInSafariViewController() throws {
+        let klarna = try PaymentComponentMock(paymentMethod: instantPaymentMethod(type: "klarna", configuration: disclaimerConfiguration))
+        let sut = PaymentMethodListComponent(context: Dummy.context, components: [ComponentsSection(components: [klarna])])
+        let delegateMock = PaymentMethodListComponentDelegateMock()
+        delegateMock.onDidSelect = { _, _ in XCTFail("Opening the link must not select the payment method") }
+        sut.delegate = delegateMock
+
+        setupRootViewController(sut.listViewController)
+
+        let item = try XCTUnwrap(sut.listViewController.sections.first?.items.first)
+        let url = try XCTUnwrap(item.disclaimer?.displayLink?.url)
+        item.disclaimerLinkHandler?(url)
+
+        wait(until: { sut.listViewController.presentedViewController is SFSafariViewController }, timeout: 5)
+
+        let dismissExpectation = expectation(description: "Safari view controller dismissed")
+        sut.listViewController.dismiss(animated: false) { dismissExpectation.fulfill() }
+        wait(for: [dismissExpectation], timeout: 5)
+    }
+
+    func testDisclaimerLinkWithUnsupportedSchemeIsNotOpened() throws {
+        let sut = PaymentMethodListComponent(context: Dummy.context, components: [ComponentsSection(components: [regularComponent])])
+        setupRootViewController(sut.listViewController)
+
+        try ["tel:+31201234567", "myapp://terms", "file:///etc/hosts"].forEach {
+            try sut.presentDisclaimerLink(XCTUnwrap(URL(string: $0)))
+        }
+
+        wait(for: .milliseconds(300))
+        XCTAssertNil(sut.listViewController.presentedViewController)
+    }
+
+    func testDropInShowsDisclaimerInAdvancedFlow() throws {
+        let paymentMethods = try AdyenCoder.decode([
+            "paymentMethods": [
+                ["type": "klarna", "name": "Klarna", "configuration": disclaimerConfiguration],
+                ["type": "paypal", "name": "PayPal"]
+            ]
+        ]) as PaymentMethods
+
+        let dropIn = DropInComponent(paymentMethods: paymentMethods, context: Dummy.context, configuration: .init())
+        let listComponent = try XCTUnwrap(dropIn.rootComponent as? PaymentMethodListComponent)
+        let items = listComponent.listViewController.sections.flatMap(\.items)
+
+        XCTAssertEqual(items.map(\.title), ["Klarna", "PayPal"])
+        XCTAssertEqual(
+            items[0].disclaimer?.displayText,
+            "Achtung! Kreditaufnahme kostet Geld. Bitte lesen Sie vor dem Abschluss sorgfältig die AGB."
+        )
+        XCTAssertNotNil(items[0].disclaimer?.displayLink)
+        XCTAssertNil(items[1].disclaimer)
+    }
 }

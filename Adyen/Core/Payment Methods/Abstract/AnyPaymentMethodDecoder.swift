@@ -145,12 +145,25 @@ private protocol PaymentMethodDecoder {
     func anyPaymentMethod(from paymentMethod: any PaymentMethod) -> AnyPaymentMethod?
 }
 
+private extension PaymentMethodDecoder {
+
+    /// Decodes a payment method together with the values in its `configuration` that apply to any payment method.
+    func decodePaymentMethod<T: PaymentMethod & PaymentMethodConfigurationProviding>(
+        _ type: T.Type,
+        from decoder: Decoder
+    ) throws -> T {
+        var paymentMethod = try T(from: decoder)
+        paymentMethod.sharedConfiguration = PaymentMethodConfiguration(from: decoder)
+        return paymentMethod
+    }
+}
+
 private struct CardPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
         if isStored {
-            return try .storedCard(StoredCardPaymentMethod(from: decoder))
+            return try .storedCard(decodePaymentMethod(StoredCardPaymentMethod.self, from: decoder))
         } else {
-            return try .card(CardPaymentMethod(from: decoder))
+            return try .card(decodePaymentMethod(CardPaymentMethod.self, from: decoder))
         }
     }
     
@@ -168,9 +181,9 @@ private struct CardPaymentMethodDecoder: PaymentMethodDecoder {
 private struct BCMCCardPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
         if isStored {
-            return try .storedBCMC(StoredBCMCPaymentMethod(from: decoder))
+            return try .storedBCMC(decodePaymentMethod(StoredBCMCPaymentMethod.self, from: decoder))
         } else {
-            return try .card(BCMCPaymentMethod(from: decoder))
+            return try .card(decodePaymentMethod(BCMCPaymentMethod.self, from: decoder))
         }
     }
     
@@ -187,7 +200,7 @@ private struct BCMCCardPaymentMethodDecoder: PaymentMethodDecoder {
 
 private struct IssuerListPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
-        try .issuerList(IssuerListPaymentMethod(from: decoder))
+        try .issuerList(decodePaymentMethod(IssuerListPaymentMethod.self, from: decoder))
     }
     
     func anyPaymentMethod(from paymentMethod: any PaymentMethod) -> AnyPaymentMethod? {
@@ -197,7 +210,7 @@ private struct IssuerListPaymentMethodDecoder: PaymentMethodDecoder {
 
 private struct SEPADirectDebitPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
-        try .sepaDirectDebit(SEPADirectDebitPaymentMethod(from: decoder))
+        try .sepaDirectDebit(decodePaymentMethod(SEPADirectDebitPaymentMethod.self, from: decoder))
     }
 
     func anyPaymentMethod(from paymentMethod: any PaymentMethod) -> AnyPaymentMethod? {
@@ -207,7 +220,7 @@ private struct SEPADirectDebitPaymentMethodDecoder: PaymentMethodDecoder {
 
 private struct BACSDirectDebitPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
-        try .bacsDirectDebit(BACSDirectDebitPaymentMethod(from: decoder))
+        try .bacsDirectDebit(decodePaymentMethod(BACSDirectDebitPaymentMethod.self, from: decoder))
     }
 
     func anyPaymentMethod(from paymentMethod: any PaymentMethod) -> AnyPaymentMethod? {
@@ -218,9 +231,9 @@ private struct BACSDirectDebitPaymentMethodDecoder: PaymentMethodDecoder {
 private struct ACHDirectDebitPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
         if isStored {
-            return try .storedAchDirectDebit(StoredACHDirectDebitPaymentMethod(from: decoder))
+            return try .storedAchDirectDebit(decodePaymentMethod(StoredACHDirectDebitPaymentMethod.self, from: decoder))
         } else {
-            return try .achDirectDebit(ACHDirectDebitPaymentMethod(from: decoder))
+            return try .achDirectDebit(decodePaymentMethod(ACHDirectDebitPaymentMethod.self, from: decoder))
         }
     }
 
@@ -237,7 +250,7 @@ private struct ACHDirectDebitPaymentMethodDecoder: PaymentMethodDecoder {
 
 private struct ApplePayPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
-        try .applePay(ApplePayPaymentMethod(from: decoder))
+        try .applePay(decodePaymentMethod(ApplePayPaymentMethod.self, from: decoder))
     }
 
     func anyPaymentMethod(from paymentMethod: any PaymentMethod) -> AnyPaymentMethod? {
@@ -248,9 +261,9 @@ private struct ApplePayPaymentMethodDecoder: PaymentMethodDecoder {
 private struct PayPalPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
         if isStored {
-            return try .storedPayPal(StoredPayPalPaymentMethod(from: decoder))
+            return try .storedPayPal(decodePaymentMethod(StoredPayPalPaymentMethod.self, from: decoder))
         } else {
-            return try .instant(InstantPaymentMethod(from: decoder))
+            return try .instant(decodePaymentMethod(InstantPaymentMethod.self, from: decoder))
         }
     }
 
@@ -268,9 +281,9 @@ private struct PayPalPaymentMethodDecoder: PaymentMethodDecoder {
 private struct InstantPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
         if isStored {
-            return try .storedInstant(StoredInstantPaymentMethod(from: decoder))
+            return try .storedInstant(decodePaymentMethod(StoredInstantPaymentMethod.self, from: decoder))
         } else {
-            return try .instant(InstantPaymentMethod(from: decoder))
+            return try .instant(decodePaymentMethod(InstantPaymentMethod.self, from: decoder))
         }
     }
 
@@ -287,7 +300,7 @@ private struct InstantPaymentMethodDecoder: PaymentMethodDecoder {
 
 private struct WeChatPayPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
-        try .weChatPay(WeChatPayPaymentMethod(from: decoder))
+        try .weChatPay(decodePaymentMethod(WeChatPayPaymentMethod.self, from: decoder))
     }
 
     func anyPaymentMethod(from paymentMethod: any PaymentMethod) -> AnyPaymentMethod? {
@@ -307,7 +320,7 @@ private struct UnsupportedPaymentMethodDecoder: PaymentMethodDecoder {
 
 private struct QiwiWalletPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
-        try .qiwiWallet(QiwiWalletPaymentMethod(from: decoder))
+        try .qiwiWallet(decodePaymentMethod(QiwiWalletPaymentMethod.self, from: decoder))
     }
 
     func anyPaymentMethod(from paymentMethod: any PaymentMethod) -> AnyPaymentMethod? {
@@ -317,7 +330,7 @@ private struct QiwiWalletPaymentMethodDecoder: PaymentMethodDecoder {
 
 private struct MBWayPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
-        try .mbWay(MBWayPaymentMethod(from: decoder))
+        try .mbWay(decodePaymentMethod(MBWayPaymentMethod.self, from: decoder))
     }
 
     func anyPaymentMethod(from paymentMethod: any PaymentMethod) -> AnyPaymentMethod? {
@@ -328,9 +341,9 @@ private struct MBWayPaymentMethodDecoder: PaymentMethodDecoder {
 private struct BLIKPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
         if isStored {
-            return try .storedBlik(StoredBLIKPaymentMethod(from: decoder))
+            return try .storedBlik(decodePaymentMethod(StoredBLIKPaymentMethod.self, from: decoder))
         } else {
-            return try .blik(BLIKPaymentMethod(from: decoder))
+            return try .blik(decodePaymentMethod(BLIKPaymentMethod.self, from: decoder))
         }
     }
 
@@ -348,9 +361,9 @@ private struct BLIKPaymentMethodDecoder: PaymentMethodDecoder {
 private struct PayByBankUSPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
         if isStored {
-            return try .storedPayByBankUS(.init(from: decoder))
+            return try .storedPayByBankUS(decodePaymentMethod(StoredPayByBankUSPaymentMethod.self, from: decoder))
         } else {
-            return try .payByBankUS(.init(from: decoder))
+            return try .payByBankUS(decodePaymentMethod(PayByBankUSPaymentMethod.self, from: decoder))
         }
     }
 
@@ -367,7 +380,7 @@ private struct PayByBankUSPaymentMethodDecoder: PaymentMethodDecoder {
 
 private struct DokuPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
-        try .doku(DokuPaymentMethod(from: decoder))
+        try .doku(decodePaymentMethod(DokuPaymentMethod.self, from: decoder))
     }
 
     func anyPaymentMethod(from paymentMethod: any PaymentMethod) -> AnyPaymentMethod? {
@@ -377,7 +390,7 @@ private struct DokuPaymentMethodDecoder: PaymentMethodDecoder {
 
 private struct GiftCardPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
-        try .giftcard(GiftCardPaymentMethod(from: decoder))
+        try .giftcard(decodePaymentMethod(GiftCardPaymentMethod.self, from: decoder))
     }
 
     func anyPaymentMethod(from paymentMethod: any PaymentMethod) -> AnyPaymentMethod? {
@@ -387,7 +400,7 @@ private struct GiftCardPaymentMethodDecoder: PaymentMethodDecoder {
 
 private struct MealVoucherPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
-        try .mealVoucher(MealVoucherPaymentMethod(from: decoder))
+        try .mealVoucher(decodePaymentMethod(MealVoucherPaymentMethod.self, from: decoder))
     }
 
     func anyPaymentMethod(from paymentMethod: any PaymentMethod) -> AnyPaymentMethod? {
@@ -397,7 +410,7 @@ private struct MealVoucherPaymentMethodDecoder: PaymentMethodDecoder {
 
 private struct SevenElevenPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
-        try .sevenEleven(SevenElevenPaymentMethod(from: decoder))
+        try .sevenEleven(decodePaymentMethod(SevenElevenPaymentMethod.self, from: decoder))
     }
 
     func anyPaymentMethod(from paymentMethod: any PaymentMethod) -> AnyPaymentMethod? {
@@ -407,7 +420,7 @@ private struct SevenElevenPaymentMethodDecoder: PaymentMethodDecoder {
 
 private struct EContextStoresPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
-        try .econtextStores(EContextPaymentMethod(from: decoder))
+        try .econtextStores(decodePaymentMethod(EContextPaymentMethod.self, from: decoder))
     }
 
     func anyPaymentMethod(from paymentMethod: any PaymentMethod) -> AnyPaymentMethod? {
@@ -417,7 +430,7 @@ private struct EContextStoresPaymentMethodDecoder: PaymentMethodDecoder {
 
 private struct EContextATMPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
-        try .econtextATM(EContextPaymentMethod(from: decoder))
+        try .econtextATM(decodePaymentMethod(EContextPaymentMethod.self, from: decoder))
     }
 
     func anyPaymentMethod(from paymentMethod: any PaymentMethod) -> AnyPaymentMethod? {
@@ -427,7 +440,7 @@ private struct EContextATMPaymentMethodDecoder: PaymentMethodDecoder {
 
 private struct EContextOnlinePaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
-        try .econtextOnline(EContextPaymentMethod(from: decoder))
+        try .econtextOnline(decodePaymentMethod(EContextPaymentMethod.self, from: decoder))
     }
 
     func anyPaymentMethod(from paymentMethod: any PaymentMethod) -> AnyPaymentMethod? {
@@ -437,7 +450,7 @@ private struct EContextOnlinePaymentMethodDecoder: PaymentMethodDecoder {
 
 private struct BoletoPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
-        try .boletoBancarioSantander(BoletoPaymentMethod(from: decoder))
+        try .boletoBancarioSantander(decodePaymentMethod(BoletoPaymentMethod.self, from: decoder))
     }
 
     func anyPaymentMethod(from paymentMethod: any PaymentMethod) -> AnyPaymentMethod? {
@@ -447,7 +460,7 @@ private struct BoletoPaymentMethodDecoder: PaymentMethodDecoder {
 
 private struct AffirmPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
-        try .affirm(AffirmPaymentMethod(from: decoder))
+        try .affirm(decodePaymentMethod(AffirmPaymentMethod.self, from: decoder))
     }
 
     func anyPaymentMethod(from paymentMethod: any PaymentMethod) -> AnyPaymentMethod? {
@@ -457,7 +470,7 @@ private struct AffirmPaymentMethodDecoder: PaymentMethodDecoder {
 
 private struct AtomePaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
-        try .atome(AtomePaymentMethod(from: decoder))
+        try .atome(decodePaymentMethod(AtomePaymentMethod.self, from: decoder))
     }
 
     func anyPaymentMethod(from paymentMethod: any PaymentMethod) -> AnyPaymentMethod? {
@@ -467,7 +480,7 @@ private struct AtomePaymentMethodDecoder: PaymentMethodDecoder {
 
 private struct OnlineBankingPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
-        try .onlineBanking(OnlineBankingPaymentMethod(from: decoder))
+        try .onlineBanking(decodePaymentMethod(OnlineBankingPaymentMethod.self, from: decoder))
     }
 
     func anyPaymentMethod(from paymentMethod: any PaymentMethod) -> AnyPaymentMethod? {
@@ -477,7 +490,7 @@ private struct OnlineBankingPaymentMethodDecoder: PaymentMethodDecoder {
 
 private struct UPIPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
-        try .upi(UPIPaymentMethod(from: decoder))
+        try .upi(decodePaymentMethod(UPIPaymentMethod.self, from: decoder))
     }
 
     func anyPaymentMethod(from paymentMethod: any PaymentMethod) -> AnyPaymentMethod? {
@@ -489,9 +502,9 @@ private struct CashAppPayPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
         #if canImport(PayKit)
             if isStored {
-                return try .storedCashAppPay(StoredCashAppPayPaymentMethod(from: decoder))
+                return try .storedCashAppPay(decodePaymentMethod(StoredCashAppPayPaymentMethod.self, from: decoder))
             } else {
-                return try .cashAppPay(CashAppPayPaymentMethod(from: decoder))
+                return try .cashAppPay(decodePaymentMethod(CashAppPayPaymentMethod.self, from: decoder))
             }
         #else
             return .none
@@ -517,12 +530,14 @@ private struct TwintPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
         #if canImport(TwintSDK)
             if isStored {
-                return try .storedTwint(StoredTwintPaymentMethod(from: decoder))
+                return try .storedTwint(decodePaymentMethod(StoredTwintPaymentMethod.self, from: decoder))
             } else {
-                return try .twint(TwintPaymentMethod(from: decoder))
+                return try .twint(decodePaymentMethod(TwintPaymentMethod.self, from: decoder))
             }
         #else
-            return AnyPaymentMethod(InstantPaymentMethod(type: .twint, name: "Twint"))
+            var paymentMethod = InstantPaymentMethod(type: .twint, name: "Twint")
+            paymentMethod.sharedConfiguration = PaymentMethodConfiguration(from: decoder)
+            return AnyPaymentMethod(paymentMethod)
         #endif
     }
 
@@ -543,9 +558,9 @@ private struct TwintPaymentMethodDecoder: PaymentMethodDecoder {
 private struct PayToPaymentMethodDecoder: PaymentMethodDecoder {
     func decode(from decoder: Decoder, isStored: Bool) throws -> AnyPaymentMethod {
         if isStored {
-            return try .storedPayTo(StoredPayToPaymentMethod(from: decoder))
+            return try .storedPayTo(decodePaymentMethod(StoredPayToPaymentMethod.self, from: decoder))
         } else {
-            return try .payTo(PayToPaymentMethod(from: decoder))
+            return try .payTo(decodePaymentMethod(PayToPaymentMethod.self, from: decoder))
         }
     }
 
