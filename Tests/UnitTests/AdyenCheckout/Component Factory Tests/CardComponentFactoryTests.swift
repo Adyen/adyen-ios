@@ -44,6 +44,35 @@ final class CardComponentFactoryTests: XCTestCase {
         XCTAssertEqual(component.configuration.installmentConfiguration, merchantInstallments)
     }
 
+    func test_create_withDebitFundingSource_shouldDropInstallments() throws {
+        let paymentMethod = try XCTUnwrap(createCardPaymentMethod(fundingSource: "debit"))
+        let configuration = CardConfiguration()
+            .installmentConfiguration(InstallmentConfiguration(defaultOptions: InstallmentOptions(maxInstallments: 3)))
+
+        let component = CardComponentFactory().create(
+            with: paymentMethod,
+            context: context,
+            configuration: configuration,
+            callbacks: nil
+        )
+
+        XCTAssertNil(component.configuration.installmentConfiguration)
+    }
+
+    func test_create_withCreditFundingSource_shouldKeepInstallments() throws {
+        let paymentMethod = try XCTUnwrap(createCardPaymentMethod(fundingSource: "credit"))
+        let installments = InstallmentConfiguration(defaultOptions: InstallmentOptions(maxInstallments: 3))
+
+        let component = CardComponentFactory().create(
+            with: paymentMethod,
+            context: context,
+            configuration: CardConfiguration().installmentConfiguration(installments),
+            callbacks: nil
+        )
+
+        XCTAssertEqual(component.configuration.installmentConfiguration, installments)
+    }
+
     func test_create_withCallbacks_passesThemToComponent() async throws {
         let paymentMethod = try XCTUnwrap(createCardPaymentMethod())
         var receivedBin: String?
@@ -143,12 +172,13 @@ final class CardComponentFactoryTests: XCTestCase {
         XCTAssertEqual(receivedQueries, ["last-Amsterdam"])
     }
 
-    private func createCardPaymentMethod() -> CardPaymentMethod? {
-        let dictionary: [String: Any] = [
+    private func createCardPaymentMethod(fundingSource: String? = nil) -> CardPaymentMethod? {
+        var dictionary: [String: Any] = [
             "type": "scheme",
             "name": "Cards",
             "brands": ["mc", "visa"]
         ]
+        dictionary["fundingSource"] = fundingSource
         return try? AdyenCoder.decode(dictionary) as CardPaymentMethod
     }
 }

@@ -423,6 +423,29 @@ final class CheckoutComponentBuilderTests: XCTestCase {
         XCTAssertFalse(cardComponent.configuration.showStorePaymentMethod)
     }
 
+    func test_build_withDebitFundingSource_shouldDropSessionInstallments() throws {
+        let paymentMethod = try XCTUnwrap(createCardPaymentMethod(fundingSource: "debit"))
+        let sessionInstallments = InstallmentConfiguration(
+            defaultOptions: InstallmentOptions(maxInstallments: 6)
+        )
+        checkoutConfiguration.configurations[.payment(.scheme)] = CardConfiguration()
+            .installmentConfiguration(InstallmentConfiguration(defaultOptions: InstallmentOptions(maxInstallments: 3)))
+
+        let component = try CheckoutComponentBuilder.build(
+            for: paymentMethod,
+            configuration: checkoutConfiguration,
+            policy: .components(checkoutConfiguration),
+            sessionConfiguration: .init(
+                installmentConfiguration: sessionInstallments,
+                showStorePaymentMethod: false
+            ),
+            context: context
+        )
+
+        let cardComponent = try XCTUnwrap(component as? CardComponent)
+        XCTAssertNil(cardComponent.configuration.installmentConfiguration)
+    }
+
     // MARK: - ACH Direct Debit Component Tests
 
     func test_build_withACHPaymentMethod_returnsACHComponent() throws {
@@ -1211,12 +1234,13 @@ final class CheckoutComponentBuilderTests: XCTestCase {
         return try? AdyenCoder.decode(dict) as BACSDirectDebitPaymentMethod
     }
 
-    private func createCardPaymentMethod() -> CardPaymentMethod? {
-        let dict: [String: Any] = [
+    private func createCardPaymentMethod(fundingSource: String? = nil) -> CardPaymentMethod? {
+        var dict: [String: Any] = [
             "type": "scheme",
             "name": "Cards",
             "brands": ["mc", "visa"]
         ]
+        dict["fundingSource"] = fundingSource
         return try? AdyenCoder.decode(dict) as CardPaymentMethod
     }
     
