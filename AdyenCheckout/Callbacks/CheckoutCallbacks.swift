@@ -94,8 +94,6 @@ public struct CheckoutCallbacks: CheckoutResultCallbacks, Sendable {
     /// - Redirects that open another app through a universal link or a custom URL scheme.
     /// - WeChat Pay, and Twint when a single Twint app is installed, which switch to the app directly.
     ///
-    /// Do not rely on this callback to detect that an action has started.
-    ///
     /// When unset, checkout presents on the initiating payment component.
     /// Drop-in presents its own actions without invoking this callback.
     ///

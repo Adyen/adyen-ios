@@ -75,8 +75,6 @@ public struct ActionOnlyCheckoutCallbacks: CheckoutResultCallbacks, Sendable {
     /// - Redirects that open another app through a universal link or a custom URL scheme.
     /// - WeChat Pay, and Twint when a single Twint app is installed, which switch to the app directly.
     ///
-    /// Do not rely on this callback to detect that an action has started.
-    ///
     /// - Parameter handler: The callback invoked before action presentation.
     ///   - actionData: The ``ActionData`` describing the action, including its ``ActionData/type``.
     ///   - actionViewController: The `UIViewController` the SDK built for the action.

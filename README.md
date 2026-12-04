@@ -192,8 +192,6 @@ When an action needs a view controller — a web page for a redirect, a voucher,
 - **Redirects that open another app.** Universal links and custom URL schemes open the target app directly. A redirect reaches `onAction(_:)` only when it falls back to the in-app browser.
 - **WeChat Pay and Twint.** The SDK switches to the app directly. Twint invokes `onAction(_:)` only to show its app chooser when more than one Twint app is installed, or an error alert.
 
-Do not use `onAction(_:)` to detect that an action has started.
-
 Drop-in presents actions within its own navigation stack, so `onAction(_:)` is not invoked for actions raised inside a Drop-in flow.
 
 ### Handling redirects
