@@ -33,3 +33,33 @@ public struct StoredCardPaymentMethod: StoredPaymentMethod {
     /// The expiry year of the stored card.
     public let expiryYear: String
 }
+
+extension StoredCardPaymentMethodModel: StoredPaymentMethodConvertible {
+
+    internal func makePublic(id: String) -> any StoredPaymentMethod {
+        StoredCardPaymentMethod(
+            id: id,
+            type: type,
+            name: name,
+            brand: brand.rawValue,
+            lastFour: lastFour,
+            expiryMonth: expiryMonth,
+            expiryYear: expiryYear
+        )
+    }
+}
+
+extension StoredBCMCPaymentMethodModel: StoredPaymentMethodConvertible {
+
+    internal func makePublic(id: String) -> any StoredPaymentMethod {
+        StoredCardPaymentMethod(
+            id: id,
+            type: .scheme,
+            name: name,
+            brand: "bcmc",
+            lastFour: lastFour,
+            expiryMonth: expiryMonth,
+            expiryYear: expiryYear
+        )
+    }
+}

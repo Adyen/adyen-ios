@@ -29,3 +29,16 @@ public struct CardPaymentMethod: RegularPaymentMethod {
     /// or `nil` when not specified.
     public let fundingSource: String?
 }
+
+extension CardPaymentMethodModel: RegularPaymentMethodConvertible {
+
+    internal func makePublic(id: String) -> any RegularPaymentMethod {
+        CardPaymentMethod(
+            id: id,
+            type: type,
+            name: name,
+            brands: brands.map(\.rawValue),
+            fundingSource: fundingSource?.rawValue
+        )
+    }
+}
