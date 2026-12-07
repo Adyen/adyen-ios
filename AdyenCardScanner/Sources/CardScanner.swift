@@ -42,23 +42,9 @@ public enum CardScanner {
         )
     }
 
-    /// A Boolean value indicating whether card scanning is available on the current device.
-    ///
-    /// Scanning is unavailable when the device has no camera, or when `NSCameraUsageDescription`
-    /// is missing or empty in the app's `Info.plist`.
+    /// A Boolean value indicating whether card scanning is available on the current device
     public static var isAvailable: Bool {
-        isAvailable(
-            hasCaptureDevice: cardScannerAssembler.captureDevice != nil,
-            cameraUsageDescription: cameraUsageDescription()
-        )
-    }
-
-    // MARK: - Internal
-
-    internal static func isAvailable(hasCaptureDevice: Bool, cameraUsageDescription: String?) -> Bool {
-        guard hasCaptureDevice else { return false }
-        guard let cameraUsageDescription, !cameraUsageDescription.isEmpty else { return false }
-        return true
+        cardScannerAssembler.captureDevice != nil
     }
 
     // MARK: - Private

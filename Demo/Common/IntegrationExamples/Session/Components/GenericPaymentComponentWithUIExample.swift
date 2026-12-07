@@ -56,6 +56,7 @@ internal final class GenericPaymentComponentWithUIExample: InitialDataFlowProtoc
         ) {
             // No component-specific configuration needed for generic payments
         }
+        .theme(ConfigurationConstants.current.themeSettings.checkoutTheme)
 
         let callbacks = CheckoutCallbacks(
             onComplete: { [weak self] result in
