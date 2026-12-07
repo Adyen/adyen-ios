@@ -171,11 +171,6 @@ internal struct PaymentsResponse: Response {
     }
     
     internal var isAccepted: Bool {
-        switch resultCode {
-        case .authorised, .received, .pending:
-            return true
-        case .refused, .cancelled, .error, .redirectShopper, .identifyShopper, .challengeShopper, .presentToShopper, .authenticationFinished, .authenticationNotRequired, .other:
-            return false
-        }
+        [.authorised, .received, .pending].contains(resultCode)
     }
 }

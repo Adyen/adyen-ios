@@ -6,85 +6,64 @@
 
 import Foundation
 
-/// Represents payment result codes from Adyen's servers.
-public enum CheckoutResultCode: RawRepresentable, Decodable, Equatable {
-    case authenticationFinished
-    case authenticationNotRequired
-    case authorised
-    case refused
-    case pending
-    case cancelled
-    case error
-    case received
-    case redirectShopper
-    case identifyShopper
-    case challengeShopper
-    case presentToShopper
-    case other(String)
-    
-    // swiftlint:disable cyclomatic_complexity
+/// The result code of a payment, as returned by Adyen's servers.
+///
+/// You get the result code in the `resultCode` property of `CheckoutResult` or `AdvancedCheckoutResult` when a payment
+/// completes. Compare it with the static properties, such as ``authorised``, to decide what to show the shopper.
+public struct CheckoutResultCode: RawRepresentable, Hashable, Decodable, Sendable {
+
+    /// The raw value as returned in the `resultCode` field of the response.
+    public let rawValue: String
+
+    /// Creates a result code with the given raw value.
+    /// - Parameter rawValue: The raw value as returned in the `resultCode` field of the response.
     public init(rawValue: String) {
-        switch rawValue {
-        case "AuthenticationFinished":
-            self = .authenticationFinished
-        case "AuthenticationNotRequired":
-            self = .authenticationNotRequired
-        case "Authorised":
-            self = .authorised
-        case "Refused":
-            self = .refused
-        case "Pending":
-            self = .pending
-        case "Cancelled":
-            self = .cancelled
-        case "Error":
-            self = .error
-        case "Received":
-            self = .received
-        case "RedirectShopper":
-            self = .redirectShopper
-        case "IdentifyShopper":
-            self = .identifyShopper
-        case "ChallengeShopper":
-            self = .challengeShopper
-        case "PresentToShopper":
-            self = .presentToShopper
-        default:
-            self = .other(rawValue)
-        }
+        self.rawValue = rawValue
     }
-    
-    public var rawValue: String {
-        switch self {
-        case .authenticationFinished:
-            "AuthenticationFinished"
-        case .authenticationNotRequired:
-            "AuthenticationNotRequired"
-        case .authorised:
-            "Authorised"
-        case .refused:
-            "Refused"
-        case .pending:
-            "Pending"
-        case .cancelled:
-            "Cancelled"
-        case .error:
-            "Error"
-        case .received:
-            "Received"
-        case .redirectShopper:
-            "RedirectShopper"
-        case .identifyShopper:
-            "IdentifyShopper"
-        case .challengeShopper:
-            "ChallengeShopper"
-        case .presentToShopper:
-            "PresentToShopper"
-        case let .other(code):
-            code
-        }
+
+    // MARK: - Coding
+
+    public init(from decoder: Decoder) throws {
+        rawValue = try decoder.singleValueContainer().decode(String.self)
     }
-    // swiftlint:enable cyclomatic_complexity
+
+    // MARK: - Known result codes
+
+    /// The 3D Secure 2 authentication finished.
+    public static let authenticationFinished = CheckoutResultCode(rawValue: "AuthenticationFinished")
+
+    /// The payment does not require 3D Secure 2 authentication.
+    public static let authenticationNotRequired = CheckoutResultCode(rawValue: "AuthenticationNotRequired")
+
+    /// The payment was authorised.
+    public static let authorised = CheckoutResultCode(rawValue: "Authorised")
+
+    /// The payment was refused.
+    public static let refused = CheckoutResultCode(rawValue: "Refused")
+
+    /// The final result of the payment is not available yet.
+    public static let pending = CheckoutResultCode(rawValue: "Pending")
+
+    /// The payment was cancelled.
+    public static let cancelled = CheckoutResultCode(rawValue: "Cancelled")
+
+    /// An error occurred while the payment was processed.
+    public static let error = CheckoutResultCode(rawValue: "Error")
+
+    /// The payment request was received, and the final result is not available yet.
+    public static let received = CheckoutResultCode(rawValue: "Received")
+
+    /// The shopper needs to be redirected to complete the payment.
+    public static let redirectShopper = CheckoutResultCode(rawValue: "RedirectShopper")
+
+    /// The issuer requires the 3D Secure 2 device fingerprint of the shopper.
+    public static let identifyShopper = CheckoutResultCode(rawValue: "IdentifyShopper")
+
+    /// The issuer requires a 3D Secure 2 challenge.
+    public static let challengeShopper = CheckoutResultCode(rawValue: "ChallengeShopper")
+
+    /// A voucher or QR code needs to be presented to the shopper.
+    public static let presentToShopper = CheckoutResultCode(rawValue: "PresentToShopper")
 }
 
 package extension CheckoutResultCode {
@@ -94,11 +73,6 @@ package extension CheckoutResultCode {
     /// Used by components with suspend/resume semantics (e.g., Apple Pay) to decide
     /// whether to present the success or failure animation when the flow completes.
     var isSuccessful: Bool {
-        switch self {
-        case .authorised, .received, .pending:
-            true
-        default:
-            false
-        }
+        [.authorised, .received, .pending].contains(self)
     }
 }
