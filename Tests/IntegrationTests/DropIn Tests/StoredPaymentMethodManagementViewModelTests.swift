@@ -229,7 +229,7 @@ struct StoredPaymentMethodManagementViewModelTests {
             .dropinStoredPaymentMethodManagementCardsSectionTitle: "Saved cards",
             .dropinStoredPaymentMethodManagementOthersSectionTitle: "Saved other methods"
         ])
-        let card: StoredCardPaymentMethod = try AdyenCoder.decode(storedCreditCardDictionary)
+        let card: StoredCardPaymentMethodModel = try AdyenCoder.decode(storedCreditCardDictionary)
         let sut = makeSUT(
             paymentMethods: [card, storedPaymentMethod()],
             localizationParameters: LocalizationParameters().withProvider(provider)
@@ -253,7 +253,7 @@ struct StoredPaymentMethodManagementViewModelTests {
     }
 
     private func makeSUT(
-        paymentMethods: [any StoredPaymentMethod]? = nil,
+        paymentMethods: [any StoredPaymentMethodModel]? = nil,
         capability: StoredPaymentMethodManagementCapability = StoredPaymentMethodManagementCapability { _ in },
         analyticsProvider: AnyAnalyticsProvider? = nil,
         localizationParameters: LocalizationParameters? = nil

@@ -7,7 +7,7 @@
 import Foundation
 
 /// Atome payment method.
-public struct AtomePaymentMethod: PaymentMethod {
+public struct AtomePaymentMethodModel: PaymentMethodModel {
     
     public let type: PaymentMethodType
     
@@ -23,7 +23,7 @@ public struct AtomePaymentMethod: PaymentMethod {
 
 // MARK: - PaymentComponentBuildable
 
-extension AtomePaymentMethod: PaymentComponentBuildable {
+extension AtomePaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }

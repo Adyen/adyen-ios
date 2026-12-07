@@ -36,7 +36,7 @@ public struct AtomeDetails: PaymentMethodDetails, ShopperInformation {
     ///   - telephoneNumber: The shopper's telephone number.
     ///   - billingAddress: The shopper's billing address.
     public init(
-        paymentMethod: PaymentMethod,
+        paymentMethod: PaymentMethodModel,
         shopperName: ShopperName,
         telephoneNumber: String,
         billingAddress: PostalAddress

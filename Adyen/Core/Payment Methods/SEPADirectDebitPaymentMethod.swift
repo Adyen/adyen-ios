@@ -7,7 +7,7 @@
 import Foundation
 
 /// A SEPA Direct Debit payment method.
-public struct SEPADirectDebitPaymentMethod: PaymentMethod {
+public struct SEPADirectDebitPaymentMethodModel: PaymentMethodModel {
     
     public let type: PaymentMethodType
     
@@ -22,7 +22,7 @@ public struct SEPADirectDebitPaymentMethod: PaymentMethod {
 
 // MARK: - PaymentComponentBuildable
 
-extension SEPADirectDebitPaymentMethod: PaymentComponentBuildable {
+extension SEPADirectDebitPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }

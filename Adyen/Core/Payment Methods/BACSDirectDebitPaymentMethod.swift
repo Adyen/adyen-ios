@@ -7,7 +7,7 @@
 import Foundation
 
 /// BACS Direct Debit payment method.
-public struct BACSDirectDebitPaymentMethod: PaymentMethod {
+public struct BACSDirectDebitPaymentMethodModel: PaymentMethodModel {
 
     public let type: PaymentMethodType
 
@@ -23,7 +23,7 @@ public struct BACSDirectDebitPaymentMethod: PaymentMethod {
 
 // MARK: - PaymentComponentBuildable
 
-extension BACSDirectDebitPaymentMethod: PaymentComponentBuildable {
+extension BACSDirectDebitPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }

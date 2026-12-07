@@ -17,8 +17,8 @@ final class IssuerListComponentUITests: XCTestCase {
         Dummy.context
     }
 
-    private var paymentMethod: IssuerListPaymentMethod {
-        try! AdyenCoder.decode(issuerListDictionary) as IssuerListPaymentMethod
+    private var paymentMethod: IssuerListPaymentMethodModel {
+        try! AdyenCoder.decode(issuerListDictionary) as IssuerListPaymentMethodModel
     }
 
     override func run() {
@@ -76,7 +76,7 @@ final class IssuerListComponentUITests: XCTestCase {
         item.selectionHandler?()
     }
 
-    private func makePaymentMethod(issuerCount: Int) throws -> IssuerListPaymentMethod {
+    private func makePaymentMethod(issuerCount: Int) throws -> IssuerListPaymentMethodModel {
         let issuers = (1...issuerCount).map { ["id": "issuer_\($0)", "name": "Test Issuer \($0)"] }
         return try AdyenCoder.decode(["type": "ideal", "name": "iDEAL", "issuers": issuers] as [String: Any])
     }

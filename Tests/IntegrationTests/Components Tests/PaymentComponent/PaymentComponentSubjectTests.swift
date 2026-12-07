@@ -15,7 +15,7 @@ class PaymentComponentSubjectTests: XCTestCase {
     var analyticsProviderMock: AnalyticsProviderMock!
     var context: AdyenContext!
     var paymentComponentDelegate: PaymentComponentDelegateMock!
-    var paymentMethod = MBWayPaymentMethod(type: .mbWay, name: "MBWay")
+    var paymentMethod = MBWayPaymentMethodModel(type: .mbWay, name: "MBWay")
     var sut: PaymentComponentSubject!
 
     override func setUpWithError() throws {
@@ -271,7 +271,7 @@ class PaymentComponentSubjectTests: XCTestCase {
         // Given
         analyticsProviderMock.checkoutAttemptId = "test-checkout-attempt-id"
 
-        let genericPaymentMethod = GenericPaymentMethod(type: PaymentMethodType(rawValue: "test"), name: "Test")
+        let genericPaymentMethod = GenericPaymentMethodModel(type: PaymentMethodType(rawValue: "test"), name: "Test")
         let genericPaymentDetails = GenericPaymentDetails(type: PaymentMethodType(rawValue: "test"))
         let paymentData = PaymentComponentData(paymentMethodDetails: genericPaymentDetails, order: nil)
 

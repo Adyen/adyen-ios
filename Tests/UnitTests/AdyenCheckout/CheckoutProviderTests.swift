@@ -170,7 +170,7 @@ final class CheckoutProviderTests: XCTestCase {
 
     private static let sessionResponse = SessionResponse(id: "sessionId", sessionData: "sessionData")
 
-    private static let paymentMethods = PaymentMethods(regular: [], stored: [])
+    private static let paymentMethods = PaymentMethodsModel(regular: [], stored: [])
 
     private func makeConfiguration(billingAddressMode: BillingAddressMode) -> CheckoutConfiguration {
         makeConfiguration([.payment(.scheme): CardConfiguration().billingAddressMode(billingAddressMode)])

@@ -11,12 +11,12 @@ import Foundation
 extension Checkout {
 
     /// The payment methods available for this checkout flow.
-    public var paymentMethods: [PaymentMethod] {
+    public var paymentMethods: [PaymentMethodModel] {
         core.paymentMethods?.regular ?? []
     }
 
     /// The stored payment methods available for this checkout flow.
-    public var storedPaymentMethods: [StoredPaymentMethod] {
+    public var storedPaymentMethods: [StoredPaymentMethodModel] {
         core.paymentMethods?.stored ?? []
     }
 

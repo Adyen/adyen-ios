@@ -16,7 +16,7 @@ package final class QiwiWalletComponent: AbstractPersonalInformationComponent {
     /// Configuration for Qiwi Wallet Component
     package typealias Configuration = PersonalInformationConfiguration
 
-    private let qiwiWalletPaymentMethod: QiwiWalletPaymentMethod
+    private let qiwiWalletPaymentMethod: QiwiWalletPaymentMethodModel
     
     /// Initializes the Qiwi Wallet component.
     ///
@@ -25,7 +25,7 @@ package final class QiwiWalletComponent: AbstractPersonalInformationComponent {
     ///   - context: The context object for this component.
     ///   - configuration: The component's configuration.
     package init(
-        paymentMethod: QiwiWalletPaymentMethod,
+        paymentMethod: QiwiWalletPaymentMethodModel,
         context: AdyenContext,
         configuration: Configuration = .init()
     ) {

@@ -11,7 +11,7 @@ extension CardComponent {
 
     /// Creates a card component with empty callbacks, for tests that don't observe card events.
     convenience init(
-        paymentMethod: AnyCardPaymentMethod,
+        paymentMethod: AnyCardPaymentMethodModel,
         context: AdyenContext,
         configuration: CardConfiguration = .init()
     ) {
@@ -23,7 +23,7 @@ extension BCMCComponent {
 
     /// Creates a BCMC component with empty callbacks, for tests that don't observe card events.
     convenience init(
-        paymentMethod: BCMCPaymentMethod,
+        paymentMethod: BCMCPaymentMethodModel,
         context: AdyenContext,
         configuration: CardConfiguration = .init()
     ) {

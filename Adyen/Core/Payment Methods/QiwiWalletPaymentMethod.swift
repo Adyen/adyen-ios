@@ -7,7 +7,7 @@
 import Foundation
 
 /// A Qiwi Wallet payment method.
-public struct QiwiWalletPaymentMethod: PaymentMethod {
+public struct QiwiWalletPaymentMethodModel: PaymentMethodModel {
     
     public let type: PaymentMethodType
     
@@ -108,7 +108,7 @@ public struct PhoneExtension: Codable, Equatable {
 
 // MARK: - PaymentComponentBuildable
 
-extension QiwiWalletPaymentMethod: PaymentComponentBuildable {
+extension QiwiWalletPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }

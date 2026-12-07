@@ -29,7 +29,7 @@ public struct MBWayDetails: PaymentMethodDetails {
     /// - Parameters:
     ///   - paymentMethod: The MB Way payment method.
     ///   - telephoneNumber: The telephone number.
-    public init(paymentMethod: PaymentMethod, telephoneNumber: String) {
+    public init(paymentMethod: PaymentMethodModel, telephoneNumber: String) {
         self.type = paymentMethod.type
         self.telephoneNumber = telephoneNumber
     }

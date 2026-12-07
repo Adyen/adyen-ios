@@ -176,11 +176,11 @@ final class BLIKComponentFactoryTests: XCTestCase {
     
     // MARK: - Helper Methods
     
-    private func createBLIKPaymentMethod() -> BLIKPaymentMethod? {
+    private func createBLIKPaymentMethod() -> BLIKPaymentMethodModel? {
         let dict: [String: Any] = [
             "type": "blik",
             "name": "BLIK"
         ]
-        return try? AdyenCoder.decode(dict) as BLIKPaymentMethod
+        return try? AdyenCoder.decode(dict) as BLIKPaymentMethodModel
     }
 }

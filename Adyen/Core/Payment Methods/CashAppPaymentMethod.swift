@@ -7,7 +7,7 @@
 import Foundation
 
 /// Cash App Pay payment method
-public struct CashAppPayPaymentMethod: PaymentMethod {
+public struct CashAppPayPaymentMethodModel: PaymentMethodModel {
    
     public let type: PaymentMethodType
     
@@ -56,7 +56,7 @@ public struct CashAppPayPaymentMethod: PaymentMethod {
 
 // MARK: - PaymentComponentBuildable
 
-extension CashAppPayPaymentMethod: PaymentComponentBuildable {
+extension CashAppPayPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }

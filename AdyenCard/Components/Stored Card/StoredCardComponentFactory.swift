@@ -15,13 +15,13 @@ import AdyenUI
 @MainActor
 package struct StoredCardComponentFactory {
 
-    package typealias Method = StoredCardPaymentMethod
+    package typealias Method = StoredCardPaymentMethodModel
     package typealias Configuration = CardConfiguration
 
     package init() {}
 
     package func create(
-        with paymentMethod: StoredCardPaymentMethod,
+        with paymentMethod: StoredCardPaymentMethodModel,
         context: AdyenContext,
         configuration: CardConfiguration
     ) -> any StoredPaymentComponent {

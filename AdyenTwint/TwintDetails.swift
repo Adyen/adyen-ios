@@ -27,7 +27,7 @@ public struct TwintDetails: PaymentMethodDetails {
     ///   - paymentMethod: Twint payment method.
     ///   - subType: Twint subType.
     public init(
-        type: PaymentMethod,
+        type: PaymentMethodModel,
         subType: String
     ) {
         self.type = type.type

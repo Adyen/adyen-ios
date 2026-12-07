@@ -39,7 +39,7 @@ public struct CashAppPayDetails: PaymentMethodDetails {
     ///   - customerId: Unique identifier for this customer issued by Cash App.
     ///   - cashtag: Public identifier for the customer on Cash App.
     public init(
-        paymentMethod: CashAppPayPaymentMethod,
+        paymentMethod: CashAppPayPaymentMethodModel,
         grantId: String?,
         onFileGrantId: String?,
         customerId: String?,

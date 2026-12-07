@@ -7,7 +7,7 @@
 import Foundation
 
 /// Stored Blik payment.
-public struct StoredBLIKPaymentMethod: StoredPaymentMethod, PaymentMethodDisplayOverridable {
+public struct StoredBLIKPaymentMethodModel: StoredPaymentMethodModel, PaymentMethodDisplayOverridable {
 
     public let type: PaymentMethodType
 
@@ -34,7 +34,7 @@ public struct StoredBLIKPaymentMethod: StoredPaymentMethod, PaymentMethodDisplay
 
 // MARK: - PaymentComponentBuildable
 
-extension StoredBLIKPaymentMethod: PaymentComponentBuildable {
+extension StoredBLIKPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }

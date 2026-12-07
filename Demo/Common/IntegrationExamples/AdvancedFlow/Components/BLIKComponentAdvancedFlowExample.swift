@@ -39,7 +39,7 @@ internal final class BLIKComponentAdvancedFlowExample: InitialDataAdvancedFlowPr
         }
     }
 
-    private func blikComponent(from paymentMethods: PaymentMethods) async throws
+    private func blikComponent(from paymentMethods: PaymentMethodsModel) async throws
         -> CheckoutPaymentComponent {
 
         let configuration = try CheckoutConfiguration(

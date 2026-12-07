@@ -32,7 +32,7 @@ package final class IssuerListComponent: PaymentComponent, LoadingComponent {
     package let context: AdyenContext
 
     /// The issuer list payment method.
-    package var paymentMethod: PaymentMethod {
+    package var paymentMethod: PaymentMethodModel {
         issuerListPaymentMethod
     }
     
@@ -64,7 +64,7 @@ package final class IssuerListComponent: PaymentComponent, LoadingComponent {
     /// - Parameter context: The context object for this component.
     /// - Parameter configuration: The configuration for the component.
     package init(
-        paymentMethod: IssuerListPaymentMethod,
+        paymentMethod: IssuerListPaymentMethodModel,
         context: AdyenContext,
         configuration: IssuerListConfiguration = .init()
     ) {
@@ -96,7 +96,7 @@ package final class IssuerListComponent: PaymentComponent, LoadingComponent {
         }
     }
 
-    private let issuerListPaymentMethod: IssuerListPaymentMethod
+    private let issuerListPaymentMethod: IssuerListPaymentMethodModel
 
     // MARK: - Presentable Component Protocol
     

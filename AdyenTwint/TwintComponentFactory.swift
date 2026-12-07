@@ -14,7 +14,7 @@ import AdyenUI
 @MainActor
 package struct TwintComponentFactory: PaymentComponentFactory {
     package typealias Configuration = BasicComponentConfiguration
-    package typealias Method = TwintPaymentMethod
+    package typealias Method = TwintPaymentMethodModel
     package typealias Component = TwintComponent
 
     package init() {}
@@ -27,7 +27,7 @@ package struct TwintComponentFactory: PaymentComponentFactory {
     ///   - configuration: The configuration for the component.
     /// - Returns: A configured Twint component.
     package func create(
-        with paymentMethod: TwintPaymentMethod,
+        with paymentMethod: TwintPaymentMethodModel,
         context: AdyenContext,
         configuration: BasicComponentConfiguration,
         callbacks _: Never?
