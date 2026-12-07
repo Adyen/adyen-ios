@@ -23,11 +23,11 @@ public struct CardPaymentMethod: RegularPaymentMethod {
     public let name: String
 
     /// The supported card brand identifiers in response order, such as `"visa"` and `"mc"`.
-    public let brands: [String]
+    public let brands: [CardBrand]
 
     /// The card funding source when split card funding sources are enabled (for example, `"credit"` or `"debit"`),
     /// or `nil` when not specified.
-    public let fundingSource: String?
+    public let fundingSource: CardFundingSource?
 }
 
 extension CardPaymentMethodModel: RegularPaymentMethodConvertible {
@@ -37,8 +37,8 @@ extension CardPaymentMethodModel: RegularPaymentMethodConvertible {
             id: id,
             type: type,
             name: name,
-            brands: brands.map(\.rawValue),
-            fundingSource: fundingSource?.rawValue
+            brands: brands,
+            fundingSource: fundingSource
         )
     }
 }

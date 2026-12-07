@@ -22,7 +22,7 @@ public struct StoredCardPaymentMethod: StoredPaymentMethod {
     public let name: String
 
     /// The brand identifier of the stored card, such as `"visa"`, `"mc"`, or `"bcmc"`.
-    public let brand: String
+    public let brand: CardBrand
 
     /// The last four digits of the stored card number.
     public let lastFour: String
@@ -41,7 +41,7 @@ extension StoredCardPaymentMethodModel: StoredPaymentMethodConvertible {
             id: id,
             type: type,
             name: name,
-            brand: brand.rawValue,
+            brand: brand,
             lastFour: lastFour,
             expiryMonth: expiryMonth,
             expiryYear: expiryYear
@@ -56,7 +56,7 @@ extension StoredBCMCPaymentMethodModel: StoredPaymentMethodConvertible {
             id: id,
             type: .scheme,
             name: name,
-            brand: "bcmc",
+            brand: .bcmc,
             lastFour: lastFour,
             expiryMonth: expiryMonth,
             expiryYear: expiryYear
