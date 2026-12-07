@@ -67,6 +67,7 @@ internal final class ApplePayComponentExample: InitialDataFlowProtocol {
                     )
                 )
         }
+        .theme(ConfigurationConstants.current.themeSettings.checkoutTheme)
 
         let applePayCallbacks = ApplePayCallbacks()
             .onAuthorize { payment in

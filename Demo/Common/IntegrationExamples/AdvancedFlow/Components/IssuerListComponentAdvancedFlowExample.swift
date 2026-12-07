@@ -26,7 +26,12 @@ internal final class IssuerListComponentAdvancedFlowExample: InitialDataAdvanced
         guard let context else {
             fatalError("AdyenContext not initialized")
         }
-        let handler = CheckoutActionComponent(context: context)
+        let handler = CheckoutActionComponent(
+            context: context,
+            configuration: CheckoutActionComponent.Configuration(
+                theme: ConfigurationConstants.current.themeSettings.checkoutTheme
+            )
+        )
         handler.delegate = self
         handler.actionPresentationDelegate = self
         return handler
@@ -83,7 +88,13 @@ internal final class IssuerListComponentAdvancedFlowExample: InitialDataAdvanced
             fatalError("AdyenContext not initialized")
         }
 
-        let component = IssuerListComponent(paymentMethod: paymentMethod, context: context)
+        let component = IssuerListComponent(
+            paymentMethod: paymentMethod,
+            context: context,
+            configuration: IssuerListConfiguration(
+                theme: ConfigurationConstants.current.themeSettings.checkoutTheme
+            )
+        )
         component.delegate = self
         return component
     }

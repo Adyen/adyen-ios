@@ -59,6 +59,7 @@ internal final class ApplePayComponentAdvancedFlowExample: InitialDataAdvancedFl
             try ConfigurationConstants.current
                 .applePayConfiguration(using: .demoWithShippingFields)
         }
+        .theme(ConfigurationConstants.current.themeSettings.checkoutTheme)
 
         let callbacks = AdvancedCheckoutCallbacks(
             onSubmit: { [weak self] data in

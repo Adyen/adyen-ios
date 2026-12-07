@@ -34,7 +34,7 @@ package struct CardComponentFactory: PaymentComponentFactory {
         CardComponent(
             paymentMethod: paymentMethod,
             context: context,
-            configuration: configuration,
+            configuration: configuration.applying(paymentMethod),
             callbacks: callbacks ?? .init()
         )
     }
