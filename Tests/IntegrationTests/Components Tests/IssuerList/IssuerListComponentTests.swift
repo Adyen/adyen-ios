@@ -567,7 +567,7 @@ private extension IssuerListComponentTests {
         listViewController.tableView(listViewController.tableView, didSelectRowAt: indexPaths[index])
     }
 
-    func makePaymentMethod(issuerCount: Int) throws -> IssuerListPaymentMethod {
+    func makePaymentMethod(issuerCount: Int) throws -> IssuerListPaymentMethodModel {
         let issuers = (1...issuerCount).map { ["id": "issuer_\($0)", "name": "Test Issuer \($0)"] }
         return try AdyenCoder.decode(["type": "ideal", "name": "iDEAL", "issuers": issuers] as [String: Any])
     }
