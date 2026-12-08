@@ -43,6 +43,7 @@ try container.encode(data.details, forKey: .details)
 ```
 
 - The payment method details types are no longer public. The SDK builds the `/payments` request from them, so integrations don't use them: `CardDetails`, `StoredPaymentDetails`, `GenericPaymentDetails`, `ACHDirectDebitDetails`, `AffirmDetails`, `ApplePayDetails`, `AtomeDetails`, `BACSDirectDebitDetails`, `BasicPersonalInfoFormDetails`, `BLIKDetails`, `BoletoDetails`, `CashAppPayDetails`, `DokuDetails`, `GiftCardDetails`, `IssuerListDetails`, `MBWayDetails`, `MealVoucherDetails`, `OnlineBankingDetails`, `PayToDetails`, `QiwiWalletDetails`, `SEPADirectDebitDetails`, `TwintDetails` and `UPIComponentDetails`, and the `IssuerListDetails` aliases `MOLPayDetails`, `DotpayDetails`, `EPSDetails`, `EntercashDetails`, `OpenBankingDetails` and `OnlineBankingPolandDetails`.
+- `Details`, `PaymentMethodDetails` and `PartialPaymentMethodDetails` are no longer public. `AdditionalDetails` is the only details protocol left, and it refines `Encodable` directly.
 
 ### Actions
 

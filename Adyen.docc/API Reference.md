@@ -170,10 +170,7 @@ The entry points for integrating the SDK.
 ## Public Protocols
 
 - ``Component``
-- ``Details``
 - ``AdditionalDetails``
-- ``PaymentMethodDetails``
-- ``PartialPaymentMethodDetails``
 - ``PresentationDelegate``
 
 ## Models
