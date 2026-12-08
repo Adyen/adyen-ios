@@ -7,6 +7,7 @@
 import Adyen
 import Foundation
 
+/// A payment method without type-specific properties.
 internal struct GenericPaymentMethod: RegularPaymentMethod {
 
     internal let id: String
@@ -16,6 +17,7 @@ internal struct GenericPaymentMethod: RegularPaymentMethod {
     internal let name: String
 }
 
+/// A stored payment method without type-specific properties.
 internal struct GenericStoredPaymentMethod: StoredPaymentMethod {
 
     internal let id: String

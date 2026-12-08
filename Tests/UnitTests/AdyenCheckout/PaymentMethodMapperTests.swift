@@ -253,6 +253,42 @@ final class PaymentMethodMapperTests: XCTestCase {
         XCTAssertEqual(mappedModel.identifier, "STORED_BCMC_002")
     }
 
+    func test_map_storedBancontactWithBCMCType_preservesDecodedTypeAndBrand() throws {
+        let json = """
+        {
+          "paymentMethods": [],
+          "storedPaymentMethods": [
+            {
+              "id": "STORED_BCMC_002",
+              "type": "bcmc",
+              "name": "Bancontact card",
+              "brand": "bcmc",
+              "lastFour": "4444",
+              "expiryMonth": "10",
+              "expiryYear": "2028",
+              "supportedShopperInteractions": ["Ecommerce"]
+            }
+          ]
+        }
+        """
+        let model = try decodePaymentMethods(json)
+
+        let result = PaymentMethodMapper.map(model)
+
+        XCTAssertEqual(result.paymentMethods.stored.count, 1)
+        let storedBCMC = try XCTUnwrap(result.paymentMethods.stored[0] as? StoredCardPaymentMethod)
+        XCTAssertEqual(storedBCMC.id, "STORED_BCMC_002")
+        XCTAssertEqual(storedBCMC.type, .bcmc)
+        XCTAssertEqual(storedBCMC.name, "Bancontact card")
+        XCTAssertEqual(storedBCMC.brand, .bcmc)
+        XCTAssertEqual(storedBCMC.lastFour, "4444")
+        XCTAssertEqual(storedBCMC.expiryMonth, "10")
+        XCTAssertEqual(storedBCMC.expiryYear, "2028")
+
+        let mappedModel = try XCTUnwrap(result.registry["STORED_BCMC_002"] as? StoredBCMCPaymentMethodModel)
+        XCTAssertEqual(mappedModel.identifier, "STORED_BCMC_002")
+    }
+
     func test_map_storedPayPalAndGeneric_mapToGenericStoredPaymentMethodsWithBackendIds() throws {
         let json = """
         {
