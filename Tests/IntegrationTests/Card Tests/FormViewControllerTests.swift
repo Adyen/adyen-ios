@@ -89,9 +89,75 @@ class FormViewControllerTests: XCTestCase {
 
         expectBottomInsets(in: scrollView, toBe: .zero)
     }
+
+    func test_viewDidAppear_onFirstAppearance_shouldFocusFirstField() throws {
+        // Given
+        let (sut, _) = try makeSUTInNavigationStack()
+
+        let firstItemView = try firstTextItemView(from: sut)
+
+        // Then
+        wait(until: { firstItemView.isFirstResponder })
+        XCTAssertTrue(firstItemView.isFirstResponder)
+    }
+
+    func test_viewDidAppear_afterReturningFromPushedScreen_shouldNotRefocusFirstField() throws {
+        // Given
+        let (sut, navigationController) = try makeSUTInNavigationStack()
+
+        let firstItemView = try firstTextItemView(from: sut)
+        wait(until: { firstItemView.isFirstResponder })
+        firstItemView.resignFirstResponder()
+
+        // When
+        navigationController.pushViewController(UIViewController(), animated: false)
+        wait(until: { sut.didDisappear }) // Waiting until the pushed screen has covered the form
+
+        navigationController.popViewController(animated: false)
+        wait(until: { sut.didAppearCount == 2 })
+
+        // Then
+        XCTAssertFalse(firstItemView.isFirstResponder)
+    }
 }
 
 private extension FormViewControllerTests {
+
+    func makeSUTInNavigationStack() throws -> (sut: DidAppearCountingFormViewController, navigationController: UINavigationController) {
+        let sut = DidAppearCountingFormViewController(
+            scrollEnabled: true,
+            style: FormComponentStyle(),
+            localizationParameters: nil
+        )
+        sut.append(FormTextInputItem(style: FormComponentStyle().textField))
+
+        let navigationController = UINavigationController(rootViewController: sut)
+        setupRootViewController(navigationController)
+        return (sut, navigationController)
+    }
+
+    func firstTextItemView(
+        from sut: FormViewController,
+        file: StaticString = #file,
+        line: UInt = #line
+    ) throws -> FormTextInputItemView {
+        let scrollView = try XCTUnwrap(
+            sut.view.subviews.first(where: { $0 is UIScrollView }) as? UIScrollView,
+            file: file,
+            line: line
+        )
+        let formView = try XCTUnwrap(
+            scrollView.subviews.first(where: { $0 is FormView }) as? FormView,
+            file: file,
+            line: line
+        )
+        let stackView = try XCTUnwrap(
+            formView.subviews.first(where: { $0 is UIStackView }) as? UIStackView,
+            file: file,
+            line: line
+        )
+        return try XCTUnwrap(stackView.subviews.first as? FormTextInputItemView, file: file, line: line)
+    }
 
     func makeSUT(
         file: StaticString = #file,
@@ -152,5 +218,19 @@ private extension FormViewControllerTests {
 
         XCTAssertEqual(scrollView.contentInset.bottom, expectedInset, accuracy: 0.1, file: file, line: line)
         XCTAssertEqual(scrollView.verticalScrollIndicatorInsets.bottom, expectedInset, accuracy: 0.1, file: file, line: line)
+    }
+}
+
+private class DidAppearCountingFormViewController: FormViewController {
+    private(set) var didAppearCount = 0
+    private(set) var didDisappear = false
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        didAppearCount += 1
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        didDisappear = true
     }
 }
