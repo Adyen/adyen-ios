@@ -5,7 +5,7 @@
 //
 
 /// The visibility of an input field in a component.
-public enum CheckoutFieldVisibility: String, Codable, CaseIterable {
+public enum CheckoutFieldVisibility: String, Codable, CaseIterable, Sendable {
 
     /// Always show the field.
     case show
