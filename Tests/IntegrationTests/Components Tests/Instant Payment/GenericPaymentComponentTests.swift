@@ -13,7 +13,7 @@ import XCTest
 @MainActor
 class GenericPaymentComponentTests: XCTestCase {
 
-    private var paymentMethod: GiftCardPaymentMethod!
+    private var paymentMethod: GiftCardPaymentMethodModel!
     private var delegate: PaymentComponentDelegateMock!
     private var sut: GenericPaymentComponent!
     private var context: AdyenContext!
@@ -27,7 +27,7 @@ class GenericPaymentComponentTests: XCTestCase {
         context = Dummy.context
 
         delegate = PaymentComponentDelegateMock()
-        paymentMethod = GiftCardPaymentMethod(type: .giftCard, name: "name", brand: "brand")
+        paymentMethod = GiftCardPaymentMethodModel(type: .giftCard, name: "name", brand: "brand")
         sut = GenericPaymentComponent(
             paymentMethod: paymentMethod,
             context: context,

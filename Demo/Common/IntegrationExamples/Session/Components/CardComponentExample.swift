@@ -57,6 +57,7 @@ internal final class CardComponentExample: InitialDataFlowProtocol {
             AuthenticationConfiguration()
                 .requestorAppURL(ConfigurationConstants.returnUrl)
         }
+        .theme(ConfigurationConstants.current.themeSettings.checkoutTheme)
         
         let callbacks = CheckoutCallbacks(
             onComplete: { [weak self] result in

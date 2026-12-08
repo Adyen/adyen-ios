@@ -36,7 +36,7 @@ public struct GiftCardDetails: PartialPaymentMethodDetails {
     ///   - paymentMethod: The used gift card payment method.
     ///   - encryptedCardNumber: The encrypted card number.
     ///   - encryptedSecurityCode: The encrypted security code.
-    public init(paymentMethod: GiftCardPaymentMethod, encryptedCardNumber: String, encryptedSecurityCode: String) {
+    public init(paymentMethod: GiftCardPaymentMethodModel, encryptedCardNumber: String, encryptedSecurityCode: String) {
         self.type = paymentMethod.type
         self.brand = paymentMethod.brand
         self.encryptedCardNumber = encryptedCardNumber
@@ -48,7 +48,7 @@ public struct GiftCardDetails: PartialPaymentMethodDetails {
     /// - Parameters:
     ///   - paymentMethod: The used gift card payment method.
     ///   - encryptedCard: The encrypted card .
-    public init(paymentMethod: GiftCardPaymentMethod, encryptedCard: CheckoutEncryptedCard) throws {
+    public init(paymentMethod: GiftCardPaymentMethodModel, encryptedCard: CheckoutEncryptedCard) throws {
         guard let number = encryptedCard.number,
               let securityCode = encryptedCard.securityCode else { throw GiftCardComponent.Error.cardEncryptionFailed }
         

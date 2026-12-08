@@ -15,13 +15,13 @@ import XCTest
 @MainActor
 final class CheckoutCoreSessionComponentConfigTests: XCTestCase {
 
-    private var paymentMethods: PaymentMethods!
+    private var paymentMethods: PaymentMethodsModel!
     private var configuration: CheckoutConfiguration!
 
     override func setUp() {
         super.setUp()
         let paymentMethodsDictionary: [String: Any] = ["paymentMethods": [creditCardDictionary, achDirectDebit]]
-        paymentMethods = try! AdyenCoder.decode(paymentMethodsDictionary) as PaymentMethods
+        paymentMethods = try! AdyenCoder.decode(paymentMethodsDictionary) as PaymentMethodsModel
         configuration = CheckoutConfiguration(
             apiContext: Dummy.apiContext,
             analyticsApiContext: nil,

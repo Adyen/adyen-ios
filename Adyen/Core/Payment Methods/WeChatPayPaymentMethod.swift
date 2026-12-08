@@ -7,7 +7,7 @@
 import Foundation
 
 /// A WeChat Pay payment method.
-public struct WeChatPayPaymentMethod: PaymentMethod {
+public struct WeChatPayPaymentMethodModel: PaymentMethodModel {
     
     public let type: PaymentMethodType
     
@@ -21,7 +21,7 @@ public struct WeChatPayPaymentMethod: PaymentMethod {
 
 // MARK: - PaymentComponentBuildable
 
-extension WeChatPayPaymentMethod: PaymentComponentBuildable {
+extension WeChatPayPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }

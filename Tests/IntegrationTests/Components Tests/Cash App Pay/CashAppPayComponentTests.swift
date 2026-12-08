@@ -34,8 +34,8 @@ import XCTest
             }
         """
     
-        lazy var paymentMethod: CashAppPayPaymentMethod = {
-            try! JSONDecoder().decode(CashAppPayPaymentMethod.self, from: paymentMethodString.data(using: .utf8)!)
+        lazy var paymentMethod: CashAppPayPaymentMethodModel = {
+            try! JSONDecoder().decode(CashAppPayPaymentMethodModel.self, from: paymentMethodString.data(using: .utf8)!)
         }()
     
         private static var integrationError: PayKit.IntegrationError = .init(

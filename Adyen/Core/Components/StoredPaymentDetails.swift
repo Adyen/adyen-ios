@@ -23,7 +23,7 @@ public struct StoredPaymentDetails: PaymentMethodDetails {
     /// Initializes a new instance of `StoredPaymentDetails`
     ///
     /// - Parameter paymentMethod: The payment method.
-    public init(paymentMethod: StoredPaymentMethod) {
+    public init(paymentMethod: StoredPaymentMethodModel) {
         self.type = paymentMethod.type
         self.storedPaymentMethodIdentifier = paymentMethod.identifier
     }

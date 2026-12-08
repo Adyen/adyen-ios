@@ -20,6 +20,9 @@ public final class CheckoutPaymentComponent {
     internal let paymentComponent: PaymentComponent
     
     /// The view controller of the component.
+    ///
+    /// - Important: You can optionally embed this view controller in a `UINavigationController`
+    /// to display any navigation bar items configured by the component.
     public var viewController: UIViewController {
         paymentComponent.viewController
     }
@@ -38,7 +41,7 @@ public final class CheckoutPaymentComponent {
     ///
     /// ```swift
     /// if component.requiresUserInteraction {
-    ///     present(component.viewController, animated: true)
+    ///     present(UINavigationController(rootViewController: component.viewController), animated: true)
     /// } else {
     ///     component.submit()
     /// }

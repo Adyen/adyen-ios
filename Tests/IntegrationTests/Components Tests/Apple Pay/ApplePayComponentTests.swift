@@ -22,7 +22,7 @@ class ApplePayComponentTest: XCTestCase {
     lazy var passKitController = PKPaymentAuthorizationController(paymentRequest: Dummy.createTestApplePayPaymentRequest())
     lazy var amount = Amount(value: 2, currencyCode: "USD")
     lazy var countryCode = getRandomCountryCode()
-    let paymentMethod = ApplePayPaymentMethod(type: .applePay, name: "Apple Pay", brands: ["visa", "amex", "mc"])
+    let paymentMethod = ApplePayPaymentMethodModel(type: .applePay, name: "Apple Pay", brands: ["visa", "amex", "mc"])
 
     /// The PassKit delegate of the sheet on screen.
     private var handler: ApplePayAuthorizationHandler! {
@@ -200,7 +200,7 @@ class ApplePayComponentTest: XCTestCase {
     func testApplePay_givenBrandsIsEmpty_shouldThrowUserCannotMakePayment() throws {
         // Given
         let brands: [String]? = []
-        let paymentMethod = ApplePayPaymentMethod(type: .applePay, name: "Apple Pay", brands: brands)
+        let paymentMethod = ApplePayPaymentMethodModel(type: .applePay, name: "Apple Pay", brands: brands)
         let configuration = try ApplePayConfiguration(
             paymentRequest: Dummy.createTestApplePayPaymentRequest()
         )
@@ -841,7 +841,7 @@ class ApplePayComponentTest: XCTestCase {
     // MARK: - Payment Request
 
     func testPaymentRequestViaSummeryItems() throws {
-        let paymentMethod = ApplePayPaymentMethod(type: .applePay, name: "test_name", brands: nil)
+        let paymentMethod = ApplePayPaymentMethodModel(type: .applePay, name: "test_name", brands: nil)
         let countryCode = getRandomCountryCode()
         let currencyCode = getRandomCurrencyCode()
         let expectedSummaryItems = Dummy.createTestSummaryItems()
@@ -881,7 +881,7 @@ class ApplePayComponentTest: XCTestCase {
     }
 
     func testPaymentRequestViaPayment() throws {
-        let paymentMethod = ApplePayPaymentMethod(type: .applePay, name: "test_name", brands: nil)
+        let paymentMethod = ApplePayPaymentMethodModel(type: .applePay, name: "test_name", brands: nil)
         let expectedRequiredBillingFields = getRandomContactFieldSet()
         let expectedRequiredShippingFields = getRandomContactFieldSet()
         let decimalAmount = AmountFormatter.decimalAmount(
@@ -1053,7 +1053,7 @@ class ApplePayComponentTest: XCTestCase {
     }
 
     func testBrandsFiltering() {
-        let paymentMethod = ApplePayPaymentMethod(type: .applePay, name: "test_name", brands: ["mc", "elo", "unknown_network"])
+        let paymentMethod = ApplePayPaymentMethodModel(type: .applePay, name: "test_name", brands: ["mc", "elo", "unknown_network"])
         let supportedNetworks = paymentMethod.supportedNetworks()
 
         XCTAssertTrue(compareCollections(supportedNetworks, [.masterCard, .elo]))

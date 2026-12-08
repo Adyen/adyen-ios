@@ -47,7 +47,7 @@ internal final class GenericPaymentComponentAdvancedFlow: InitialDataAdvancedFlo
         }
     }
 
-    private func genericPaymentComponent(from paymentMethods: PaymentMethods) async throws -> CheckoutPaymentComponent {
+    private func genericPaymentComponent(from paymentMethods: PaymentMethodsModel) async throws -> CheckoutPaymentComponent {
         let configuration = try CheckoutConfiguration(
             environment: ConfigurationConstants.componentsEnvironment,
             clientKey: ConfigurationConstants.clientKey,
@@ -57,6 +57,7 @@ internal final class GenericPaymentComponentAdvancedFlow: InitialDataAdvancedFlo
         ) {
             // No component-specific configuration needed for generic payments
         }
+        .theme(ConfigurationConstants.current.themeSettings.checkoutTheme)
 
         let callbacks = AdvancedCheckoutCallbacks(
             onSubmit: { [weak self] data in

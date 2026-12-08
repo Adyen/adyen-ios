@@ -13,14 +13,14 @@ import XCTest
 class MBWayComponentTests: XCTestCase {
 
     private var context: AdyenContext!
-    private var paymentMethod: MBWayPaymentMethod!
+    private var paymentMethod: MBWayPaymentMethodModel!
 
     override func setUpWithError() throws {
         try super.setUpWithError()
 
         context = Dummy.context
 
-        paymentMethod = MBWayPaymentMethod(type: .mbWay, name: "test_name")
+        paymentMethod = MBWayPaymentMethodModel(type: .mbWay, name: "test_name")
     }
 
     override func tearDownWithError() throws {

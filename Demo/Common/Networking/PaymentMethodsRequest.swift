@@ -38,6 +38,8 @@ internal struct PaymentMethodsRequest: APIRequest {
         try container.encode(currentConfiguration.merchantAccount, forKey: .merchantAccount)
         try container.encode(amount, forKey: .amount)
         try container.encodeIfPresent(order?.compactOrder, forKey: .order)
+
+        try container.encode(currentConfiguration.cardSettings.splitCardFundingSources, forKey: .splitCardFundingSources)
     }
     
     internal enum CodingKeys: CodingKey {
@@ -46,16 +48,17 @@ internal struct PaymentMethodsRequest: APIRequest {
         case merchantAccount
         case amount
         case order
+        case splitCardFundingSources
     }
     
 }
 
 internal struct PaymentMethodsResponse: Response {
     
-    internal let paymentMethods: PaymentMethods
+    internal let paymentMethods: PaymentMethodsModel
     
     internal init(from decoder: Decoder) throws {
-        self.paymentMethods = try PaymentMethods(from: decoder)
+        self.paymentMethods = try PaymentMethodsModel(from: decoder)
     }
     
 }

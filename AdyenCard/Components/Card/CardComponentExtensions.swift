@@ -6,12 +6,12 @@
 
 import Adyen
 import AdyenEncryption
-#if canImport(AdyenAuthentication)
-    import AdyenAuthentication
-#endif
 import AdyenUI
 @_spi(AdyenInternal) import class AdyenUI.FormViewController
 import UIKit
+#if canImport(AdyenAuthentication)
+    import AdyenAuthentication
+#endif
 
 extension CardComponent {
     
@@ -74,8 +74,8 @@ extension CardComponent: TrackableComponent {
     
     package func sendDidLoadEvent() {
         var infoEvent = AnalyticsEventInfo(component: paymentMethod.type.rawValue, type: .rendered)
-        infoEvent.isStoredPaymentMethod = (paymentMethod is StoredPaymentMethod) ? true : nil
-        infoEvent.brand = (paymentMethod as? StoredCardPaymentMethod)?.brand.rawValue
+        infoEvent.isStoredPaymentMethod = (paymentMethod is StoredPaymentMethodModel) ? true : nil
+        infoEvent.brand = (paymentMethod as? StoredCardPaymentMethodModel)?.brand.rawValue
         infoEvent.configData = CardAnalyticsConfiguration(configuration: configuration)
         context.analyticsProvider?.add(info: infoEvent)
     }

@@ -7,7 +7,7 @@
 import Foundation
 
 /// PayTo  payment method.
-public struct PayToPaymentMethod: PaymentMethod {
+public struct PayToPaymentMethodModel: PaymentMethodModel {
 
     public let type: PaymentMethodType
 
@@ -23,7 +23,7 @@ public struct PayToPaymentMethod: PaymentMethod {
 }
 
 /// A stored PayTo payment method.
-public struct StoredPayToPaymentMethod: StoredPaymentMethod, PaymentMethodDisplayOverridable {
+public struct StoredPayToPaymentMethodModel: StoredPaymentMethodModel, PaymentMethodDisplayOverridable {
    
     public let type: PaymentMethodType
     
@@ -60,13 +60,13 @@ public struct StoredPayToPaymentMethod: StoredPaymentMethod, PaymentMethodDispla
 
 // MARK: - PaymentComponentBuildable
 
-extension PayToPaymentMethod: PaymentComponentBuildable {
+extension PayToPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }
 }
 
-extension StoredPayToPaymentMethod: PaymentComponentBuildable {
+extension StoredPayToPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }

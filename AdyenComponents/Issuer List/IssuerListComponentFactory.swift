@@ -13,7 +13,7 @@ import Adyen
 @MainActor
 package struct IssuerListComponentFactory: PaymentComponentFactory {
     package typealias Configuration = IssuerListConfiguration
-    package typealias Method = IssuerListPaymentMethod
+    package typealias Method = IssuerListPaymentMethodModel
     package typealias Component = IssuerListComponent
 
     package init() {}
@@ -27,7 +27,7 @@ package struct IssuerListComponentFactory: PaymentComponentFactory {
     /// - Returns: A configured issuer list component.
     /// - Throws: A `CheckoutError` with the `paymentMethodFailure` code if the payment method has no issuers.
     package func create(
-        with paymentMethod: IssuerListPaymentMethod,
+        with paymentMethod: IssuerListPaymentMethodModel,
         context: AdyenContext,
         configuration: IssuerListConfiguration,
         callbacks _: Never?

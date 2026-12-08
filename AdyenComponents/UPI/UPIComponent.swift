@@ -47,7 +47,7 @@ package final class UPIComponent: PaymentComponent,
     package var context: AdyenContext
 
     /// The payment method object for this component.
-    package var paymentMethod: PaymentMethod {
+    package var paymentMethod: PaymentMethodModel {
         upiPaymentMethod
     }
     
@@ -66,7 +66,7 @@ package final class UPIComponent: PaymentComponent,
     /// Component's configuration
     package var configuration: BasicComponentConfiguration
 
-    private let upiPaymentMethod: UPIPaymentMethod
+    private let upiPaymentMethod: UPIPaymentMethodModel
     
     internal private(set) var currentSelectedItemIdentifier: String?
     
@@ -80,7 +80,7 @@ package final class UPIComponent: PaymentComponent,
     /// - Parameter context: The context object for this component.
     /// - Parameter configuration: The configuration for the component.
     package init(
-        paymentMethod: UPIPaymentMethod,
+        paymentMethod: UPIPaymentMethodModel,
         context: AdyenContext,
         configuration: BasicComponentConfiguration = .init()
     ) {

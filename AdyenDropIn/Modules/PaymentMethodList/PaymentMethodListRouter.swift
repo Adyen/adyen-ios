@@ -35,8 +35,8 @@ internal class PaymentMethodListRouter: PaymentMethodListRouting {
     private let genericPaymentMethodAssembler: GenericPaymentMethodAssemblerProtocol
     private let storedPaymentMethodManagementAssembler: StoredPaymentMethodManagementAssemblerProtocol
     private let storedPaymentMethodManagementCapability: StoredPaymentMethodManagementCapability?
-    private let storedPaymentMethodsProvider: () -> [any StoredPaymentMethod]
-    private let onStoredPaymentMethodRemoved: (any StoredPaymentMethod) -> Void
+    private let storedPaymentMethodsProvider: () -> [any StoredPaymentMethodModel]
+    private let onStoredPaymentMethodRemoved: (any StoredPaymentMethodModel) -> Void
     internal private(set) var childRouter: Router?
     
     // MARK: - Initializers
@@ -49,8 +49,8 @@ internal class PaymentMethodListRouter: PaymentMethodListRouting {
         genericPaymentMethodAssembler: GenericPaymentMethodAssemblerProtocol,
         storedPaymentMethodManagementAssembler: StoredPaymentMethodManagementAssemblerProtocol,
         storedPaymentMethodManagementCapability: StoredPaymentMethodManagementCapability?,
-        storedPaymentMethodsProvider: @escaping () -> [any StoredPaymentMethod],
-        onStoredPaymentMethodRemoved: @escaping (any StoredPaymentMethod) -> Void
+        storedPaymentMethodsProvider: @escaping () -> [any StoredPaymentMethodModel],
+        onStoredPaymentMethodRemoved: @escaping (any StoredPaymentMethodModel) -> Void
     ) {
         self.viewController = viewController
         self.listener = listener
@@ -90,11 +90,7 @@ internal class PaymentMethodListRouter: PaymentMethodListRouting {
     // MARK: - Internal
 
     internal func presentStoredPaymentMethodManagement() {
-        guard childRouter == nil else {
-            return
-        }
-
-        guard let storedPaymentMethodManagementCapability else {
+        guard childRouter == nil, let storedPaymentMethodManagementCapability else {
             return
         }
 
@@ -186,7 +182,7 @@ extension PaymentMethodListRouter: GenericPaymentMethodRouterListener {
 
 extension PaymentMethodListRouter: StoredPaymentMethodManagementListener {
 
-    internal func didRemoveStoredPaymentMethod(_ paymentMethod: any StoredPaymentMethod) {
+    internal func didRemoveStoredPaymentMethod(_ paymentMethod: any StoredPaymentMethodModel) {
         onStoredPaymentMethodRemoved(paymentMethod)
     }
 

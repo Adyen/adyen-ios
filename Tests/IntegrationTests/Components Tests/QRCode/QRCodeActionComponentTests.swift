@@ -32,7 +32,7 @@ class QRCodeActionComponentTests: XCTestCase {
         try super.tearDownWithError()
     }
     
-    lazy var method = GenericPaymentMethod(type: .pix, name: "pix")
+    lazy var method = GenericPaymentMethodModel(type: .pix, name: "pix")
     let action = QRCodeAction(qrCodePaymentMethodType: .pix, qrCodeData: "DummyData", paymentData: "DummyData")
     let componentData = ActionComponentData(details: AwaitActionDetails(payload: "DummyPayload"), paymentData: "DummyData")
     
@@ -220,7 +220,7 @@ class QRCodeActionComponentTests: XCTestCase {
     }
     
     func test_flowType_withPixAction_shouldBeCopyCode() {
-        lazy var method = GenericPaymentMethod(type: .pix, name: "pix")
+        lazy var method = GenericPaymentMethodModel(type: .pix, name: "pix")
         let action = QRCodeAction(qrCodePaymentMethodType: .pix, qrCodeData: "DummyData", paymentData: "DummyData")
         
         let sut = QRCodeActionComponent(context: context)

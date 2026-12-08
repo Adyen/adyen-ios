@@ -74,7 +74,7 @@ internal final class StoredPaymentMethodManagementViewModel: ObservableObject {
     // MARK: - Initializers
 
     internal init(
-        paymentMethods: [any StoredPaymentMethod],
+        paymentMethods: [any StoredPaymentMethodModel],
         capability: StoredPaymentMethodManagementCapability,
         mapper: StoredPaymentMethodManagementPresentationMapper,
         localizationParameters: LocalizationParameters?,

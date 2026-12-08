@@ -11,8 +11,8 @@ import XCTest
 final class StoredPaymentMethodManagementPresentationMapperTests: XCTestCase {
 
     func test_sections_groupsConcreteStoredCardModelsBeforeOtherMethods() throws {
-        let schemeCard = try decode(storedCreditCardDictionary, as: StoredCardPaymentMethod.self)
-        let bcmc = try decode(storedBcmcDictionary, as: StoredBCMCPaymentMethod.self)
+        let schemeCard = try decode(storedCreditCardDictionary, as: StoredCardPaymentMethodModel.self)
+        let bcmc = try decode(storedBcmcDictionary, as: StoredBCMCPaymentMethodModel.self)
         let schemeGeneric = try decode(
             [
                 "type": "scheme",
@@ -20,7 +20,7 @@ final class StoredPaymentMethodManagementPresentationMapperTests: XCTestCase {
                 "name": "Scheme generic",
                 "supportedShopperInteractions": ["Ecommerce"]
             ],
-            as: StoredGenericPaymentMethod.self
+            as: StoredGenericPaymentMethodModel.self
         )
         let payPal = try decode(
             [
@@ -30,7 +30,7 @@ final class StoredPaymentMethodManagementPresentationMapperTests: XCTestCase {
                 "shopperEmail": "shopper@example.com",
                 "supportedShopperInteractions": ["Ecommerce"]
             ],
-            as: StoredPayPalPaymentMethod.self
+            as: StoredPayPalPaymentMethodModel.self
         )
 
         let sections = makeSections(from: [payPal, schemeCard, bcmc, schemeGeneric])
@@ -49,7 +49,7 @@ final class StoredPaymentMethodManagementPresentationMapperTests: XCTestCase {
                 "shopperEmail": "shopper@example.com",
                 "supportedShopperInteractions": ["Ecommerce"]
             ],
-            as: StoredPayPalPaymentMethod.self
+            as: StoredPayPalPaymentMethodModel.self
         )
 
         let sections = makeSections(from: [payPal])
@@ -58,7 +58,7 @@ final class StoredPaymentMethodManagementPresentationMapperTests: XCTestCase {
     }
 
     func test_sections_mapsStoredPaymentMethodPresentations() throws {
-        let card = try decode(storedCreditCardDictionary, as: StoredCardPaymentMethod.self)
+        let card = try decode(storedCreditCardDictionary, as: StoredCardPaymentMethodModel.self)
         let cashAppPay = try decode(
             [
                 "type": "cashapp",
@@ -67,7 +67,7 @@ final class StoredPaymentMethodManagementPresentationMapperTests: XCTestCase {
                 "cashtag": "$shopper",
                 "supportedShopperInteractions": ["Ecommerce"]
             ],
-            as: StoredCashAppPayPaymentMethod.self
+            as: StoredCashAppPayPaymentMethodModel.self
         )
         let payByBank = try decode(
             [
@@ -77,7 +77,7 @@ final class StoredPaymentMethodManagementPresentationMapperTests: XCTestCase {
                 "label": "Primary checking",
                 "supportedShopperInteractions": ["Ecommerce"]
             ],
-            as: StoredPayByBankUSPaymentMethod.self
+            as: StoredPayByBankUSPaymentMethodModel.self
         )
         let payByBankWithoutLabel = try decode(
             [
@@ -86,10 +86,10 @@ final class StoredPaymentMethodManagementPresentationMapperTests: XCTestCase {
                 "name": "Pay by Bank US",
                 "supportedShopperInteractions": ["Ecommerce"]
             ],
-            as: StoredPayByBankUSPaymentMethod.self
+            as: StoredPayByBankUSPaymentMethodModel.self
         )
-        let payTo = try decode(storedPayToDictionary, as: StoredPayToPaymentMethod.self)
-        let ach = try decode(storedACHDictionary, as: StoredACHDirectDebitPaymentMethod.self)
+        let payTo = try decode(storedPayToDictionary, as: StoredPayToPaymentMethodModel.self)
+        let ach = try decode(storedACHDictionary, as: StoredACHDirectDebitPaymentMethodModel.self)
         let payPal = try decode(
             [
                 "type": "paypal",
@@ -98,7 +98,7 @@ final class StoredPaymentMethodManagementPresentationMapperTests: XCTestCase {
                 "shopperEmail": "shopper@example.com",
                 "supportedShopperInteractions": ["Ecommerce"]
             ],
-            as: StoredPayPalPaymentMethod.self
+            as: StoredPayPalPaymentMethodModel.self
         )
         let generic = try decode(
             [
@@ -107,10 +107,10 @@ final class StoredPaymentMethodManagementPresentationMapperTests: XCTestCase {
                 "name": "Generic payment method",
                 "supportedShopperInteractions": ["Ecommerce"]
             ],
-            as: StoredGenericPaymentMethod.self
+            as: StoredGenericPaymentMethodModel.self
         )
 
-        let paymentMethods: [any StoredPaymentMethod] = [
+        let paymentMethods: [any StoredPaymentMethodModel] = [
             card,
             cashAppPay,
             payByBank,
@@ -156,10 +156,10 @@ final class StoredPaymentMethodManagementPresentationMapperTests: XCTestCase {
     }
 
     func test_sections_mapRemovalActionTitlesUsingOriginalPaymentMethodMetadata() throws {
-        let card = try decode(storedCreditCardDictionary, as: StoredCardPaymentMethod.self)
-        let bcmc = try decode(storedBcmcDictionary, as: StoredBCMCPaymentMethod.self)
-        let ach = try decode(storedACHDictionary, as: StoredACHDirectDebitPaymentMethod.self)
-        let payPal = try decode(storedPayPalDictionary, as: StoredPayPalPaymentMethod.self)
+        let card = try decode(storedCreditCardDictionary, as: StoredCardPaymentMethodModel.self)
+        let bcmc = try decode(storedBcmcDictionary, as: StoredBCMCPaymentMethodModel.self)
+        let ach = try decode(storedACHDictionary, as: StoredACHDirectDebitPaymentMethodModel.self)
+        let payPal = try decode(storedPayPalDictionary, as: StoredPayPalPaymentMethodModel.self)
         let items = makeSections(from: [card, bcmc, ach, payPal]).flatMap(\.items)
 
         XCTAssertEqual(
@@ -175,7 +175,7 @@ final class StoredPaymentMethodManagementPresentationMapperTests: XCTestCase {
 
     private func assertItemCopiesDisplayInformation(
         _ item: StoredPaymentMethodManagementItem,
-        from paymentMethod: any StoredPaymentMethod,
+        from paymentMethod: any StoredPaymentMethodModel,
         file: StaticString = #filePath,
         line: UInt = #line
     ) {
@@ -186,7 +186,7 @@ final class StoredPaymentMethodManagementPresentationMapperTests: XCTestCase {
         XCTAssertEqual(item.accessibilityLabel, displayInformation.accessibilityLabel, file: file, line: line)
     }
 
-    private func makeSections(from paymentMethods: [any StoredPaymentMethod]) -> [StoredPaymentMethodManagementSection] {
+    private func makeSections(from paymentMethods: [any StoredPaymentMethodModel]) -> [StoredPaymentMethodManagementSection] {
         makeMapper().sections(from: paymentMethods)
     }
 
@@ -197,7 +197,7 @@ final class StoredPaymentMethodManagementPresentationMapperTests: XCTestCase {
         )
     }
 
-    private func decode<T: StoredPaymentMethod>(_ dictionary: [String: Any], as _: T.Type) throws -> T {
+    private func decode<T: StoredPaymentMethodModel>(_ dictionary: [String: Any], as _: T.Type) throws -> T {
         try AdyenCoder.decode(dictionary)
     }
 }

@@ -7,7 +7,7 @@
 import Foundation
 
 /// An E-context (ATM, Store, Online) or 7eleven payment method.
-public struct EContextPaymentMethod: PaymentMethod {
+public struct EContextPaymentMethodModel: PaymentMethodModel {
 
     public let type: PaymentMethodType
 
@@ -20,11 +20,11 @@ public struct EContextPaymentMethod: PaymentMethod {
 }
 
 /// A 7eleven payment method.
-public typealias SevenElevenPaymentMethod = EContextPaymentMethod
+public typealias SevenElevenPaymentMethodModel = EContextPaymentMethodModel
 
 // MARK: - PaymentComponentBuildable
 
-extension EContextPaymentMethod: PaymentComponentBuildable {
+extension EContextPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }

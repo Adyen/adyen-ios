@@ -20,10 +20,6 @@ internal final class DropInAdvancedFlowExample: InitialDataAdvancedFlowProtocol 
     internal lazy var apiClient = ApiClientHelper.generateApiClient()
     private lazy var asyncApiClient = ApiClientHelper.generateAsyncApiClient()
 
-    internal var selectedTheme: ExampleAppTheme {
-        ConfigurationConstants.current.themeSettings.theme
-    }
-
     // MARK: - Initializers
 
     internal init() {}
@@ -49,7 +45,7 @@ internal final class DropInAdvancedFlowExample: InitialDataAdvancedFlowProtocol 
 
     // MARK: - Presentation
 
-    private func dropInComponent(from paymentMethods: PaymentMethods) async throws -> CheckoutDropInComponent {
+    private func dropInComponent(from paymentMethods: PaymentMethodsModel) async throws -> CheckoutDropInComponent {
         let configuration = try CheckoutConfiguration(
             environment: ConfigurationConstants.componentsEnvironment,
             clientKey: ConfigurationConstants.clientKey,
@@ -63,7 +59,7 @@ internal final class DropInAdvancedFlowExample: InitialDataAdvancedFlowProtocol 
             AuthenticationConfiguration()
                 .requestorAppURL(ConfigurationConstants.returnUrl)
         }
-        .theme(selectedTheme.theme)
+        .theme(ConfigurationConstants.current.themeSettings.checkoutTheme)
 
         let callbacks = AdvancedCheckoutCallbacks(
             onSubmit: { [weak self] data in

@@ -7,9 +7,9 @@
 import Adyen
 @_spi(AdyenInternal) import struct Adyen.LocalizationKey
 import AdyenUI
+@_spi(AdyenInternal) import class AdyenUI.FormViewController
 import Foundation
 import UIKit
-@_spi(AdyenInternal) import class AdyenUI.FormViewController
 
 /// A component that provides a form for SEPA Direct Debit payments.
 @MainActor
@@ -22,7 +22,7 @@ package final class SEPADirectDebitComponent: PaymentComponent, LoadingComponent
     package var configuration: BasicComponentConfiguration
 
     /// The SEPA Direct Debit payment method.
-    package var paymentMethod: PaymentMethod {
+    package var paymentMethod: PaymentMethodModel {
         sepaDirectDebitPaymentMethod
     }
     
@@ -38,7 +38,7 @@ package final class SEPADirectDebitComponent: PaymentComponent, LoadingComponent
     /// - Parameter context: The context object for this component.
     /// - Parameter configuration: Configuration for the component.
     package init(
-        paymentMethod: SEPADirectDebitPaymentMethod,
+        paymentMethod: SEPADirectDebitPaymentMethodModel,
         context: AdyenContext,
         configuration: BasicComponentConfiguration = .init()
     ) {
@@ -63,7 +63,7 @@ package final class SEPADirectDebitComponent: PaymentComponent, LoadingComponent
         submit(data: PaymentComponentData(paymentMethodDetails: details, order: order))
     }
 
-    private let sepaDirectDebitPaymentMethod: SEPADirectDebitPaymentMethod
+    private let sepaDirectDebitPaymentMethod: SEPADirectDebitPaymentMethodModel
     
     // MARK: - Presentable Component Protocol
     

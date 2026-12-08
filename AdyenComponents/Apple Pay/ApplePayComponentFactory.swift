@@ -14,7 +14,7 @@ import Adyen
 @MainActor
 package struct ApplePayComponentFactory: PaymentComponentFactory {
     package typealias Configuration = ApplePayConfiguration
-    package typealias Method = ApplePayPaymentMethod
+    package typealias Method = ApplePayPaymentMethodModel
     package typealias Component = ApplePayComponent
     package typealias Callbacks = ApplePayCallbacks
 
@@ -24,7 +24,7 @@ package struct ApplePayComponentFactory: PaymentComponentFactory {
     ///
     /// Doesn't create the authorization controller or send analytics.
     package func isAvailable(
-        for paymentMethod: ApplePayPaymentMethod,
+        for paymentMethod: ApplePayPaymentMethodModel,
         configuration: ApplePayConfiguration
     ) -> Bool {
         (try? ApplePayComponent.validatedSupportedNetworks(
@@ -34,7 +34,7 @@ package struct ApplePayComponentFactory: PaymentComponentFactory {
     }
 
     package func create(
-        with paymentMethod: ApplePayPaymentMethod,
+        with paymentMethod: ApplePayPaymentMethodModel,
         context: AdyenContext,
         configuration: ApplePayConfiguration,
         callbacks: ApplePayCallbacks?

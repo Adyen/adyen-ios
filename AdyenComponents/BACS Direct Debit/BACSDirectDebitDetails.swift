@@ -39,7 +39,7 @@ public struct BACSDirectDebitDetails: PaymentMethodDetails, ShopperInformation {
     ///   - bankLocationId: The BACS location's ID.
     ///   - shopperEmail: The shopper's email address.
     public init(
-        paymentMethod: BACSDirectDebitPaymentMethod,
+        paymentMethod: BACSDirectDebitPaymentMethodModel,
         holderName: String,
         bankAccountNumber: String,
         bankLocationId: String,

@@ -88,7 +88,7 @@ public struct LocalizationKey {
     public static let dropinPaymentMethodListTitleSaveDetails = LocalizationKey(key: "adyen_checkout_dropin_payment_method_list_title_save_details")
     /// Use %@ to pay
     public static let dropinStoredPaymentMethodDescription = LocalizationKey(key: "adyen_checkout_dropin_stored_payment_method_description")
-    /// Use %@ to pay %@
+    /// Use %1$@ to pay %2$@
     public static let dropinStoredPaymentMethodDescriptionWithAmount = LocalizationKey(key: "adyen_checkout_dropin_stored_payment_method_description_with_amount")
     /// Use %@ to save details
     public static let dropinStoredPaymentMethodDescriptionSaveDetails = LocalizationKey(key: "adyen_checkout_dropin_stored_payment_method_description_save_details")
@@ -280,7 +280,7 @@ public struct LocalizationKey {
     public static let cardInstallmentsRevolvingDescription = LocalizationKey(key: "adyen_checkout_card_installments_revolving_description")
     /// %@ monthly payments
     public static let cardInstallmentsRegularDescription = LocalizationKey(key: "adyen_checkout_card_installments_regular_description")
-    /// %@ monthly payments of %@
+    /// %1$@ monthly payments of %2$@
     public static let cardInstallmentsRegularDescriptionWithPrice = LocalizationKey(key: "adyen_checkout_card_installments_regular_description_with_price")
     /// Security code
     public static let cardSecurityCodeLabel = LocalizationKey(key: "adyen_checkout_card_security_code_label")
@@ -552,6 +552,10 @@ public struct LocalizationKey {
     public static let dropinGenericPaymentMethodDescription = LocalizationKey(key: "adyen_checkout_dropin_generic_payment_method_description")
     /// Processing…
     public static let dropinGenericPaymentMethodProgressStatus = LocalizationKey(key: "adyen_checkout_dropin_generic_payment_method_progress_status")
+    /// Select your preferred option and press continue
+    public static let issuerListDescription = LocalizationKey(key: "adyen_checkout_issuer_list_description")
+    /// Select an option to continue
+    public static let issuerListErrorNoSelection = LocalizationKey(key: "adyen_checkout_issuer_list_error_no_selection")
     /// Awaiting
     public static let awaitTitle = LocalizationKey(key: "adyen_checkout_await_title")
     /// Complete the payment in the provider's application or website.

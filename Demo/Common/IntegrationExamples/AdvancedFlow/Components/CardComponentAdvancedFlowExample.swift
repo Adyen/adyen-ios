@@ -22,10 +22,6 @@ internal final class CardComponentAdvancedFlowExample: InitialDataAdvancedFlowPr
     internal lazy var apiClient = ApiClientHelper.generateApiClient()
     private lazy var asyncApiClient = ApiClientHelper.generateAsyncApiClient()
 
-    internal var selectedTheme: ExampleAppTheme {
-        ConfigurationConstants.current.themeSettings.theme
-    }
-
     internal init() {}
 
     internal func start() {
@@ -47,7 +43,7 @@ internal final class CardComponentAdvancedFlowExample: InitialDataAdvancedFlowPr
     
     // MARK: - Presentation
     
-    private func cardComponent(from paymentMethods: PaymentMethods) async throws
+    private func cardComponent(from paymentMethods: PaymentMethodsModel) async throws
         -> CheckoutPaymentComponent {
 
         let configuration = try CheckoutConfiguration(
@@ -60,7 +56,7 @@ internal final class CardComponentAdvancedFlowExample: InitialDataAdvancedFlowPr
             ConfigurationConstants.current.cardConfiguration
         }
         .localizationProvider(DemoLocalizationProvider())
-        .theme(selectedTheme.theme)
+        .theme(ConfigurationConstants.current.themeSettings.checkoutTheme)
 
         let callbacks = AdvancedCheckoutCallbacks(
             onSubmit: { [weak self] data in

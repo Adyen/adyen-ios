@@ -10,7 +10,7 @@ import Adyen
 @MainActor
 package struct CardComponentFactory: PaymentComponentFactory {
     
-    package typealias Method = CardPaymentMethod
+    package typealias Method = CardPaymentMethodModel
     package typealias Configuration = CardConfiguration
     package typealias Component = CardComponent
     package typealias Callbacks = CardCallbacks
@@ -26,7 +26,7 @@ package struct CardComponentFactory: PaymentComponentFactory {
     ///   - callbacks: The card callbacks, including any address callbacks.
     /// - Returns: A configured card component.
     package func create(
-        with paymentMethod: CardPaymentMethod,
+        with paymentMethod: CardPaymentMethodModel,
         context: AdyenContext,
         configuration: CardConfiguration,
         callbacks: CardCallbacks?
@@ -34,7 +34,7 @@ package struct CardComponentFactory: PaymentComponentFactory {
         CardComponent(
             paymentMethod: paymentMethod,
             context: context,
-            configuration: configuration,
+            configuration: configuration.applying(paymentMethod),
             callbacks: callbacks ?? .init()
         )
     }

@@ -7,7 +7,7 @@
 import Foundation
 
 /// Twint payment method
-public struct TwintPaymentMethod: PaymentMethod {
+public struct TwintPaymentMethodModel: PaymentMethodModel {
    
     public var type: PaymentMethodType
 
@@ -23,7 +23,7 @@ public struct TwintPaymentMethod: PaymentMethod {
 
 // MARK: - PaymentComponentBuildable
 
-extension TwintPaymentMethod: PaymentComponentBuildable {
+extension TwintPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }

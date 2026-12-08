@@ -15,8 +15,8 @@ import XCTest
 @MainActor
 final class CheckoutCoreFinishTests: XCTestCase {
 
-    private var paymentMethods: PaymentMethods!
-    private var paymentMethod: BLIKPaymentMethod!
+    private var paymentMethods: PaymentMethodsModel!
+    private var paymentMethod: BLIKPaymentMethodModel!
     private var onSubmit: CheckoutSubmitHandler = { _ in .retry() }
     private var onAdditionalDetails: CheckoutAdditionalDetailsHandler = { _ in .completion(resultCode: "") }
     private var onComplete: AdvancedCheckoutCompletionHandler = { _ in }
@@ -24,8 +24,8 @@ final class CheckoutCoreFinishTests: XCTestCase {
 
     override func setUpWithError() throws {
         try super.setUpWithError()
-        paymentMethods = try AdyenCoder.decode(["paymentMethods": [blik]]) as PaymentMethods
-        paymentMethod = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        paymentMethods = try AdyenCoder.decode(["paymentMethods": [blik]]) as PaymentMethodsModel
+        paymentMethod = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
 
     }
 
@@ -477,7 +477,7 @@ private final class DropInComponentMock: @preconcurrency AnyDropInComponent, Act
         onHandle?(action)
     }
 
-    func reload(with order: PartialPaymentOrder, _ paymentMethods: PaymentMethods) throws {}
+    func reload(with order: PartialPaymentOrder, _ paymentMethods: PaymentMethodsModel) throws {}
 
     private(set) var endPaymentAttemptCallsCount = 0
 

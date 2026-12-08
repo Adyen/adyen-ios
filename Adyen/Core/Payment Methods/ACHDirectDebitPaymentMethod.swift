@@ -7,7 +7,7 @@
 import Foundation
 
 /// An ACH Direct Debit payment method.
-public struct ACHDirectDebitPaymentMethod: PaymentMethod, PaymentMethodDisplayOverridable {
+public struct ACHDirectDebitPaymentMethodModel: PaymentMethodModel, PaymentMethodDisplayOverridable {
     
     public let type: PaymentMethodType
 
@@ -27,7 +27,7 @@ public struct ACHDirectDebitPaymentMethod: PaymentMethod, PaymentMethodDisplayOv
 }
 
 /// A stored ACH Direct Debit Account
-public struct StoredACHDirectDebitPaymentMethod: StoredPaymentMethod, PaymentMethodDisplayOverridable {
+public struct StoredACHDirectDebitPaymentMethodModel: StoredPaymentMethodModel, PaymentMethodDisplayOverridable {
     
     public let type: PaymentMethodType
 
@@ -67,13 +67,13 @@ public struct StoredACHDirectDebitPaymentMethod: StoredPaymentMethod, PaymentMet
 
 // MARK: - PaymentComponentBuildable
 
-extension ACHDirectDebitPaymentMethod: PaymentComponentBuildable {
+extension ACHDirectDebitPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }
 }
 
-extension StoredACHDirectDebitPaymentMethod: PaymentComponentBuildable {
+extension StoredACHDirectDebitPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }

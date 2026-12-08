@@ -21,7 +21,7 @@ package final class GenericPaymentComponent: PaymentComponent, LoadingComponent 
     package let paymentData: PaymentComponentData
 
     /// The payment method.
-    package let paymentMethod: PaymentMethod
+    package let paymentMethod: PaymentMethodModel
 
     package let type: PaymentComponentType = .generic
     package let requiresUserInteraction: Bool = false
@@ -42,7 +42,7 @@ package final class GenericPaymentComponent: PaymentComponent, LoadingComponent 
     ///   - context: The context object for this component.
     ///   - configuration: The configuration for the component.
     package init(
-        paymentMethod: PaymentMethod,
+        paymentMethod: PaymentMethodModel,
         context: AdyenContext,
         paymentData: PaymentComponentData,
         configuration: BasicComponentConfiguration = .init()
@@ -61,7 +61,7 @@ package final class GenericPaymentComponent: PaymentComponent, LoadingComponent 
     ///   - order: The partial order for this payment.
     ///   - configuration: The configuration for the component.
     package init(
-        paymentMethod: PaymentMethod,
+        paymentMethod: PaymentMethodModel,
         context: AdyenContext,
         order: PartialPaymentOrder?,
         configuration: BasicComponentConfiguration = .init()

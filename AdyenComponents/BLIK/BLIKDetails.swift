@@ -28,7 +28,7 @@ public struct BLIKDetails: PaymentMethodDetails {
     /// - Parameters:
     ///   - paymentMethod: The BLIK payment method.
     ///   - blikCode: The BLIK code.
-    public init(paymentMethod: PaymentMethod, blikCode: String) {
+    public init(paymentMethod: PaymentMethodModel, blikCode: String) {
         self.type = paymentMethod.type
         self.blikCode = blikCode
     }

@@ -38,7 +38,7 @@ public struct DokuDetails: PaymentMethodDetails {
     ///   - lastName: The last Name.
     ///   - emailAddress: The email address.
     public init(
-        paymentMethod: PaymentMethod,
+        paymentMethod: PaymentMethodModel,
         firstName: String,
         lastName: String,
         emailAddress: String

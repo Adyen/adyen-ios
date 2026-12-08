@@ -62,6 +62,20 @@
 
 - Closing a voucher in Drop-in with the Cancel button calls `onComplete`. `CheckoutResult.resultCode` holds the result code of the `/payments` response that returned the voucher, typically `presentToShopper`. BACS Direct Debit mandates behave the same way, as they are presented as vouchers.
 
+### Issuer list component
+
+Before, selecting an issuer in an issuer list, such as EPS or Online Banking Poland, started the payment right away.
+
+Now the shopper selects an issuer and confirms with the Continue button:
+
+- Selecting an issuer no longer starts the payment. The payment starts when the shopper taps Continue. Without a
+  selection, the component shows an error.
+- To use your own submit button, set `showsSubmitButton(false)` on `CheckoutConfiguration` and call `submit()` on the
+  component when the shopper taps it. The Continue button is hidden, so the payment only starts when you call `submit()`.
+- The title and the search bar are navigation bar items. To display them, embed the component's `viewController` in a
+  `UINavigationController`.
+- Drop-in always shows the Continue button.
+
 ### Payment method type
 
 - `PaymentMethodType` is a struct instead of an enum, so Adyen can add payment method types without breaking your code. Known types are static properties, for example `PaymentMethodType.scheme`. A `switch` over a `PaymentMethodType` needs a `default` case.
@@ -80,6 +94,11 @@
 | `PaymentMethodType.upiQr` | `PaymentMethodType.upiQR` |
 
 - The SDK doesn't support the following payment method types and leaves them out of the payment methods list, so they are no longer public: `bcmcMobileQR`, `weChatMiniProgram`, `weChatQR`, `weChatPayWeb`, `googlePay`, `afterpay`, `androidPay` and `amazonPay`. To check for one of them, compare the raw value, for example `type.rawValue == "wechatpayQR"`.
+
+### Payment methods
+
+- The payment method model types in `Adyen` are renamed with a `Model` suffix (for example, `PaymentMethod` → `PaymentMethodModel`, `PaymentMethods` → `PaymentMethodsModel`, `CardPaymentMethod` → `CardPaymentMethodModel`, `StoredCardPaymentMethod` → `StoredCardPaymentMethodModel`).
+- The unused typealiases `DokuWalletPaymentMethod`, `AlfamartPaymentMethod` and `IndomaretPaymentMethod` are removed.
 
 ### Colors
 
@@ -600,6 +619,7 @@ let configuration = CardConfiguration()
 - The `regularInstallmentMonths` property is renamed to `values`, and the `includesRevolving` property is replaced by `plans`.
 - The `InstallmentConfiguration` initializer parameters are reordered to
   `(defaultOptions, cardBasedOptions, showInstallmentAmount)`.
+- Installments are no longer shown for card payment methods with a `debit` funding source.
 
 ### Apple Pay component
 

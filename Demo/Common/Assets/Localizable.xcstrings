@@ -7,6 +7,9 @@
     "(Requires API version 70 or higher)" : {
 
     },
+    "(Returns separate credit and debit card payment methods)" : {
+
+    },
     "Actions" : {
 
     },
@@ -61,10 +64,16 @@
     "Card Component" : {
 
     },
+    "Card Scanner" : {
+
+    },
     "Components" : {
 
     },
     "Configuration" : {
+
+    },
+    "Custom Colors" : {
 
     },
     "Default" : {
@@ -74,6 +83,9 @@
 
     },
     "Force Card RedirectAction" : {
+
+    },
+    "Funding Source" : {
 
     },
     "Hide for brands: %@" : {
@@ -128,6 +140,9 @@
 
     },
     "Social Security Number Mode" : {
+
+    },
+    "Split Card Funding Sources" : {
 
     },
     "Start With Last Stored Payment Method" : {

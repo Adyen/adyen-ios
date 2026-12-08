@@ -48,7 +48,7 @@ public struct CardConfiguration: PaymentComponentConfiguration, AnyPersonalInfor
     internal var showSecurityCodeForStoredCard: Bool
 
     /// The list of supported card brands.  Defaults to nil.
-    /// By default list of supported brands is extracted from component's `AnyCardPaymentMethod`.
+    /// By default list of supported brands is extracted from component's `AnyCardPaymentMethodModel`.
     /// Use this property to enforce a custom collection of card brands.
     internal var supportedCardBrands: [CardBrand]?
 
@@ -180,7 +180,7 @@ extension CardConfiguration {
     }
     
     /// Sets the list of supported card brands.
-    /// By default the list of supported brands is extracted from component's `AnyCardPaymentMethod`.
+    /// By default the list of supported brands is extracted from component's `AnyCardPaymentMethodModel`.
     /// Use this to enforce a custom collection of card brands.
     /// - Parameter supportedCardBrands: The list of supported card brands, or `nil` to use the default.
     /// - Returns: A modified copy of the configuration.
@@ -191,6 +191,8 @@ extension CardConfiguration {
     }
     
     /// Sets the installment configuration.
+    ///
+    /// Installments are not shown for debit card payment methods.
     /// - Parameter installmentConfiguration: The installment options to present to the user, or `nil` for no installments.
     /// - Returns: A modified copy of the configuration.
     public func installmentConfiguration(_ installmentConfiguration: InstallmentConfiguration?) -> Self {
@@ -233,5 +235,10 @@ extension CardConfiguration {
     package func applying(_ session: SessionComponentConfiguration) -> Self {
         showStorePaymentMethod(session.showStorePaymentMethod)
             .installmentConfiguration(session.installmentConfiguration)
+    }
+
+    /// Returns a copy without installments when the payment method is a debit card.
+    internal func applying(_ paymentMethod: AnyCardPaymentMethodModel) -> Self {
+        paymentMethod.fundingSource == .debit ? installmentConfiguration(nil) : self
     }
 }

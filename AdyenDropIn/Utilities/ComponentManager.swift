@@ -13,7 +13,7 @@ import Foundation
 @MainActor
 internal protocol ComponentManaging {
     var sections: [PaymentMethodsSection] { get }
-    func buildComponent(for paymentMethod: PaymentMethod) -> PaymentComponent?
+    func buildComponent(for paymentMethod: PaymentMethodModel) -> PaymentComponent?
     func removeStoredPaymentMethod(withIdentifier identifier: String)
 }
 
@@ -22,7 +22,7 @@ internal final class ComponentManager: ComponentManaging {
 
     // MARK: - Properties
 
-    internal private(set) var paymentMethods: PaymentMethods
+    internal private(set) var paymentMethods: PaymentMethodsModel
     internal let configuration: DropInConfiguration
     internal let context: AdyenContext
     internal let order: PartialPaymentOrder?
@@ -36,7 +36,7 @@ internal final class ComponentManager: ComponentManaging {
     // MARK: - Initializer
 
     internal init(
-        paymentMethods: PaymentMethods,
+        paymentMethods: PaymentMethodsModel,
         context: AdyenContext,
         configuration: DropInConfiguration,
         order: PartialPaymentOrder?,
@@ -65,7 +65,7 @@ internal final class ComponentManager: ComponentManaging {
         [paidSection, storedSection, regularSection].filter { !$0.paymentMethods.isEmpty }
     }
 
-    internal var visibleStoredPaymentMethods: [any StoredPaymentMethod] {
+    internal var visibleStoredPaymentMethods: [any StoredPaymentMethodModel] {
         supportedStoredPaymentMethods
     }
 
@@ -74,14 +74,14 @@ internal final class ComponentManager: ComponentManaging {
         supportedStoredPaymentMethods.removeAll { $0.identifier == identifier }
     }
 
-    internal func update(paymentMethods: PaymentMethods) {
+    internal func update(paymentMethods: PaymentMethodsModel) {
         self.paymentMethods = paymentMethods
         supportedStoredPaymentMethods = storedPaymentMethodCandidates.filter { isAvailable($0) }
         supportedRegularPaymentMethods = paymentMethods.regular.filter { isAvailable($0) }
         supportedPaidPaymentMethods = paymentMethods.paid.filter { isAvailable($0) }
     }
 
-    internal func buildComponent(for paymentMethod: PaymentMethod) -> PaymentComponent? {
+    internal func buildComponent(for paymentMethod: PaymentMethodModel) -> PaymentComponent? {
         guard containsSupportedPaymentMethod(paymentMethod) else { return nil }
 
         return assembleComponent(for: paymentMethod)
@@ -150,17 +150,17 @@ internal final class ComponentManager: ComponentManaging {
 
 private extension ComponentManager {
 
-    var storedPaymentMethodCandidates: [any StoredPaymentMethod] {
+    var storedPaymentMethodCandidates: [any StoredPaymentMethodModel] {
         paymentMethods.stored
             .filter { $0.supportedShopperInteractions.contains(.shopperPresent) }
     }
 
-    func isAvailable(_ paymentMethod: PaymentMethod) -> Bool {
+    func isAvailable(_ paymentMethod: PaymentMethodModel) -> Bool {
         paymentComponentProvider.isAvailable(for: paymentMethod)
     }
 
-    func containsSupportedPaymentMethod(_ paymentMethod: PaymentMethod) -> Bool {
-        if let storedPaymentMethod = paymentMethod as? any StoredPaymentMethod {
+    func containsSupportedPaymentMethod(_ paymentMethod: PaymentMethodModel) -> Bool {
+        if let storedPaymentMethod = paymentMethod as? any StoredPaymentMethodModel {
             return supportedStoredPaymentMethods.contains { $0 == storedPaymentMethod }
         }
         
@@ -168,7 +168,7 @@ private extension ComponentManager {
             || supportedPaidPaymentMethods.contains { $0 == paymentMethod }
     }
 
-    func assembleComponent(for paymentMethod: PaymentMethod) -> PaymentComponent? {
+    func assembleComponent(for paymentMethod: PaymentMethodModel) -> PaymentComponent? {
         do {
             var component = try paymentComponentProvider.buildComponent(for: paymentMethod)
             // TODO: Preserve the order assignment until partial payments have a dedicated design.

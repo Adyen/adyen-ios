@@ -7,7 +7,7 @@
 import Foundation
 
 /// A stored PayPal account.
-public struct StoredPayPalPaymentMethod: StoredPaymentMethod, PaymentMethodDisplayOverridable {
+public struct StoredPayPalPaymentMethodModel: StoredPaymentMethodModel, PaymentMethodDisplayOverridable {
     
     public let type: PaymentMethodType
 
@@ -38,7 +38,7 @@ public struct StoredPayPalPaymentMethod: StoredPaymentMethod, PaymentMethodDispl
 
 // MARK: - PaymentComponentBuildable
 
-extension StoredPayPalPaymentMethod: PaymentComponentBuildable {
+extension StoredPayPalPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }

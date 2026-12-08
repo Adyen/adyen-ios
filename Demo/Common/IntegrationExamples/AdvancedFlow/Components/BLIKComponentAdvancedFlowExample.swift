@@ -8,7 +8,6 @@ import Adyen
 import AdyenActions
 import AdyenCheckout
 import AdyenComponents
-import AdyenUI
 
 @MainActor
 internal final class BLIKComponentAdvancedFlowExample: InitialDataAdvancedFlowProtocol {
@@ -40,7 +39,7 @@ internal final class BLIKComponentAdvancedFlowExample: InitialDataAdvancedFlowPr
         }
     }
 
-    private func blikComponent(from paymentMethods: PaymentMethods) async throws
+    private func blikComponent(from paymentMethods: PaymentMethodsModel) async throws
         -> CheckoutPaymentComponent {
 
         let configuration = try CheckoutConfiguration(
@@ -50,18 +49,7 @@ internal final class BLIKComponentAdvancedFlowExample: InitialDataAdvancedFlowPr
                 isEnabled: ConfigurationConstants.current.analyticsSettings.isEnabled
             )
         ) {}
-            .theme(
-                CheckoutTheme(
-                    colors: .init(
-                        primary: .systemBlue,
-                        destructive: .systemRed,
-                        textOnDestructive: .white,
-                        disabled: .systemGray,
-                        textOnDisabled: .lightGray
-                    )
-                )
-                .cornerRadius(8.0)
-            )
+            .theme(ConfigurationConstants.current.themeSettings.checkoutTheme)
 
         let callbacks = AdvancedCheckoutCallbacks(
             onSubmit: { [weak self] data in

@@ -43,9 +43,8 @@ package final class ListCell: UITableViewCell, AdyenObserver {
 
     override package func updateConfiguration(using state: UICellConfigurationState) {
         var background = UIBackgroundConfiguration.listGroupedCell().updated(for: state)
-        if !state.isHighlighted, !state.isSelected {
-            background.backgroundColor = item?.isSelected == true ? theme.colors.container : theme.colors.background
-        }
+        let showsSelection = state.isHighlighted || item?.isSelected == true
+        background.backgroundColor = showsSelection ? theme.colors.container : theme.colors.background
         background.cornerRadius = AdyenUIConstants.defaultCornerRadius
         background.backgroundInsets = NSDirectionalEdgeInsets(
             top: 0,

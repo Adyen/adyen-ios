@@ -152,12 +152,12 @@ final class IssuerListComponentFactoryTests: XCTestCase {
 
     // MARK: - Helpers
 
-    private func makePaymentMethod(issuerCount: Int = 2) throws -> IssuerListPaymentMethod {
+    private func makePaymentMethod(issuerCount: Int = 2) throws -> IssuerListPaymentMethodModel {
         let issuers = (0..<issuerCount).map { ["id": "issuer_\($0)", "name": "Issuer \($0)"] }
         return try AdyenCoder.decode([
             "type": "eps",
             "name": "EPS",
             "issuers": issuers
-        ] as [String: Any]) as IssuerListPaymentMethod
+        ] as [String: Any]) as IssuerListPaymentMethodModel
     }
 }

@@ -53,7 +53,7 @@ class UPIComponentTests: XCTestCase {
 
     func testSubmit_shouldCallPaymentDelegateDidSubmit() throws {
         // Given
-        let paymentMethod: UPIPaymentMethod = try AdyenCoder.decode(upi)
+        let paymentMethod: UPIPaymentMethodModel = try AdyenCoder.decode(upi)
         let sut = UPIComponent(
             paymentMethod: paymentMethod,
             context: Dummy.context
