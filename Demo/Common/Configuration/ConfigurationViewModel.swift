@@ -4,6 +4,7 @@
 // This file is open source and available under the MIT license. See the LICENSE file for more info.
 //
 
+import Adyen
 import AdyenCard
 import SwiftUI
 import UIKit
@@ -20,8 +21,8 @@ internal final class ConfigurationViewModel: ObservableObject {
     @Published internal var showSecurityCode = true
     @Published internal var showCardScanner = true
     @Published internal var billingAddress: BillingAddressModeDemoSetting = .none
-    @Published internal var socialSecurityNumberVisibility: CardConfiguration.FieldVisibility = .auto
-    @Published internal var koreanAuthenticationVisibility: CardConfiguration.FieldVisibility = .auto
+    @Published internal var socialSecurityNumberVisibility: CheckoutFieldVisibility = .auto
+    @Published internal var koreanAuthenticationVisibility: CheckoutFieldVisibility = .auto
     @Published internal var showRemovePaymentMethodButton: Bool = true
     @Published internal var hideStoredPaymentMethods: Bool = false
     @Published internal var startWithLastStoredPaymentMethod: Bool = true
