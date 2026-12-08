@@ -42,6 +42,8 @@ try container.encode(data.details.encodable, forKey: .details)
 try container.encode(data.details, forKey: .details)
 ```
 
+- The payment method details types are no longer public. The SDK builds the `/payments` request from them, so integrations don't use them: `CardDetails`, `StoredPaymentDetails`, `GenericPaymentDetails`, `ACHDirectDebitDetails`, `AffirmDetails`, `ApplePayDetails`, `AtomeDetails`, `BACSDirectDebitDetails`, `BasicPersonalInfoFormDetails`, `BLIKDetails`, `BoletoDetails`, `CashAppPayDetails`, `DokuDetails`, `GiftCardDetails`, `IssuerListDetails`, `MBWayDetails`, `MealVoucherDetails`, `OnlineBankingDetails`, `PayToDetails`, `QiwiWalletDetails`, `SEPADirectDebitDetails`, `TwintDetails` and `UPIComponentDetails`, and the `IssuerListDetails` aliases `MOLPayDetails`, `DotpayDetails`, `EPSDetails`, `EntercashDetails`, `OpenBankingDetails` and `OnlineBankingPolandDetails`.
+
 ### Actions
 
 - `Action` is a struct instead of an enum, so Adyen can add action types without breaking your code. Decode it from the `action` object of the `/payments` response and pass it to `handle(action:)` as before. You can no longer switch over its cases. To check what kind of action it is, use its `type` property.

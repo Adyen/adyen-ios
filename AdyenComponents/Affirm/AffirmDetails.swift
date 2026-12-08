@@ -8,32 +8,31 @@ import Adyen
 @_spi(AdyenInternal) import protocol Adyen.ShopperInformation
 
 /// Contains the details supplied by the Affirm component.
-public struct AffirmDetails: PaymentMethodDetails, ShopperInformation {
+package struct AffirmDetails: PaymentMethodDetails, ShopperInformation {
     
-    @_spi(AdyenInternal)
-    public var checkoutAttemptId: String?
+    package var checkoutAttemptId: String?
     
     /// The payment method type.
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
     
     /// The shopper's first and last name.
-    public let shopperName: ShopperName?
+    package let shopperName: ShopperName?
     
     /// The shopper's telephone number.
-    public let telephoneNumber: String?
+    package let telephoneNumber: String?
     
     /// The shopper's email adress.
-    public let emailAddress: String?
+    package let emailAddress: String?
     
     /// The shopper's billing address.
-    public let billingAddress: PostalAddress?
+    package let billingAddress: PostalAddress?
     
     /// The shopper's delivery address.
-    public let deliveryAddress: PostalAddress?
+    package let deliveryAddress: PostalAddress?
     
     /// An encoded string containing important SDK-specific data.
     /// It is recommended to pass this field to your server to ensure maximum performance and reliability.
-    public var sdkData: String?
+    package var sdkData: String?
     
     /// Initializes the Affirm details.
     /// - Parameters:
@@ -43,7 +42,7 @@ public struct AffirmDetails: PaymentMethodDetails, ShopperInformation {
     ///   - emailAddress: The shopper's email address.
     ///   - billingAddress: The shopper's billing address.
     ///   - deliveryAddress: The shopper's delivery address.
-    public init(
+    package init(
         paymentMethod: PaymentMethodModel,
         shopperName: ShopperName,
         telephoneNumber: String,

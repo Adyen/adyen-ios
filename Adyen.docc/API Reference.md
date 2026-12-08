@@ -101,36 +101,7 @@ The entry points for integrating the SDK.
 
 ## Payment Method Details
 
-- ``CardDetails``
 - ``KCPDetails``
-- ``ACHDirectDebitDetails``
-- ``AffirmDetails``
-- ``ApplePayDetails``
-- ``AtomeDetails``
-- ``BACSDirectDebitDetails``
-- ``BasicPersonalInfoFormDetails``
-- ``BLIKDetails``
-- ``BoletoDetails``
-- ``CashAppPayDetails``
-- ``DokuDetails``
-- ``DotpayDetails``
-- ``EPSDetails``
-- ``EntercashDetails``
-- ``GiftCardDetails``
-- ``GenericPaymentDetails``
-- ``IssuerListDetails``
-- ``MBWayDetails``
-- ``MealVoucherDetails``
-- ``MOLPayDetails``
-- ``OnlineBankingDetails``
-- ``OnlineBankingPolandDetails``
-- ``OpenBankingDetails``
-- ``PayToDetails``
-- ``QiwiWalletDetails``
-- ``SEPADirectDebitDetails``
-- ``StoredPaymentDetails``
-- ``TwintDetails``
-- ``UPIComponentDetails``
 
 ## Actions
 

@@ -8,20 +8,19 @@ import Adyen
 import Foundation
 
 /// Contains the details supplied by the MB Way component.
-public struct MBWayDetails: PaymentMethodDetails {
+package struct MBWayDetails: PaymentMethodDetails {
     
-    @_spi(AdyenInternal)
-    public var checkoutAttemptId: String?
+    package var checkoutAttemptId: String?
     
     /// The payment method type.
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
     
     /// The telephone number.
-    public let telephoneNumber: String
+    package let telephoneNumber: String
     
     /// An encoded string containing important SDK-specific data.
     /// It is recommended to pass this field to your server to ensure maximum performance and reliability.
-    public var sdkData: String?
+    package var sdkData: String?
     
     /// Initializes the MB Way details.
     ///
@@ -29,7 +28,7 @@ public struct MBWayDetails: PaymentMethodDetails {
     /// - Parameters:
     ///   - paymentMethod: The MB Way payment method.
     ///   - telephoneNumber: The telephone number.
-    public init(paymentMethod: PaymentMethodModel, telephoneNumber: String) {
+    package init(paymentMethod: PaymentMethodModel, telephoneNumber: String) {
         self.type = paymentMethod.type
         self.telephoneNumber = telephoneNumber
     }

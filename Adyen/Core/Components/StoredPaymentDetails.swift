@@ -7,14 +7,13 @@
 import Foundation
 
 /// Store payment method details.
-public struct StoredPaymentDetails: PaymentMethodDetails {
+package struct StoredPaymentDetails: PaymentMethodDetails {
 
-    @_spi(AdyenInternal)
-    public var checkoutAttemptId: String?
+    package var checkoutAttemptId: String?
 
     /// An encoded string containing important SDK-specific data.
     /// It is recommended to pass this field to your server to ensure maximum performance and reliability.
-    public var sdkData: String?
+    package var sdkData: String?
 
     internal let type: PaymentMethodType
 
@@ -23,7 +22,7 @@ public struct StoredPaymentDetails: PaymentMethodDetails {
     /// Initializes a new instance of `StoredPaymentDetails`
     ///
     /// - Parameter paymentMethod: The payment method.
-    public init(paymentMethod: StoredPaymentMethodModel) {
+    package init(paymentMethod: StoredPaymentMethodModel) {
         self.type = paymentMethod.type
         self.storedPaymentMethodIdentifier = paymentMethod.identifier
     }

@@ -9,26 +9,25 @@ import AdyenEncryption
 import Foundation
 
 /// Contains the details provided by the gift card component.
-public struct GiftCardDetails: PartialPaymentMethodDetails {
+package struct GiftCardDetails: PartialPaymentMethodDetails {
     
-    @_spi(AdyenInternal)
-    public var checkoutAttemptId: String?
+    package var checkoutAttemptId: String?
 
     /// The payment method type.
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
     /// The encrypted card number.
-    public let encryptedCardNumber: String
+    package let encryptedCardNumber: String
 
     /// The encrypted security code.
-    public let encryptedSecurityCode: String
+    package let encryptedSecurityCode: String
 
     /// The gift card brand.
-    public let brand: String
+    package let brand: String
     
     /// An encoded string containing important SDK-specific data.
     /// It is recommended to pass this field to your server to ensure maximum performance and reliability.
-    public var sdkData: String?
+    package var sdkData: String?
 
     /// Initializes the gift card payment details.
     ///
@@ -36,7 +35,7 @@ public struct GiftCardDetails: PartialPaymentMethodDetails {
     ///   - paymentMethod: The used gift card payment method.
     ///   - encryptedCardNumber: The encrypted card number.
     ///   - encryptedSecurityCode: The encrypted security code.
-    public init(paymentMethod: GiftCardPaymentMethodModel, encryptedCardNumber: String, encryptedSecurityCode: String) {
+    package init(paymentMethod: GiftCardPaymentMethodModel, encryptedCardNumber: String, encryptedSecurityCode: String) {
         self.type = paymentMethod.type
         self.brand = paymentMethod.brand
         self.encryptedCardNumber = encryptedCardNumber
@@ -48,7 +47,7 @@ public struct GiftCardDetails: PartialPaymentMethodDetails {
     /// - Parameters:
     ///   - paymentMethod: The used gift card payment method.
     ///   - encryptedCard: The encrypted card .
-    public init(paymentMethod: GiftCardPaymentMethodModel, encryptedCard: CheckoutEncryptedCard) throws {
+    package init(paymentMethod: GiftCardPaymentMethodModel, encryptedCard: CheckoutEncryptedCard) throws {
         guard let number = encryptedCard.number,
               let securityCode = encryptedCard.securityCode else { throw GiftCardComponent.Error.cardEncryptionFailed }
         
