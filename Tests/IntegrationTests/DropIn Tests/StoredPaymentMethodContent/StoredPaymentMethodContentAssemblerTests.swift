@@ -88,6 +88,30 @@ internal struct StoredPaymentMethodContentAssemblerTests {
         ) != nil)
     }
 
+    /// The shopper opens a secondary screen, like a picker, from the stored payment form: the resolved router
+    /// pushes it on the Drop-in stack with a back arrow, instead of covering the form with a sheet.
+    @Test
+    internal func storedComponentWithSecondaryScreens_whenResolved_thenRoutesThemThroughTheRouter() throws {
+        let modalPresenter = PresenterSpy()
+        let component = StoredSecondaryScreenComponentMock(defaultPresenter: modalPresenter)
+        let sut = makeSUT()
+        let router = try #require(sut.resolveStoredPaymentMethodContentRouter(
+            for: component,
+            isPresentedModally: false,
+            listener: ContentRouterListenerSpy()
+        ))
+        let navigationController = UINavigationController(rootViewController: router.rootViewController)
+        let screen = UIViewController()
+
+        component.presenter.presentViewController(screen, animated: false)
+
+        #expect(navigationController.topViewController === screen)
+        #expect(modalPresenter.presentedViewController == nil)
+
+        // The routing only keeps the router weakly, so the test must keep it alive until here.
+        withExtendedLifetime(router) {}
+    }
+
     /// Anything that is not a stored payment method gets nothing back. Returning nothing is how the
     /// assembler tells the list and preselected screens to present the component the generic way instead.
     @Test
@@ -114,4 +138,17 @@ internal struct StoredPaymentMethodContentAssemblerTests {
 @MainActor
 private final class ContentRouterListenerSpy: StoredPaymentMethodContentRouterListener {
     func dismissStoredPaymentMethodContent() {}
+}
+
+@MainActor
+private final class StoredSecondaryScreenComponentMock: StoredComponentMock, SecondaryScreenPresentingComponent {
+    let presenter: RoutablePresenter
+
+    init(defaultPresenter: ViewControllerPresenter) {
+        presenter = RoutablePresenter(default: defaultPresenter)
+        super.init(
+            paymentMethod: PaymentMethodMock(type: .payPal, name: "PayPal"),
+            viewController: UIViewController()
+        )
+    }
 }

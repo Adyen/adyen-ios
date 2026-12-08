@@ -1978,7 +1978,7 @@ class CardComponentTests: XCTestCase {
         sut.viewController.loadViewIfNeeded()
 
         let response = BinLookupResponse(
-            brands: [DetectedCardBrand(brand: .masterCard), DetectedCardBrand(brand: .other(named: "eftpos_australia"))],
+            brands: [DetectedCardBrand(brand: .masterCard), DetectedCardBrand(brand: CardBrand(rawValue: "eftpos_australia"))],
             issuingCountryCode: "AU",
             isCreatedLocally: false
         )
