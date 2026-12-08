@@ -29,7 +29,7 @@ package extension AddressLookupViewController {
         
         internal let addressType: FormAddressPickerItem.AddressType
         
-        internal private(set) var secondaryScreenPresenter: ViewControllerPresenter
+        internal let secondaryScreenPresenter: ViewControllerPresenter
         
         @AdyenObservable(nil)
         internal private(set) var prefillAddress: PostalAddress?

@@ -31,7 +31,7 @@ extension AddressInputFormViewController {
         private let completionHandler: (PostalAddress?) -> Void
         
         /// Shows the secondary screens opened from the form, like the country picker.
-        internal private(set) var secondaryScreenPresenter: ViewControllerPresenter
+        internal let secondaryScreenPresenter: ViewControllerPresenter
         
         /// Initializes a view model for ``AddressInputFormViewController``
         ///

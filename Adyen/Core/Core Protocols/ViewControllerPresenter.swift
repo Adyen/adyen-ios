@@ -6,7 +6,7 @@
 
 import UIKit
 
-/// Types that keep a presenter should hold it weakly: a `weak var`, or a ``WeakReferenceViewControllerPresenter`` they own.
+/// A type that doesn't own its presenter should hold it weakly: a `weak var`, or a ``WeakReferenceViewControllerPresenter`` it owns.
 package protocol ViewControllerPresenter: AnyObject {
     func presentViewController(_ viewController: UIViewController, animated: Bool)
     func dismissViewController(_ viewController: UIViewController, animated: Bool)
