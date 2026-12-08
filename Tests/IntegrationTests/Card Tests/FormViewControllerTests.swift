@@ -90,6 +90,8 @@ class FormViewControllerTests: XCTestCase {
         expectBottomInsets(in: scrollView, toBe: .zero)
     }
 
+    /// The shopper opens the payment form: the first field gets the cursor and the keyboard opens.
+    /// Guards the "focus once" fix: the form must still focus its first field the first time it appears.
     func test_viewDidAppear_onFirstAppearance_shouldFocusFirstField() throws {
         // Given
         let (sut, _) = try makeSUTInNavigationStack()
@@ -101,6 +103,9 @@ class FormViewControllerTests: XCTestCase {
         XCTAssertTrue(firstItemView.isFirstResponder)
     }
 
+    /// The shopper opens a screen pushed on top of the form, like the country picker in Drop-in, and comes back.
+    /// The form appears again, but must not move the cursor back to its first field and open the keyboard.
+    /// Without the "focus once" fix, this test fails: the first field becomes the first responder again.
     func test_viewDidAppear_afterReturningFromPushedScreen_shouldNotRefocusFirstField() throws {
         // Given
         let (sut, navigationController) = try makeSUTInNavigationStack()
@@ -221,6 +226,8 @@ private extension FormViewControllerTests {
     }
 }
 
+/// Records when the form appears and disappears, so the test can wait for a real push and pop.
+/// Without it, a push and pop without animation can finish before `viewDidAppear` runs again, and the test passes even without the fix.
 private class DidAppearCountingFormViewController: FormViewController {
     private(set) var didAppearCount = 0
     private(set) var didDisappear = false
