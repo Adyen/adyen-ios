@@ -64,7 +64,7 @@ private extension BillingAddressMode {
     }
 }
 
-private extension CardConfiguration.FieldVisibility {
+private extension CheckoutFieldVisibility {
     var analyticsDescription: String {
         switch self {
         case .show:

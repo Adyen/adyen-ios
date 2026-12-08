@@ -60,12 +60,12 @@ internal struct CardSettingsView: View {
                     BillingAddressSummary(billingAddress: viewModel.billingAddress)
                 }
                 Picker("Social Security Number Mode", selection: $viewModel.socialSecurityNumberVisibility) {
-                    ForEach(CardConfiguration.FieldVisibility.allCases, id: \.self) {
+                    ForEach(CheckoutFieldVisibility.allCases, id: \.self) {
                         Text($0.displayName)
                     }
                 }
                 Picker("Korean Authentication Mode", selection: $viewModel.koreanAuthenticationVisibility) {
-                    ForEach(CardConfiguration.FieldVisibility.allCases, id: \.self) {
+                    ForEach(CheckoutFieldVisibility.allCases, id: \.self) {
                         Text($0.displayName)
                     }
                 }
@@ -79,7 +79,7 @@ internal struct CardSettingsView: View {
     }
 }
 
-extension CardConfiguration.FieldVisibility {
+extension CheckoutFieldVisibility {
 
     internal var displayName: String {
         self.rawValue.capitalized
