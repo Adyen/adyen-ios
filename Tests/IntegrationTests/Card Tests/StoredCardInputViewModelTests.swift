@@ -326,7 +326,7 @@ private final class StoredCardLocalizationProviderMock: CheckoutLocalizationProv
 
 enum StoredCardTestData {
 
-    static let allBrands: [CardBrand] = [.visa, .masterCard, .americanExpress, .other(named: "abcdef")]
+    static let allBrands: [CardBrand] = [.visa, .masterCard, .americanExpress, CardBrand(rawValue: "abcdef")]
 
     struct AmountData: CustomTestStringConvertible {
         let amount: Amount
