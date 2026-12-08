@@ -23,6 +23,7 @@ The entry points for integrating the SDK.
 - ``InstallmentOptions``
 - ``Installments``
 - ``BillingAddressMode``
+- ``CheckoutFieldVisibility``
 
 ## Checkout Results and Callbacks
 

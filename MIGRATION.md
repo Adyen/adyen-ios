@@ -114,6 +114,10 @@ Now the shopper selects an issuer and confirms with the Continue button:
 
 - The card expiry date field now shows a hint below the field that reads "Front of card in MM/YY format" in English. Its localization key was renamed from `adyen.card.expiryItem.placeholder` to `adyen_checkout_card_expiry_date_hint`. If you override this string in your own strings table, rename your override to keep the custom text. Overrides through `CheckoutLocalizationKey.cardExpiryDateHint` keep working.
 
+### Card field visibility
+
+- `CardConfiguration.FieldVisibility` is renamed to `CheckoutFieldVisibility` and is declared in the `Adyen` module. Its cases are unchanged. If your code names the type, rename it and add `import Adyen`. Calls such as `.koreanAuthenticationVisibility(.auto)` need no change.
+
 ### Renamed localization keys
 
 - Some `CheckoutLocalizationKey` members are renamed to match the Android SDK. Rename them in your `CheckoutLocalizationProvider`:

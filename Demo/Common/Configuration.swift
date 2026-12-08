@@ -124,8 +124,8 @@ internal struct CardSettings: Codable {
     internal var showSecurityCode = true
     internal var showCardScanner = true
     internal var billingAddress: BillingAddressModeDemoSetting = .none
-    internal var socialSecurityNumberVisibility: CardConfiguration.FieldVisibility = .auto
-    internal var koreanAuthenticationVisibility: CardConfiguration.FieldVisibility = .auto
+    internal var socialSecurityNumberVisibility: CheckoutFieldVisibility = .auto
+    internal var koreanAuthenticationVisibility: CheckoutFieldVisibility = .auto
     // Kept to resolve settings persisted before installmentOptionsMode was introduced.
     internal var enableInstallments = false
     internal var installmentOptionsMode: CardInstallmentOptionsMode? = nil
