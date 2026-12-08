@@ -12,29 +12,28 @@ internal enum PaymentMethodMapper {
     internal static func map(
         _ model: PaymentMethodsModel?,
         idGenerator: () -> String = { UUID().uuidString }
-    ) -> (paymentMethods: PaymentMethods, registry: [String: any PaymentMethodModel]) {
+    ) -> PaymentMethods {
         guard let model else {
-            return (PaymentMethods(regular: [], stored: []), [:])
+            return PaymentMethods(regular: [], stored: [])
         }
 
         var regular: [any RegularPaymentMethod] = []
         var stored: [any StoredPaymentMethod] = []
-        var registry: [String: any PaymentMethodModel] = [:]
+        var seenIds: Set<String> = []
 
         for entry in model.regular {
             let id = idGenerator()
-            registry[id] = entry
+            seenIds.insert(id)
             regular.append(mapRegular(entry, id: id))
         }
 
         for entry in model.stored {
             let id = entry.identifier
-            guard registry[id] == nil else { continue }
-            registry[id] = entry
+            guard seenIds.insert(id).inserted else { continue }
             stored.append(mapStored(entry))
         }
 
-        return (PaymentMethods(regular: regular, stored: stored), registry)
+        return PaymentMethods(regular: regular, stored: stored)
     }
 
     private static func mapRegular(
