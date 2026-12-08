@@ -169,6 +169,89 @@ class BoletoComponentTests: XCTestCase {
         XCTAssertEqual(delegateMock.didSubmitCallsCount, 1)
     }
 
+    /// The shopper's details are already filled in.
+    /// The shopper opens another screen, like the billing address screen, and goes back without changing anything.
+    /// The details they saw before must still be there.
+    func test_shopperDetails_afterReturningToForm_shouldKeepPrefilledValues() throws {
+        // Given
+        // A form that already shows the shopper's details.
+        let prefilledInformation = Dummy.dummyFullPrefilledInformation
+        let form = try makeSUT(shopperInformation: prefilledInformation)
+
+        // When
+        // The shopper opens another screen and goes back.
+        form.navigateAwayAndBack()
+
+        // Then
+        // The tax ID (CPF/CNPJ) and email are unchanged.
+        let formattedSocialSecurityNumber = try BrazilSocialSecurityNumberFormatter().formattedValue(for: XCTUnwrap(prefilledInformation.socialSecurityNumber))
+        XCTAssertEqual(form.socialSecurityNumberText, formattedSocialSecurityNumber)
+        XCTAssertEqual(form.emailText, prefilledInformation.emailAddress)
+    }
+
+    /// The shopper changes the filled-in details: they turn on "send a copy to my email",
+    /// type a different email and a different tax ID (CPF/CNPJ), then open another screen and go back.
+    /// Everything they changed must still be there, not the old filled-in details.
+    func test_shopperDetails_afterReturningToForm_shouldKeepEditedValues() throws {
+        // Given
+        let form = try makeSUT(shopperInformation: Dummy.dummyFullPrefilledInformation)
+
+        // The form starts with the shopper's details filled in.
+        XCTAssertEqual(form.email, Dummy.dummyFullPrefilledInformation.emailAddress)
+        XCTAssertEqual(form.socialSecurityNumber, Dummy.dummyFullPrefilledInformation.socialSecurityNumber)
+
+        // The shopper turns on the email copy and types a new email and tax ID.
+        form.enableEmailCopy()
+        form.enterEmail("edited@adyen.com")
+        let editedEmail = form.email
+
+        form.enterSocialSecurityNumber("35184338578")
+        let editedSocialSecurityNumber = form.socialSecurityNumber
+
+        // When
+        // The shopper opens another screen and goes back.
+        form.navigateAwayAndBack()
+
+        // Then
+        // The email copy is still on, and the new email and tax ID are still there.
+        XCTAssertTrue(form.isEmailCopyEnabled)
+        XCTAssertEqual(form.email, editedEmail)
+        XCTAssertEqual(form.socialSecurityNumber, editedSocialSecurityNumber)
+    }
+
+    /// In Drop-in, the shopper taps the billing address field.
+    /// The address screen must open inside Drop-in, on the same screen stack as the form, not as a separate sheet.
+    /// Drop-in does this by redirecting the component's presenter, so Boleto must give Drop-in the presenter its address field uses.
+    func test_billingAddress_whenRoutedByDropIn_shouldOpenThroughDropInPresenter() throws {
+        // Given
+        let sut = BoletoComponent(
+            paymentMethod: method,
+            context: Dummy.context(analyticsProvider: AnalyticsProviderMock()),
+            configuration: Dummy.getConfiguration(showEmailAddress: false)
+        )
+        var presentedViewControllers: [UIViewController] = []
+        let dropInPresenter = PresenterMock(
+            present: { viewController, _ in presentedViewControllers.append(viewController) },
+            dismiss: { _ in }
+        )
+        // Drop-in finds the component's presenter the same way, and redirects it to its own screen stack.
+        let routableComponent = try XCTUnwrap((sut as PaymentComponent) as? SecondaryScreenPresentingComponent)
+        routableComponent.presenter.route(through: dropInPresenter)
+
+        setupRootViewController(sut.viewController)
+        let addressPickerItem: FormAddressPickerItemView = try XCTUnwrap(
+            sut.viewController.view.findView(by: ViewIdentifier.addressItem)
+        )
+
+        // When
+        // The shopper taps the billing address field.
+        addressPickerItem.item.selectionHandler()
+
+        // Then
+        // The address screen opens through Drop-in's presenter.
+        XCTAssertEqual(presentedViewControllers.count, 1)
+    }
+
     func testViewDidLoadShouldSendInitialCall() {
         // Given
         let analyticsProviderMock = AnalyticsProviderMock()
@@ -191,6 +274,99 @@ class BoletoComponentTests: XCTestCase {
     }
 
     // MARK: - Private
+
+    private func makeSUT(
+        shopperInformation: PrefilledShopperInformation? = nil,
+        showEmailAddress: Bool = true
+    ) throws -> FormDriver {
+        let sut = BoletoComponent(
+            paymentMethod: method,
+            context: Dummy.context(analyticsProvider: AnalyticsProviderMock()),
+            configuration: Dummy.getConfiguration(with: shopperInformation, showEmailAddress: showEmailAddress)
+        )
+        let navigationController = UINavigationController(rootViewController: sut.viewController)
+        setupRootViewController(navigationController)
+        return try FormDriver(sut: sut, navigationController: navigationController) { [weak self] condition in
+            self?.wait(until: condition, timeout: 2, retryInterval: .milliseconds(10))
+        }
+    }
+
+    @MainActor
+    private final class FormDriver {
+
+        private let sut: BoletoComponent
+        private let navigationController: UINavigationController
+        private let waitUntil: (_ condition: () -> Bool) -> Void
+        private let emailSwitchItem: FormToggleItemView
+        private let emailItemView: FormTextItemView<FormTextInputItem>
+        private let socialSecurityNumberItemView: FormTextItemView<FormTextInputItem>
+
+        init(
+            sut: BoletoComponent,
+            navigationController: UINavigationController,
+            waitUntil: @escaping (_ condition: () -> Bool) -> Void
+        ) throws {
+            self.sut = sut
+            self.navigationController = navigationController
+            self.waitUntil = waitUntil
+            let view: UIView = sut.viewController.view
+            self.emailSwitchItem = try XCTUnwrap(view.findView(by: "sendCopyToEmailItem") as? FormToggleItemView)
+            self.emailItemView = try XCTUnwrap(view.findView(by: ViewIdentifier.emailItem))
+            self.socialSecurityNumberItemView = try XCTUnwrap(view.findView(by: ViewIdentifier.socialSecurityNumberItem))
+        }
+
+        var isEmailCopyEnabled: Bool {
+            emailSwitchItem.item.value
+        }
+
+        var email: String {
+            emailItemView.item.value
+        }
+
+        var emailText: String? {
+            emailItemView.textField.text
+        }
+
+        var socialSecurityNumber: String {
+            socialSecurityNumberItemView.item.value
+        }
+
+        var socialSecurityNumberText: String? {
+            socialSecurityNumberItemView.textField.text
+        }
+
+        func enableEmailCopy() {
+            emailSwitchItem.accessibilityActivate()
+            waitUntil { [weak self] in
+                self?.emailSwitchItem.item.value == true
+            }
+        }
+
+        func enterEmail(_ email: String) {
+            emailItemView.textField.text = email
+            emailItemView.textField.sendActions(for: .editingChanged)
+        }
+
+        func enterSocialSecurityNumber(_ socialSecurityNumber: String) {
+            socialSecurityNumberItemView.textField.text = socialSecurityNumber
+            socialSecurityNumberItemView.textField.sendActions(for: .editingChanged)
+        }
+
+        /// The shopper leaves the form for another screen, like the billing address screen, and then goes back to the form.
+        func navigateAwayAndBack() {
+            let pushedViewController = UIViewController()
+            navigationController.pushViewController(pushedViewController, animated: false)
+            waitUntil { [weak self] in
+                self?.navigationController.topViewController === pushedViewController
+            }
+            navigationController.popViewController(animated: false)
+            waitUntil { [weak self] in
+                guard let self else { return false }
+                return navigationController.topViewController === sut.viewController
+                    && sut.viewController.viewIfLoaded?.window != nil
+            }
+        }
+    }
 
     private enum ViewIdentifier {
         static let firstNameItem = "firstNameItem"
