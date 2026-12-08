@@ -51,12 +51,11 @@ class LocalizationTests: XCTestCase {
         XCTAssertEqual(parameters.locale, "is-IS")
     }
 
-    func test_localizedString_withEnforcedNonEnglishLocale_shouldFallbackToEnglishForInstallmentsKeys() {
-        // The installment keys ship in en-US only, so enforced non-English locales fall back to English.
+    func test_localizedString_withEnforcedNonEnglishLocale_shouldResolveTranslatedInstallmentsKeys() {
         let parameters = LocalizationParameters(enforcedLocale: "it-IT")
-        XCTAssertEqual(localizedString(.cardInstallmentsTitle, parameters), "Payment plan")
-        XCTAssertEqual(localizedString(.cardInstallmentsPickerTitle, parameters), "Installments")
-        XCTAssertEqual(localizedString(.cardInstallmentsOneTimeDescription, parameters), "Pay the full amount today")
+        XCTAssertEqual(localizedString(.cardInstallmentsTitle, parameters), "Piano di pagamento")
+        XCTAssertEqual(localizedString(.cardInstallmentsPickerTitle, parameters), "Rate")
+        XCTAssertEqual(localizedString(.cardInstallmentsOneTimeDescription, parameters), "Paga l’intero importo oggi")
     }
 
     func testEnforcedLocalizationOverrides() {
