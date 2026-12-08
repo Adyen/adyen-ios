@@ -17,4 +17,4 @@ package protocol PaymentMethodDetails: Encodable {
 }
 
 /// Contains additional details that were retrieved to complete a payment.
-public protocol AdditionalDetails: Encodable {}
+public protocol AdditionalDetails: Encodable, Sendable {}
