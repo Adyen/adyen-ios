@@ -99,10 +99,6 @@ The entry points for integrating the SDK.
 - ``StoredPayByBankUSPaymentMethodModel``
 - ``StoredPayToPaymentMethodModel``
 
-## Payment Method Details
-
-- ``KCPDetails``
-
 ## Actions
 
 - ``Action``
@@ -116,8 +112,6 @@ The entry points for integrating the SDK.
 - ``TwintSDKData``
 - ``WeChatPaySDKAction``
 - ``WeChatPaySDKData``
-- ``AwaitActionDetails``
-- ``RedirectDetails``
 
 ### Voucher actions
 
