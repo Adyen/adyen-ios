@@ -7,7 +7,7 @@
 import Foundation
 
 /// Contains details supplied by a component. These details are used to initiate or complete a payment.
-public protocol Details: OpaqueEncodable {}
+public protocol Details: Encodable {}
 
 /// Contains the payment details entered by the user to complete payment with chosen payment method.
 public protocol PaymentMethodDetails: Details {

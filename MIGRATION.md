@@ -30,6 +30,18 @@
 
 - `AdyenContext`, `AdyenContextAware` and `Component` are no longer public. Components are created through `Checkout` and cannot be constructed or subclassed directly, so these types are not needed in integrations.
 
+### Payment and action details
+
+- `OpaqueEncodable` and `AnyEncodable` are removed. Encode `ActionComponentData.details` directly instead of its `encodable` property:
+
+```swift
+// Before
+try container.encode(data.details.encodable, forKey: .details)
+
+// After
+try container.encode(data.details, forKey: .details)
+```
+
 ### Actions
 
 - `Action` is a struct instead of an enum, so Adyen can add action types without breaking your code. Decode it from the `action` object of the `/payments` response and pass it to `handle(action:)` as before. You can no longer switch over its cases. To check what kind of action it is, use its `type` property.

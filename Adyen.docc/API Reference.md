@@ -203,7 +203,6 @@ The entry points for integrating the SDK.
 - ``AdditionalDetails``
 - ``PaymentMethodDetails``
 - ``PartialPaymentMethodDetails``
-- ``OpaqueEncodable``
 - ``PresentationDelegate``
 
 ## Models
@@ -220,7 +219,6 @@ The entry points for integrating the SDK.
 - ``PhoneNumber``
 - ``PhoneExtension``
 - ``PaymentMethodType``
-- ``AnyEncodable``
 
 ## Utilities
 
