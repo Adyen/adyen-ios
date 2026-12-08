@@ -105,8 +105,8 @@ Now the shopper selects an issuer and confirms with the Continue button:
 - `PaymentMethod`: protocol refining `Sendable` (so `RegularPaymentMethod`, `StoredPaymentMethod`, and all conforming types are `Sendable`) with get-only `id: String`, `type: PaymentMethodType`, and `name: String`.
 - `RegularPaymentMethod`: protocol refining `PaymentMethod` for regular (non-stored) payment methods.
 - `StoredPaymentMethod`: protocol refining `PaymentMethod` for stored payment methods. It is a sibling of `RegularPaymentMethod` and does not refine it.
-- `CardPaymentMethod`: struct conforming to `RegularPaymentMethod` with `id`, `type`, `name`, `brands: [String]`, and `fundingSource: String?`.
-- `StoredCardPaymentMethod`: struct conforming to `StoredPaymentMethod` with `id`, `type`, `name`, `brand: String`, `lastFour: String`, `expiryMonth: String`, and `expiryYear: String`. Stored Bancontact cards are also represented as `StoredCardPaymentMethod` with `type == .scheme` and `brand == "bcmc"`.
+- `CardPaymentMethod`: struct conforming to `RegularPaymentMethod` with `id`, `type`, `name`, `brands: [CardBrand]`, and `fundingSource: CardFundingSource?`.
+- `StoredCardPaymentMethod`: struct conforming to `StoredPaymentMethod` with `id`, `type`, `name`, `brand: CardBrand`, `lastFour: String`, `expiryMonth: String`, and `expiryYear: String`. Stored Bancontact cards are also represented as `StoredCardPaymentMethod` with `brand == .bcmc` and their decoded `type` (usually `.scheme`).
 - `PaymentMethods`: `Sendable` struct with `regular: [any RegularPaymentMethod]` and `stored: [any StoredPaymentMethod]`, in response order.
 
 These structs have no public initializers and do not conform to `Codable`. Card-like methods such as regular Bancontact are exposed as `CardPaymentMethod`; check `type` (`.scheme` or `.bcmc`) to distinguish them. Non-card payment methods are exposed through `any RegularPaymentMethod` and `any StoredPaymentMethod`.

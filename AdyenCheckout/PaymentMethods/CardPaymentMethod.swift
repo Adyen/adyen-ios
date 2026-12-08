@@ -24,10 +24,10 @@ public struct CardPaymentMethod: RegularPaymentMethod {
     /// The display name of the card payment method, such as `"Credit Card"` or `"Debit Card"`.
     public let name: String
 
-    /// The supported card brand identifiers in response order, such as `"visa"` and `"mc"`.
+    /// The supported card brand identifiers in response order, such as `.visa`, `.masterCard`, and `.bcmc`.
     public let brands: [CardBrand]
 
-    /// The card funding source when split card funding sources are enabled (for example, `"credit"` or `"debit"`),
+    /// The card funding source when split card funding sources are enabled (for example, `.credit` or `.debit`),
     /// or `nil` when not specified.
     public let fundingSource: CardFundingSource?
 }

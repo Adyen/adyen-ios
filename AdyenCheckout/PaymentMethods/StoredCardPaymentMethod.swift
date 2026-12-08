@@ -21,7 +21,7 @@ public struct StoredCardPaymentMethod: StoredPaymentMethod {
     /// The display name of the stored card payment method.
     public let name: String
 
-    /// The brand identifier of the stored card, such as `"visa"`, `"mc"`, or `"bcmc"`.
+    /// The brand identifier of the stored card, such as `.visa`, `.masterCard`, or `.bcmc`.
     public let brand: CardBrand
 
     /// The last four digits of the stored card number.
