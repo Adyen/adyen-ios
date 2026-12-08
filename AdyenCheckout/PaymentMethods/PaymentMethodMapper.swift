@@ -41,7 +41,7 @@ internal enum PaymentMethodMapper {
         id: String
     ) -> any RegularPaymentMethod {
         switch entry {
-        case let card as CardPaymentMethodModel:
+        case let card as any AnyCardPaymentMethodModel:
             CardPaymentMethod(id: id, type: card.type, name: card.name, brands: card.brands, fundingSource: card.fundingSource)
         default:
             GenericPaymentMethod(id: id, type: entry.type, name: entry.name)

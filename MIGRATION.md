@@ -109,7 +109,7 @@ Now the shopper selects an issuer and confirms with the Continue button:
 - `StoredCardPaymentMethod`: struct conforming to `StoredPaymentMethod` with `id`, `type`, `name`, `brand: String`, `lastFour: String`, `expiryMonth: String`, and `expiryYear: String`. Stored Bancontact cards are also represented as `StoredCardPaymentMethod` with `type == .scheme` and `brand == "bcmc"`.
 - `PaymentMethods`: `Sendable` struct with `regular: [any RegularPaymentMethod]` and `stored: [any StoredPaymentMethod]`, in response order.
 
-These structs have no public initializers and do not conform to `Codable`. Non-card payment methods are exposed through `any RegularPaymentMethod` and `any StoredPaymentMethod`.
+These structs have no public initializers and do not conform to `Codable`. Card-like methods such as regular Bancontact are exposed as `CardPaymentMethod`; check `type` (`.scheme` or `.bcmc`) to distinguish them. Non-card payment methods are exposed through `any RegularPaymentMethod` and `any StoredPaymentMethod`.
 
 ### Colors
 

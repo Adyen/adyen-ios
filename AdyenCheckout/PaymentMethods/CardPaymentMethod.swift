@@ -7,7 +7,9 @@
 import Adyen
 import Foundation
 
-/// A regular card payment method.
+/// A regular card payment method, including card-like methods such as Bancontact.
+///
+/// Check `type` to distinguish card schemes from Bancontact.
 public struct CardPaymentMethod: RegularPaymentMethod {
 
     /// An opaque identifier for this payment method.

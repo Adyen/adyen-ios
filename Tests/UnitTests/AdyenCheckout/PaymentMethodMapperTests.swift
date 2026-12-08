@@ -94,14 +94,15 @@ final class PaymentMethodMapperTests: XCTestCase {
 
     // MARK: - Regular BCMC and non-card regular methods
 
-    func test_map_regularBCMC_mapsToGenericPaymentMethodNotCardPaymentMethod() throws {
+    func test_map_regularBCMC_mapsToCardPaymentMethodWithBCMCType() throws {
         let json = """
         {
           "paymentMethods": [
             {
               "type": "bcmc",
               "name": "Bancontact card",
-              "brands": ["bcmc", "maestro", "visa"]
+              "brands": ["bcmc", "maestro", "visa"],
+              "fundingSource": "debit"
             }
           ]
         }
@@ -111,13 +112,13 @@ final class PaymentMethodMapperTests: XCTestCase {
         let result = PaymentMethodMapper.map(model)
 
         XCTAssertEqual(result.regular.count, 1)
-        let entry = result.regular[0]
-        XCTAssertNil(entry as? CardPaymentMethod)
-        XCTAssertTrue(entry is GenericPaymentMethod)
+        let entry = try XCTUnwrap(result.regular[0] as? CardPaymentMethod)
         XCTAssertFalse(entry is any StoredPaymentMethod)
         XCTAssertNotNil(UUID(uuidString: entry.id))
         XCTAssertEqual(entry.type, .bcmc)
         XCTAssertEqual(entry.name, "Bancontact card")
+        XCTAssertEqual(entry.brands, [.bcmc, .maestro, .visa])
+        XCTAssertEqual(entry.fundingSource, .debit)
 
     }
 
