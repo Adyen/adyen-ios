@@ -68,7 +68,7 @@ internal final class IssuerListComponentAdvancedFlowExample: InitialDataAdvanced
     
     // MARK: - Presentation
     
-    private func presentComponent(with paymentMethods: PaymentMethods) {
+    private func presentComponent(with paymentMethods: PaymentMethodsModel) {
         do {
             let component = try issuerListComponent(from: paymentMethods)
             let componentViewController = viewController(wrapping: component.viewController)
@@ -79,9 +79,9 @@ internal final class IssuerListComponentAdvancedFlowExample: InitialDataAdvanced
         }
     }
     
-    private func issuerListComponent(from paymentMethods: PaymentMethods) throws -> IssuerListComponent {
-        guard let paymentMethod = paymentMethods.paymentMethod(ofType: IssuerListPaymentMethod.self) else {
-            throw IntegrationError.paymentMethodNotAvailable(paymentMethod: IssuerListPaymentMethod.self)
+    private func issuerListComponent(from paymentMethods: PaymentMethodsModel) throws -> IssuerListComponent {
+        guard let paymentMethod = paymentMethods.paymentMethod(ofType: IssuerListPaymentMethodModel.self) else {
+            throw IntegrationError.paymentMethodNotAvailable(paymentMethod: IssuerListPaymentMethodModel.self)
         }
         
         guard let context else {

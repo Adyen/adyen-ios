@@ -15,7 +15,7 @@ import Foundation
 package protocol CheckoutCoreProtocol: AnyObject {
     var session: SessionProtocol? { get }
 
-    var paymentMethods: PaymentMethods? { get }
+    var paymentMethods: PaymentMethodsModel? { get }
 
     func handle(action: Action)
 
@@ -31,7 +31,7 @@ package protocol CheckoutCoreProtocol: AnyObject {
 @MainActor
 package final class CheckoutCore: CheckoutCoreProtocol {
 
-    package let paymentMethods: PaymentMethods?
+    package let paymentMethods: PaymentMethodsModel?
     package let session: SessionProtocol?
 
     package let configuration: CheckoutConfiguration
@@ -76,7 +76,7 @@ package final class CheckoutCore: CheckoutCoreProtocol {
     package init(
         configuration: CheckoutConfiguration,
         session: SessionProtocol? = nil,
-        paymentMethods: PaymentMethods? = nil,
+        paymentMethods: PaymentMethodsModel? = nil,
         adyenContext: AdyenContext,
         resultCallbacks: any CheckoutResultCallbacks,
         callbackHandler: any CheckoutCallbackHandling,

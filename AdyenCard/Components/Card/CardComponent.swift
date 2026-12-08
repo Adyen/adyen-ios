@@ -29,12 +29,12 @@ package class CardComponent: SecondaryScreenPresentingComponent,
     /// The context object for this component.
     package let context: AdyenContext
 
-    internal let cardPaymentMethod: AnyCardPaymentMethod
+    internal let cardPaymentMethod: AnyCardPaymentMethodModel
 
     internal let binInfoProvider: AnyBinInfoProvider
 
     /// The card payment method.
-    package var paymentMethod: PaymentMethod {
+    package var paymentMethod: PaymentMethodModel {
         cardPaymentMethod
     }
 
@@ -71,7 +71,7 @@ package class CardComponent: SecondaryScreenPresentingComponent,
     ///   - configuration: The configuration of the component.
     ///   - callbacks: The optional card event handlers.
     package convenience init(
-        paymentMethod: AnyCardPaymentMethod,
+        paymentMethod: AnyCardPaymentMethodModel,
         context: AdyenContext,
         configuration: CardConfiguration = .init(),
         callbacks: CardCallbacks
@@ -100,7 +100,7 @@ package class CardComponent: SecondaryScreenPresentingComponent,
     ///   - binProvider: Any object capable to provide a BinInfo.
     ///   - callbacks: The optional card event handlers.
     internal init(
-        paymentMethod: AnyCardPaymentMethod,
+        paymentMethod: AnyCardPaymentMethodModel,
         context: AdyenContext,
         configuration: CardConfiguration,
         binProvider: AnyBinInfoProvider,

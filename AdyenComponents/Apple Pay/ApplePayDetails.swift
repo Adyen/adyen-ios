@@ -46,7 +46,7 @@ public struct ApplePayDetails: PaymentMethodDetails {
     ///   - shippingContact: The user-selected shipping address for this transaction.
     ///   - shippingMethod: The shipping method that the user chose.
     public init(
-        paymentMethod: ApplePayPaymentMethod,
+        paymentMethod: ApplePayPaymentMethodModel,
         token: String,
         network: String,
         billingContact: PKContact?,

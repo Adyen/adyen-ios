@@ -13,7 +13,7 @@ import XCTest
 @MainActor
 class TwintComponentTests: XCTestCase {
 
-    private var paymentMethod: TwintPaymentMethod!
+    private var paymentMethod: TwintPaymentMethodModel!
     private var delegate: PaymentComponentDelegateMock!
     private var sut: TwintComponent!
     private var context: AdyenContext!
@@ -27,7 +27,7 @@ class TwintComponentTests: XCTestCase {
         context = Dummy.context
 
         delegate = PaymentComponentDelegateMock()
-        paymentMethod = TwintPaymentMethod(type: .twint, name: "twint")
+        paymentMethod = TwintPaymentMethodModel(type: .twint, name: "twint")
         sut = TwintComponent(
             paymentMethod: paymentMethod,
             context: context

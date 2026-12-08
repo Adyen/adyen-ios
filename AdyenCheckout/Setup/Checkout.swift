@@ -59,7 +59,7 @@ public final class Checkout {
     ///   The code is ``CheckoutError/Code/invalidConfiguration`` when a component configuration requires callbacks
     ///   that `callbacks` doesn't contain, for example `BillingAddressMode.lookup` without `AddressCallbacks`.
     package static func setup(
-        with paymentMethods: PaymentMethods,
+        with paymentMethods: PaymentMethodsModel,
         configuration: CheckoutConfiguration,
         callbacks: AdvancedCheckoutCallbacks
     ) async throws -> Checkout {
@@ -159,7 +159,7 @@ internal extension Checkout {
     }
 
     static func setup(
-        with paymentMethods: PaymentMethods,
+        with paymentMethods: PaymentMethodsModel,
         configuration: CheckoutConfiguration,
         callbacks: AdvancedCheckoutCallbacks,
         provider: CheckoutProviding

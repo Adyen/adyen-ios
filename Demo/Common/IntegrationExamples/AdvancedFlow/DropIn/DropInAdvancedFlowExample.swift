@@ -45,7 +45,7 @@ internal final class DropInAdvancedFlowExample: InitialDataAdvancedFlowProtocol 
 
     // MARK: - Presentation
 
-    private func dropInComponent(from paymentMethods: PaymentMethods) async throws -> CheckoutDropInComponent {
+    private func dropInComponent(from paymentMethods: PaymentMethodsModel) async throws -> CheckoutDropInComponent {
         let configuration = try CheckoutConfiguration(
             environment: ConfigurationConstants.componentsEnvironment,
             clientKey: ConfigurationConstants.clientKey,

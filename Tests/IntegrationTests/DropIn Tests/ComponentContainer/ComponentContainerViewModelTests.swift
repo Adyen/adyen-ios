@@ -177,7 +177,7 @@ struct ComponentContainerViewModelTests {
     }
 
     private func makePaymentComponentData(
-        paymentMethod: AnyCardPaymentMethod,
+        paymentMethod: AnyCardPaymentMethodModel,
         amountValue: Int = 1000
     ) -> PaymentComponentData {
         let encryptedCard = CheckoutEncryptedCard(

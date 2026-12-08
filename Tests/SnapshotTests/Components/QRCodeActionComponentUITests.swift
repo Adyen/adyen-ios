@@ -22,7 +22,7 @@ class QRCodeActionComponentUITests: XCTestCase {
     }
 
     func testUIConfigurationForPromptPay() {
-        lazy var method = GenericPaymentMethod(type: .promptPay, name: "promptpay")
+        lazy var method = GenericPaymentMethodModel(type: .promptPay, name: "promptpay")
         let action = QRCodeAction(qrCodePaymentMethodType: .promptPay, qrCodeData: "DummyData", paymentData: "DummyData")
 
         let dummyExpectation = expectation(description: "Dummy Expectation")
@@ -48,7 +48,7 @@ class QRCodeActionComponentUITests: XCTestCase {
     }
 
     func testUIConfigurationForPix() {
-        lazy var method = GenericPaymentMethod(type: .pix, name: "pix")
+        lazy var method = GenericPaymentMethodModel(type: .pix, name: "pix")
         let action = QRCodeAction(qrCodePaymentMethodType: .pix, qrCodeData: "DummyData", paymentData: "DummyData")
 
         let dummyExpectation = expectation(description: "Dummy Expectation")
@@ -74,7 +74,7 @@ class QRCodeActionComponentUITests: XCTestCase {
     }
 
     func testUIConfigurationForUPIQRCode() {
-        lazy var method = GenericPaymentMethod(type: .upiQR, name: "upi")
+        lazy var method = GenericPaymentMethodModel(type: .upiQR, name: "upi")
         let action = QRCodeAction(qrCodePaymentMethodType: .upiQR, qrCodeData: "DummyData", paymentData: "DummyData")
 
         let dummyExpectation = expectation(description: "Dummy Expectation")

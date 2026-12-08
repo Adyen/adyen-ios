@@ -123,8 +123,8 @@ final class ApplePayPaymentMethodTests: XCTestCase {
 
     // MARK: - Private
 
-    private func makeSUT(brands: [String]?) -> ApplePayPaymentMethod {
-        ApplePayPaymentMethod(
+    private func makeSUT(brands: [String]?) -> ApplePayPaymentMethodModel {
+        ApplePayPaymentMethodModel(
             type: .applePay,
             name: "ApplePay",
             

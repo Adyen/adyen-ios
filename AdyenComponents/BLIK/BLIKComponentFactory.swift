@@ -14,7 +14,7 @@ import AdyenUI
 @MainActor
 package struct BLIKComponentFactory: PaymentComponentFactory {
     package typealias Configuration = BasicComponentConfiguration
-    package typealias Method = BLIKPaymentMethod
+    package typealias Method = BLIKPaymentMethodModel
     package typealias Component = BLIKComponent
     
     package init() {}
@@ -27,7 +27,7 @@ package struct BLIKComponentFactory: PaymentComponentFactory {
     ///   - configuration: The configuration for the component.
     /// - Returns: A configured BLIK component.
     package func create(
-        with paymentMethod: BLIKPaymentMethod,
+        with paymentMethod: BLIKPaymentMethodModel,
         context: AdyenContext,
         configuration: BasicComponentConfiguration,
         callbacks _: Never?

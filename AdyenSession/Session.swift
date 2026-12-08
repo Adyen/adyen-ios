@@ -173,7 +173,7 @@ extension Session {
         _ = try? await apiClient.performAsync(request) as CancelOrderResponse
     }
     
-    package func disable(storedPaymentMethod: StoredPaymentMethod) async throws {
+    package func disable(storedPaymentMethod: StoredPaymentMethodModel) async throws {
         let request = DisableStoredPaymentMethodRequest(
             sessionId: state.identifier,
             sessionData: state.data,
@@ -235,7 +235,7 @@ extension Session {
         package let amount: Amount
         
         /// The payment methods
-        package let paymentMethods: PaymentMethods
+        package let paymentMethods: PaymentMethodsModel
         
         /// Result code from the latest API call
         package internal(set) var resultCode: CheckoutResultCode?

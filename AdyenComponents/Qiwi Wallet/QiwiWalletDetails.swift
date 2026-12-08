@@ -33,7 +33,7 @@ public struct QiwiWalletDetails: PaymentMethodDetails {
     ///   - paymentMethod: The Qiwi Wallet payment method.
     ///   - phonePrefix: The telephone number prefix.
     ///   - phoneNumber: The telephone number.
-    public init(paymentMethod: PaymentMethod, phonePrefix: String, phoneNumber: String) {
+    public init(paymentMethod: PaymentMethodModel, phonePrefix: String, phoneNumber: String) {
         self.type = paymentMethod.type
         self.phonePrefix = phonePrefix
         self.phoneNumber = phoneNumber

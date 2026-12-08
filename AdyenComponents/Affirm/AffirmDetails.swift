@@ -44,7 +44,7 @@ public struct AffirmDetails: PaymentMethodDetails, ShopperInformation {
     ///   - billingAddress: The shopper's billing address.
     ///   - deliveryAddress: The shopper's delivery address.
     public init(
-        paymentMethod: PaymentMethod,
+        paymentMethod: PaymentMethodModel,
         shopperName: ShopperName,
         telephoneNumber: String,
         emailAddress: String,

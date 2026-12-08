@@ -67,7 +67,7 @@ internal struct SessionSetupResponse: SessionDataAware {
     
     internal let shopperLocale: String?
     
-    internal let paymentMethods: PaymentMethods
+    internal let paymentMethods: PaymentMethodsModel
     
     internal let amount: Amount
     

@@ -29,7 +29,7 @@ package final class ACHDirectDebitComponent: SecondaryScreenPresentingComponent,
     /// The context object for this component.
     package let context: AdyenContext
     
-    package var paymentMethod: PaymentMethod {
+    package var paymentMethod: PaymentMethodModel {
         achDirectDebitPaymentMethod
     }
 
@@ -59,7 +59,7 @@ package final class ACHDirectDebitComponent: SecondaryScreenPresentingComponent,
         return codes.isEmpty ? nil : codes
     }
     
-    private let achDirectDebitPaymentMethod: ACHDirectDebitPaymentMethod
+    private let achDirectDebitPaymentMethod: ACHDirectDebitPaymentMethodModel
 
     // MARK: - Init
     
@@ -69,7 +69,7 @@ package final class ACHDirectDebitComponent: SecondaryScreenPresentingComponent,
     ///   - context: The context object for this component.
     ///   - configuration: Configuration for the component.
     package init(
-        paymentMethod: ACHDirectDebitPaymentMethod,
+        paymentMethod: ACHDirectDebitPaymentMethodModel,
         context: AdyenContext,
         configuration: ACHDirectDebitConfiguration = .init()
     ) {

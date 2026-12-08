@@ -640,7 +640,7 @@ struct CardComponentBillingAddressModeTests {
         var configuration = CardConfiguration()
         configuration.billingAddressMode = billingAddressMode
 
-        let method = CardPaymentMethod(
+        let method = CardPaymentMethodModel(
             type: .bcmc,
             name: "Test name",
             fundingSource: .credit,
@@ -681,7 +681,7 @@ struct CardComponentBillingAddressModeTests {
                 ))
             }
 
-            let method = CardPaymentMethod(
+            let method = CardPaymentMethodModel(
                 type: .bcmc,
                 name: "Test name",
                 fundingSource: .credit,

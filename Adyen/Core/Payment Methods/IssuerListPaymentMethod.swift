@@ -7,7 +7,7 @@
 import Foundation
 
 /// An issuer list payment method, such as Open Banking.
-public struct IssuerListPaymentMethod: PaymentMethod {
+public struct IssuerListPaymentMethodModel: PaymentMethodModel {
 
     public let type: PaymentMethodType
 
@@ -72,7 +72,7 @@ public struct IssuerListPaymentMethod: PaymentMethod {
 
 // MARK: - PaymentComponentBuildable
 
-extension IssuerListPaymentMethod: PaymentComponentBuildable {
+extension IssuerListPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }

@@ -13,7 +13,7 @@ import Adyen
 @MainActor
 package struct ACHDirectDebitComponentFactory: PaymentComponentFactory {
     package typealias Configuration = ACHDirectDebitConfiguration
-    package typealias Method = ACHDirectDebitPaymentMethod
+    package typealias Method = ACHDirectDebitPaymentMethodModel
     package typealias Component = ACHDirectDebitComponent
 
     package init() {}
@@ -26,7 +26,7 @@ package struct ACHDirectDebitComponentFactory: PaymentComponentFactory {
     ///   - configuration: The configuration for the component.
     /// - Returns: A configured ACH Direct Debit component.
     package func create(
-        with paymentMethod: ACHDirectDebitPaymentMethod,
+        with paymentMethod: ACHDirectDebitPaymentMethodModel,
         context: AdyenContext,
         configuration: ACHDirectDebitConfiguration,
         callbacks _: Never?

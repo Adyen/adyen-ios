@@ -271,7 +271,7 @@ final class CheckoutAdditionalCallbacksTests: XCTestCase {
     }
 
     private func makeCore(additionalCallbacks: AdditionalCallbacksStore = .init()) throws -> CheckoutCore {
-        let paymentMethods: PaymentMethods = try AdyenCoder.decode(["paymentMethods": [creditCardDictionary]])
+        let paymentMethods: PaymentMethodsModel = try AdyenCoder.decode(["paymentMethods": [creditCardDictionary]])
         let callbacks = AdvancedCheckoutCallbacks.test()
         return CheckoutCore(
             configuration: configuration,

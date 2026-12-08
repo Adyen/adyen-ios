@@ -7,9 +7,9 @@
 import Foundation
 
 /// A Bancontact card payment method.
-public struct BCMCPaymentMethod: AnyCardPaymentMethod {
+public struct BCMCPaymentMethodModel: AnyCardPaymentMethodModel {
 
-    private var cardPaymentMethod: CardPaymentMethod
+    private var cardPaymentMethod: CardPaymentMethodModel
 
     public var type: PaymentMethodType {
         cardPaymentMethod.type
@@ -30,12 +30,12 @@ public struct BCMCPaymentMethod: AnyCardPaymentMethod {
         cardPaymentMethod.fundingSource
     }
     
-    internal init(cardPaymentMethod: CardPaymentMethod) {
+    internal init(cardPaymentMethod: CardPaymentMethodModel) {
         self.cardPaymentMethod = cardPaymentMethod
     }
     
     public init(from decoder: Decoder) throws {
-        let cardPaymentMethod = try CardPaymentMethod(from: decoder)
+        let cardPaymentMethod = try CardPaymentMethodModel(from: decoder)
         self.init(cardPaymentMethod: cardPaymentMethod)
     }
     
@@ -46,7 +46,7 @@ public struct BCMCPaymentMethod: AnyCardPaymentMethod {
 
 // MARK: - PaymentComponentBuildable
 
-extension BCMCPaymentMethod: PaymentComponentBuildable {
+extension BCMCPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }

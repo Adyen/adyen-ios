@@ -29,7 +29,7 @@ package final class OnlineBankingComponent: PaymentComponent,
     /// The context object for this component.
     package var context: AdyenContext
 
-    package var paymentMethod: PaymentMethod {
+    package var paymentMethod: PaymentMethodModel {
         onlineBankingPaymentMethod
     }
 
@@ -46,7 +46,7 @@ package final class OnlineBankingComponent: PaymentComponent,
     /// Component's configuration
     package var configuration: BasicComponentConfiguration
 
-    private let onlineBankingPaymentMethod: OnlineBankingPaymentMethod
+    private let onlineBankingPaymentMethod: OnlineBankingPaymentMethodModel
 
     // MARK: - Items
 
@@ -111,7 +111,7 @@ package final class OnlineBankingComponent: PaymentComponent,
     /// - Parameter context: The context object for this component.
     /// - Parameter configuration: The configuration for the component.
     package init(
-        paymentMethod: OnlineBankingPaymentMethod,
+        paymentMethod: OnlineBankingPaymentMethodModel,
         context: AdyenContext,
         configuration: BasicComponentConfiguration = .init()
     ) {

@@ -22,7 +22,7 @@ class GiftCardComponentTests: XCTestCase {
 
     var sut: GiftCardComponent!
 
-    var giftCardPaymentMethod: GiftCardPaymentMethod!
+    var giftCardPaymentMethod: GiftCardPaymentMethodModel!
 
     var amountToPay: Amount {
         Dummy.amount
@@ -54,7 +54,7 @@ class GiftCardComponentTests: XCTestCase {
 
     override func setUpWithError() throws {
         try super.setUpWithError()
-        giftCardPaymentMethod = GiftCardPaymentMethod(type: .giftCard, name: "testName", brand: "testBrand")
+        giftCardPaymentMethod = GiftCardPaymentMethodModel(type: .giftCard, name: "testName", brand: "testBrand")
         context = Dummy.context
 
         sut = GiftCardComponent(
@@ -82,7 +82,7 @@ class GiftCardComponentTests: XCTestCase {
     func testGiftCardUI() {
 
         // Given
-        let paymentMethod = GiftCardPaymentMethod(type: .giftCard, name: "testName", brand: "testBrand")
+        let paymentMethod = GiftCardPaymentMethodModel(type: .giftCard, name: "testName", brand: "testBrand")
         sut = GiftCardComponent(
             partialPaymentMethodType: .giftCard(paymentMethod),
             context: context,
@@ -101,7 +101,7 @@ class GiftCardComponentTests: XCTestCase {
     func testMealVoucherUI() {
 
         // Given
-        let paymentMethod = MealVoucherPaymentMethod(type: .mealVoucherSodexo, name: "Sodexo")
+        let paymentMethod = MealVoucherPaymentMethodModel(type: .mealVoucherSodexo, name: "Sodexo")
         sut = GiftCardComponent(
             partialPaymentMethodType: .mealVoucher(paymentMethod),
             context: context,
@@ -120,7 +120,7 @@ class GiftCardComponentTests: XCTestCase {
     func testMealVoucherDetails() throws {
 
         // Given
-        let paymentMethod = MealVoucherPaymentMethod(type: .mealVoucherSodexo, name: "Sodexo")
+        let paymentMethod = MealVoucherPaymentMethodModel(type: .mealVoucherSodexo, name: "Sodexo")
         sut = GiftCardComponent(
             partialPaymentMethodType: .mealVoucher(paymentMethod),
             context: context,
@@ -549,7 +549,7 @@ class GiftCardComponentTests: XCTestCase {
     func testMealVoucherHidingSecurityCodeItemView() {
 
         // Given
-        let paymentMethod = MealVoucherPaymentMethod(type: .mealVoucherSodexo, name: "Sodexo")
+        let paymentMethod = MealVoucherPaymentMethodModel(type: .mealVoucherSodexo, name: "Sodexo")
         sut = GiftCardComponent(
             partialPaymentMethodType: .mealVoucher(paymentMethod),
             context: context,
@@ -569,7 +569,7 @@ class GiftCardComponentTests: XCTestCase {
 
     func testPartialConfirmationPaymentMethod() {
 
-        let giftCard = GiftCardPaymentMethod(type: .giftCard, name: "Giftcard", brand: "giftcard")
+        let giftCard = GiftCardPaymentMethodModel(type: .giftCard, name: "Giftcard", brand: "giftcard")
 
         let paymentMethod = PartialConfirmationPaymentMethod(
             paymentMethod: giftCard,

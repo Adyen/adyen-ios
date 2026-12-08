@@ -18,7 +18,7 @@ import XCTest
 final class CheckoutCoreDropInTests: XCTestCase {
 
     private var configuration: CheckoutConfiguration!
-    private var paymentMethods: PaymentMethods!
+    private var paymentMethods: PaymentMethodsModel!
 
     override func setUp() {
         super.setUp()
@@ -30,7 +30,7 @@ final class CheckoutCoreDropInTests: XCTestCase {
         paymentMethods = try! AdyenCoder.decode([
             "storedPaymentMethods": [storedCreditCardDictionary],
             "paymentMethods": [creditCardDictionary, blik]
-        ]) as PaymentMethods
+        ]) as PaymentMethodsModel
     }
 
     func test_createDropIn_withoutPaymentMethods_shouldThrowPaymentMethodFailure() {
@@ -164,7 +164,7 @@ final class CheckoutCoreDropInTests: XCTestCase {
             XCTAssertEqual(receivedAwaitAction.paymentData, awaitAction.paymentData)
             handledAction.fulfill()
         }
-        let paymentMethod = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        let paymentMethod = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
         let component = PaymentComponentMock(paymentMethod: paymentMethod)
         let data = PaymentComponentData(
             paymentMethodDetails: BLIKDetails(paymentMethod: paymentMethod, blikCode: "code"),
@@ -265,7 +265,7 @@ final class CheckoutCoreDropInTests: XCTestCase {
 
     private func makeAdvancedCheckoutCore(
         callbacks: AdvancedCheckoutCallbacks = AdvancedCheckoutCallbacks.test(),
-        paymentMethods: PaymentMethods?
+        paymentMethods: PaymentMethodsModel?
     ) -> CheckoutCore {
         CheckoutCore(
             configuration: configuration,
@@ -315,7 +315,7 @@ private final class ActionHandlingDropInMock: @preconcurrency AnyDropInComponent
         onHandle?(action)
     }
 
-    func reload(with order: PartialPaymentOrder, _ paymentMethods: PaymentMethods) throws {}
+    func reload(with order: PartialPaymentOrder, _ paymentMethods: PaymentMethodsModel) throws {}
 
     var endPaymentAttemptCallsCount = 0
 

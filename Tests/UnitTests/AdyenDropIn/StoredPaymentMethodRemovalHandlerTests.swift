@@ -48,7 +48,7 @@ struct StoredPaymentMethodRemovalHandlerTests {
         #expect(error == .unavailable)
     }
 
-    private func storedPaymentMethod() throws -> StoredCardPaymentMethod {
-        try AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethod
+    private func storedPaymentMethod() throws -> StoredCardPaymentMethodModel {
+        try AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethodModel
     }
 }

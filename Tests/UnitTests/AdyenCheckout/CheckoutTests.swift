@@ -17,7 +17,7 @@ import XCTest
 final class CheckoutTests: XCTestCase {
     var mockProvider: CheckoutProviderMock!
     var configuration: CheckoutConfiguration!
-    var paymentMethods: PaymentMethods!
+    var paymentMethods: PaymentMethodsModel!
     
     private let paymentMethodsDictionary = [
         "storedPaymentMethods": [
@@ -39,7 +39,7 @@ final class CheckoutTests: XCTestCase {
             analyticsApiContext: nil,
             analyticsConfiguration: .init()
         )
-        paymentMethods = try! AdyenCoder.decode(paymentMethodsDictionary) as PaymentMethods
+        paymentMethods = try! AdyenCoder.decode(paymentMethodsDictionary) as PaymentMethodsModel
     }
 
     func test_actionHandlingComponent_withCheckoutLocalizationProvider_shouldResolveLocalizationParametersForActionAndAuthenticationConfigurations() throws {
@@ -246,7 +246,7 @@ final class CheckoutTests: XCTestCase {
         )
 
         let received = try XCTUnwrap(mockProvider.advancedCallbacks)
-        let paymentMethod = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        let paymentMethod = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
         let data = PaymentComponentData(paymentMethodDetails: BLIKDetails(paymentMethod: paymentMethod, blikCode: "code"), order: nil)
         guard case .retry = await received.onSubmit(data) else { return XCTFail("Expected retry") }
         let details = ActionComponentData(details: AwaitActionDetails(payload: "payload"), paymentData: "data")
@@ -296,7 +296,7 @@ final class CheckoutTests: XCTestCase {
     
     func test_didSubmit_withSessionAndMissingOnSubmit_shouldPerformSubmit() async throws {
         let onCompleteExpectation = expectation(description: "onComplete called")
-        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
         let paymentData = PaymentComponentData(
             paymentMethodDetails: BLIKDetails(paymentMethod: blik, blikCode: "code"),
             order: nil
@@ -321,7 +321,7 @@ final class CheckoutTests: XCTestCase {
     
     func test_didSubmit_withSessionPerformSubmitError_shouldCallOnFailure() async throws {
         let onFailureExpectation = expectation(description: "onFailure called")
-        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
         let paymentData = PaymentComponentData(
             paymentMethodDetails: BLIKDetails(paymentMethod: blik, blikCode: "code"),
             order: nil
@@ -344,7 +344,7 @@ final class CheckoutTests: XCTestCase {
     
     func test_didSubmit_withNoOnBeforeSubmit_shouldPerformSubmitDirectly() async throws {
         let onCompleteExpectation = expectation(description: "onComplete called")
-        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
         let paymentData = PaymentComponentData(
             paymentMethodDetails: BLIKDetails(paymentMethod: blik, blikCode: "code"),
             order: nil
@@ -366,7 +366,7 @@ final class CheckoutTests: XCTestCase {
     
     func test_didSubmit_withOnBeforeSubmitProceed_shouldApplyModifiedData() async throws {
         let onCompleteExpectation = expectation(description: "onComplete called")
-        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
         let paymentData = PaymentComponentData(
             paymentMethodDetails: BLIKDetails(paymentMethod: blik, blikCode: "code"),
             order: nil
@@ -396,7 +396,7 @@ final class CheckoutTests: XCTestCase {
     
     func test_didSubmit_withOnBeforeSubmitProceedAndSessionData_shouldRefreshSession() async throws {
         let onCompleteExpectation = expectation(description: "onComplete called")
-        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
         let paymentData = PaymentComponentData(
             paymentMethodDetails: BLIKDetails(paymentMethod: blik, blikCode: "code"),
             order: nil
@@ -424,7 +424,7 @@ final class CheckoutTests: XCTestCase {
     func test_didSubmit_withOnBeforeSubmitAbort_shouldStopLoadingAndNotCallOnFailure() async throws {
         let onFailureExpectation = expectation(description: "onFailure should NOT be called")
         onFailureExpectation.isInverted = true
-        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
         let paymentData = PaymentComponentData(
             paymentMethodDetails: BLIKDetails(paymentMethod: blik, blikCode: "code"),
             order: nil
@@ -448,7 +448,7 @@ final class CheckoutTests: XCTestCase {
     }
     
     func test_paymentComponentData_replacingBeforeSubmitData_shouldOverrideShopperFields() throws {
-        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
         let original = PaymentComponentData(
             paymentMethodDetails: BLIKDetails(paymentMethod: blik, blikCode: "code"),
             order: nil
@@ -477,7 +477,7 @@ final class CheckoutTests: XCTestCase {
     func test_didSubmit_callsOnSubmit_whenSet() async throws {
         let expectation = expectation(description: "onSubmit called")
         var didCallSubmit = false
-        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
         let blikDetails = BLIKDetails(
             paymentMethod: blik,
             blikCode: "code"
@@ -642,7 +642,7 @@ final class CheckoutTests: XCTestCase {
         let sut = makeAdvancedCheckoutCore(paymentMethods: paymentMethods)
         
         // Get the first stored card identifier
-        guard let storedCard = paymentMethods.stored.first(where: { $0 is StoredCardPaymentMethod }) else {
+        guard let storedCard = paymentMethods.stored.first(where: { $0 is StoredCardPaymentMethodModel }) else {
             XCTFail("Expected stored card payment method in test data")
             return
         }
@@ -707,7 +707,7 @@ final class CheckoutTests: XCTestCase {
     func test_didSubmit_responseWithoutAction_callsOnComplete() async throws {
         let onSubmitExpectation = expectation(description: "onSubmit called")
         let onCompleteExpectation = expectation(description: "onComplete called")
-        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
         let paymentData = PaymentComponentData(
             paymentMethodDetails: BLIKDetails(paymentMethod: blik, blikCode: "code"),
             order: nil
@@ -731,7 +731,7 @@ final class CheckoutTests: XCTestCase {
     
     func test_didProvide_withSessionAndMissingOnAdditionalDetails_shouldPerformAdditionalDetails() async throws {
         let onCompleteExpectation = expectation(description: "onComplete called")
-        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
         let paymentComponent = PaymentComponentMock(paymentMethod: blik)
         let actionData = ActionComponentData(
             details: AwaitActionDetails(payload: "payload"),
@@ -818,7 +818,7 @@ final class CheckoutTests: XCTestCase {
         let onSubmitExpectation = expectation(description: "onSubmit called")
         let onCompleteExpectation = expectation(description: "onComplete called")
         var onFailureCalled = false
-        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
         let paymentData = PaymentComponentData(
             paymentMethodDetails: BLIKDetails(paymentMethod: blik, blikCode: "code"),
             order: nil
@@ -899,10 +899,10 @@ final class CheckoutTests: XCTestCase {
         values.map { value in ObjectIdentifier(type(of: value)) }
     }
 
-    private func makePaymentMethodsIncludingApplePay() throws -> PaymentMethods {
+    private func makePaymentMethodsIncludingApplePay() throws -> PaymentMethodsModel {
         var dictionary = paymentMethodsDictionary
         dictionary["paymentMethods"]?.append(applePayDictionary)
-        return try AdyenCoder.decode(dictionary) as PaymentMethods
+        return try AdyenCoder.decode(dictionary) as PaymentMethodsModel
     }
 
     private func makeSessionCheckoutCore(
@@ -924,7 +924,7 @@ final class CheckoutTests: XCTestCase {
 
     private func makeAdvancedCheckoutCore(
         callbacks: AdvancedCheckoutCallbacks = AdvancedCheckoutCallbacks.test(),
-        paymentMethods: PaymentMethods? = nil
+        paymentMethods: PaymentMethodsModel? = nil
     ) -> CheckoutCore {
         CheckoutCore(
             configuration: configuration,

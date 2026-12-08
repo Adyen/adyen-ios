@@ -23,7 +23,7 @@ final class BoletoComponentUITests: XCTestCase {
         )
     }
     
-    private var paymentMethod: BoletoPaymentMethod {
+    private var paymentMethod: BoletoPaymentMethodModel {
         .init(type: .boletoBancarioSantander, name: "Boleto Bancario")
     }
 

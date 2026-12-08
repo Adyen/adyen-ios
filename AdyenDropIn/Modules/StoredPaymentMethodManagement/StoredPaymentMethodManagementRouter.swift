@@ -10,14 +10,14 @@ import UIKit
 
 @MainActor
 internal protocol StoredPaymentMethodManagementListener: AnyObject {
-    func didRemoveStoredPaymentMethod(_ paymentMethod: any StoredPaymentMethod)
+    func didRemoveStoredPaymentMethod(_ paymentMethod: any StoredPaymentMethodModel)
     func didRequestPaymentOptions()
     func didDismissStoredPaymentMethodManagement()
 }
 
 @MainActor
 internal protocol StoredPaymentMethodManagementRouting: AnyObject {
-    func didRemove(paymentMethod: any StoredPaymentMethod)
+    func didRemove(paymentMethod: any StoredPaymentMethodModel)
     func didRequestPaymentOptions()
 }
 
@@ -43,7 +43,7 @@ internal final class StoredPaymentMethodManagementRouter: Router, StoredPaymentM
 
     // MARK: - StoredPaymentMethodManagementRouting
 
-    internal func didRemove(paymentMethod: any StoredPaymentMethod) {
+    internal func didRemove(paymentMethod: any StoredPaymentMethodModel) {
         listener?.didRemoveStoredPaymentMethod(paymentMethod)
     }
 

@@ -23,14 +23,14 @@ package final class PayToComponent: SecondaryScreenPresentingComponent, AdyenObs
     package var configuration: BasicComponentConfiguration
 
     /// The payment method object for this component.
-    package var paymentMethod: PaymentMethod {
+    package var paymentMethod: PaymentMethodModel {
         payToPaymentMethod
     }
 
     package let type: PaymentComponentType = .regular
     package let requiresUserInteraction: Bool = true
 
-    private let payToPaymentMethod: PayToPaymentMethod
+    private let payToPaymentMethod: PayToPaymentMethodModel
 
     internal lazy var itemsProvider: PayToItemsProviding = {
         PayToItemsProvider(
@@ -94,7 +94,7 @@ package final class PayToComponent: SecondaryScreenPresentingComponent, AdyenObs
     /// - Parameter context: The context object for this component.
     /// - Parameter configuration: The configuration for the component.
     package init(
-        paymentMethod: PayToPaymentMethod,
+        paymentMethod: PayToPaymentMethodModel,
         context: AdyenContext,
         configuration: BasicComponentConfiguration = .init()
     ) {

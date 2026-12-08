@@ -28,7 +28,7 @@ public struct IssuerListDetails: PaymentMethodDetails {
     /// - Parameters:
     ///   - paymentMethod: The issuer list payment method.
     ///   - issuer: The selected issuer.
-    public init(paymentMethod: IssuerListPaymentMethod, issuer: String) {
+    public init(paymentMethod: IssuerListPaymentMethodModel, issuer: String) {
         self.type = paymentMethod.type
         self.issuer = issuer
     }

@@ -6,8 +6,8 @@
 
 import Foundation
 
-/// A stored TwintPaymentMethod.
-public struct StoredTwintPaymentMethod: StoredPaymentMethod, PaymentMethodDisplayOverridable {
+/// A stored TwintPaymentMethodModel.
+public struct StoredTwintPaymentMethodModel: StoredPaymentMethodModel, PaymentMethodDisplayOverridable {
 
     public let type: PaymentMethodType
 
@@ -36,7 +36,7 @@ public struct StoredTwintPaymentMethod: StoredPaymentMethod, PaymentMethodDispla
 
 // MARK: - PaymentComponentBuildable
 
-extension StoredTwintPaymentMethod: PaymentComponentBuildable {
+extension StoredTwintPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }

@@ -6,10 +6,9 @@
 
 import Adyen
 
-extension PaymentMethods: Equatable {
-    public static func == (lhs: PaymentMethods, rhs: PaymentMethods) -> Bool {
-        guard lhs.regular.count == rhs.regular.count else { return false }
-        guard lhs.stored.count == rhs.stored.count else { return false }
+extension PaymentMethodsModel: Equatable {
+    public static func == (lhs: PaymentMethodsModel, rhs: PaymentMethodsModel) -> Bool {
+        guard lhs.regular.count == rhs.regular.count, lhs.stored.count == rhs.stored.count else { return false }
         for (paymentMethod1, paymentMethod2) in zip(lhs.regular, rhs.regular) {
             if paymentMethod1 != paymentMethod2 {
                 return false

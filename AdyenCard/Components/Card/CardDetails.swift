@@ -7,10 +7,10 @@
 import Adyen
 @_spi(AdyenInternal) import protocol Adyen.ShopperInformation
 import AdyenEncryption
+import Foundation
 #if canImport(AdyenAuthentication)
     import AdyenAuthentication
 #endif
-import Foundation
 
 /// Contains the details provided by the card component.
 public struct CardDetails: PaymentMethodDetails, ShopperInformation {
@@ -76,7 +76,7 @@ public struct CardDetails: PaymentMethodDetails, ShopperInformation {
     ///   - billingAddress: The billing address information.
     ///   - kcpDetails: The additional details for KCP authentication.
     public init(
-        paymentMethod: AnyCardPaymentMethod,
+        paymentMethod: AnyCardPaymentMethodModel,
         encryptedCard: CheckoutEncryptedCard,
         holderName: String? = nil,
         selectedBrand: String? = nil,
@@ -103,9 +103,9 @@ public struct CardDetails: PaymentMethodDetails, ShopperInformation {
     
     private static func createDelegatedAuthenticationData() -> DelegatedAuthenticationData? {
         #if canImport(AdyenAuthentication)
-            return (try? DeviceSupportChecker().checkSupport()).map { DelegatedAuthenticationData.sdkOutput($0) }
+            (try? DeviceSupportChecker().checkSupport()).map { DelegatedAuthenticationData.sdkOutput($0) }
         #else
-            return nil
+            nil
         #endif
     }
 
@@ -115,7 +115,7 @@ public struct CardDetails: PaymentMethodDetails, ShopperInformation {
     /// - Parameters:
     ///   - paymentMethod: The used stored card payment method.
     ///   - encryptedSecurityCode: The encrypted security code.
-    public init(paymentMethod: StoredCardPaymentMethod, encryptedSecurityCode: String) {
+    public init(paymentMethod: StoredCardPaymentMethodModel, encryptedSecurityCode: String) {
         self.type = paymentMethod.type
         self.encryptedSecurityCode = encryptedSecurityCode
         self.storedPaymentMethodIdentifier = paymentMethod.identifier

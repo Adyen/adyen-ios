@@ -29,7 +29,7 @@ public struct Issuer: Codable, CustomStringConvertible, Equatable {
 }
 
 /// Online Banking  payment method.
-public struct OnlineBankingPaymentMethod: PaymentMethod {
+public struct OnlineBankingPaymentMethodModel: PaymentMethodModel {
 
     public let type: PaymentMethodType
 
@@ -50,7 +50,7 @@ public struct OnlineBankingPaymentMethod: PaymentMethod {
 
 // MARK: - PaymentComponentBuildable
 
-extension OnlineBankingPaymentMethod: PaymentComponentBuildable {
+extension OnlineBankingPaymentMethodModel: PaymentComponentBuildable {
     package func buildComponent(using builder: any PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
     }

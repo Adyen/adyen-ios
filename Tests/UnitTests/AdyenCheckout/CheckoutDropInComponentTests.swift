@@ -61,20 +61,20 @@ final class CheckoutDropInComponentTests: XCTestCase {
 
     func test_createDropIn_withoutSupportedPaymentMethods_shouldThrowPaymentMethodFailure() {
         let unsupportedMethod = PaymentMethodMock(type: .payPal, name: "Unsupported")
-        let checkout = makeCheckout(paymentMethods: PaymentMethods(regular: [unsupportedMethod], stored: []))
+        let checkout = makeCheckout(paymentMethods: PaymentMethodsModel(regular: [unsupportedMethod], stored: []))
 
         assertPaymentMethodFailure(when: checkout.createDropIn)
     }
 
     func test_createDropIn_withHiddenStoredMethodAndPreselectionDisabled_shouldThrowPaymentMethodFailure() throws {
-        let storedPaymentMethod = try AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethod
+        let storedPaymentMethod = try AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethodModel
         let configuration = makeConfiguration(
             dropInConfiguration: DropInConfiguration()
                 .hideStoredPaymentMethods(true)
                 .startWithLastStoredPaymentMethod(false)
         )
         let checkout = makeCheckout(
-            paymentMethods: PaymentMethods(regular: [], stored: [storedPaymentMethod]),
+            paymentMethods: PaymentMethodsModel(regular: [], stored: [storedPaymentMethod]),
             configuration: configuration
         )
 
@@ -82,14 +82,14 @@ final class CheckoutDropInComponentTests: XCTestCase {
     }
 
     func test_createDropIn_withHiddenStoredMethodAndPreselectionEnabled_shouldSucceed() throws {
-        let storedPaymentMethod = try AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethod
+        let storedPaymentMethod = try AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethodModel
         let configuration = makeConfiguration(
             dropInConfiguration: DropInConfiguration()
                 .hideStoredPaymentMethods(true)
                 .startWithLastStoredPaymentMethod(true)
         )
         let checkout = makeCheckout(
-            paymentMethods: PaymentMethods(regular: [], stored: [storedPaymentMethod]),
+            paymentMethods: PaymentMethodsModel(regular: [], stored: [storedPaymentMethod]),
             configuration: configuration
         )
 
@@ -187,7 +187,7 @@ final class CheckoutDropInComponentTests: XCTestCase {
     }
 
     private func makeCheckout(
-        paymentMethods: PaymentMethods?,
+        paymentMethods: PaymentMethodsModel?,
         configuration: CheckoutConfiguration? = nil
     ) -> Checkout {
         let callbacks = AdvancedCheckoutCallbacks.test()
@@ -200,7 +200,7 @@ final class CheckoutDropInComponentTests: XCTestCase {
     }
 
     private func makeCore(
-        paymentMethods: PaymentMethods?,
+        paymentMethods: PaymentMethodsModel?,
         configuration: CheckoutConfiguration? = nil,
         callbacks: AdvancedCheckoutCallbacks
     ) -> CheckoutCore {
@@ -229,20 +229,20 @@ final class CheckoutDropInComponentTests: XCTestCase {
 
     private func makePaymentMethods(
         regular dictionaries: [[String: Any]] = [creditCardDictionary, blik]
-    ) -> PaymentMethods {
-        let regular: [PaymentMethod] = dictionaries.map { dictionary in
+    ) -> PaymentMethodsModel {
+        let regular: [PaymentMethodModel] = dictionaries.map { dictionary in
             switch dictionary["type"] as? String {
             case PaymentMethodType.scheme.rawValue:
-                return try! AdyenCoder.decode(dictionary) as CardPaymentMethod
+                return try! AdyenCoder.decode(dictionary) as CardPaymentMethodModel
             case PaymentMethodType.blik.rawValue:
-                return try! AdyenCoder.decode(dictionary) as BLIKPaymentMethod
+                return try! AdyenCoder.decode(dictionary) as BLIKPaymentMethodModel
             case PaymentMethodType.applePay.rawValue:
-                return try! AdyenCoder.decode(dictionary) as ApplePayPaymentMethod
+                return try! AdyenCoder.decode(dictionary) as ApplePayPaymentMethodModel
             default:
                 fatalError("Unsupported test payment method dictionary")
             }
         }
-        return PaymentMethods(regular: regular, stored: [])
+        return PaymentMethodsModel(regular: regular, stored: [])
     }
 }
 

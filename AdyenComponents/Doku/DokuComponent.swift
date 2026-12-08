@@ -17,7 +17,7 @@ package final class DokuComponent: AbstractPersonalInformationComponent {
     /// Configuration for Doku Component
     package typealias Configuration = PersonalInformationConfiguration
 
-    private let dokuPaymentMethod: DokuPaymentMethod
+    private let dokuPaymentMethod: DokuPaymentMethodModel
 
     /// Initializes the Doku component.
     /// - Parameters:
@@ -25,7 +25,7 @@ package final class DokuComponent: AbstractPersonalInformationComponent {
     ///   - context: The context object for this component.
     ///   - configuration: The component's configuration.
     package init(
-        paymentMethod: DokuPaymentMethod,
+        paymentMethod: DokuPaymentMethodModel,
         context: AdyenContext,
         configuration: Configuration = .init()
     ) {

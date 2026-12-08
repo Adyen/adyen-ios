@@ -6,103 +6,103 @@
 
 import Foundation
 
-/// Builds a certain `PaymentComponent` based on the concrete `PaymentMethod`.
+/// Builds a certain `PaymentComponent` based on the concrete `PaymentMethodModel`.
 package protocol PaymentComponentBuilder: AdyenContextAware {
     
-    /// Builds a certain `PaymentComponent` based on a `StoredCardPaymentMethod`.
-    func build(paymentMethod: StoredCardPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `StoredCardPaymentMethodModel`.
+    func build(paymentMethod: StoredCardPaymentMethodModel) -> PaymentComponent?
     
-    /// Builds a certain `PaymentComponent` based on a `StoredPaymentMethod`.
-    func build(paymentMethod: StoredPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `StoredPaymentMethodModel`.
+    func build(paymentMethod: StoredPaymentMethodModel) -> PaymentComponent?
     
-    /// Builds a certain `PaymentComponent` based on a `StoredBCMCPaymentMethod`.
-    func build(paymentMethod: StoredBCMCPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `StoredBCMCPaymentMethodModel`.
+    func build(paymentMethod: StoredBCMCPaymentMethodModel) -> PaymentComponent?
     
-    /// Builds a certain `PaymentComponent` based on a `StoredACHDirectDebitPaymentMethod`.
-    func build(paymentMethod: StoredACHDirectDebitPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `StoredACHDirectDebitPaymentMethodModel`.
+    func build(paymentMethod: StoredACHDirectDebitPaymentMethodModel) -> PaymentComponent?
     
-    /// Builds a certain `PaymentComponent` based on a `CardPaymentMethod`.
-    func build(paymentMethod: CardPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `CardPaymentMethodModel`.
+    func build(paymentMethod: CardPaymentMethodModel) -> PaymentComponent?
     
-    /// Builds a certain `PaymentComponent` based on a `BCMCPaymentMethod`.
-    func build(paymentMethod: BCMCPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `BCMCPaymentMethodModel`.
+    func build(paymentMethod: BCMCPaymentMethodModel) -> PaymentComponent?
     
-    /// Builds a certain `PaymentComponent` based on a `IssuerListPaymentMethod`.
-    func build(paymentMethod: IssuerListPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `IssuerListPaymentMethodModel`.
+    func build(paymentMethod: IssuerListPaymentMethodModel) -> PaymentComponent?
     
-    /// Builds a certain `PaymentComponent` based on a `SEPADirectDebitPaymentMethod`.
-    func build(paymentMethod: SEPADirectDebitPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `SEPADirectDebitPaymentMethodModel`.
+    func build(paymentMethod: SEPADirectDebitPaymentMethodModel) -> PaymentComponent?
 
-    /// Builds a certain `PaymentComponent` based on a `BACSDirectDebitPaymentMethod`.
-    func build(paymentMethod: BACSDirectDebitPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `BACSDirectDebitPaymentMethodModel`.
+    func build(paymentMethod: BACSDirectDebitPaymentMethodModel) -> PaymentComponent?
     
-    /// Builds a certain `PaymentComponent` based on a `ACHDirectDebitPaymentMethod`.
-    func build(paymentMethod: ACHDirectDebitPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `ACHDirectDebitPaymentMethodModel`.
+    func build(paymentMethod: ACHDirectDebitPaymentMethodModel) -> PaymentComponent?
     
-    /// Builds a certain `PaymentComponent` based on a `ApplePayPaymentMethod`.
-    func build(paymentMethod: ApplePayPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `ApplePayPaymentMethodModel`.
+    func build(paymentMethod: ApplePayPaymentMethodModel) -> PaymentComponent?
     
-    /// Builds a certain `PaymentComponent` based on a `WeChatPayPaymentMethod`.
-    func build(paymentMethod: WeChatPayPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `WeChatPayPaymentMethodModel`.
+    func build(paymentMethod: WeChatPayPaymentMethodModel) -> PaymentComponent?
     
-    /// Builds a certain `PaymentComponent` based on a `QiwiWalletPaymentMethod`.
-    func build(paymentMethod: QiwiWalletPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `QiwiWalletPaymentMethodModel`.
+    func build(paymentMethod: QiwiWalletPaymentMethodModel) -> PaymentComponent?
     
-    /// Builds a certain `PaymentComponent` based on a `MBWayPaymentMethod`.
-    func build(paymentMethod: MBWayPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `MBWayPaymentMethodModel`.
+    func build(paymentMethod: MBWayPaymentMethodModel) -> PaymentComponent?
 
-    /// Builds a certain `PaymentComponent` based on a `BLIKPaymentMethod`.
-    func build(paymentMethod: BLIKPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `BLIKPaymentMethodModel`.
+    func build(paymentMethod: BLIKPaymentMethodModel) -> PaymentComponent?
 
-    /// Builds a certain `PaymentComponent` based on a `DokuWalletPaymentMethod`.
-    func build(paymentMethod: DokuPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `DokuPaymentMethodModel`.
+    func build(paymentMethod: DokuPaymentMethodModel) -> PaymentComponent?
 
-    /// Builds a certain `PaymentComponent` based on a `EContextPaymentMethod`.
-    func build(paymentMethod: EContextPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `EContextPaymentMethodModel`.
+    func build(paymentMethod: EContextPaymentMethodModel) -> PaymentComponent?
     
-    /// Builds a certain `PaymentComponent` based on a `GiftCardPaymentMethod`.
-    func build(paymentMethod: GiftCardPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `GiftCardPaymentMethodModel`.
+    func build(paymentMethod: GiftCardPaymentMethodModel) -> PaymentComponent?
     
-    /// Builds a certain `PaymentComponent` based on a `MealVoucherPaymentMethod`.
-    func build(paymentMethod: MealVoucherPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `MealVoucherPaymentMethodModel`.
+    func build(paymentMethod: MealVoucherPaymentMethodModel) -> PaymentComponent?
     
-    /// Builds a certain `PaymentComponent` based on a `BoletoPaymentMethod`.
-    func build(paymentMethod: BoletoPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `BoletoPaymentMethodModel`.
+    func build(paymentMethod: BoletoPaymentMethodModel) -> PaymentComponent?
     
-    /// Builds a certain `PaymentComponent` based on a `AffirmPaymentMethod`.
-    func build(paymentMethod: AffirmPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `AffirmPaymentMethodModel`.
+    func build(paymentMethod: AffirmPaymentMethodModel) -> PaymentComponent?
     
-    /// Builds a certain `PaymentComponent` based on a `AtomePaymentMethod`.
-    func build(paymentMethod: AtomePaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `AtomePaymentMethodModel`.
+    func build(paymentMethod: AtomePaymentMethodModel) -> PaymentComponent?
 
-    /// Builds a certain `PaymentComponent` based on  `OnlineBankingPaymentMethod`
-    func build(paymentMethod: OnlineBankingPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on  `OnlineBankingPaymentMethodModel`
+    func build(paymentMethod: OnlineBankingPaymentMethodModel) -> PaymentComponent?
 
-    /// Builds a certain `PaymentComponent` based on a `UPIPaymentMethod`.
-    func build(paymentMethod: UPIPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `UPIPaymentMethodModel`.
+    func build(paymentMethod: UPIPaymentMethodModel) -> PaymentComponent?
 
-    /// Builds a certain `PaymentComponent` based on a `PayToPaymentMethod`.
-    func build(paymentMethod: PayToPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `PayToPaymentMethodModel`.
+    func build(paymentMethod: PayToPaymentMethodModel) -> PaymentComponent?
     
-    /// Builds a certain `PaymentComponent` based on a `StoredPayToPaymentMethod`.
-    func build(paymentMethod: StoredPayToPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `StoredPayToPaymentMethodModel`.
+    func build(paymentMethod: StoredPayToPaymentMethodModel) -> PaymentComponent?
 
-    /// Builds a certain `PaymentComponent` based on a `CashAppPayPaymentMethod`.
-    func build(paymentMethod: CashAppPayPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `CashAppPayPaymentMethodModel`.
+    func build(paymentMethod: CashAppPayPaymentMethodModel) -> PaymentComponent?
     
-    /// Builds a certain `PaymentComponent` based on a `StoredCashAppPayPaymentMethod`.
-    func build(paymentMethod: StoredCashAppPayPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `StoredCashAppPayPaymentMethodModel`.
+    func build(paymentMethod: StoredCashAppPayPaymentMethodModel) -> PaymentComponent?
 
-    /// Builds a certain `PaymentComponent` based on a `TwintPaymentMethod`.
-    func build(paymentMethod: TwintPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `TwintPaymentMethodModel`.
+    func build(paymentMethod: TwintPaymentMethodModel) -> PaymentComponent?
 
-    /// Builds a certain `PaymentComponent` based on a `StoredTwintPaymentMethod`.
-    func build(paymentMethod: StoredTwintPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `StoredTwintPaymentMethodModel`.
+    func build(paymentMethod: StoredTwintPaymentMethodModel) -> PaymentComponent?
     
-    /// Builds a certain `PaymentComponent` based on a `PayByBankUSPaymentMethod`.
-    func build(paymentMethod: PayByBankUSPaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on a `PayByBankUSPaymentMethodModel`.
+    func build(paymentMethod: PayByBankUSPaymentMethodModel) -> PaymentComponent?
 
-    /// Builds a certain `PaymentComponent` based on any `PaymentMethod`, as a default case.
-    func build(paymentMethod: PaymentMethod) -> PaymentComponent?
+    /// Builds a certain `PaymentComponent` based on any `PaymentMethodModel`, as a default case.
+    func build(paymentMethod: PaymentMethodModel) -> PaymentComponent?
     
 }
