@@ -160,9 +160,7 @@ struct StoredCardInputViewControllerTests {
         await proxy.dismissScreenOnTop()
 
         // UIKit may deliver the second viewDidAppear after the dismiss completion — wait for it.
-        for _ in 0..<50 where proxy.viewDidAppearCount < 2 {
-            try await Task.sleep(nanoseconds: 10000000)
-        }
+        await waitUntil { proxy.viewDidAppearCount == 2 }
         #expect(proxy.viewDidAppearCount == 2)
         #expect(!securityCodeView.isFirstResponder)
     }
