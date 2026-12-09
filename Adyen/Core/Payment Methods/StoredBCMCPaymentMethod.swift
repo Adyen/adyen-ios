@@ -9,7 +9,7 @@ import Foundation
 /// A stored Bancontact account.
 public struct StoredBCMCPaymentMethodModel: StoredPaymentMethodModel, PaymentMethodDisplayOverridable {
     
-    private var storedCardPaymentMethod: StoredCardPaymentMethodModel
+    package private(set) var storedCardPaymentMethod: StoredCardPaymentMethodModel
     
     public let type: PaymentMethodType = .bcmc
     
