@@ -91,7 +91,6 @@ class FormViewControllerTests: XCTestCase {
     }
 
     /// The shopper opens the payment form: the first field gets the cursor and the keyboard opens.
-    /// Guards the "focus once" fix: the form must still focus its first field the first time it appears.
     func test_viewDidAppear_onFirstAppearance_shouldFocusFirstField() throws {
         // Given
         let (sut, _) = try makeSUTInNavigationStack()
@@ -107,7 +106,6 @@ class FormViewControllerTests: XCTestCase {
     /// The form appears again, but must not move the cursor back to its first field.
     /// The test focuses the second field because UIKit itself may restore focus to the field that was
     /// active before the push — the assertion is only that the first field does not get focus back.
-    /// Without the "focus once" fix, this test fails: the first field becomes the first responder again.
     func test_viewDidAppear_afterReturningFromPushedScreen_shouldNotMoveFocusToFirstField() throws {
         // Given
         let (sut, navigationController) = try makeSUTInNavigationStack()
