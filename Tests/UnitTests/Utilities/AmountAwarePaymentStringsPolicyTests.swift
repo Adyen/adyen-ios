@@ -178,7 +178,7 @@ struct AmountAwarePaymentStringsPolicyTests {
 
     @Test(arguments: [
         ZeroAmountScenario(amountLocaleIdentifier: nil, bundleLocale: nil, expectedTitle: "Save details"),
-        ZeroAmountScenario(amountLocaleIdentifier: nil, bundleLocale: "is-IS", expectedTitle: "Save details"),
+        ZeroAmountScenario(amountLocaleIdentifier: nil, bundleLocale: "is-IS", expectedTitle: "Vista upplýsingar"),
         ZeroAmountScenario(amountLocaleIdentifier: "fr-FR", bundleLocale: nil, expectedTitle: "Save details")
     ])
     func zeroAmount_forScenario_when_resolvingTitle_then_returnsSaveDetails(_ scenario: ZeroAmountScenario) {
