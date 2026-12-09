@@ -8,26 +8,25 @@ import Adyen
 @_spi(AdyenInternal) import protocol Adyen.ShopperInformation
 
 /// Contains the details supplied by the Atome component.
-public struct AtomeDetails: PaymentMethodDetails, ShopperInformation {
+package struct AtomeDetails: PaymentMethodDetails, ShopperInformation {
     
-    @_spi(AdyenInternal)
-    public var checkoutAttemptId: String?
+    package var checkoutAttemptId: String?
     
     /// The payment method type.
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
     
     /// The shopper's first and last name.
-    public let shopperName: ShopperName?
+    package let shopperName: ShopperName?
     
     /// The shopper's telephone number.
-    public let telephoneNumber: String?
+    package let telephoneNumber: String?
     
     /// The shopper's billing address.
-    public let billingAddress: PostalAddress?
+    package let billingAddress: PostalAddress?
     
     /// An encoded string containing important SDK-specific data.
     /// It is recommended to pass this field to your server to ensure maximum performance and reliability.
-    public var sdkData: String?
+    package var sdkData: String?
 
     /// Initializes the Atome details.
     /// - Parameters:
@@ -35,7 +34,7 @@ public struct AtomeDetails: PaymentMethodDetails, ShopperInformation {
     ///   - shopperName: The shopper's name.
     ///   - telephoneNumber: The shopper's telephone number.
     ///   - billingAddress: The shopper's billing address.
-    public init(
+    package init(
         paymentMethod: PaymentMethodModel,
         shopperName: ShopperName,
         telephoneNumber: String,

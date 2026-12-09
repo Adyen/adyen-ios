@@ -7,26 +7,25 @@
 import Adyen
 
 /// Contains the details supplied by the Online Banking component.
-public struct OnlineBankingDetails: PaymentMethodDetails {
+package struct OnlineBankingDetails: PaymentMethodDetails {
     
-    @_spi(AdyenInternal)
-    public var checkoutAttemptId: String?
+    package var checkoutAttemptId: String?
 
     /// The payment method type.
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
     ///  Selected issuer
-    public let issuer: String
+    package let issuer: String
     
     /// An encoded string containing important SDK-specific data.
     /// It is recommended to pass this field to your server to ensure maximum performance and reliability.
-    public var sdkData: String?
+    package var sdkData: String?
 
     /// Initializes the Online Banking details.
     /// - Parameters:
     ///   - paymentMethod: Online Banking payment method.
     ///   - issuerName: The issuer's identifier.
-    public init(
+    package init(
         paymentMethod: PaymentMethodModel,
         issuer: String
     ) {

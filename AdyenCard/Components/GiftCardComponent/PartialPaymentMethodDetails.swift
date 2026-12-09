@@ -8,7 +8,7 @@ import Adyen
 import Foundation
 
 /// Describes the details a partial payment method (e.g. a gift card) needs to provide.
-public protocol PartialPaymentMethodDetails: PaymentMethodDetails {
+package protocol PartialPaymentMethodDetails: PaymentMethodDetails {
     
     /// The payment method type.
     var type: PaymentMethodType { get }

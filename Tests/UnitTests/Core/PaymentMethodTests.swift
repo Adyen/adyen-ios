@@ -974,32 +974,6 @@ class PaymentMethodTests: XCTestCase {
         testCoding(paymentMethod)
     }
     
-    // MARK: - PaymentMethodDetails
-    
-    func test_checkoutAttemptId_missingImplementation_on_concreteType() {
-        
-        class DummyPaymentMethodDetails: PaymentMethodDetails {
-            var sdkData: String?
-        }
-        
-        var dummy = DummyPaymentMethodDetails()
-        
-        let expectation = expectation(description: "Access expectation")
-        expectation.expectedFulfillmentCount = 2
-        
-        AdyenAssertion.listener = { assertion in
-            XCTAssertEqual(assertion, "`@_spi(AdyenInternal) var checkoutAttemptId: String?` needs to be provided on `DummyPaymentMethodDetails`")
-            expectation.fulfill()
-        }
-        
-        // set
-        dummy.checkoutAttemptId = ""
-        // get
-        _ = dummy.checkoutAttemptId
-        
-        wait(for: [expectation], timeout: 10)
-    }
-    
     // MARK: - Pay by Bank
     
     func test_decodingPayByBankPaymentMethod_withoutIssuers_decodesAsGeneric() throws {

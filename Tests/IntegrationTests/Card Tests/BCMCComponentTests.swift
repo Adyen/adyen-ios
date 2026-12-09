@@ -235,7 +235,7 @@ class BCMCComponentTests: XCTestCase {
 
         XCTAssertEqual(delegate.didSubmitCallsCount, 1)
         let arguments = try XCTUnwrap(delegate.didSubmitReceivedArguments)
-        let data = try AdyenCoder.encode(arguments.data.paymentMethod.encodable) as Data
+        let data = try AdyenCoder.encode(arguments.data.paymentMethod) as Data
         
         let resultJson = try XCTUnwrap(JSONSerialization.jsonObject(with: data, options: JSONSerialization.ReadingOptions(rawValue: 0)) as? [String: Any])
         

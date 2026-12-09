@@ -48,8 +48,7 @@ package final class MBWayComponent: AbstractPersonalInformationComponent {
         return PhoneExtensionsRepository.get(with: query)
     }
 
-    @_spi(AdyenInternal)
-    override public func createPaymentDetails() throws -> PaymentMethodDetails {
+    override package func createPaymentDetails() throws -> PaymentMethodDetails {
         guard let phoneItem else {
             throw UnknownError(errorDescription: "There seems to be an error in the BasicPersonalInfoFormComponent configuration.")
         }

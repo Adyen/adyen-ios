@@ -236,8 +236,7 @@ package class AbstractPersonalInformationComponent: SecondaryScreenPresentingCom
         fatalError("This is an abstract class that needs to be subclassed.")
     }
 
-    @_spi(AdyenInternal)
-    open func createPaymentDetails() throws -> PaymentMethodDetails {
+    package func createPaymentDetails() throws -> PaymentMethodDetails {
         fatalError("This is an abstract class that needs to be subclassed.")
     }
 
