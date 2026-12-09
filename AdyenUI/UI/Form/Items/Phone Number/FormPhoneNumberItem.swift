@@ -15,11 +15,11 @@ package final class FormPhoneNumberItem: FormTextItem {
     internal let phonePrefixItem: FormPhoneExtensionPickerItem
     
     /// The phone prefix value.
-    public var prefix: String {
+    package var prefix: String {
         phonePrefixItem.value?.value ?? ""
     }
     
-    public var phoneNumber: String {
+    package var phoneNumber: String {
         prefix + value
     }
     
@@ -71,7 +71,7 @@ package final class FormPhoneNumberItem: FormTextItem {
         keyboardType = .numberPad
     }
     
-    override public func build(with builder: FormItemViewBuilder) -> AnyFormItemView {
+    override package func build(with builder: FormItemViewBuilder) -> AnyFormItemView {
         builder.build(with: self)
     }
 }

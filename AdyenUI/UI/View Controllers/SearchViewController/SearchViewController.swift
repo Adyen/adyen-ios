@@ -194,7 +194,7 @@ package class SearchViewController: UIViewController, AdyenObserver {
         }
     }
     
-    override open func viewDidAppear(_ animated: Bool) {
+    override package func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         delegate?.viewDidAppear(viewController: self)
     }

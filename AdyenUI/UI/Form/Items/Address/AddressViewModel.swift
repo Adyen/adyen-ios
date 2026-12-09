@@ -19,7 +19,7 @@ package enum AddressField: String, CaseIterable {
 }
 
 package enum AddressFormScheme {
-    public var children: [AddressField] {
+    package var children: [AddressField] {
         switch self {
         case let .item(item): return [item]
         case let .split(item1, item2): return [item1, item2]
