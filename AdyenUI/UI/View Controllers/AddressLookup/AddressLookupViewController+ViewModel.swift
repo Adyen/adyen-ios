@@ -29,7 +29,7 @@ package extension AddressLookupViewController {
         
         internal let addressType: FormAddressPickerItem.AddressType
         
-        internal private(set) var secondaryScreenPresenter: ViewControllerPresenter
+        internal let secondaryScreenPresenter: WeakReferenceViewControllerPresenter
         
         @AdyenObservable(nil)
         internal private(set) var prefillAddress: PostalAddress?
@@ -75,7 +75,7 @@ package extension AddressLookupViewController {
             self.localizationParameters = localizationParameters
             self.supportedCountryCodes = supportedCountryCodes
             self.lookupProvider = lookupProvider
-            self.secondaryScreenPresenter = secondaryScreenPresenter
+            self.secondaryScreenPresenter = .init(secondaryScreenPresenter)
             self.completionHandler = completionHandler
             self.initialCountry = initialCountry
             self.prefillAddress = prefillAddress
