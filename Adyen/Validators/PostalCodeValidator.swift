@@ -8,7 +8,7 @@ import Foundation
 
 package final class PostalCodeValidator: LengthValidator, StatusValidator {
     
-    public func validate(_ value: String) -> ValidationStatus {
+    package func validate(_ value: String) -> ValidationStatus {
         if super.isValid(value) {
             return .valid
         }
@@ -20,7 +20,7 @@ package final class PostalCodeValidator: LengthValidator, StatusValidator {
         return .invalid(AddressAnalyticsValidationError.postalCodePartial)
     }
     
-    override public func isValid(_ value: String) -> Bool {
+    override package func isValid(_ value: String) -> Bool {
         validate(value).isValid
     }
     
