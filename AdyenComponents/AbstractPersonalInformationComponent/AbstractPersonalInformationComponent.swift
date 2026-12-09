@@ -231,8 +231,7 @@ package class AbstractPersonalInformationComponent: SecondaryScreenPresentingCom
         return item
     }()
 
-    @_spi(AdyenInternal)
-    open func submitButtonTitle() -> String {
+    package func submitButtonTitle() -> String {
         fatalError("This is an abstract class that needs to be subclassed.")
     }
 
@@ -240,13 +239,11 @@ package class AbstractPersonalInformationComponent: SecondaryScreenPresentingCom
         fatalError("This is an abstract class that needs to be subclassed.")
     }
 
-    @_spi(AdyenInternal)
-    open func phoneExtensions() -> [PhoneExtension] {
+    package func phoneExtensions() -> [PhoneExtension] {
         fatalError("This is an abstract class that needs to be subclassed.")
     }
     
-    @_spi(AdyenInternal)
-    open func addressViewModelBuilder() -> AddressViewModelBuilder {
+    package func addressViewModelBuilder() -> AddressViewModelBuilder {
         DefaultAddressViewModelBuilder()
     }
 

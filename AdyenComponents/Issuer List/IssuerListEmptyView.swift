@@ -42,7 +42,7 @@ internal class IssuerListEmptyView: UIView, SearchResultsEmptyView {
     private let style: Style
     private let localizationParameters: LocalizationParameters?
     
-    public var searchTerm: String {
+    internal var searchTerm: String {
         didSet { updateLabels() }
     }
     

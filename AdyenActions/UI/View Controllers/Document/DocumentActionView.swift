@@ -107,7 +107,7 @@ internal final class DocumentActionView: UIView {
         delegate?.mainButtonTap(sourceView: mainButton, downloadable: viewModel.action)
     }
     
-    override public func didMoveToWindow() {
+    override internal func didMoveToWindow() {
         super.didMoveToWindow()
         updateLogo()
     }
