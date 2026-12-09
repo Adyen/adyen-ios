@@ -106,6 +106,22 @@ final class ComponentManagerTests: XCTestCase {
         XCTAssertNil(sut.sections[0].headerTitle)
     }
 
+    func test_sections_withLocalizationProvider_shouldUseSectionTitleOverrides() throws {
+        let stored = try AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethodModel
+        let regular = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethodModel
+        configuration.localizationProvider = LocalizationProviderMock(values: [
+            .dropinPaymentMethodListFavoritesSectionTitle: "Saved methods",
+            .dropinPaymentMethodListPaymentOptionsSectionTitleWithFavorites: "More methods"
+        ])
+
+        let sut = makeSUT(
+            paymentMethods: PaymentMethodsModel(regular: [regular], stored: [stored]),
+            paymentComponentBuilder: genericBuilder
+        )
+
+        XCTAssertEqual(sut.sections.map(\.headerTitle), ["Saved methods", "More methods"])
+    }
+
     func test_buildComponent_forDisplayedMethod_createsFreshComponent() throws {
         let card = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethodModel
         let sut = makeSUT(
@@ -505,7 +521,14 @@ final class ComponentManagerTests: XCTestCase {
 }
 
 private final class LocalizationProviderMock: CheckoutLocalizationProvider {
-    func localizedString(_: CheckoutLocalizationKey, locale _: Locale) -> String? {
-        nil
+
+    private let values: [CheckoutLocalizationKey: String]
+
+    init(values: [CheckoutLocalizationKey: String] = [:]) {
+        self.values = values
+    }
+
+    func localizedString(_ key: CheckoutLocalizationKey, locale _: Locale) -> String? {
+        values[key]
     }
 }
