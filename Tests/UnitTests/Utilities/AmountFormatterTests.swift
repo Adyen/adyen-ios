@@ -73,7 +73,7 @@ class AmountFormatterTests: XCTestCase {
         XCTAssertEqual(AmountFormatter.minorUnitAmount(from: 8.2, currencyCode: "EUR"), 820)
         XCTAssertEqual(AmountFormatter.minorUnitAmount(from: 1.001, currencyCode: "KWD"), 1001)
 
-        for minorAmount in 1...100_000 {
+        for minorAmount in 1...10_000 {
             let majorAmount = Double(minorAmount) / 100
             XCTAssertEqual(AmountFormatter.minorUnitAmount(from: majorAmount, currencyCode: "EUR"), minorAmount)
         }

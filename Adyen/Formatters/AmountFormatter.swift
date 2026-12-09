@@ -34,11 +34,8 @@ public final class AmountFormatter {
         // have no exact binary representation (e.g. 19.99 * 100 = 1998.9999999999998).
         // Going through the shortest decimal representation of the `Double` keeps the value
         // the caller wrote and then applies the same truncation as the `Decimal` variant.
-        guard let decimalAmount = Decimal(string: String(majorUnitAmount), locale: Locale(identifier: "en_US_POSIX")) else {
-            let maximumFractionDigits = minorDigits(for: currencyCode)
-            return Int(majorUnitAmount * pow(Double(10), Double(maximumFractionDigits)))
-        }
-
+        let posixLocale = Locale(identifier: "en_US_POSIX")
+        let decimalAmount = Decimal(string: String(majorUnitAmount), locale: posixLocale) ?? Decimal(majorUnitAmount)
         return minorUnitAmount(from: decimalAmount, currencyCode: currencyCode)
     }
     
