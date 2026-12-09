@@ -9,10 +9,10 @@ import Foundation
 
 extension AddressInputFormViewController {
     
-    public typealias ShowSearchHandler = (_ currentInput: PostalAddress) -> Void
+    package typealias ShowSearchHandler = (_ currentInput: PostalAddress) -> Void
     
     /// The view model for ``AddressInputFormViewController``
-    public struct ViewModel {
+    package struct ViewModel {
         
         internal let supportedCountryCodes: Set<String>?
         internal let prefillAddress: PostalAddress?

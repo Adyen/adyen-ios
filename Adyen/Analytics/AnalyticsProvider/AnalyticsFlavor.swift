@@ -10,7 +10,7 @@ package enum AnalyticsFlavor {
     case components(type: PaymentMethodType)
     case dropIn(type: String = "dropin", paymentMethods: [String])
 
-    public var value: String {
+    package var value: String {
         switch self {
         case .components:
             return "components"

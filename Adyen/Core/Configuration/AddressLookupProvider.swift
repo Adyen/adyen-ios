@@ -34,7 +34,7 @@ extension AddressLookupProvider {
     /// Default implementation that makes the protocol function optional
     ///
     /// Immediately calls the `resultHandler` with the `incompleteAddress`
-    public func complete(
+    package func complete(
         incompleteAddress: AddressLookupResult,
         resultHandler: @escaping (_ result: Result<PostalAddress, Error>) -> Void
     ) {

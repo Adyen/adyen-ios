@@ -20,7 +20,7 @@ extension GiftCardComponent: ViewControllerDelegate {
 extension GiftCardComponent {
 
     /// Indicates Gift card related errors.
-    public enum Error: LocalizedError {
+    package enum Error: LocalizedError {
 
         /// Indicates that the balance check failed for some reason.
         case balanceCheckFailure
@@ -37,7 +37,7 @@ extension GiftCardComponent {
         /// Indicates any other error
         case otherError(Swift.Error)
 
-        public var errorDescription: String? {
+        package var errorDescription: String? {
             switch self {
             case .balanceCheckFailure:
                 return "Due to a network issue we couldn’t retrieve the balance. Please try again."
