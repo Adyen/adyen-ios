@@ -9,7 +9,7 @@
 import PassKit
 import XCTest
 
-final class ApplePayPaymentMethodTests: XCTestCase {
+final class ApplePayPaymentMethodModelTests: XCTestCase {
 
     // MARK: - supportedNetworks tests
 

@@ -8,7 +8,7 @@
 import AdyenComponents
 import XCTest
 
-class PaymentMethodTests: XCTestCase {
+class PaymentMethodModelTests: XCTestCase {
     
     override func tearDown() {
         super.tearDown()
@@ -1131,7 +1131,7 @@ class PaymentMethodTests: XCTestCase {
 
 }
 
-private extension PaymentMethodTests {
+private extension PaymentMethodModelTests {
 
     func displayInformation(
         expiryMonth: String,
