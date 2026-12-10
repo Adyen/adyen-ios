@@ -188,6 +188,13 @@ extension CheckoutLocalizationKey {
     public static let awaitStatus = CheckoutLocalizationKey(localizationKey: .awaitStatus)
 }
 
+// MARK: - Issuer list
+
+extension CheckoutLocalizationKey {
+    public static let issuerListDescription = CheckoutLocalizationKey(localizationKey: .issuerListDescription)
+    public static let issuerListErrorNoSelection = CheckoutLocalizationKey(localizationKey: .issuerListErrorNoSelection)
+}
+
 // MARK: - BLIK
 
 extension CheckoutLocalizationKey {

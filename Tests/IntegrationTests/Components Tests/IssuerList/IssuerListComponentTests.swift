@@ -217,6 +217,23 @@ class IssuerListComponentTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(descriptionLabel()).textColor, .magenta)
     }
 
+    func test_headerLabels_withLocalizationProvider_shouldUseDescriptionAndErrorOverrides() throws {
+        // Given
+        let provider = IssuerListLocalizationProviderMock(values: [
+            .issuerListDescription: "Pick your bank",
+            .issuerListErrorNoSelection: "Pick a bank first"
+        ])
+        let configuration = IssuerListConfiguration(localizationParameters: LocalizationParameters().withProvider(provider))
+        sut = IssuerListComponent(paymentMethod: paymentMethod, context: context, configuration: configuration)
+
+        // When
+        _ = try presentList()
+
+        // Then
+        XCTAssertEqual(try XCTUnwrap(descriptionLabel()).text, "Pick your bank")
+        XCTAssertEqual(try XCTUnwrap(errorLabel()).text, "Pick a bank first")
+    }
+
     func test_submitButtonTap_withSelectedIssuer_shouldSubmitAndShowLoading() throws {
         // Given
         paymentMethod = try makePaymentMethod(issuerCount: 3)
@@ -607,5 +624,18 @@ private extension IssuerListComponentTests {
             .enumerated()
             .filter(\.element.isSelected)
             .map(\.offset)
+    }
+}
+
+private final class IssuerListLocalizationProviderMock: CheckoutLocalizationProvider {
+
+    private let values: [CheckoutLocalizationKey: String]
+
+    init(values: [CheckoutLocalizationKey: String]) {
+        self.values = values
+    }
+
+    func localizedString(_ key: CheckoutLocalizationKey, locale: Locale) -> String? {
+        values[key]
     }
 }

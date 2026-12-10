@@ -75,6 +75,7 @@ Now the shopper selects an issuer and confirms with the Continue button:
 - The title and the search bar are navigation bar items. To display them, embed the component's `viewController` in a
   `UINavigationController`.
 - Drop-in always shows the Continue button.
+- Override the description above the list and the error shown without a selection with `CheckoutLocalizationKey.issuerListDescription` and `.issuerListErrorNoSelection` in your `CheckoutLocalizationProvider`.
 
 ### Payment method type
 
