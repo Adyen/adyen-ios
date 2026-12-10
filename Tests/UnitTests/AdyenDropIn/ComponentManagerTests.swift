@@ -282,7 +282,7 @@ final class ComponentManagerTests: XCTestCase {
             paymentComponentBuilder: { paymentMethod in
                 buildCount += 1
                 return try CheckoutComponentBuilder.build(
-                    forAnyPaymentMethod: paymentMethod,
+                    for: paymentMethod,
                     configuration: checkoutConfiguration,
                     policy: .dropIn,
                     context: self.context
@@ -477,13 +477,13 @@ final class ComponentManagerTests: XCTestCase {
         return DropInPaymentComponentProvider(
             isAvailable: { paymentMethod in
                 CheckoutComponentBuilder.isAvailable(
-                    forAnyPaymentMethod: paymentMethod,
+                    for: paymentMethod,
                     configuration: checkoutConfiguration
                 )
             },
             build: { paymentMethod in
                 try CheckoutComponentBuilder.build(
-                    forAnyPaymentMethod: paymentMethod,
+                    for: paymentMethod,
                     configuration: checkoutConfiguration,
                     policy: .dropIn,
                     context: self.context

@@ -17,7 +17,7 @@ package enum CheckoutComponentBuilder {
     
     // swiftlint:disable function_body_length
     @MainActor
-    internal static func build(
+    private static func buildRegular(
         for paymentMethod: PaymentMethodModel,
         configuration: CheckoutConfiguration,
         policy: ComponentBuildPolicy,
@@ -132,7 +132,7 @@ package enum CheckoutComponentBuilder {
     
     /// Builds stored payment components.
     @MainActor
-    internal static func build(
+    private static func buildStored(
         for storedPaymentMethod: StoredPaymentMethodModel,
         configuration: CheckoutConfiguration,
         policy: ComponentBuildPolicy,
@@ -165,7 +165,7 @@ package enum CheckoutComponentBuilder {
     /// Builds a component for a type-erased regular or stored payment method.
     @MainActor
     package static func build(
-        forAnyPaymentMethod paymentMethod: PaymentMethodModel,
+        for paymentMethod: PaymentMethodModel,
         configuration: CheckoutConfiguration,
         policy: ComponentBuildPolicy,
         sessionConfiguration: SessionComponentConfiguration? = nil,
@@ -173,7 +173,7 @@ package enum CheckoutComponentBuilder {
         context: AdyenContext
     ) throws -> PaymentComponent {
         if let storedPaymentMethod = paymentMethod as? any StoredPaymentMethodModel {
-            return try build(
+            return try buildStored(
                 for: storedPaymentMethod,
                 configuration: configuration,
                 policy: policy,
@@ -182,7 +182,7 @@ package enum CheckoutComponentBuilder {
             )
         }
 
-        return try build(
+        return try buildRegular(
             for: paymentMethod,
             configuration: configuration,
             policy: policy,
@@ -196,10 +196,11 @@ package enum CheckoutComponentBuilder {
     /// Returns whether a component can currently be built for a regular or stored payment method.
     ///
     /// The regular-method dispatch mirrors ``build(for:configuration:policy:sessionConfiguration:additionalCallbacks:context:)``.
-    /// Keep both switches in sync when adding a payment method.
+    /// Keep the switch below in sync with the regular-method switch in
+    /// `buildRegular(for:configuration:policy:sessionConfiguration:additionalCallbacks:context:)` when adding a payment method.
     @MainActor
     package static func isAvailable(
-        forAnyPaymentMethod paymentMethod: PaymentMethodModel,
+        for paymentMethod: PaymentMethodModel,
         configuration: CheckoutConfiguration
     ) -> Bool {
         // Stored methods always get a component: neither the stored card factory nor the generic stored component can fail.

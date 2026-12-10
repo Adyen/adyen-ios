@@ -40,13 +40,13 @@ extension CheckoutCore {
         return DropInPaymentComponentProvider(
             isAvailable: { paymentMethod in
                 CheckoutComponentBuilder.isAvailable(
-                    forAnyPaymentMethod: paymentMethod,
+                    for: paymentMethod,
                     configuration: checkoutConfiguration
                 )
             },
             build: { paymentMethod in
                 try CheckoutComponentBuilder.build(
-                    forAnyPaymentMethod: paymentMethod,
+                    for: paymentMethod,
                     configuration: checkoutConfiguration,
                     policy: .dropIn,
                     sessionConfiguration: sessionConfiguration,

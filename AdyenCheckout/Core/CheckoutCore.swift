@@ -104,7 +104,7 @@ package final class CheckoutCore: CheckoutCoreProtocol {
         guard let model = modelLookup[paymentMethod.id] else { return false }
 
         return CheckoutComponentBuilder.isAvailable(
-            forAnyPaymentMethod: model,
+            for: model,
             configuration: configuration
         )
     }
@@ -118,7 +118,7 @@ package final class CheckoutCore: CheckoutCoreProtocol {
         }
 
         let paymentComponent = try CheckoutComponentBuilder.build(
-            forAnyPaymentMethod: model,
+            for: model,
             configuration: configuration,
             policy: .components(configuration),
             sessionConfiguration: session?.componentConfiguration,

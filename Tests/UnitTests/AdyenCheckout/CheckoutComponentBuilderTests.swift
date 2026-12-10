@@ -381,7 +381,7 @@ final class CheckoutComponentBuilderTests: XCTestCase {
         )
 
         let component = try CheckoutComponentBuilder.build(
-            forAnyPaymentMethod: paymentMethod,
+            for: paymentMethod,
             configuration: checkoutConfiguration,
             policy: .components(checkoutConfiguration),
             additionalCallbacks: AdditionalCallbacksStore([callbacks]),
@@ -956,7 +956,7 @@ final class CheckoutComponentBuilderTests: XCTestCase {
 
         // When
         let component = try CheckoutComponentBuilder.build(
-            forAnyPaymentMethod: paymentMethod,
+            for: paymentMethod,
             configuration: checkoutConfiguration,
             policy: .components(checkoutConfiguration),
             context: context
@@ -972,7 +972,7 @@ final class CheckoutComponentBuilderTests: XCTestCase {
 
         // When
         let component = try CheckoutComponentBuilder.build(
-            forAnyPaymentMethod: paymentMethod,
+            for: paymentMethod,
             configuration: checkoutConfiguration,
             policy: .components(checkoutConfiguration),
             context: context
@@ -1162,7 +1162,7 @@ final class CheckoutComponentBuilderTests: XCTestCase {
             }
 
         let component = try CheckoutComponentBuilder.build(
-            forAnyPaymentMethod: paymentMethod,
+            for: paymentMethod,
             configuration: checkoutConfiguration,
             policy: .components(checkoutConfiguration),
             additionalCallbacks: AdditionalCallbacksStore([callbacks]),
