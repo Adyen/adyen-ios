@@ -252,6 +252,16 @@ struct StoredPaymentMethodManagementViewModelTests {
         #expect(item.removalActionTitle == "Delete this payment method")
     }
 
+    @Test
+    func removeButtonTitle_withLocalizationProvider_shouldUseRemoveLabelOverride() {
+        let provider = StoredPaymentMethodManagementLocalizationProviderMock(values: [
+            .dropinStoredPaymentMethodManagementRemoveLabel: "Delete"
+        ])
+        let sut = makeSUT(localizationParameters: LocalizationParameters().withProvider(provider))
+
+        #expect(sut.removeButtonTitle == "Delete")
+    }
+
     private func makeSUT(
         paymentMethods: [any StoredPaymentMethodModel]? = nil,
         capability: StoredPaymentMethodManagementCapability = StoredPaymentMethodManagementCapability { _ in },
