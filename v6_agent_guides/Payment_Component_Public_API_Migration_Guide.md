@@ -1,378 +1,232 @@
 # Integrating Payment Components with AdyenCheckout
 
-This guide explains how to integrate a payment component with the new `AdyenCheckout` module, enabling it to work with `CheckoutConfiguration` and receive proper theme propagation.
+This internal guide explains how to migrate or add a payment component using the v6 public API pattern. Use ACH Direct Debit as the full reference; adapt its behavior rather than copying placeholder types.
 
 ## Overview
 
-The `AdyenCheckout` module provides a unified way to configure and create payment components through `CheckoutConfiguration`. This architecture enables:
+Integrators select an entry from `checkout.paymentMethods.regular` or `.stored`, check `checkout.isPaymentMethodAvailable(for:)`, and call `try checkout.createPaymentComponent(for:)`. These APIs accept `any PaymentMethod`, not decoded SDK models. Creation returns `CheckoutPaymentComponent`.
 
-- Centralized theme management via `CheckoutConfiguration.theme()`
-- Consistent component creation through `CheckoutComponentBuilder`
-- Type-safe configuration storage and retrieval
+```text
+Checkout.createPaymentComponent(for: any PaymentMethod)
+    │
+    └── CheckoutCore: modelLookup[paymentMethod.id]
+            │
+            └── CheckoutComponentBuilder.build(for:...)
+                    │
+                    ├── Regular/stored model dispatch
+                    ├── resolveConfiguration
+                    │     ├── Integrator configuration or factory default
+                    │     ├── applying(sessionConfiguration), when present
+                    │     ├── Checkout theme and resolved localization parameters
+                    │     └── applying(policy)
+                    └── factory.create(with:context:configuration:callbacks:)
+                            → PaymentComponent
+                            → CheckoutCore sets delegate and wraps it
+```
 
-```
-CheckoutConfiguration (public API)
-    │
-    ├── theme: CheckoutTheme
-    ├── configurations: [ComponentType: Configuration]
-    │
-    └── CheckoutComponentBuilder.build(for: paymentMethod)
-            │
-            ├── Retrieves or creates default configuration
-            ├── Propagates theme: config.theme = checkoutConfig.theme
-            │
-            └── ComponentFactory.create() → PaymentComponent
-```
+`CheckoutConfiguration` stores component configurations as `[CheckoutComponentType: CheckoutComponentConfiguration]`. Model lookup is by id only, allowing separate entries with the same payment method type.
+
+**References:** `AdyenCheckout/Flows/Checkout+Payment.swift`, `AdyenCheckout/Core/CheckoutCore.swift`, `AdyenCheckout/Component/CheckoutComponentBuilder.swift`.
 
 ---
 
 ## Access Level Strategy
 
-**Components are `package`, Configurations are `public`.**
+**Components and factories are `package`; standalone configurations are `public` when integrators need to configure them.**
 
-- **Component classes** → `package` access (created through `CheckoutComponentBuilder`)
-- **Configuration structs** → `public` access (used in `CheckoutConfiguration` by integrators)
-- **Configuration properties** → `package` access (set by framework internally)
-- **Configuration builder methods** → `public` access (used by SDK integrators)
-
-### Replacing `@_spi(AdyenInternal)` with `package`
-
-For component classes and members, replace SPI attributes with package access:
+- Use `package` for cross-module implementation APIs and configuration requirements.
+- Keep configuration properties non-public; expose integrator settings through public builder methods.
+- Prefer `package` over `@_spi(AdyenInternal)` where safe. Remove obsolete SPI attributes from members and conformances.
+- Use plain imports for package APIs. When a symbol still requires SPI, narrow the import to that symbol. ACH currently uses:
 
 ```swift
-// Before
-@_spi(AdyenInternal)
-public let context: AdyenContext
-
-@_spi(AdyenInternal)
-extension YourComponent: TrackableComponent {}
-
-// After
-package let context: AdyenContext
-
-extension YourComponent: TrackableComponent {}  // Remove @_spi attribute
+import Adyen
+import AdyenUI
+@_spi(AdyenInternal) import class AdyenUI.FormViewController
 ```
 
-**Keep** `@_spi(AdyenInternal) import` statements to access internal SPI types from Adyen/AdyenUI modules.
+The ACH component is an `@MainActor package final class`. Its configuration also conforms to the package protocol `AnyPersonalInformationConfiguration`.
 
 ---
 
 ## Part 1: Main Codebase Changes
 
-### Step 1: Create Configuration in Separate File
+### Step 1: Create a Standalone Public Configuration
 
-Create a standalone configuration struct in its own file (e.g., `YourComponentConfiguration.swift`), not nested inside the component class.
+Name the type without "Component": `ACHDirectDebitConfiguration`, not a nested component configuration. Put it in its own file.
 
-### Step 2: Conform Configuration to `CheckoutComponentConfiguration`
+The `public init` takes only values with no sensible default. ACH has `public init()`; Apple Pay requires `public init(paymentRequest: PKPaymentRequest) throws`. Do not assume every configuration can have a no-argument initializer.
 
-Update your component's `Configuration` struct to conform to the protocol. All properties should be `package` access, with `public` builder methods for SDK users.
+**References:** `AdyenComponents/ACH Direct Debit/ACHDirectDebitConfiguration.swift`, `AdyenComponents/Apple Pay/ApplePayConfiguration.swift`.
+
+### Step 2: Conform to PaymentComponentConfiguration
+
+`PaymentComponentConfiguration` is a package protocol in `AdyenUI/CheckoutConfiguration/CheckoutConfigurable.swift`. It inherits `CheckoutComponentConfiguration` and requires:
+
+- `componentType: CheckoutComponentType { get }`
+- `theme: CheckoutTheme { get set }`
+- `localizationParameters: LocalizationParameters? { get set }`
+- `localizationProvider: (any CheckoutLocalizationProvider)? { get set }`
+- `showsSubmitButton: Bool { get set }`
+- `validate(_ callbacks: AdditionalCallbacksStore) throws`
+- `applying(_ session: SessionComponentConfiguration) -> Self`
+
+Provide package-access properties for these requirements. ACH uses `package let componentType: CheckoutComponentType = .payment(.achDirectDebit)` and package mutable runtime settings.
+
+The default `validate(_:)` does nothing; override it when configuration requires additional callbacks. The default `applying(_:)` returns `self`; override it for session-owned settings. ACH applies `session.showStorePaymentMethod` through `showStorePaymentMethod(_:)`.
+
+Public builder methods return `Self` and document the parameter and return value. For example, this existing ACH method belongs in its configuration extension:
 
 ```swift
-// Before (nested in component)
-extension YourComponent {
-    public struct Configuration: AnyXXXConfiguration {
-        public var style: FormComponentStyle
-        internal let showsSubmitButton: Bool
-        // ...
-    }
-}
-
-// After (standalone in YourComponentConfiguration.swift)
-public struct YourComponentConfiguration: AnyXXXConfiguration, CheckoutComponentConfiguration {
-
-    package let componentType: CheckoutComponentType = .payment(.yourPaymentType)
-    package var style: FormComponentStyle
-    package var theme: CheckoutTheme = .init()
-    package var showsSubmitButton: Bool
-    package var shopperInformation: PrefilledShopperInformation?
-    package var localizationParameters: LocalizationParameters?
-    // ... other properties as package var
-
-    /// Minimal initializer with defaults
-    public init() {
-        self.style = FormComponentStyle()
-        self.showsSubmitButton = true
-        self.shopperInformation = nil
-        self.localizationParameters = nil
-        // ... set all defaults
-    }
-
-    // MARK: - Builder Methods
-
-    /// Sets the shopper's information to be prefilled.
-    public func shopperInformation(_ shopperInformation: PrefilledShopperInformation?) -> Self {
-        var config = self
-        config.shopperInformation = shopperInformation
-        return config
-    }
-
-    /// Sets the localization parameters.
-    public func localizationParameters(_ localizationParameters: LocalizationParameters?) -> Self {
-        var config = self
-        config.localizationParameters = localizationParameters
-        return config
-    }
-
-    // ... add builder methods for other configurable properties
+/// Sets whether the billing address should be displayed.
+/// - Parameter showBillingAddress: A Boolean value indicating whether to show the billing address.
+/// - Returns: A modified configuration with the updated setting.
+public func showBillingAddress(_ showBillingAddress: Bool) -> Self {
+    var config = self
+    config.showBillingAddress = showBillingAddress
+    return config
 }
 ```
 
-**Key changes:**
-- Add `CheckoutComponentConfiguration` conformance
-- All properties are `package` (not `public`)
-- Add `componentType` property with correct `PaymentMethodType`
-- Add `theme` property (`package var`)
-- Change `showsSubmitButton` from `internal let` to `package var`
-- Add `public init()` with defaults
-- Add `public` builder methods for SDK user configuration
+Do not add a per-component `localizationParameters(_:)` or `showsSubmitButton(_:)` public builder:
 
-### Step 3: Create Component Factory
+- Integrators use `CheckoutConfiguration.localizationProvider(_:)`. During creation, the builder assigns resolved runtime localization parameters, merging existing parameters with the checkout-wide provider when one exists. It does not use the component's `localizationProvider` as an override source.
+- `ComponentBuildPolicy` overwrites `showsSubmitButton`. `.components(configuration)` follows `CheckoutConfiguration.showsSubmitButton(_:)`; `.dropIn` forces `true`.
 
-Create a factory file following this pattern:
+Methods with no public configuration use package `BasicComponentConfiguration`, as BLIK does. See `AdyenUI/Components/Base/BasicComponentConfiguration.swift` and `AdyenComponents/BLIK/BLIKComponentFactory.swift`.
+
+### Step 3: Create a Package Component and Factory
+
+Keep the component package-access and pass its resolved configuration to its UI. The factory conforms to `PaymentComponentFactory` in `Adyen/Core/Components/ComponentFactory.swift`.
+
+Use `@MainActor package struct` with plain `import Adyen`. The existing ACH factory establishes the concrete types:
 
 ```swift
-// YourComponentFactory.swift
-
-@_spi(AdyenInternal) import Adyen
-
-/// Factory for creating YourComponent instances.
-package struct YourComponentFactory: PaymentComponentFactory {
-    package typealias Configuration = YourComponentConfiguration
-    package typealias Method = YourPaymentMethod
-    package typealias Component = YourComponent
+@MainActor
+package struct ACHDirectDebitComponentFactory: PaymentComponentFactory {
+    package typealias Configuration = ACHDirectDebitConfiguration
+    package typealias Method = ACHDirectDebitPaymentMethodModel
+    package typealias Component = ACHDirectDebitComponent
 
     package init() {}
 
     package func create(
-        with paymentMethod: YourPaymentMethod,
+        with paymentMethod: ACHDirectDebitPaymentMethodModel,
         context: AdyenContext,
-        configuration: YourComponentConfiguration
-    ) -> YourComponent {
-        YourComponent(
+        configuration: ACHDirectDebitConfiguration,
+        callbacks _: Never?
+    ) -> ACHDirectDebitComponent {
+        ACHDirectDebitComponent(
             paymentMethod: paymentMethod,
             context: context,
             configuration: configuration
         )
     }
 
-    package func defaultConfiguration() -> YourComponentConfiguration {
-        YourComponentConfiguration()
+    package func defaultConfiguration() -> ACHDirectDebitConfiguration {
+        ACHDirectDebitConfiguration()
+    }
+
+    package func isAvailable(for _: Method, configuration _: Configuration) -> Bool {
+        true
     }
 }
 ```
 
-**Reference:** `AdyenComponents/ACH Direct Debit/ACHDirectDebitConfiguration.swift`, `AdyenComponents/ACH Direct Debit/ACHDirectDebitComponentFactory.swift`
+The protocol requires `create(with:context:configuration:callbacks:) throws -> Component` and `defaultConfiguration() throws -> Configuration`; nonthrowing implementations such as ACH satisfy them. Apple Pay's default throws because required configuration must be supplied.
 
-### Step 4: Register in CheckoutComponentBuilder
+Every factory explicitly implements synchronous, side-effect-free `isAvailable(for:configuration:) -> Bool`. If it can return `false`, creation must enforce the same prerequisites: availability is only a snapshot and callers can skip the check.
 
-This is internal model dispatch. Public integrations select an `any PaymentMethod` from `checkout.paymentMethods` and call `checkout.createPaymentComponent(for: paymentMethod)`; they do not construct components or look up model types.
+`associatedtype Callbacks = Never` is the default. Factories with callbacks declare their callback type. The default `callbacks(from:)` selects the last matching entry from `AdditionalCallbacksStore`; override only when combining callback types.
 
-Add your component to `CheckoutComponentBuilder.swift`:
+**References:** `AdyenComponents/ACH Direct Debit/ACHDirectDebitComponentFactory.swift`, `AdyenComponents/Apple Pay/ApplePayComponentFactory.swift`.
 
-```swift
-// AdyenCheckout/CheckoutComponentBuilder.swift
+### Step 4: Register Both Builder Switches
 
-switch paymentMethod {
-
-#if canImport(AdyenComponents)
-    case let blikPaymentMethod as BLIKPaymentMethodModel:
-        return createComponent(
-            using: BLIKComponentFactory(),
-            paymentMethod: blikPaymentMethod,
-            configuration: configuration
-        )
-
-    // Add your component here
-    case let yourPaymentMethod as YourPaymentMethod:
-        return createComponent(
-            using: YourComponentFactory(),
-            paymentMethod: yourPaymentMethod,
-            configuration: configuration
-        )
-#endif
-
-// ...
-}
-```
-
-### Step 5: Ensure Theme is Passed to FormViewController
-
-Verify your component passes the theme to `FormViewController`:
+In `AdyenCheckout/Component/CheckoutComponentBuilder.swift`, add the regular model case to `private buildRegular(for:...)` in the correct per-module `#if canImport` block. The existing ACH creation case calls:
 
 ```swift
-// In your component's initialization
-let formViewController = FormViewController(
-    scrollEnabled: configuration.showsSubmitButton,
-    localizationParameters: configuration.localizationParameters,
-    theme: configuration.theme  // Ensure this is passed
+return try createComponent(
+    using: ACHDirectDebitComponentFactory(),
+    paymentMethod: achPaymentMethod,
+    configuration: configuration,
+    policy: policy,
+    sessionConfiguration: sessionConfiguration,
+    additionalCallbacks: additionalCallbacks,
+    context: context
 )
 ```
 
-### Step 6: Internal vs External Configuration Usage
+Also register the factory in `isAvailable(for:configuration:)`. **Keep the `buildRegular(for:...)` and `isAvailable(for:configuration:)` switches in sync.** Add the model family to the dispatch parity test in `Tests/UnitTests/AdyenCheckout/CheckoutComponentBuilderAvailabilityTests.swift`.
 
-**Internal code** (ComponentManager/DropIn) has `package` access, so use direct property assignment:
+The package `build(for:...)` entry point routes regular models to `private buildRegular(for:...)` and stored models to `private buildStored(for:...)`; both helpers are throwing. The stored path does not forward `additionalCallbacks`. Stored methods use a separate switch: stored cards use `StoredCardComponentFactory`; other stored models use `StoredPaymentMethodComponent`. Stored methods always report available in this builder.
 
-```swift
-// In ComponentManager+PaymentComponentBuilder.swift
-var config = YourComponentConfiguration()
-config.shopperInformation = configuration.shopperInformation
-config.localizationParameters = configuration.localizationParameters
-config.showsStorePaymentMethodField = configuration.yourComponent.showsStorePaymentMethodField
-// ... assign other properties directly
-```
+Availability resolves the supplied configuration or factory default only. Session, theme, localization, and build policy are applied during creation, not availability.
 
-**External/SDK users** use the public builder methods:
+Drop-in already uses this same builder with `policy: .dropIn` in `AdyenCheckout/Core/CheckoutCore+DropIn.swift`. No per-component Drop-in assembly step is needed.
+
+### Step 5: Pass Theme and Localization to the Form
+
+ACH creates its form with:
 
 ```swift
-// SDK user code
-let config = YourComponentConfiguration()
-    .shopperInformation(shopperInfo)
-    .localizationParameters(locParams)
-    .showsBillingAddress(true)
+let formViewController = FormViewController(
+    scrollEnabled: configuration.showsSubmitButton,
+    localizationParameters: configuration.localizationParameters,
+    theme: configuration.theme
+)
 ```
 
-This avoids struct copying overhead in internal code while providing a fluent API for SDK users.
+Pass the theme to nested themed UI too, as ACH does for `FormAddressPickerItem`. Use `ViewIdentifierBuilder` for form item and view accessibility identifiers.
+
+**Reference:** `AdyenComponents/ACH Direct Debit/ACHDirectDebitComponent.swift`.
+
+### Step 6: Internal and Public Configuration Usage
+
+Internal SDK code can set package properties directly. Public builder methods are the integrator API, not a requirement for internal assignment.
+
+```swift
+let configuration = ACHDirectDebitConfiguration()
+    .showBillingAddress(false)
+    .showStorePaymentMethod(true)
+```
+
+Checkout-wide settings remain on `CheckoutConfiguration`, not on component-specific public builders.
+
+### Step 7: Decide Whether a Dedicated Public Payment Method Is Needed
+
+`PaymentMethod` in `AdyenCheckout/PaymentMethods/PaymentMethod.swift` exposes `id`, `type`, and `name`; `RegularPaymentMethod` and `StoredPaymentMethod` distinguish the lists.
+
+`PaymentMethodMapper` in `AdyenCheckout/PaymentMethods/PaymentMethodMapper.swift` maps unmatched regular models to `GenericPaymentMethod` and unmatched stored models to `GenericStoredPaymentMethod`. A new non-card model therefore does not automatically need a new public payment method type.
+
+Add a dedicated public type only when integrators need extra fields. Update the mapper case, `Tests/UnitTests/AdyenCheckout/PaymentMethodMapperTests.swift`, and `MIGRATION.md` in the same change. Keep decoded `*PaymentMethodModel` types in the internal creation flow.
 
 ---
 
 ## Part 2: Testing
 
-### Unit Tests for Component Factory
+### Unit Tests for the Factory
 
-Create factory tests following this pattern:
+Use `Tests/UnitTests/AdyenCheckout/Component Factory Tests/ACHDirectDebitComponentFactoryTests.swift` as the reference. New factory tests use `@MainActor final class` and plain `@testable import Adyen`, `AdyenComponents`, and `AdyenUI` as needed.
 
-```swift
-// YourComponentFactoryTests.swift
-
-@_spi(AdyenInternal) @testable import Adyen
-@_spi(AdyenInternal) @testable import AdyenComponents
-@_spi(AdyenInternal) @testable import AdyenUI
-import XCTest
-
-final class YourComponentFactoryTests: XCTestCase {
-
-    var sut: YourComponentFactory!
-    var context: AdyenContext!
-
-    override func setUp() {
-        super.setUp()
-        sut = YourComponentFactory()
-        context = Dummy.context
-    }
-
-    override func tearDown() {
-        sut = nil
-        context = nil
-        super.tearDown()
-    }
-
-    // MARK: - Default Configuration
-
-    func test_defaultConfiguration_returnsValidConfiguration() {
-        // When
-        let configuration = sut.defaultConfiguration()
-
-        // Then
-        XCTAssertEqual(configuration.componentType, .payment(.yourPaymentType))
-        XCTAssertTrue(configuration.showsSubmitButton)
-    }
-
-    // MARK: - Component Creation
-
-    func test_create_withValidPaymentMethod_returnsComponent() throws {
-        // Given
-        let paymentMethod = try XCTUnwrap(createPaymentMethod())
-        let configuration = YourComponentConfiguration()
-
-        // When
-        let component = sut.create(
-            with: paymentMethod,
-            context: context,
-            configuration: configuration
-        )
-
-        // Then
-        XCTAssertEqual(component.paymentMethod.type, .yourPaymentType)
-    }
-
-    func test_create_withCustomConfiguration_usesProvidedConfiguration() throws {
-        // Given
-        let paymentMethod = try XCTUnwrap(createPaymentMethod())
-        var configuration = YourComponentConfiguration()
-        configuration.showsSubmitButton = false  // Works because @testable import gives package access
-
-        // When
-        let component = sut.create(
-            with: paymentMethod,
-            context: context,
-            configuration: configuration
-        )
-
-        // Then
-        XCTAssertFalse(component.configuration.showsSubmitButton)
-    }
-
-    // MARK: - Helper
-
-    private func createPaymentMethod() -> YourPaymentMethod? {
-        let dict: [String: Any] = [
-            "type": "your_type",
-            "name": "Your Payment Method"
-        ]
-        return try? AdyenCoder.decode(dict) as YourPaymentMethod
-    }
-}
-```
-
-**Reference:** `Tests/UnitTests/AdyenCheckout/Component Factory Tests/BLIKComponentFactoryTests.swift`
+Decode representative API models with `AdyenCoder.decode`, as the ACH factory tests do. Pass `callbacks: nil` when creating through a no-callback factory. Cover default configuration, supplied settings, theme propagation, and availability prerequisites.
 
 ### Unit Tests for CheckoutComponentBuilder
 
-Add integration tests to `CheckoutComponentBuilderTests.swift`:
+Use the ACH sections of `Tests/UnitTests/AdyenCheckout/CheckoutComponentBuilderTests.swift`. Its private `makeCheckoutConfiguration(configurations:)` helper constructs the internal configuration with `apiContext`, `analyticsApiContext`, and `analyticsConfiguration`; there is no `CheckoutConfiguration(context:)` initializer.
+
+The build call requires `try`, a policy, and a context:
 
 ```swift
-// MARK: - Your Component Tests
-
-func test_build_withYourPaymentMethod_returnsYourComponent() throws {
-    // Given
-    let paymentMethod = try XCTUnwrap(createYourPaymentMethod())
-
-    // When
-    let component = CheckoutComponentBuilder.build(
-        for: paymentMethod,
-        configuration: checkoutConfiguration
-    )
-
-    // Then
-    XCTAssertEqual(component.paymentMethod.type, .yourPaymentType)
-    XCTAssertNotNil(component as? YourComponent)
-}
-
-func test_build_withYourComponentAndCustomConfiguration_appliesConfiguration() throws {
-    // Given
-    let paymentMethod = try XCTUnwrap(createYourPaymentMethod())
-    var config = YourComponentConfiguration()
-    config.showsSubmitButton = false
-
-    checkoutConfiguration = CheckoutConfiguration(
-        context: context,
-        configurations: [.payment(.yourPaymentType): config]
-    )
-
-    // When
-    let component = CheckoutComponentBuilder.build(
-        for: paymentMethod,
-        configuration: checkoutConfiguration
-    )
-
-    // Then
-    guard let yourComponent = component as? YourComponent else {
-        XCTFail("Component should be YourComponent")
-        return
-    }
-    XCTAssertFalse(yourComponent.configuration.showsSubmitButton)
-}
+let component = try CheckoutComponentBuilder.build(
+    for: paymentMethod,
+    configuration: checkoutConfiguration,
+    policy: .components(checkoutConfiguration),
+    context: context
+)
 ```
+
+Verify component-specific settings and checkout-wide overrides separately. A component-level `showsSubmitButton = false` is not preserved when the policy says `true`. Cover `.components(configuration)`, `.dropIn`, and session overrides where applicable. Update availability parity and failure cases alongside creation tests.
 
 ---
 
@@ -380,226 +234,63 @@ func test_build_withYourComponentAndCustomConfiguration_appliesConfiguration() t
 
 ### Theme Propagation Tests
 
-Test that theme flows from `CheckoutConfiguration` to your component:
+Construct a real theme with `CheckoutTheme(colors: CheckoutColors(primary: .systemPink))`. Verify the checkout theme reaches the component configuration through the builder, then test the rendered UI.
 
-```swift
-func test_build_withCustomTheme_propagatesThemeToYourComponent() throws {
-    // Given
-    let paymentMethod = try XCTUnwrap(createYourPaymentMethod())
-    let customTheme = CheckoutTheme()
-        .colors(AdyenColors(primary: .systemPink))
+### UI Integration Tests with Shared Helpers
 
-    checkoutConfiguration = CheckoutConfiguration(context: context)
-    checkoutConfiguration.theme = customTheme
+Do not recreate helpers. Reuse:
 
-    // When
-    let component = CheckoutComponentBuilder.build(
-        for: paymentMethod,
-        configuration: checkoutConfiguration
-    )
+- `Tests/Common/Helpers/TestTheme.swift`: `TestTheme.distinctive()`, `expectedTextFieldStyle`, and `expectedButtonStyle`.
+- `Tests/Common/Helpers/FormViewExtractor.swift`: throwing `assertTextFieldsUseTheme(_:style:file:line:)` and `assertButtonUsesTheme(_:style:file:line:)`.
 
-    // Then
-    guard let yourComponent = component as? YourComponent else {
-        XCTFail("Component should be YourComponent")
-        return
-    }
-    XCTAssertEqual(
-        yourComponent.configuration.theme.colors.primary,
-        UIColor.systemPink,
-        "Theme should be propagated from CheckoutConfiguration to component"
-    )
-}
-```
+Follow `test_formItems_withCustomTheme_shouldApplyThemeStyling` in `Tests/IntegrationTests/Components Tests/ACH Direct Debit/ACHDirectDebitComponentTests.swift`. It sets the configuration theme, presents the component using `setupRootViewController`, and uses `try` for both assertions with identifiers rooted at `AdyenComponents.ACHDirectDebitComponent`.
 
-### UI Integration Tests with Theme Helpers
-
-For testing that theme is correctly applied to UI elements, use the shared test helpers:
-
-#### Setup TestTheme
-
-```swift
-// Tests/IntegrationTests/Helpers/TestTheme.swift
-
-import AdyenUI
-
-enum TestTheme {
-
-    enum Colors {
-        static let primary = UIColor.systemPink
-        static let container = UIColor.systemYellow
-        static let buttonBackground = UIColor.systemRed
-        static let buttonText = UIColor.white
-    }
-
-    static let cornerRadius: CGFloat = 12
-
-    static func distinctive() -> CheckoutTheme {
-        CheckoutTheme()
-            .colors(AdyenColors(primary: Colors.primary, container: Colors.container))
-            .cornerRadius(cornerRadius)
-            .primaryButton(backgroundColor: Colors.buttonBackground, textColor: Colors.buttonText)
-    }
-
-    // Expected styles for assertions
-    static var expectedTextFieldStyle: TextFieldStyle {
-        TextFieldStyle(
-            titleColor: Colors.primary,
-            titleFont: // theme default font,
-            textColor: // theme default text color,
-            textFont: // theme default font,
-            containerColor: Colors.container,
-            cornerRadius: 14  // default text field corner radius
-        )
-    }
-
-    static var expectedButtonStyle: ButtonStyle {
-        ButtonStyle(
-            backgroundColor: Colors.buttonBackground,
-            textColor: Colors.buttonText,
-            cornerRadius: cornerRadius
-        )
-    }
-}
-```
-
-#### Use FormViewExtractor Helpers
-
-```swift
-// Tests/IntegrationTests/Helpers/FormViewExtractor.swift
-
-extension UIViewController {
-
-    func assertTextFieldsUseTheme(
-        _ identifiers: [String],
-        style: TestTheme.TextFieldStyle,
-        file: StaticString = #file,
-        line: UInt = #line
-    ) {
-        for identifier in identifiers {
-            // Find and assert text field properties match expected style
-            // Title color, title font, text color, text font, container color, corner radius
-        }
-    }
-
-    func assertButtonUsesTheme(
-        _ identifier: String,
-        style: TestTheme.ButtonStyle,
-        file: StaticString = #file,
-        line: UInt = #line
-    ) {
-        // Find and assert button properties match expected style
-        // Background color, text color, corner radius
-    }
-}
-```
-
-#### Write UI Integration Test
-
-```swift
-func testUIConfiguration() {
-    // Given - use TestTheme helper for distinctive, verifiable styling
-    var configuration = YourComponentConfiguration()
-    configuration.theme = TestTheme.distinctive()
-
-    let paymentMethod = YourPaymentMethod(type: .yourPaymentType, name: "Test")
-    let sut = YourComponent(
-        paymentMethod: paymentMethod,
-        context: context,
-        configuration: configuration,
-        publicKeyProvider: PublicKeyProviderMock()  // if needed
-    )
-
-    setupRootViewController(sut.viewController)
-    wait(for: .milliseconds(300))
-
-    // Then - Assert text fields use theme styling
-    let prefix = "Adyen.YourComponent"
-    sut.viewController.assertTextFieldsUseTheme(
-        ["\(prefix).field1Item", "\(prefix).field2Item", "\(prefix).field3Item"],
-        style: TestTheme.expectedTextFieldStyle
-    )
-
-    // Assert button uses theme styling
-    sut.viewController.assertButtonUsesTheme(
-        "\(prefix).payButtonItem",
-        style: TestTheme.expectedButtonStyle
-    )
-}
-```
-
-**Properties tested per text field (6):**
-| Property | Theme Source |
-|----------|--------------|
-| Title color | `theme.elements.textField.title.color` |
-| Title font | `theme.elements.textField.title.font` |
-| Text color | `theme.elements.textField.text.color` |
-| Text font | `theme.elements.textField.text.font` |
-| Container color | `theme.elements.textField.containerColor` |
-| Corner radius | `theme.elements.textField.cornerRadius` |
-
-**Properties tested per button (3):**
-| Property | Theme Source |
-|----------|--------------|
-| Background | `theme.elements.buttons.primary.backgroundColor` |
-| Text color | `theme.elements.buttons.primary.textColor` |
-| Corner radius | `theme.elements.buttons.primary.cornerRadius` |
+The text-field helper checks title/text colors and fonts, background color, and corner radius. The actual `AdyenTextFieldStyle` property is `backgroundColor`; `containerColor` is the helper's expected-value field. Text-field corner radius is not theme-customisable; the helper expects the fixed default. The button helper checks background color, text color, and corner radius. `TestTheme` also supplies test-only theme extensions; do not present those as public integrator builders.
 
 ---
 
 ## Checklist
 
 ### Main Codebase
-- [ ] Configuration in separate file (standalone struct, not nested)
-- [ ] Configuration conforms to `CheckoutComponentConfiguration`
-- [ ] Configuration properties are `package` (not `public`)
-- [ ] Configuration has `public init()` with defaults
-- [ ] Configuration has `public` builder methods for SDK users
-- [ ] Has `componentType` property with correct `PaymentMethodType`
-- [ ] Has `theme` property (`package var`)
-- [ ] Has `showsSubmitButton` as `package var`
-- [ ] Theme is passed to `FormViewController`
-- [ ] Factory created implementing `PaymentComponentFactory`
-- [ ] Factory registered in `CheckoutComponentBuilder`
-- [ ] ComponentManager uses direct property assignment (not builder methods)
-- [ ] Replace `@_spi(AdyenInternal) public` with `package` on component members
-- [ ] Remove `@_spi(AdyenInternal)` from extension conformances
+- [ ] Standalone public configuration named without "Component", when needed
+- [ ] Payment configuration conforms to `PaymentComponentConfiguration`
+- [ ] Non-public properties and minimal `public init` with only required values
+- [ ] Public builders return `Self` with parameter and return documentation
+- [ ] Localization, submit-button policy, callbacks, and session settings follow the shared flow
+- [ ] Package component and `@MainActor package` factory
+- [ ] Both regular builder switches and availability parity test updated
+- [ ] Theme reaches forms and nested themed UI
+- [ ] Dedicated public payment method type and mapper changes only if extra fields are needed
+- [ ] `MIGRATION.md` updated for any public API change
+- [ ] Public docs are concise and integrator-facing
+- [ ] Extensible public values use `RawRepresentable` structs rather than enums
+- [ ] Explicit access control; prefer `package` over SPI and narrow necessary SPI imports
+- [ ] Accessibility identifiers use `ViewIdentifierBuilder`
+- [ ] Layout values live in a private `Constants` or `Layout` enum; no SDK SwiftUI previews
 
-### Testing
-- [ ] Factory unit tests created
-- [ ] `test_defaultConfiguration_returnsValidConfiguration`
-- [ ] `test_create_withValidPaymentMethod_returnsComponent`
-- [ ] `test_create_withCustomConfiguration_usesProvidedConfiguration`
-- [ ] Builder integration tests added
-- [ ] `test_build_withYourPaymentMethod_returnsYourComponent`
-- [ ] `test_build_withCustomTheme_propagatesThemeToYourComponent`
-
-### UI Theme Testing
-- [ ] UI integration test uses `TestTheme.distinctive()`
-- [ ] Text fields asserted with `assertTextFieldsUseTheme`
-- [ ] Button asserted with `assertButtonUsesTheme`
-- [ ] All tests pass
-
----
-
-## Test Naming Convention
-
-```swift
-// Pattern: test_methodName_condition_expectedResult
-func test_create_withValidPaymentMethod_returnsComponent()
-func test_build_withCustomTheme_propagatesThemeToACHComponent()
-
-// Subject under test
-var sut: YourComponentFactory!
-```
+### Testing and Review
+- [ ] Factory behavior and availability prerequisites covered
+- [ ] Builder policy, configuration, session, and theme propagation covered
+- [ ] UI theme assertions reuse shared helpers with `try`
+- [ ] New tests follow `test_<subject>_<condition>_<expectedBehavior>` from `TESTING.md`
+- [ ] Run relevant tests and SwiftLint
+- [ ] Run SwiftFormat on edited Swift files and verify the diff
+- [ ] Run the `ios-review` skill before handing off
 
 ---
 
 ## References
 
+- **Repository conventions:** `AGENTS.md`, `TESTING.md`, `MIGRATION.md`
 - **ACH Configuration:** `AdyenComponents/ACH Direct Debit/ACHDirectDebitConfiguration.swift`
 - **ACH Component:** `AdyenComponents/ACH Direct Debit/ACHDirectDebitComponent.swift`
-
-- **BLIK Factory:** `AdyenComponents/BLIK/BLIKComponentFactory.swift`
-- **BLIK Factory Tests:** `Tests/UnitTests/AdyenCheckout/Component Factory Tests/BLIKComponentFactoryTests.swift`
-- **Builder Tests:** `Tests/UnitTests/AdyenCheckout/CheckoutComponentBuilderTests.swift`
-- **Test Helpers:** `Tests/IntegrationTests/Helpers/TestTheme.swift`, `FormViewExtractor.swift`
+- **ACH Factory:** `AdyenComponents/ACH Direct Debit/ACHDirectDebitComponentFactory.swift`
+- **ACH Factory Tests:** `Tests/UnitTests/AdyenCheckout/Component Factory Tests/ACHDirectDebitComponentFactoryTests.swift`
+- **ACH UI Tests:** `Tests/IntegrationTests/Components Tests/ACH Direct Debit/ACHDirectDebitComponentTests.swift`
+- **Configuration Protocols:** `AdyenUI/CheckoutConfiguration/CheckoutConfigurable.swift`
+- **Factory Protocol:** `Adyen/Core/Components/ComponentFactory.swift`
+- **Builder and Policy:** `AdyenCheckout/Component/CheckoutComponentBuilder.swift`, `AdyenCheckout/Component/ComponentBuildPolicy.swift`
+- **Builder Tests:** `Tests/UnitTests/AdyenCheckout/CheckoutComponentBuilderTests.swift`, `Tests/UnitTests/AdyenCheckout/CheckoutComponentBuilderAvailabilityTests.swift`
+- **Public Payment Methods:** `AdyenCheckout/PaymentMethods/PaymentMethod.swift`, `AdyenCheckout/PaymentMethods/PaymentMethodMapper.swift`
+- **Mapper Tests:** `Tests/UnitTests/AdyenCheckout/PaymentMethodMapperTests.swift`
+- **Test Helpers:** `Tests/Common/Helpers/TestTheme.swift`, `Tests/Common/Helpers/FormViewExtractor.swift`
