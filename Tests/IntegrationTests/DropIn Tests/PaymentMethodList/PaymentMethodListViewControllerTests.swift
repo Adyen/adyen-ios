@@ -95,15 +95,13 @@ struct PaymentMethodListViewControllerTests {
     func presentation_givenHeaderTitleInView_shouldNotShowNavigationItemTitle() {
         // Given
         let (sut, _) = makeSUT()
-        let window = UIWindow(frame: UIScreen.main.bounds)
-        window.rootViewController = UINavigationController(rootViewController: sut)
 
         // When
-        window.isHidden = false
-        window.layoutIfNeeded()
+        let (window, _) = present(sut)
 
         // Then
         #expect(sut.navigationItem.title == nil)
+        window.isHidden = true
     }
 
     @Test
@@ -163,6 +161,42 @@ struct PaymentMethodListViewControllerTests {
 
         // Then
         #expect(sut.navigationItem.title == nil)
+    }
+
+    @Test
+    func scroll_givenHeaderTitleScrolledOutOfView_shouldFadeNavigationBar() throws {
+        // Given
+        let headerTitle = "€10.00"
+        let (sut, _) = makeSUT(headerTitle: headerTitle)
+        let (window, navigationController) = present(sut)
+        let scrollView = try scrollView(of: sut)
+
+        // When
+        scrollView.contentOffset.y = try headerTitleMaxY(in: scrollView, headerTitle: headerTitle)
+
+        // Then
+        #expect(sut.navigationItem.title == headerTitle)
+        #expect(navigationController.navigationBar.hasFadeTransition)
+        window.isHidden = true
+    }
+
+    @Test
+    func scroll_givenNavigationTransitionInProgress_shouldShowHeaderTitleWithoutFadingNavigationBar() throws {
+        // Given
+        let headerTitle = "€10.00"
+        let (sut, _) = makeSUT(headerTitle: headerTitle)
+        let (window, navigationController) = present(sut)
+        let scrollView = try scrollView(of: sut)
+        navigationController.pushViewController(UIViewController(), animated: true)
+        try #require(sut.transitionCoordinator != nil)
+
+        // When
+        scrollView.contentOffset.y = try headerTitleMaxY(in: scrollView, headerTitle: headerTitle)
+
+        // Then
+        #expect(sut.navigationItem.title == headerTitle)
+        #expect(navigationController.navigationBar.hasFadeTransition == false)
+        window.isHidden = true
     }
 
     // MARK: - Cancel Button Tests
@@ -382,6 +416,19 @@ struct PaymentMethodListViewControllerTests {
         )
     }
 
+    /// The window is returned alongside the navigation controller, as the hierarchy only holds while the window does.
+    private func present(
+        _ sut: PaymentMethodListViewController
+    ) -> (window: UIWindow, navigationController: UINavigationController) {
+        let navigationController = UINavigationController(rootViewController: sut)
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = navigationController
+        window.isHidden = false
+        window.layoutIfNeeded()
+
+        return (window, navigationController)
+    }
+
     private func layoutScrollView(of sut: PaymentMethodListViewController) throws -> UIScrollView {
         sut.loadViewIfNeeded()
         sut.view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
@@ -416,6 +463,13 @@ struct PaymentMethodListViewControllerTests {
 }
 
 // MARK: - Test Helper
+
+private extension UINavigationBar {
+
+    var hasFadeTransition: Bool {
+        (layer.animationKeys() ?? []).contains { layer.animation(forKey: $0) is CATransition }
+    }
+}
 
 private class TestablePaymentMethodListViewModel: PaymentMethodListViewModelProtocol {
 

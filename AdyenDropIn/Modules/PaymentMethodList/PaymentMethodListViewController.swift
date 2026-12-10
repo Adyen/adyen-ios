@@ -171,10 +171,13 @@ internal class PaymentMethodListViewController: UIViewController {
         let title = visibleTop >= headerTitleMaxY ? headerTitle : nil
         guard navigationItem.title != title else { return }
 
-        let fade = CATransition()
-        fade.type = .fade
-        fade.duration = Layout.navigationTitleFadeDuration
-        navigationController?.navigationBar.layer.add(fade, forKey: nil)
+        // The bar is shared with the other screens, so it isn't faded while a push or pop is animating it.
+        if transitionCoordinator == nil {
+            let fade = CATransition()
+            fade.type = .fade
+            fade.duration = Layout.navigationTitleFadeDuration
+            navigationController?.navigationBar.layer.add(fade, forKey: nil)
+        }
         navigationItem.title = title
     }
 
