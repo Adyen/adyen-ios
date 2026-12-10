@@ -7,29 +7,28 @@
 import Adyen
 
 /// Contains the details supplied by the BACS Direct Debit component.
-public struct BACSDirectDebitDetails: PaymentMethodDetails, ShopperInformation {
+package struct BACSDirectDebitDetails: PaymentMethodDetails, ShopperInformation {
     
-    @_spi(AdyenInternal)
-    public var checkoutAttemptId: String?
+    package var checkoutAttemptId: String?
 
     /// The payment method type.
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
     /// The BACS account's holder name.
-    public let holderName: String
+    package let holderName: String
 
     /// The BACS account's number.
-    public let bankAccountNumber: String
+    package let bankAccountNumber: String
 
     /// The BACS location's ID.
-    public let bankLocationId: String
+    package let bankLocationId: String
 
     /// The shopper's email address.
-    public let shopperEmail: String?
+    package let shopperEmail: String?
 
     /// An encoded string containing important SDK-specific data.
     /// It is recommended to pass this field to your server to ensure maximum performance and reliability.
-    public var sdkData: String?
+    package var sdkData: String?
 
     /// Creates and returns a BACS Direct Debit details instance.
     /// - Parameters:
@@ -38,7 +37,7 @@ public struct BACSDirectDebitDetails: PaymentMethodDetails, ShopperInformation {
     ///   - bankAccountNumber: The BACS account's number.
     ///   - bankLocationId: The BACS location's ID.
     ///   - shopperEmail: The shopper's email address.
-    public init(
+    package init(
         paymentMethod: BACSDirectDebitPaymentMethodModel,
         holderName: String,
         bankAccountNumber: String,

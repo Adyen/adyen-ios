@@ -7,26 +7,25 @@
 import Adyen
 
 /// Contains the details supplied by the Twint component.
-public struct TwintDetails: PaymentMethodDetails {
+package struct TwintDetails: PaymentMethodDetails {
 
-    @_spi(AdyenInternal)
-    public var checkoutAttemptId: String?
+    package var checkoutAttemptId: String?
 
     /// The payment method type.
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
     /// The payment method subType.
-    public let subType: String
+    package let subType: String
     
     /// An encoded string containing important SDK-specific data.
     /// It is recommended to pass this field to your server to ensure maximum performance and reliability.
-    public var sdkData: String?
+    package var sdkData: String?
 
     /// Initializes the Twint details.
     /// - Parameters:
     ///   - paymentMethod: Twint payment method.
     ///   - subType: Twint subType.
-    public init(
+    package init(
         type: PaymentMethodModel,
         subType: String
     ) {

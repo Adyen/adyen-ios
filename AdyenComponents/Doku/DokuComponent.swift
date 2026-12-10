@@ -38,13 +38,11 @@ package final class DokuComponent: AbstractPersonalInformationComponent {
         )
     }
 
-    @_spi(AdyenInternal)
-    override public func submitButtonTitle() -> String {
+    override package func submitButtonTitle() -> String {
         localizedString(.confirmPurchase, configuration.localizationParameters)
     }
 
-    @_spi(AdyenInternal)
-    override public func createPaymentDetails() throws -> PaymentMethodDetails {
+    override package func createPaymentDetails() throws -> PaymentMethodDetails {
         guard let firstNameItem,
               let lastNameItem,
               let emailItem else {

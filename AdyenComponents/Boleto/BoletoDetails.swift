@@ -9,31 +9,30 @@ import Foundation
 @_spi(AdyenInternal) import protocol Adyen.ShopperInformation
 
 /// Contains the details supplied by the Boleto component.
-public struct BoletoDetails: PaymentMethodDetails, ShopperInformation {
+package struct BoletoDetails: PaymentMethodDetails, ShopperInformation {
     
-    @_spi(AdyenInternal)
-    public var checkoutAttemptId: String?
+    package var checkoutAttemptId: String?
 
     /// The type of the payment method
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
     /// The first name and last name of the shopper.
-    public let shopperName: ShopperName?
+    package let shopperName: ShopperName?
 
     /// The social security number of the shopper.
-    public let socialSecurityNumber: String?
+    package let socialSecurityNumber: String?
 
     /// The email address of the shopper.
-    public let emailAddress: String?
+    package let emailAddress: String?
 
     /// The billing address of the shopper.
-    public let billingAddress: PostalAddress?
+    package let billingAddress: PostalAddress?
     
-    public let telephoneNumber: String? = nil
+    package let telephoneNumber: String? = nil
     
     /// An encoded string containing important SDK-specific data.
     /// It is recommended to pass this field to your server to ensure maximum performance and reliability.
-    public var sdkData: String?
+    package var sdkData: String?
     
     /// Initializes the Boleto details
     /// - Parameters:
@@ -42,7 +41,7 @@ public struct BoletoDetails: PaymentMethodDetails, ShopperInformation {
     ///   - socialSecurityNumber: CPF/CNPJ of the shopper.
     ///   - emailAddress: Optional email address of the shopper.
     ///   - billingAddress: Billing address of the shopper.
-    public init(
+    package init(
         type: PaymentMethodType,
         shopperName: ShopperName,
         socialSecurityNumber: String,

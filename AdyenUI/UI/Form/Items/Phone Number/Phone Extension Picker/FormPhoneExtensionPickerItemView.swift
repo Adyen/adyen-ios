@@ -32,7 +32,7 @@ package final class FormPhoneExtensionPickerItemView: FormItemView<FormPhoneExte
         return label
     }()
     
-    override public var accessibilityIdentifier: String? {
+    override package var accessibilityIdentifier: String? {
         didSet {
             valueLabel.accessibilityIdentifier = accessibilityIdentifier.map {
                 ViewIdentifierBuilder.build(scopeInstance: $0, postfix: "label")

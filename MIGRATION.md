@@ -30,6 +30,23 @@
 
 - `AdyenContext`, `AdyenContextAware` and `Component` are no longer public. Components are created through `Checkout` and cannot be constructed or subclassed directly, so these types are not needed in integrations.
 
+### Payment and action details
+
+- `OpaqueEncodable` and `AnyEncodable` are removed. Encode `ActionComponentData.details` directly instead of its `encodable` property:
+
+```swift
+// Before
+try container.encode(data.details.encodable, forKey: .details)
+
+// After
+try container.encode(data.details, forKey: .details)
+```
+
+- The payment method details types are no longer public. The SDK builds the `/payments` request from them, so integrations don't use them: `CardDetails`, `StoredPaymentDetails`, `GenericPaymentDetails`, `ACHDirectDebitDetails`, `AffirmDetails`, `ApplePayDetails`, `AtomeDetails`, `BACSDirectDebitDetails`, `BasicPersonalInfoFormDetails`, `BLIKDetails`, `BoletoDetails`, `CashAppPayDetails`, `DokuDetails`, `GiftCardDetails`, `IssuerListDetails`, `MBWayDetails`, `MealVoucherDetails`, `OnlineBankingDetails`, `PayToDetails`, `QiwiWalletDetails`, `SEPADirectDebitDetails`, `TwintDetails` and `UPIComponentDetails`, and the `IssuerListDetails` aliases `MOLPayDetails`, `DotpayDetails`, `EPSDetails`, `EntercashDetails`, `OpenBankingDetails` and `OnlineBankingPolandDetails`.
+- `Details`, `PaymentMethodDetails` and `PartialPaymentMethodDetails` are no longer public. `AdditionalDetails` is the only details protocol left, and it refines `Encodable` directly.
+- `RedirectDetails`, `AwaitActionDetails` and `KCPDetails` are no longer public. `ActionComponentData.details` provides them as `AdditionalDetails`. Encode it as shown above without checking its concrete type.
+- `AdditionalDetails` refines `Sendable`, and `ActionComponentData` is `Sendable`, so you can pass them across concurrency domains, for example from `onAdditionalDetails` to a background networking task.
+
 ### Actions
 
 - `Action` is a struct instead of an enum, so Adyen can add action types without breaking your code. Decode it from the `action` object of the `/payments` response and pass it to `handle(action:)` as before. You can no longer switch over its cases. To check what kind of action it is, use its `type` property.
@@ -120,6 +137,17 @@ Now the shopper selects an issuer and confirms with the Continue button:
 
 - The payment method model types in `Adyen` are renamed with a `Model` suffix (for example, `PaymentMethod` → `PaymentMethodModel`, `PaymentMethods` → `PaymentMethodsModel`, `CardPaymentMethod` → `CardPaymentMethodModel`, `StoredCardPaymentMethod` → `StoredCardPaymentMethodModel`).
 - The unused typealiases `DokuWalletPaymentMethod`, `AlfamartPaymentMethod` and `IndomaretPaymentMethod` are removed.
+
+#### New public types in `AdyenCheckout`
+
+- `PaymentMethod`: protocol refining `Sendable` (so `RegularPaymentMethod`, `StoredPaymentMethod`, and all conforming types are `Sendable`) with get-only `id: String`, `type: PaymentMethodType`, and `name: String`.
+- `RegularPaymentMethod`: protocol refining `PaymentMethod` for regular (non-stored) payment methods.
+- `StoredPaymentMethod`: protocol refining `PaymentMethod` for stored payment methods. It is a sibling of `RegularPaymentMethod` and does not refine it.
+- `CardPaymentMethod`: struct conforming to `RegularPaymentMethod` with `id`, `type`, `name`, `brands: [CardBrand]`, and `fundingSource: CardFundingSource?`.
+- `StoredCardPaymentMethod`: struct conforming to `StoredPaymentMethod` with `id`, `type`, `name`, `brand: CardBrand`, `lastFour: String`, `expiryMonth: String`, and `expiryYear: String`. Stored Bancontact cards are also represented as `StoredCardPaymentMethod` with `brand == .bcmc` and their decoded `type` (usually `.scheme`).
+- `PaymentMethods`: `Sendable` struct with `regular: [any RegularPaymentMethod]` and `stored: [any StoredPaymentMethod]`, in response order.
+
+These structs have no public initializers and do not conform to `Codable`. Card-like methods such as regular Bancontact are exposed as `CardPaymentMethod`; check `type` (`.scheme` or `.bcmc`) to distinguish them. Non-card payment methods are exposed through `any RegularPaymentMethod` and `any StoredPaymentMethod`.
 
 ### Colors
 
@@ -485,6 +513,7 @@ Drop-in presents actions within its own navigation stack, so `onAction(_:)` is n
 - `CheckoutConfiguration` replaces flow-specific setup objects as the main integration entry point.
 - Closure callbacks replace the public delegate-first flow setup for submission and completion handling.
 - `Checkout` creates payment components for the active flow. The advanced flow is not available in this release.
+- `Checkout.handleReturn(url:)` replaces `RedirectComponent.applicationDidOpen(from:)`, which is no longer public. Call it wherever your app receives incoming URLs; see [Redirect return URLs](guides/v6/README.md#redirect-return-urls).
 - `isPaymentMethodAvailable(for:)` checks whether a payment method can be used on the device before creating its component.
 - `onAction(_:)` exposes the action's `ActionData` and the `UIViewController` the SDK built for it.
 - `PresentationDelegate` and the `presentationDelegate:` parameter of `Checkout.setup(...)` are removed in favour of `onAction(_:)`.

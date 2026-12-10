@@ -6,7 +6,8 @@
 
 import UIKit
 
-/// Types that keep a presenter should hold it weakly: a `weak var`, or a ``WeakReferenceViewControllerPresenter`` they own.
+/// A presenter can retain the screens it shows. When it does, anything those screens own must hold it weakly:
+/// a `weak var`, or a ``WeakReferenceViewControllerPresenter``.
 package protocol ViewControllerPresenter: AnyObject {
     func presentViewController(_ viewController: UIViewController, animated: Bool)
     func dismissViewController(_ viewController: UIViewController, animated: Bool)

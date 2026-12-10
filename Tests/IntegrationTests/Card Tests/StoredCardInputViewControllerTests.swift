@@ -146,6 +146,25 @@ struct StoredCardInputViewControllerTests {
         #expect(try proxy.securityCodeItemView().isFirstResponder)
     }
 
+    /// Coming back from a screen shown on top must not refocus the security code, so the keyboard stays down.
+    @Test
+    func onViewAppear_afterReturningFromScreenOnTop_doesNotRefocusSecurityCode() async throws {
+        let (proxy, _) = makeSUT()
+        await proxy.load()
+
+        let securityCodeView = try proxy.securityCodeItemView()
+        #expect(securityCodeView.isFirstResponder)
+        securityCodeView.resignFirstResponder()
+
+        await proxy.presentScreenOnTop()
+        await proxy.dismissScreenOnTop()
+
+        // UIKit may deliver the second viewDidAppear after the dismiss completion — wait for it.
+        await waitUntil { proxy.viewDidAppearCount == 2 }
+        #expect(proxy.viewDidAppearCount == 2)
+        #expect(!securityCodeView.isFirstResponder)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(
@@ -158,7 +177,7 @@ struct StoredCardInputViewControllerTests {
         viewModel.underlyingInProgressPublisher = inProgressPublisher ?? StoredCardInputInProgressSource().$isInProgress
         viewModel.underlyingSecurityCodeItem = FormCardSecurityCodeItem()
 
-        let viewController = StoredCardInputViewController(viewModel: viewModel)
+        let viewController = ViewDidAppearCountingStoredCardInputViewController(viewModel: viewModel)
         return (StoredCardInputViewControllerProxy(viewController: viewController), viewModel)
     }
 }
@@ -220,6 +239,40 @@ struct StoredCardInputViewControllerProxy {
                 continuation.resume()
             }
         }
+    }
+
+    func presentScreenOnTop() async {
+        await withCheckedContinuation { continuation in
+            let screenOnTop = UIViewController()
+            // Full-screen so UIKit sends viewDidDisappear/viewDidAppear to the presenter.
+            screenOnTop.modalPresentationStyle = .fullScreen
+            viewController.present(screenOnTop, animated: false) {
+                continuation.resume()
+            }
+        }
+    }
+
+    func dismissScreenOnTop() async {
+        await withCheckedContinuation { continuation in
+            viewController.dismiss(animated: false) {
+                continuation.resume()
+            }
+        }
+    }
+
+    var viewDidAppearCount: Int {
+        (viewController as? ViewDidAppearCountingStoredCardInputViewController)?.viewDidAppearCount ?? 0
+    }
+}
+
+@MainActor
+private final class ViewDidAppearCountingStoredCardInputViewController: StoredCardInputViewController {
+
+    private(set) var viewDidAppearCount = 0
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        viewDidAppearCount += 1
     }
 }
 

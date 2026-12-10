@@ -39,7 +39,7 @@ internal struct PaymentsRequest: APIRequest {
             try container.encode(amount, forKey: .amount)
         }
         
-        try container.encode(data.paymentMethod.encodable, forKey: .details)
+        try container.encode(data.paymentMethod, forKey: .details)
         try container.encode(data.storePaymentMethod, forKey: .storePaymentMethod)
         try container.encodeIfPresent(
             data.delegatedAuthenticationData,

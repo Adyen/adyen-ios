@@ -18,7 +18,7 @@ package final class FormPostalCodeItem: FormTextItem {
     internal var localizationParameters: LocalizationParameters?
 
     /// Initializes the form postal code item.
-    override public init(style: FormTextItemStyle = FormTextItemStyle()) {
+    override package init(style: FormTextItemStyle = FormTextItemStyle()) {
         self.localizationParameters = nil
         super.init(style: style)
         setup()
@@ -41,7 +41,7 @@ package final class FormPostalCodeItem: FormTextItem {
         contentType = .postalCode
     }
     
-    public func updateOptionalStatus(isOptional: Bool) {
+    package func updateOptionalStatus(isOptional: Bool) {
         // when optional, if user enters anything it should be validated as regular entry.
         if isOptional {
             title = localizedString(
@@ -58,7 +58,7 @@ package final class FormPostalCodeItem: FormTextItem {
         }
     }
     
-    override public func build(with builder: FormItemViewBuilder) -> AnyFormItemView {
+    override package func build(with builder: FormItemViewBuilder) -> AnyFormItemView {
         builder.build(with: self)
     }
 }

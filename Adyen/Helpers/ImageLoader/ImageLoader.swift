@@ -18,12 +18,12 @@ package final class ImageLoader: ImageLoading {
     /// Keeps loaded images in memory so that reloading them, for example in reused cells, does not flash an empty image.
     private let cache = NSCache<NSURL, UIImage>()
     
-    public init(urlSession: URLSession = .init(configuration: .default)) {
+    package init(urlSession: URLSession = .init(configuration: .default)) {
         self.urlSession = urlSession
     }
     
     @discardableResult
-    public func load(url: URL, completion: @escaping ((UIImage?) -> Void)) -> AdyenCancellable {
+    package func load(url: URL, completion: @escaping ((UIImage?) -> Void)) -> AdyenCancellable {
         if let cachedImage = cache.object(forKey: url as NSURL) {
             completion(cachedImage)
             return AdyenTask {}

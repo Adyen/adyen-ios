@@ -8,27 +8,26 @@ import Adyen
 import Foundation
 
 /// Contains the details supplied by the BLIK component.
-public struct BLIKDetails: PaymentMethodDetails {
+package struct BLIKDetails: PaymentMethodDetails {
     
-    @_spi(AdyenInternal)
-    public var checkoutAttemptId: String?
+    package var checkoutAttemptId: String?
 
     /// The payment method type.
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
     /// The telephone number.
-    public let blikCode: String
+    package let blikCode: String
     
     /// An encoded string containing important SDK-specific data.
     /// It is recommended to pass this field to your server to ensure maximum performance and reliability.
-    public var sdkData: String?
+    package var sdkData: String?
 
     /// Initializes the BLIK payment details.
     ///
     /// - Parameters:
     ///   - paymentMethod: The BLIK payment method.
     ///   - blikCode: The BLIK code.
-    public init(paymentMethod: PaymentMethodModel, blikCode: String) {
+    package init(paymentMethod: PaymentMethodModel, blikCode: String) {
         self.type = paymentMethod.type
         self.blikCode = blikCode
     }

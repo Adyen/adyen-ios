@@ -21,7 +21,7 @@ class ApplePayDetailsTest: XCTestCase {
             shippingMethod: nil
         )
         
-        let data = try AdyenCoder.encode(sut.encodable) as Data
+        let data = try AdyenCoder.encode(sut) as Data
         
         let resultJson = try JSONSerialization.jsonObject(with: data, options: JSONSerialization.ReadingOptions(rawValue: 0)) as? [String: Any]
         

@@ -10,9 +10,9 @@ import Foundation
 /// The input is expected to be sanitized.
 package final class IBANValidator: Validator {
     
-    public init() {}
+    package init() {}
     
-    public func isValid(_ value: String) -> Bool {
+    package func isValid(_ value: String) -> Bool {
         let minimumLength = 4
         guard minimumLength...maximumLength(for: value) ~= value.count else {
             return false
@@ -28,7 +28,7 @@ package final class IBANValidator: Validator {
         return modulus == 1
     }
     
-    public func maximumLength(for value: String) -> Int {
+    package func maximumLength(for value: String) -> Int {
         guard let countryCode = countryCode(in: value) else {
             return IBANSpecification.highestMaximumLength
         }
