@@ -15,7 +15,6 @@ internal enum PaymentMethodListState {
     case loaded(sections: [PaymentMethodSection])
 }
 
-// sourcery:AutoMockable
 @MainActor
 internal protocol PaymentMethodListViewModelProtocol {
     var context: AdyenContext { get }
