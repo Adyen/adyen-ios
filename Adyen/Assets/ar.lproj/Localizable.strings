@@ -119,7 +119,6 @@
 "adyen.paymentMethods.otherMethods" = "أخرى";
 "adyen.paymentMethods.storedMethods" = "مُخزَّنة";
 "adyen.paymentMethods.paidMethods" = "مُطبَّق";
-"adyen.paymentMethods.title" = "طرق الدفع";
 "adyen.payment.refused.message" = "تم رفض الدفع. يُرجى المحاولة مرة أخرى.";
 "adyen.sepa.ibanItem.title" = "رقم الحساب (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "رقم حساب غير صحيح";

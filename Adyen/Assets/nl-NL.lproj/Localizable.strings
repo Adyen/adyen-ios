@@ -119,7 +119,6 @@
 "adyen.paymentMethods.otherMethods" = "Overige";
 "adyen.paymentMethods.storedMethods" = "Opgeslagen";
 "adyen.paymentMethods.paidMethods" = "Toegepast";
-"adyen.paymentMethods.title" = "Betaalmethodes";
 "adyen.payment.refused.message" = "De betaling is geweigerd. Probeer het opnieuw.";
 "adyen.sepa.ibanItem.title" = "Rekeningnummer (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "Ongeldig rekeningnummer";

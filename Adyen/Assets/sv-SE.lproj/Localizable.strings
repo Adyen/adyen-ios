@@ -119,7 +119,6 @@
 "adyen.paymentMethods.otherMethods" = "Andra";
 "adyen.paymentMethods.storedMethods" = "Lagrat";
 "adyen.paymentMethods.paidMethods" = "Tillämpade";
-"adyen.paymentMethods.title" = "Betalningsmetoder";
 "adyen.payment.refused.message" = "Betalningen avvisades. Försök igen.";
 "adyen.sepa.ibanItem.title" = "Kontonummer (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "Ogiltigt kontonummer";

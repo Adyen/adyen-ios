@@ -119,7 +119,6 @@
 "adyen.paymentMethods.otherMethods" = "Citi";
 "adyen.paymentMethods.storedMethods" = "Saglabāts";
 "adyen.paymentMethods.paidMethods" = "Piemērots";
-"adyen.paymentMethods.title" = "Samaksas veidi";
 "adyen.payment.refused.message" = "Maksājums tika noraidīts. Lūdzu, mēģiniet vēlreiz.";
 "adyen.sepa.ibanItem.title" = "Konta numurs (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "Nederīgs konta numurs";

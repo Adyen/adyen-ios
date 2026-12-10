@@ -119,7 +119,6 @@
 "adyen.paymentMethods.otherMethods" = "Kiti";
 "adyen.paymentMethods.storedMethods" = "Išsaugoti";
 "adyen.paymentMethods.paidMethods" = "Taikomi";
-"adyen.paymentMethods.title" = "Mokėjimo būdai";
 "adyen.payment.refused.message" = "Mokėjimas buvo atmestas. Bandykite dar kartą.";
 "adyen.sepa.ibanItem.title" = "Sąskaitos numeris (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "Netinkamas sąskaitos numeris";
