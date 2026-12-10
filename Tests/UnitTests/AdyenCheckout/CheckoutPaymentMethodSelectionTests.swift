@@ -14,7 +14,7 @@ import XCTest
 @MainActor
 final class CheckoutPaymentMethodSelectionTests: XCTestCase {
 
-    // MARK: - Split credit / debit scheme (VAL-CHECKOUT-004, VAL-CHECKOUT-006)
+    // MARK: - Split credit / debit scheme
 
     func test_createPaymentComponent_withCreditAndDebitSchemeEntries_buildsCardComponentForEachEntry() throws {
         let (checkout, _) = try makeCheckout(json: Self.splitCardsJSON)
@@ -61,9 +61,9 @@ final class CheckoutPaymentMethodSelectionTests: XCTestCase {
         XCTAssertEqual(debitModel.fundingSource, .debit)
     }
 
-    // MARK: - Gift card brands (VAL-CHECKOUT-005, VAL-CHECKOUT-006)
+    // MARK: - Gift card brands
 
-    func test_registry_withTwoGiftCardBrands_resolvesEachIdToItsBrandAndRejectsControllerCreation() throws {
+    func test_createPaymentComponent_withTwoGiftCardBrands_resolvesEachIdToItsBrandAndRejectsControllerCreation() throws {
         let (checkout, core) = try makeCheckout(json: Self.giftCardsJSON)
 
         let entries = checkout.paymentMethods.regular
@@ -92,7 +92,7 @@ final class CheckoutPaymentMethodSelectionTests: XCTestCase {
         }
     }
 
-    func test_registry_withReversedGiftCardBrands_preservesOrderAndResolvesEachBrand() throws {
+    func test_paymentMethods_withReversedGiftCardBrands_preservesOrderAndResolvesEachBrand() throws {
         let (checkout, core) = try makeCheckout(json: Self.reversedGiftCardsJSON)
 
         let entries = checkout.paymentMethods.regular
@@ -107,7 +107,7 @@ final class CheckoutPaymentMethodSelectionTests: XCTestCase {
         XCTAssertEqual(givexModel.brand, "givex")
     }
 
-    // MARK: - Id stability, uniqueness, kind, cross-checkout (VAL-CHECKOUT-007)
+    // MARK: - Id stability, uniqueness, kind, cross-checkout
 
     func test_paymentMethods_idsAreStableUniqueAndDistinctAcrossCheckouts() throws {
         let (firstCheckout, _) = try makeCheckout(json: Self.mixedRegularAndStoredJSON)
@@ -137,7 +137,7 @@ final class CheckoutPaymentMethodSelectionTests: XCTestCase {
         XCTAssertEqual(firstRead.stored.map(\.id), otherRead.stored.map(\.id))
     }
 
-    // MARK: - Unknown id and foreign checkout (VAL-CHECKOUT-008)
+    // MARK: - Unknown id and foreign checkout
 
     func test_createPaymentComponent_withUnknownId_throwsNotFoundAndIsUnavailable() throws {
         let (checkout, _) = try makeCheckout(json: Self.splitCardsJSON)
@@ -167,7 +167,7 @@ final class CheckoutPaymentMethodSelectionTests: XCTestCase {
         }
     }
 
-    // MARK: - Lookup uses id only (VAL-CHECKOUT-009)
+    // MARK: - Lookup uses id only
 
     func test_createPaymentComponent_withMerchantDefinedPaymentMethodSharingKnownId_resolvesByIdOnly() throws {
         let (checkout, _) = try makeCheckout(json: Self.splitCardsJSON)
@@ -186,7 +186,7 @@ final class CheckoutPaymentMethodSelectionTests: XCTestCase {
         XCTAssertEqual(model.fundingSource, .debit)
     }
 
-    // MARK: - Stored payment methods (VAL-CHECKOUT-011)
+    // MARK: - Stored payment methods
 
     func test_createPaymentComponent_withStoredCardAndStoredNonCard_buildsMatchingStoredComponents() throws {
         let (checkout, _) = try makeCheckout(json: Self.mixedRegularAndStoredJSON)
@@ -254,7 +254,7 @@ final class CheckoutPaymentMethodSelectionTests: XCTestCase {
         }
     }
 
-    // MARK: - Apple Pay error mapping (VAL-CHECKOUT-012)
+    // MARK: - Apple Pay error mapping
 
     func test_createPaymentComponent_withApplePayWithoutConfiguration_throwsInvalidConfigurationAndIsUnavailable() throws {
         let (checkout, _) = try makeCheckout(json: Self.applePayJSON)

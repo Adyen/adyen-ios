@@ -195,7 +195,6 @@ package enum CheckoutComponentBuilder {
     // swiftlint:disable function_body_length
     /// Returns whether a component can currently be built for a regular or stored payment method.
     ///
-    /// The regular-method dispatch mirrors ``build(for:configuration:policy:sessionConfiguration:additionalCallbacks:context:)``.
     /// Keep the switch below in sync with the regular-method switch in
     /// `buildRegular(for:configuration:policy:sessionConfiguration:additionalCallbacks:context:)` when adding a payment method.
     @MainActor

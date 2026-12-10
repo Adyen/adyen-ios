@@ -532,7 +532,6 @@ final class CheckoutTests: XCTestCase {
         let storedMethod = try XCTUnwrap(sut.paymentMethods.stored.first)
 
         XCTAssertTrue(sut.isPaymentMethodAvailable(for: storedMethod))
-        XCTAssertFalse(sut.isPaymentMethodAvailable(for: PaymentMethodStub(id: "unknown-bcmc", type: .bcmc, name: "Bancontact")))
     }
 
     func test_isPaymentMethodAvailable_withApplePayWithoutConfiguration_shouldReturnFalseAndCreationShouldFail() throws {

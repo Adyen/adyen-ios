@@ -21,8 +21,7 @@ extension Checkout {
 
     /// Returns whether a payment method from this checkout can be used on the current device.
     ///
-    /// Lookup matches by `paymentMethod.id` against this checkout's payment methods. Use this to decide
-    /// whether to show a payment method before creating its component. Payment methods without device or
+    /// Use this to decide whether to show a payment method before creating its component. Payment methods without device or
     /// configuration requirements are available when supported; gift cards are not yet supported and return `false`.
     /// The result is a snapshot: device or wallet state can change afterwards.
     ///
@@ -49,7 +48,7 @@ extension Checkout {
     /// - Parameter paymentMethod: A regular or stored payment method from this checkout's ``paymentMethods``.
     /// - Returns: A configured ``CheckoutPaymentComponent``.
     /// - Throws: ``CheckoutError`` with code ``CheckoutError/Code/paymentMethodFailure`` if `paymentMethod.id`
-    ///   is not found in this checkout's payment methods (for example, an entry from another ``Checkout`` instance),
+    ///   is not found in this checkout's payment methods,
     ///   if the payment method is not supported (such as gift cards), or if it cannot be initialized on this device;
     ///   or ``CheckoutError/Code/invalidConfiguration`` if required component configuration is missing or invalid.
     public func createPaymentComponent(for paymentMethod: any PaymentMethod) throws -> CheckoutPaymentComponent {

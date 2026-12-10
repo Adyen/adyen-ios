@@ -10,9 +10,7 @@ import UIKit
 /// A component that handles payment method UI and data collection.
 ///
 /// Create instances by selecting an entry from ``Checkout/paymentMethods`` and calling
-/// ``Checkout/createPaymentComponent(for:)``. Lookup matches by `paymentMethod.id` and throws a not-found
-/// ``CheckoutError`` (``CheckoutError/Code/paymentMethodFailure``) if the `id` is not in the
-/// current checkout; gift cards are not yet supported.
+/// ``Checkout/createPaymentComponent(for:)``.
 ///
 /// ```swift
 /// if let card = checkout.paymentMethods.regular.first(where: { $0.type == .scheme }) {
