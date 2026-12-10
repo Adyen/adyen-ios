@@ -160,7 +160,9 @@ extension PreselectedPaymentMethodRouter: PaymentMethodListRouterListener {
     /// Closing the payment method list closes the drop in it was opened from,
     /// as the shopper asked to leave the flow rather than to go back.
     internal func didDismissPaymentMethodList(completion: (() -> Void)?) {
-        rootViewController.presentingViewController?.dismiss(animated: true) { [weak self] in
+        let dismissingViewController = rootViewController.presentingViewController ?? rootViewController
+
+        dismissingViewController.dismiss(animated: true) { [weak self] in
             self?.childRouter = nil
             self?.listener?.didDismissPreselectedPaymentMethod(completion: completion)
         }

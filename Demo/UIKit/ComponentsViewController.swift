@@ -267,8 +267,22 @@ extension ComponentsViewController: PresenterExampleProtocol {
     }
 
     internal func dismiss(completion: (() -> Void)?) {
-        dismiss(animated: true, completion: completion)
+        dismiss(animated: true) { [weak self] in
+            self?.performOncePresentedScreensAreRemoved(completion)
+        }
         currentExample = nil
+    }
+
+    private func performOncePresentedScreensAreRemoved(_ action: (() -> Void)?) {
+        guard presentedViewController != nil else {
+            action?()
+            return
+        }
+
+        // A stack of presented screens detaches its last screen one run loop turn after its dismissal completes.
+        DispatchQueue.main.async {
+            action?()
+        }
     }
 }
 

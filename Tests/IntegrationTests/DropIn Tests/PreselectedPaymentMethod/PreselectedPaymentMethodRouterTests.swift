@@ -57,6 +57,21 @@ struct PreselectedPaymentMethodRouterTests {
         #expect(completionCalled)
     }
 
+    @Test("A drop in that is not presented has no presenter to dismiss it, and closing the list must still be reported.")
+    func didDismissPaymentMethodList_withoutAPresenter_shouldDismissThroughTheRootAndNotifyTheListener() {
+        // Given
+        let listener = PreselectedPaymentMethodRouterListenerMock()
+        let viewController = ViewControllerSpy()
+        let sut = makeSUT(viewController: viewController, listener: listener)
+
+        // When
+        sut.didDismissPaymentMethodList(completion: nil)
+
+        // Then
+        #expect(viewController.dismissCallsCount == 1)
+        #expect(listener.didDismissPreselectedPaymentMethodCompletionCallsCount == 1)
+    }
+
     // MARK: - Spies
 
     /// Presents the drop in, so that its dismissal can be observed on the presenting view controller.

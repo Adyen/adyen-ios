@@ -123,10 +123,12 @@ internal class PaymentMethodListViewModel: PaymentMethodListViewModelProtocol {
     }()
 
     internal func cancel() {
-        dropInFlowManager.cancelDropIn()
+        dropInFlowManager.cancelDropIn { completion in
+            guard let router else { return completion() }
 
-        // The dismissal travels up through the router listener, which tears down the drop in.
-        router?.dismiss(completion: nil)
+            // The dismissal travels up through the router listener, which tears down the drop in.
+            router.dismiss(completion: completion)
+        }
     }
 
     internal func didLoad() {

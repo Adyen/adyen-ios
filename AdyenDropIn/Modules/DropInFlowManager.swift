@@ -31,9 +31,11 @@ internal protocol DropInFlowManaging: AnyObject {
     func fail(with error: Error, from component: PaymentComponent)
     /// The shopper left the payment method before its submission completed, so a late action is ignored.
     func discardPendingSubmission()
-    /// Notifies the merchant that the user closed the drop in before submitting a payment.
-    func cancelDropIn()
-    func dismissDropIn()
+    /// Ends the payment of a drop in that the shopper is closing, and notifies the merchant of the cancellation
+    /// when `dismiss` completes, instead of while the drop in is still being dismissed.
+    /// A stack of presented screens detaches its last screen one run loop turn after that completion.
+    func cancelDropIn(dismissingWith dismiss: (_ completion: @escaping () -> Void) -> Void)
+    func cancelAndDismissDropIn()
     var paymentInProgressPublisher: AnyPublisher<Bool, Never> { get }
     func endPaymentAttempt()
 }
@@ -108,20 +110,24 @@ internal class DropInFlowManager: DropInFlowManaging {
         endSubmission()
     }
 
-    internal func cancelDropIn() {
-        guard !didCloseDropIn else { return }
-        didCloseDropIn = true
-
-        endSubmission()
-        actionComponent?.cancel()
-        sendExitEvent()
-
-        guard let dropInComponent else { return }
-        dropInComponentDelegate?.didFail(with: ComponentError.cancelled, from: dropInComponent)
+    internal func cancelDropIn(dismissingWith dismiss: (_ completion: @escaping () -> Void) -> Void) {
+        let wasOpen = closeDropIn()
+        dismiss { [weak self] in
+            guard wasOpen else { return }
+            self?.notifyCancellation()
+        }
     }
 
-    internal func dismissDropIn() {
-        dropInFlowRouter?.dismissDropIn(completion: nil)
+    internal func cancelAndDismissDropIn() {
+        cancelDropIn { completion in
+            guard let dropInFlowRouter else { return completion() }
+            dropInFlowRouter.dismissDropIn(completion: completion)
+        }
+    }
+
+    internal func cancelDismissedDropIn() {
+        guard closeDropIn() else { return }
+        notifyCancellation()
     }
 
     internal func endPaymentAttempt() {
@@ -140,11 +146,30 @@ internal class DropInFlowManager: DropInFlowManaging {
         isAwaitingAction = false
     }
 
+    private func closeDropIn() -> Bool {
+        guard !didCloseDropIn else { return false }
+        didCloseDropIn = true
+
+        endSubmission()
+        actionComponent?.cancel()
+        sendExitEvent()
+
+        if let dropInComponent {
+            dropInComponentDelegate?.willCancel(dropInComponent)
+        }
+        return true
+    }
+
+    private func notifyCancellation() {
+        guard let dropInComponent else { return }
+        dropInComponentDelegate?.didFail(with: ComponentError.cancelled, from: dropInComponent)
+    }
+
     private func didDismissAction(ofType actionType: ActionType) {
         if actionType == .voucher {
             completeDropIn()
         } else {
-            cancelDropIn()
+            cancelDismissedDropIn()
         }
     }
 
@@ -184,6 +209,8 @@ internal class DropInFlowManager: DropInFlowManaging {
 extension DropInFlowManager: ActionComponentDelegate {
 
     internal func didProvide(_ data: ActionComponentData, from component: any ActionComponent) {
+        guard !didCloseDropIn else { return }
+
         // The details are sent to the payment session, which can return a follow up action,
         // as happens between the fingerprint and the challenge of a 3DS2 authentication.
         isAwaitingAction = true
@@ -193,14 +220,14 @@ extension DropInFlowManager: ActionComponentDelegate {
     }
 
     internal func didFail(with error: any Error, from component: any ActionComponent) {
+        guard !didCloseDropIn else { return }
+
         endSubmission()
 
         // Dismissing an action, for example by closing the web page of a redirect,
         // dismisses the drop in as there is no way back to the payment details.
         if case ComponentError.cancelled = error {
-            guard !didCloseDropIn else { return }
-            cancelDropIn()
-            return dismissDropIn()
+            return cancelAndDismissDropIn()
         }
 
         guard let dropInComponent else { return }
