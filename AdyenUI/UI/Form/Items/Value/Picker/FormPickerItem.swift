@@ -75,7 +75,7 @@ open class FormPickerItem<Value: FormPickable>: FormSelectableValueItem<Value?> 
     package convenience init(
         preselectedValue: Value?,
         selectableValues: [Value],
-        placeholder: String,
+        placeholder: String? = nil,
         style: FormTextItemStyle,
         presenter: ViewControllerPresenter?,
         configuration: FormPickerConfiguration,
@@ -96,7 +96,7 @@ open class FormPickerItem<Value: FormPickable>: FormSelectableValueItem<Value?> 
     package init(
         preselectedValue: Value?,
         selectableValues: [Value],
-        placeholder: String,
+        placeholder: String? = nil,
         style: FormTextItemStyle,
         presenter: ViewControllerPresenter?,
         configuration: FormPickerConfiguration,
