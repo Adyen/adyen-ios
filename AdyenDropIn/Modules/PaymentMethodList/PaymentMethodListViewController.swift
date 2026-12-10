@@ -14,6 +14,7 @@ internal class PaymentMethodListViewController: UIViewController {
 
     private enum Layout {
         static let headerViewBottomMargin: CGFloat = 32
+        static let navigationTitleFadeDuration: TimeInterval = 0.2
     }
 
     // MARK: - UI Elements
@@ -36,7 +37,7 @@ internal class PaymentMethodListViewController: UIViewController {
     
     private lazy var headerView: PaymentMethodListHeaderView = {
         let headerViewModel = PaymentMethodListHeaderViewModel(
-            title: viewModel.headerTitle,
+            title: headerTitle,
             subtitle: viewModel.subtitle,
             applePayView: embedApplePayViewController(),
             theme: viewModel.theme
@@ -58,6 +59,7 @@ internal class PaymentMethodListViewController: UIViewController {
     // MARK: - Properties
 
     private let viewModel: PaymentMethodListViewModelProtocol
+    private let headerTitle: String
     private var cancellables = Set<AnyCancellable>()
     
     private var theme: CheckoutTheme {
@@ -70,6 +72,7 @@ internal class PaymentMethodListViewController: UIViewController {
         viewModel: PaymentMethodListViewModelProtocol
     ) {
         self.viewModel = viewModel
+        self.headerTitle = viewModel.headerTitle
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -95,6 +98,7 @@ internal class PaymentMethodListViewController: UIViewController {
     // MARK: - Private
 
     private func setupScrollView() {
+        scrollView.delegate = self
         view.addSubview(scrollView)
         scrollView.addSubview(contentStackView)
         
@@ -138,8 +142,9 @@ internal class PaymentMethodListViewController: UIViewController {
     }
 
     private func setupNavigationItem() {
-        navigationItem.title = viewModel.title
         navigationItem.largeTitleDisplayMode = .never
+        // The title follows the scroll position, so it must not end up in the back button of the screens pushed from here.
+        navigationItem.backButtonDisplayMode = .generic
         setupCancelButton()
     }
 
@@ -154,6 +159,23 @@ internal class PaymentMethodListViewController: UIViewController {
 
     @objc private func cancelTapped() {
         viewModel.cancel()
+    }
+
+    /// Shows the header title in the navigation bar once it has scrolled out of view.
+    private func updateNavigationTitle() {
+        // The scroll view also reports scrolling during the first layout pass, before the header has a layout.
+        guard let titleMaxY = headerView.titleMaxY else { return }
+
+        let headerTitleMaxY = headerView.convert(CGPoint(x: 0, y: titleMaxY), to: scrollView).y
+        let visibleTop = scrollView.contentOffset.y + scrollView.adjustedContentInset.top
+        let title = visibleTop >= headerTitleMaxY ? headerTitle : nil
+        guard navigationItem.title != title else { return }
+
+        let fade = CATransition()
+        fade.type = .fade
+        fade.duration = Layout.navigationTitleFadeDuration
+        navigationController?.navigationBar.layer.add(fade, forKey: nil)
+        navigationItem.title = title
     }
 
     private func observeState() {
@@ -188,5 +210,14 @@ internal class PaymentMethodListViewController: UIViewController {
             let sectionView = PaymentMethodSectionView(section: section)
             paymentMethodSectionsStackView.addArrangedSubview(sectionView)
         }
+    }
+}
+
+// MARK: - UIScrollViewDelegate
+
+extension PaymentMethodListViewController: UIScrollViewDelegate {
+
+    internal func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        updateNavigationTitle()
     }
 }

@@ -24,6 +24,7 @@ internal final class PaymentMethodListHeaderView: UIView {
     private lazy var amountLabel: AdyenLabel = {
         let label = AdyenLabel()
         label.text = viewModel.title
+        label.accessibilityTraits.insert(.header)
         label.numberOfLines = 1
         label.adjustsFontForContentSizeCategory = true
         label.translatesAutoresizingMaskIntoConstraints = false
@@ -82,6 +83,14 @@ internal final class PaymentMethodListHeaderView: UIView {
         fatalError("init(coder:) has not been implemented")
     }
     
+    // MARK: - Internal
+
+    /// The bottom edge of the title in the coordinate space of the header, or `nil` while the title isn't laid out yet.
+    internal var titleMaxY: CGFloat? {
+        guard !amountLabel.bounds.isEmpty else { return nil }
+        return amountLabel.convert(amountLabel.bounds, to: self).maxY
+    }
+
     // MARK: - Private
     
     private func setupView() {

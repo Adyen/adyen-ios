@@ -31,14 +31,22 @@ struct PaymentMethodListHeaderViewTests {
         #expect(subtitleLabel.textColor == theme.colors.textSecondary)
         #expect(subtitleLabel.font == theme.elements.labels.body.font)
     }
-}
 
-private extension UIView {
+    @Test("The title is a heading for assistive technologies, as the navigation bar has no title until the header scrolls away.")
+    func init_shouldMarkTheTitleAsHeader() throws {
+        // Given
+        let viewModel = PaymentMethodListHeaderViewModel(
+            title: "€10.00",
+            subtitle: "Choose a payment method",
+            applePayView: nil,
+            theme: CheckoutTheme()
+        )
 
-    func firstLabel(withText text: String) -> UILabel? {
-        if let label = self as? UILabel, label.text == text {
-            return label
-        }
-        return subviews.lazy.compactMap { $0.firstLabel(withText: text) }.first
+        // When
+        let sut = PaymentMethodListHeaderView(viewModel: viewModel)
+
+        // Then
+        let titleLabel = try #require(sut.firstLabel(withText: viewModel.title))
+        #expect(titleLabel.accessibilityTraits.contains(.header))
     }
 }

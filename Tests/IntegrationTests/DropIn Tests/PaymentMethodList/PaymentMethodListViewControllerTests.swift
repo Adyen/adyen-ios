@@ -29,17 +29,28 @@ struct PaymentMethodListViewControllerTests {
     }
 
     @Test
-    func viewDidLoad_shouldSetupNavigationItemTitle() {
+    func viewDidLoad_shouldNotShowNavigationItemTitle() {
         // Given
-        let expectedTitle = "Test Title"
-        let (sut, _) = makeSUT(title: expectedTitle)
+        let (sut, _) = makeSUT()
 
         // When
         sut.loadViewIfNeeded()
 
         // Then
-        #expect(sut.navigationItem.title == expectedTitle)
+        #expect(sut.navigationItem.title == nil)
         #expect(sut.navigationItem.largeTitleDisplayMode == .never)
+    }
+
+    @Test
+    func viewDidLoad_shouldUseGenericBackButtonTitle() {
+        // Given
+        let (sut, _) = makeSUT()
+
+        // When
+        sut.loadViewIfNeeded()
+
+        // Then - screens pushed from the list must not show the scroll-dependent title in their back button
+        #expect(sut.navigationItem.backButtonDisplayMode == .generic)
     }
 
     @Test
@@ -76,6 +87,82 @@ struct PaymentMethodListViewControllerTests {
 
         // Then - verify view hierarchy is set up (scrollView is added to view)
         #expect(sut.view.subviews.contains { $0 is UIScrollView })
+    }
+
+    // MARK: - Navigation Title Tests
+
+    @Test
+    func presentation_givenHeaderTitleInView_shouldNotShowNavigationItemTitle() {
+        // Given
+        let (sut, _) = makeSUT()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = UINavigationController(rootViewController: sut)
+
+        // When
+        window.isHidden = false
+        window.layoutIfNeeded()
+
+        // Then
+        #expect(sut.navigationItem.title == nil)
+    }
+
+    @Test
+    func scroll_givenHeaderNotLaidOut_shouldNotShowNavigationItemTitle() throws {
+        // Given
+        let (sut, _) = makeSUT()
+        sut.loadViewIfNeeded()
+        let scrollView = try scrollView(of: sut)
+
+        // When
+        scrollView.delegate?.scrollViewDidScroll?(scrollView)
+
+        // Then
+        #expect(sut.navigationItem.title == nil)
+    }
+
+    @Test
+    func scroll_givenHeaderTitleScrolledOutOfView_shouldShowHeaderTitleInNavigationBar() throws {
+        // Given
+        let headerTitle = "€10.00"
+        let (sut, _) = makeSUT(headerTitle: headerTitle)
+        let scrollView = try layoutScrollView(of: sut)
+        let headerTitleMaxY = try headerTitleMaxY(in: scrollView, headerTitle: headerTitle)
+
+        // When
+        scrollView.contentOffset.y = headerTitleMaxY
+
+        // Then
+        #expect(sut.navigationItem.title == headerTitle)
+    }
+
+    @Test
+    func scroll_givenHeaderTitlePartiallyVisible_shouldNotShowNavigationItemTitle() throws {
+        // Given
+        let headerTitle = "€10.00"
+        let (sut, _) = makeSUT(headerTitle: headerTitle)
+        let scrollView = try layoutScrollView(of: sut)
+        let headerTitleMaxY = try headerTitleMaxY(in: scrollView, headerTitle: headerTitle)
+
+        // When
+        scrollView.contentOffset.y = headerTitleMaxY - 1
+
+        // Then
+        #expect(sut.navigationItem.title == nil)
+    }
+
+    @Test
+    func scroll_givenHeaderTitleScrolledBackIntoView_shouldClearNavigationItemTitle() throws {
+        // Given
+        let headerTitle = "€10.00"
+        let (sut, _) = makeSUT(headerTitle: headerTitle)
+        let scrollView = try layoutScrollView(of: sut)
+        scrollView.contentOffset.y = try headerTitleMaxY(in: scrollView, headerTitle: headerTitle)
+
+        // When
+        scrollView.contentOffset.y = 0
+
+        // Then
+        #expect(sut.navigationItem.title == nil)
     }
 
     // MARK: - Cancel Button Tests
@@ -295,7 +382,23 @@ struct PaymentMethodListViewControllerTests {
         )
     }
 
-    private func makeSUT(title: String = "Payment Methods") -> (
+    private func layoutScrollView(of sut: PaymentMethodListViewController) throws -> UIScrollView {
+        sut.loadViewIfNeeded()
+        sut.view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
+        sut.view.layoutIfNeeded()
+        return try scrollView(of: sut)
+    }
+
+    private func scrollView(of sut: PaymentMethodListViewController) throws -> UIScrollView {
+        try #require(sut.view.subviews.compactMap { $0 as? UIScrollView }.first)
+    }
+
+    private func headerTitleMaxY(in scrollView: UIScrollView, headerTitle: String) throws -> CGFloat {
+        let label = try #require(scrollView.firstLabel(withText: headerTitle))
+        return label.convert(label.bounds, to: scrollView).maxY
+    }
+
+    private func makeSUT(headerTitle: String = "€1.00") -> (
         sut: PaymentMethodListViewController,
         viewModelMock: TestablePaymentMethodListViewModel
     ) {
@@ -305,7 +408,7 @@ struct PaymentMethodListViewControllerTests {
             // Empty - just setting up dependencies
         }
 
-        let viewModelMock = TestablePaymentMethodListViewModel(title: title)
+        let viewModelMock = TestablePaymentMethodListViewModel(headerTitle: headerTitle)
         let sut = PaymentMethodListViewController(viewModel: viewModelMock)
 
         return (sut, viewModelMock)
@@ -317,10 +420,9 @@ struct PaymentMethodListViewControllerTests {
 private class TestablePaymentMethodListViewModel: PaymentMethodListViewModelProtocol {
 
     let context: AdyenContext = Dummy.context
-    let title: String
     let paymentMethodSections: [PaymentMethodsSection] = []
     let theme: CheckoutTheme = .init()
-    let headerTitle: String = "€1.00"
+    let headerTitle: String
     let subtitle: String = "Select your preferred payment option"
     let applePayViewController: UIViewController? = nil
 
@@ -332,8 +434,8 @@ private class TestablePaymentMethodListViewModel: PaymentMethodListViewModelProt
     private(set) var cancelCallsCount = 0
     private(set) var didLoadCallsCount = 0
 
-    init(title: String) {
-        self.title = title
+    init(headerTitle: String) {
+        self.headerTitle = headerTitle
     }
 
     func setState(_ newState: PaymentMethodListState) {
