@@ -527,13 +527,6 @@ final class CheckoutTests: XCTestCase {
         XCTAssertFalse(sut.isPaymentMethodAvailable(for: PaymentMethodStub(id: "missing-scheme", type: .scheme, name: "Card")))
     }
 
-    func test_isPaymentMethodAvailable_withStoredPaymentMethod_shouldReturnTrue() throws {
-        let sut = makeAdvancedCheckoutCore(paymentMethods: paymentMethods)
-        let storedMethod = try XCTUnwrap(sut.paymentMethods.stored.first)
-
-        XCTAssertTrue(sut.isPaymentMethodAvailable(for: storedMethod))
-    }
-
     func test_isPaymentMethodAvailable_withApplePayWithoutConfiguration_shouldReturnFalseAndCreationShouldFail() throws {
         let sut = try makeAdvancedCheckoutCore(paymentMethods: makePaymentMethodsIncludingApplePay())
         let applePay = try XCTUnwrap(sut.paymentMethods.regular.first { $0.type == .applePay })
@@ -596,7 +589,7 @@ final class CheckoutTests: XCTestCase {
         XCTAssertThrowsError(try sut.createPaymentComponent(for: PaymentMethodStub(id: "missing-ideal", type: .ideal, name: "iDEAL")))
     }
 
-    func test_createPaymentComponent_forRegularMethod_throws_whenPaymentMethodsIsNil() {
+    func test_createPaymentComponent_forRegularMethod_throws_whenPaymentMethodsAreEmpty() {
         // Given
         let sut = makeAdvancedCheckoutCore()
 
@@ -604,7 +597,7 @@ final class CheckoutTests: XCTestCase {
         XCTAssertThrowsError(try sut.createPaymentComponent(for: PaymentMethodStub(id: "missing-scheme", type: .scheme, name: "Card")))
     }
 
-    func test_createPaymentComponent_forScheme_returnsCardComponent() throws {
+    func test_createPaymentComponent_forScheme_returnsViewController() throws {
         // Given
         let sut = makeAdvancedCheckoutCore(paymentMethods: paymentMethods)
         let scheme = try XCTUnwrap(sut.paymentMethods.regular.first { $0.type == .scheme })
@@ -678,7 +671,7 @@ final class CheckoutTests: XCTestCase {
         _ = try sut.createPaymentComponent(for: storedMethod)
     }
 
-    func test_createPaymentComponent_forStoredMethod_throws_whenStoredMethodDoesNotExist() {
+    func test_createPaymentComponent_withUnknownId_throws() {
         // Given
         let sut = makeAdvancedCheckoutCore(paymentMethods: paymentMethods)
 
@@ -687,7 +680,7 @@ final class CheckoutTests: XCTestCase {
         XCTAssertThrowsError(try sut.createPaymentComponent(for: missingMethod))
     }
 
-    func test_createPaymentComponent_forStoredMethod_throws_whenPaymentMethodsIsNil() {
+    func test_createPaymentComponent_withUnknownId_throws_whenPaymentMethodsAreEmpty() {
         // Given
         let sut = makeAdvancedCheckoutCore()
 

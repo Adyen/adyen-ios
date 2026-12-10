@@ -950,7 +950,7 @@ final class CheckoutComponentBuilderTests: XCTestCase {
 
     // MARK: - Runtime Dispatch Tests
 
-    func test_buildForAnyPaymentMethod_withRegularMethod_shouldUseRegularBuilder() throws {
+    func test_build_withRegularMethod_shouldUseRegularBuilder() throws {
         // Given
         let paymentMethod: any PaymentMethodModel = try XCTUnwrap(createCardPaymentMethod())
 
@@ -966,7 +966,7 @@ final class CheckoutComponentBuilderTests: XCTestCase {
         XCTAssertTrue(component is CardComponent)
     }
 
-    func test_buildForAnyPaymentMethod_withStoredMethod_shouldUseStoredBuilder() throws {
+    func test_build_withStoredMethod_shouldUseStoredBuilder() throws {
         // Given
         let paymentMethod: any PaymentMethodModel = try XCTUnwrap(createStoredCardPaymentMethod())
 

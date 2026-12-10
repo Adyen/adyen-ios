@@ -443,7 +443,7 @@ final class PaymentMethodMapperTests: XCTestCase {
         )
     }
 
-    func test_map_noRegularStoredCrossover_andAllIdsUniqueAcrossCalls() throws {
+    func test_map_noRegularStoredCrossover_andRegularIdsUniqueAcrossCalls() throws {
         let json = """
         {
           "paymentMethods": [

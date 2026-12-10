@@ -63,7 +63,7 @@ final class CheckoutPaymentMethodSelectionTests: XCTestCase {
 
     // MARK: - Gift card brands
 
-    func test_createPaymentComponent_withTwoGiftCardBrands_resolvesEachIdToItsBrandAndRejectsControllerCreation() throws {
+    func test_createPaymentComponent_withTwoGiftCardBrands_resolvesEachIdToItsBrandAndRejectsComponentCreation() throws {
         let (checkout, core) = try makeCheckout(json: Self.giftCardsJSON)
 
         let entries = checkout.paymentMethods.regular
@@ -107,30 +107,26 @@ final class CheckoutPaymentMethodSelectionTests: XCTestCase {
         XCTAssertEqual(givexModel.brand, "givex")
     }
 
-    // MARK: - Id stability, uniqueness, kind, cross-checkout
+    // MARK: - Id stability, uniqueness and cross-checkout identity
 
-    func test_paymentMethods_idsAreStableUniqueAndDistinctAcrossCheckouts() throws {
+    func test_paymentMethods_idsAreStableAndUniqueWithinCheckout_andRegularIdsDifferAcrossCheckouts() throws {
         let (firstCheckout, _) = try makeCheckout(json: Self.mixedRegularAndStoredJSON)
         let (secondCheckout, _) = try makeCheckout(json: Self.mixedRegularAndStoredJSON)
 
         let firstRead = firstCheckout.paymentMethods
         let secondRead = firstCheckout.paymentMethods
 
-        // Stable across repeated reads
         XCTAssertEqual(firstRead.regular.map(\.id), secondRead.regular.map(\.id))
         XCTAssertEqual(firstRead.stored.map(\.id), secondRead.stored.map(\.id))
 
-        // Regular ids are UUIDs; stored ids match backend identifiers
         for entry in firstRead.regular {
             XCTAssertNotNil(UUID(uuidString: entry.id), "Expected UUID id for regular entry \(entry.name)")
         }
         XCTAssertEqual(firstRead.stored.map(\.id), ["STORED_VISA_1", "STORED_PAYPAL_2"])
 
-        // All ids within one checkout are unique
         let allIds = firstRead.regular.map(\.id) + firstRead.stored.map(\.id)
         XCTAssertEqual(Set(allIds).count, allIds.count)
 
-        // Regular ids differ across two checkouts built from the same response
         let otherRead = secondCheckout.paymentMethods
         XCTAssertNotEqual(firstRead.regular.map(\.id), otherRead.regular.map(\.id))
         XCTAssertEqual(Set(firstRead.regular.map(\.id)).intersection(otherRead.regular.map(\.id)), [])
@@ -186,9 +182,9 @@ final class CheckoutPaymentMethodSelectionTests: XCTestCase {
         XCTAssertEqual(model.fundingSource, .debit)
     }
 
-    // MARK: - Stored payment methods
+    // MARK: - Stored payment methods and Bancontact
 
-    func test_createPaymentComponent_withStoredCardAndStoredNonCard_buildsMatchingStoredComponents() throws {
+    func test_createPaymentComponent_withStoredCardAndStoredNonCard_preservesMatchingStoredModels() throws {
         let (checkout, _) = try makeCheckout(json: Self.mixedRegularAndStoredJSON)
 
         let storedCard = try XCTUnwrap(checkout.paymentMethods.stored.first { $0 is StoredCardPaymentMethod })

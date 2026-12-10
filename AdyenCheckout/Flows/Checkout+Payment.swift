@@ -21,8 +21,7 @@ extension Checkout {
 
     /// Returns whether a payment method from this checkout can be used on the current device.
     ///
-    /// Use this to decide whether to show a payment method before creating its component. Payment methods without device or
-    /// configuration requirements are available when supported; gift cards are not yet supported and return `false`.
+    /// Use this to decide whether to show a payment method before creating its component.
     /// The result is a snapshot: device or wallet state can change afterwards.
     ///
     /// ```swift
