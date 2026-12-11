@@ -62,20 +62,8 @@ struct PaymentMethodListViewModelTests {
 
     // MARK: - Cancel Tests
 
-    @Test
-    func cancel_shouldCallRouterDismiss() {
-        // Given
-        let (sut, _, routerMock) = makeSUT()
-
-        // When
-        sut.cancel()
-
-        // Then
-        #expect(routerMock.dismissCompletionCallsCount == 1)
-    }
-
-    @Test
-    func cancel_shouldCancelDropIn() {
+    @Test("Cancelling the list closes the whole drop in, including a preselected payment method the list was opened from.")
+    func cancel_shouldCancelAndDismissTheDropIn() {
         // Given
         let (sut, dropInFlowManagerMock, _) = makeSUT()
 
@@ -83,19 +71,7 @@ struct PaymentMethodListViewModelTests {
         sut.cancel()
 
         // Then
-        #expect(dropInFlowManagerMock.cancelDropInCallsCount == 1)
-    }
-
-    @Test("The router dismissal already tears down the drop in, so it is not dismissed twice.")
-    func cancel_shouldNotDismissTheDropInThroughTheFlowManager() {
-        // Given
-        let (sut, dropInFlowManagerMock, _) = makeSUT()
-
-        // When
-        sut.cancel()
-
-        // Then
-        #expect(dropInFlowManagerMock.dismissDropInCallsCount == 0)
+        #expect(dropInFlowManagerMock.cancelAndDismissDropInCallsCount == 1)
     }
 
     // MARK: - PaymentComponentDelegate Tests

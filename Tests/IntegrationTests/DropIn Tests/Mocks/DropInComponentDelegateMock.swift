@@ -102,6 +102,14 @@ class DropInComponentDelegateMock: DropInComponentDelegate {
         didFailActionWithFromInClosure?(error, component, dropInComponent)
     }
 
+    // MARK: - willCancel
+
+    var willCancelCallsCount = 0
+
+    func willCancel(_ dropInComponent: AnyDropInComponent) {
+        willCancelCallsCount += 1
+    }
+
     // MARK: - didFail
 
     var didFailWithFromCallsCount = 0

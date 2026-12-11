@@ -61,22 +61,10 @@ final class DropInFlowManagingMock: DropInFlowManaging {
         discardPendingSubmissionCallsCount += 1
     }
 
-    var cancelDropInCallsCount = 0
-    var cancelDropInCalled: Bool {
-        cancelDropInCallsCount > 0
-    }
+    var cancelAndDismissDropInCallsCount = 0
 
-    func cancelDropIn() {
-        cancelDropInCallsCount += 1
-    }
-
-    var dismissDropInCallsCount = 0
-    var dismissDropInCalled: Bool {
-        dismissDropInCallsCount > 0
-    }
-
-    func dismissDropIn() {
-        dismissDropInCallsCount += 1
+    func cancelAndDismissDropIn() {
+        cancelAndDismissDropInCallsCount += 1
     }
 
     var endPaymentAttemptCallsCount = 0
