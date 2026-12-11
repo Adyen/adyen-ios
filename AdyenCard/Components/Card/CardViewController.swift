@@ -283,7 +283,7 @@ internal class CardViewController: FormViewController {
 extension CardViewController {
     
     private func updateAddressItemVisibility(basedOn brand: CardBrand?) {
-        let shouldHide = brand.map { configuration.billingAddressMode.shouldHide(for: [$0]) } ?? false
+        let shouldHide = configuration.billingAddressMode.shouldHide(for: brand)
         switch configuration.billingAddressMode {
         case .lookup, .full:
             items.billingAddressPickerItem?.isVisible = !shouldHide
