@@ -165,9 +165,15 @@ internal class PaymentMethodListViewController: UIViewController {
         let paragraphStyle = NSMutableParagraphStyle()
         paragraphStyle.firstLineHeadIndent = max(0, contentLeading - systemMinimumLayoutMargins.leading)
 
-        let appearance = navigationBar.standardAppearance.copy()
-        appearance.largeTitleTextAttributes[.paragraphStyle] = paragraphStyle
-        navigationItem.standardAppearance = appearance
+        let standardAppearance = navigationBar.standardAppearance.copy()
+        standardAppearance.largeTitleTextAttributes[.paragraphStyle] = paragraphStyle
+        navigationItem.standardAppearance = standardAppearance
+
+        // The bar only has a scroll edge appearance when the app sets one for all its navigation bars.
+        if let scrollEdgeAppearance = navigationBar.scrollEdgeAppearance?.copy() {
+            scrollEdgeAppearance.largeTitleTextAttributes[.paragraphStyle] = paragraphStyle
+            navigationItem.scrollEdgeAppearance = scrollEdgeAppearance
+        }
     }
 
     private func setupCancelButton() {

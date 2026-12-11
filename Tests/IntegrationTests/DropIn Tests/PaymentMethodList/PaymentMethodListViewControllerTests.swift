@@ -75,6 +75,33 @@ struct PaymentMethodListViewControllerTests {
         let paragraphStyle = try #require(attributes[.paragraphStyle] as? NSParagraphStyle)
         #expect(paragraphStyle.firstLineHeadIndent == contentLeading - systemMargin)
         #expect(attributes[.font] as? UIFont == theme.elements.labels.title.font)
+        #expect(sut.navigationItem.scrollEdgeAppearance == nil)
+        window.isHidden = true
+    }
+
+    @Test
+    func layout_givenNavigationBarScrollEdgeAppearance_shouldIndentLargeTitleAtScrollEdge() throws {
+        // Given
+        let contentLeading: CGFloat = 22
+        let (sut, _) = makeSUT()
+        let navigationController = CheckoutNavigationController(rootViewController: sut, theme: CheckoutTheme())
+        let scrollEdgeAppearance = UINavigationBarAppearance()
+        scrollEdgeAppearance.backgroundColor = .cyan
+        navigationController.navigationBar.scrollEdgeAppearance = scrollEdgeAppearance
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = navigationController
+
+        // When
+        window.isHidden = false
+        window.layoutIfNeeded()
+
+        // Then - the bar shows its scroll edge appearance at the top of the content, where the large title is
+        let systemMargin = sut.systemMinimumLayoutMargins.leading
+        try #require(systemMargin > 0)
+        let appearance = try #require(sut.navigationItem.scrollEdgeAppearance)
+        let paragraphStyle = try #require(appearance.largeTitleTextAttributes[.paragraphStyle] as? NSParagraphStyle)
+        #expect(paragraphStyle.firstLineHeadIndent == contentLeading - systemMargin)
+        #expect(appearance.backgroundColor == .cyan)
         window.isHidden = true
     }
 
