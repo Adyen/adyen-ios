@@ -86,6 +86,95 @@ struct CardComponentBillingAddressModeTests {
         #expect(submittedData.billingAddress == expectedAddress)
     }
 
+    @Test
+    func full_hideForMatchingCard_detectedLocally_showsAddress_submitsAddress() async throws {
+        let expectedAddress = PostalAddressMocks.newYorkPostalAddress
+
+        let proxy = makeSUT(
+            billingAddressMode: .full(supportedCountryCodes: Self.anySupportedCountryCodes, hideForCardBrands: [CardBrand.visa]),
+            detectedBrand: CardBrand.visa,
+            isBrandDetectedLocally: true
+        )
+
+        await proxy.load()
+        proxy.fillCardDetails()
+        await proxy.expectBillingAddressPickerVisible(true)
+
+        try await proxy.fillBillingAddressViaForm(with: expectedAddress)
+
+        let submittedData = try await proxy.submit()
+        #expect(submittedData.billingAddress == expectedAddress)
+    }
+
+    @Test
+    func full_hideForMatchingCard_whenBrandDetectionChanges_hidesAddressOnlyWhileConfirmedByBinLookup() async {
+        let proxy = makeSUT(
+            billingAddressMode: .full(supportedCountryCodes: Self.anySupportedCountryCodes, hideForCardBrands: [CardBrand.visa])
+        )
+
+        await proxy.load()
+
+        proxy.detectBrand(CardBrand.visa, locally: true)
+        await proxy.expectBillingAddressPickerVisible(true)
+
+        proxy.detectBrand(CardBrand.visa, locally: false)
+        await proxy.expectBillingAddressPickerVisible(false)
+
+        proxy.detectBrand(CardBrand.visa, locally: true)
+        await proxy.expectBillingAddressPickerVisible(true)
+    }
+
+    @Test
+    func full_hideForPrimaryBrandOfDualBrandCard_whenSelectionChanges_hidesAddressOnlyWhileSelected() async {
+        let proxy = makeSUT(
+            billingAddressMode: .full(supportedCountryCodes: Self.anySupportedCountryCodes, hideForCardBrands: [CardBrand.visa])
+        )
+
+        await proxy.load()
+
+        proxy.detectDualBrand(primary: CardBrand.visa, secondary: CardBrand.carteBancaire)
+        await proxy.expectBillingAddressPickerVisible(false)
+
+        proxy.selectBrand(.secondary)
+        await proxy.expectBillingAddressPickerVisible(true)
+
+        proxy.selectBrand(.primary)
+        await proxy.expectBillingAddressPickerVisible(false)
+    }
+
+    @Test
+    func full_hideForSecondaryBrandOfDualBrandCard_whenSelectionChanges_hidesAddressOnlyWhileSelected() async {
+        let proxy = makeSUT(
+            billingAddressMode: .full(supportedCountryCodes: Self.anySupportedCountryCodes, hideForCardBrands: [CardBrand.carteBancaire])
+        )
+
+        await proxy.load()
+
+        proxy.detectDualBrand(primary: CardBrand.visa, secondary: CardBrand.carteBancaire)
+        await proxy.expectBillingAddressPickerVisible(true)
+
+        proxy.selectBrand(.secondary)
+        await proxy.expectBillingAddressPickerVisible(false)
+
+        proxy.selectBrand(.primary)
+        await proxy.expectBillingAddressPickerVisible(true)
+    }
+
+    @Test
+    func full_hideForOneBrandOfUnselectableDualBrandCard_hidesAddressOnlyWhenItIsTheFirstBrand() async {
+        let proxy = makeSUT(
+            billingAddressMode: .full(supportedCountryCodes: Self.anySupportedCountryCodes, hideForCardBrands: [CardBrand.masterCard])
+        )
+
+        await proxy.load()
+
+        proxy.detectDualBrand(primary: CardBrand.masterCard, secondary: CardBrand.visa)
+        await proxy.expectBillingAddressPickerVisible(false)
+
+        proxy.detectDualBrand(primary: CardBrand.visa, secondary: CardBrand.masterCard)
+        await proxy.expectBillingAddressPickerVisible(true)
+    }
+
     @Test(arguments: [CardBrand.visa, .masterCard, .americanExpress, .jcb, .discover, .maestro])
     func full_hideForEmptyBrands_neverHides(detectedBrand: CardBrand) async throws {
         let expectedAddress = PostalAddressMocks.newYorkPostalAddress
@@ -332,6 +421,23 @@ struct CardComponentBillingAddressModeTests {
         #expect(submittedData.billingAddress == PostalAddress(postalCode: "12345"))
     }
 
+    @Test
+    func postalCode_hideForMatchingCard_detectedLocally_showsPostalCode_submitsPostalCode() async throws {
+        let proxy = makeSUT(
+            billingAddressMode: .postalCode(hideForCardBrands: [CardBrand.visa]),
+            detectedBrand: CardBrand.visa,
+            isBrandDetectedLocally: true
+        )
+
+        await proxy.load()
+        proxy.fillCardDetails()
+        proxy.fillPostalCode("12345")
+        await proxy.expectPostalCodeVisible(true)
+
+        let submittedData = try await proxy.submit()
+        #expect(submittedData.billingAddress == PostalAddress(postalCode: "12345"))
+    }
+
     @Test(arguments: [CardBrand.visa, .masterCard, .americanExpress, .jcb, .discover, .maestro])
     func postalCode_hideForEmptyBrands_neverHides(detectedBrand: CardBrand) async throws {
         let proxy = makeSUT(
@@ -435,6 +541,30 @@ struct CardComponentBillingAddressModeTests {
             })
             .onAddressSelected { $0.postalAddress },
             detectedBrand: CardBrand.visa
+        )
+
+        await proxy.load()
+        proxy.fillCardDetails()
+        await proxy.expectBillingAddressPickerVisible(true)
+
+        try await proxy.fillBillingAddressViaLookup(searchTerm: Self.anySearchTerm)
+
+        let submittedData = try await proxy.submit()
+        #expect(submittedData.billingAddress == expectedAddress)
+    }
+
+    @Test
+    func lookup_hideForMatchingCard_detectedLocally_showsLookup_submitsAddress() async throws {
+        let expectedAddress = PostalAddressMocks.newYorkPostalAddress
+
+        let proxy = makeSUT(
+            billingAddressMode: .lookup(hideForCardBrands: [CardBrand.visa]),
+            addressCallbacks: AddressCallbacks(onAddressLookup: { _ in
+                [AddressLookupResult(identifier: "ny", postalAddress: expectedAddress)]
+            })
+            .onAddressSelected { $0.postalAddress },
+            detectedBrand: CardBrand.visa,
+            isBrandDetectedLocally: true
         )
 
         await proxy.load()
@@ -661,6 +791,7 @@ struct CardComponentBillingAddressModeTests {
         billingAddressMode: BillingAddressMode,
         addressCallbacks: AddressCallbacks? = nil,
         detectedBrand: CardBrand = anyCardBrand,
+        isBrandDetectedLocally: Bool = false,
         shopperInformation: PrefilledShopperInformation? = nil
     ) -> CardComponentProxy {
         var proxy: CardComponentProxy!
@@ -676,8 +807,9 @@ struct CardComponentBillingAddressModeTests {
             let binProvider = BinInfoProviderMock()
             binProvider.onFetch = {
                 $0(BinLookupResponse(
-                    brands: [DetectedCardBrand(brand: detectedBrand)],
-                    issuingCountryCode: "US"
+                    brands: [DetectedCardBrand(brand: detectedBrand, isReliable: !isBrandDetectedLocally)],
+                    issuingCountryCode: "US",
+                    isCreatedLocally: isBrandDetectedLocally
                 ))
             }
 
@@ -838,6 +970,27 @@ private struct CardComponentProxy {
         populate(securityCodeField, with: "737")
         populate(numberField, with: "4111 1120 1426 7661")
         populate(expiryDateField, with: "12/30")
+    }
+
+    /// Simulates a brand detection result without going through the card number field.
+    func detectBrand(_ brand: CardBrand, locally isDetectedLocally: Bool) {
+        component.cardViewController.handleBinLookupResponse(BinLookupResponse(
+            brands: [DetectedCardBrand(brand: brand, isReliable: !isDetectedLocally)],
+            isCreatedLocally: isDetectedLocally
+        ))
+    }
+
+    /// Simulates a `/binLookup` response for a dual-branded card.
+    func detectDualBrand(primary: CardBrand, secondary: CardBrand) {
+        component.cardViewController.handleBinLookupResponse(BinLookupResponse(
+            brands: [DetectedCardBrand(brand: primary), DetectedCardBrand(brand: secondary)],
+            isCreatedLocally: false
+        ))
+    }
+
+    /// Simulates the shopper selecting a brand of a dual-branded card.
+    func selectBrand(_ selection: DualBrandAccessoryView.BrandSelection) {
+        component.cardViewController.items.numberContainerItem.numberItem.selectBrand(from: selection)
     }
 
     func fillPostalCode(_ value: String) {
