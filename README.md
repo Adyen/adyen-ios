@@ -175,7 +175,7 @@ present(UINavigationController(rootViewController: viewController), animated: tr
 
 Set `.onAction` on the callbacks value before passing it to `Checkout.setup`.
 
-When an action needs a view controller — a web page for a redirect, a voucher, a QR code — checkout builds it and hands it to `onAction(_:)` together with an `ActionData` describing the action.
+When an action needs UI to be handled, checkout builds the view controller and hands it to `onAction(_:)` together with an `ActionData` describing the action.
 
 ```swift
 .onAction { actionData, actionViewController in
@@ -186,11 +186,7 @@ When an action needs a view controller — a web page for a redirect, a voucher,
 
 `ActionData.type` is an `ActionType`, a `RawRepresentable` struct with the known values `redirect`, `nativeRedirect`, `threeDS2`, `sdk`, `qrCode`, `await` and `voucher`. It is a struct rather than an enum so that new action types do not break exhaustive `switch` statements in your code — always handle unknown values. When you do not set `onAction(_:)`, checkout presents the action on the payment component that started the flow; the action-only flow has no such component, so it always needs a handler.
 
-`onAction(_:)` is not invoked for every action, only for those with a view controller for you to present. It is not invoked for:
-
-- **3D Secure 2.** Device fingerprinting has no UI, and the SDK presents the challenge itself.
-- **Redirects that open another app.** Universal links and custom URL schemes open the target app directly. A redirect reaches `onAction(_:)` only when it falls back to the in-app browser.
-- **WeChat Pay and Twint.** The SDK switches to the app directly. Twint invokes `onAction(_:)` only to show its app chooser when more than one Twint app is installed, or an error alert.
+`onAction(_:)` is not invoked for every action. Actions that are handled without UI do not invoke it.
 
 Drop-in presents actions within its own navigation stack, so `onAction(_:)` is not invoked for actions raised inside a Drop-in flow.
 

@@ -129,7 +129,7 @@ Call `checkout.handle(action:)` when your backend returns an action.
 
 ## Presenting actions
 
-When an action needs a view controller — a web page for a redirect, a voucher, a QR code — checkout builds it and hands it to `onAction(_:)` together with an `ActionData` describing the action. Present it from your own UI layer:
+When an action needs UI to be handled, checkout builds the view controller and hands it to `onAction(_:)` together with an `ActionData` describing the action. Present it from your own UI layer:
 
 ```swift
 .onAction { actionData, actionViewController in
@@ -142,11 +142,7 @@ When an action needs a view controller — a web page for a redirect, a voucher,
 
 `onAction(_:)` is a modifier on both callbacks values, not on the checkout object. When you do not set it, checkout presents the action on the payment component that started the flow. The action-only flow has no such component, so it always needs a handler.
 
-`onAction(_:)` is not invoked for every action, only for those with a view controller for you to present. It is not invoked for:
-
-- **3D Secure 2.** Device fingerprinting has no UI, and the SDK presents the challenge itself.
-- **Redirects that open another app.** Universal links and custom URL schemes open the target app directly. A redirect reaches `onAction(_:)` only when it falls back to the in-app browser.
-- **WeChat Pay and Twint.** The SDK switches to the app directly. Twint invokes `onAction(_:)` only to show its app chooser when more than one Twint app is installed, or an error alert.
+`onAction(_:)` is not invoked for every action. Actions that are handled without UI do not invoke it.
 
 Drop-in presents actions within its own navigation stack, so `onAction(_:)` is not invoked for actions raised inside a Drop-in flow.
 
