@@ -58,11 +58,4 @@ internal extension UIView {
         }
         return results
     }
-
-    func firstLabel(withText text: String) -> UILabel? {
-        if let label = self as? UILabel, label.text == text {
-            return label
-        }
-        return subviews.lazy.compactMap { $0.firstLabel(withText: text) }.first
-    }
 }
