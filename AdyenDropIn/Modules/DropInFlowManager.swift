@@ -140,13 +140,19 @@ internal class DropInFlowManager: DropInFlowManaging {
         isAwaitingAction = false
     }
 
-    private func closeDropIn() -> Bool {
+    private func markDropInAsClosed() -> Bool {
         guard !didCloseDropIn else { return false }
         didCloseDropIn = true
 
         endSubmission()
-        actionComponent?.cancel()
         sendExitEvent()
+        return true
+    }
+
+    private func closeDropIn() -> Bool {
+        guard markDropInAsClosed() else { return false }
+
+        actionComponent?.cancel()
 
         if let dropInComponent {
             dropInComponentDelegate?.willCancel(dropInComponent)
@@ -168,13 +174,7 @@ internal class DropInFlowManager: DropInFlowManaging {
     }
 
     private func completeDropIn() {
-        guard !didCloseDropIn else { return }
-        didCloseDropIn = true
-
-        endSubmission()
-        sendExitEvent()
-
-        guard let dropInComponent, let actionComponent else { return }
+        guard markDropInAsClosed(), let dropInComponent, let actionComponent else { return }
         dropInComponentDelegate?.didComplete(from: actionComponent, in: dropInComponent)
     }
 
