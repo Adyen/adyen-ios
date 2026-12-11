@@ -7,7 +7,7 @@
 import Foundation
 
 /// A payment method that is available to use.
-public protocol PaymentMethodModel: Codable {
+package protocol PaymentMethodModel: Codable {
     
     /// A string identifying the type of payment method, such as `"scheme"`, `"ideal"`, `"applepay"`.
     var type: PaymentMethodType { get }
@@ -22,7 +22,7 @@ package protocol PaymentComponentBuildable {
 }
 
 /// A protocol to define any partial payment method such as gift cards, `MealVoucher` etc.
-public protocol PartialPaymentMethodModel: PaymentMethodModel {}
+package protocol PartialPaymentMethodModel: PaymentMethodModel {}
 
 // MARK: - Display Information
 
@@ -48,7 +48,7 @@ package extension PaymentMethodModel {
 // MARK: - Stored Payment Method
 
 /// A payment method that has been stored for later use.
-public protocol StoredPaymentMethodModel: PaymentMethodModel {
+package protocol StoredPaymentMethodModel: PaymentMethodModel {
     
     /// A unique identifier of the stored payment method.
     var identifier: String { get }

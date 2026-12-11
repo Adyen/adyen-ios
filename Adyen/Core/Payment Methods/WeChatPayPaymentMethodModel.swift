@@ -7,11 +7,11 @@
 import Foundation
 
 /// A WeChat Pay payment method.
-public struct WeChatPayPaymentMethodModel: PaymentMethodModel {
+package struct WeChatPayPaymentMethodModel: PaymentMethodModel {
     
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
     
-    public let name: String
+    package let name: String
         
     private enum CodingKeys: String, CodingKey {
         case type
