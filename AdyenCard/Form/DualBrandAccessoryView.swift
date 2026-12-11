@@ -72,10 +72,10 @@ internal final class DualBrandAccessoryView: UIView {
     }()
 
     /// First view to display the current brand or the placeholder image.
-    internal private(set) lazy var primaryLogoView: UIImageView = createEmptyImageView()
+    internal private(set) lazy var primaryLogoView: PaymentLogoView = createLogoView()
 
     /// View to display the second brand for dual-branded cards. Hidden otherwise.
-    internal private(set) lazy var secondaryLogoView: UIImageView = createEmptyImageView()
+    internal private(set) lazy var secondaryLogoView: PaymentLogoView = createLogoView()
 
     private lazy var primaryOptionView: UIView = createOptionView(with: primaryLogoView)
 
@@ -159,8 +159,6 @@ internal final class DualBrandAccessoryView: UIView {
     override internal func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
         // `CGColor`s don't follow dynamic `UIColor`s, so they are resolved again on appearance changes.
-        primaryLogoView.layer.borderColor = colors.separator.cgColor
-        secondaryLogoView.layer.borderColor = colors.separator.cgColor
         guard displayMode == .dualSelectable else { return }
         updateSelectionAppearance()
     }
@@ -240,8 +238,8 @@ internal final class DualBrandAccessoryView: UIView {
         secondaryLogoUrl = nil
         currentSelection = .primary
 
-        primaryLogoView.image = Constants.placeholderImage
-        secondaryLogoView.image = Constants.placeholderImage
+        primaryLogoView.setImage(Constants.placeholderImage)
+        secondaryLogoView.setImage(Constants.placeholderImage)
 
         displayMode = .single
     }
@@ -324,7 +322,7 @@ internal final class DualBrandAccessoryView: UIView {
 
         guard let primaryLogoUrl else { return }
 
-        var imageLoadingTasks = [primaryLogoView.load(
+        var imageLoadingTasks = [primaryLogoView.imageView.load(
             url: primaryLogoUrl,
             using: imageLoader,
             placeholder: Constants.placeholderImage
@@ -332,7 +330,7 @@ internal final class DualBrandAccessoryView: UIView {
 
         if let secondaryLogoUrl {
             imageLoadingTasks.append(
-                secondaryLogoView.load(
+                secondaryLogoView.imageView.load(
                     url: secondaryLogoUrl,
                     using: imageLoader,
                     placeholder: Constants.placeholderImage
@@ -348,29 +346,22 @@ internal final class DualBrandAccessoryView: UIView {
 
 extension DualBrandAccessoryView {
 
-    private func createOptionView(with imageView: UIImageView) -> UIView {
+    private func createOptionView(with logoView: PaymentLogoView) -> UIView {
         let wrapper = UIView()
         wrapper.layer.cornerRadius = Layout.optionCornerRadius
         wrapper.clipsToBounds = false
         wrapper.translatesAutoresizingMaskIntoConstraints = false
 
-        imageView.translatesAutoresizingMaskIntoConstraints = false
-        wrapper.addSubview(imageView)
+        wrapper.addSubview(logoView)
 
         return wrapper
     }
 
-    private func createEmptyImageView() -> UIImageView {
-        let imageView = UIImageView()
-        imageView.image = Constants.placeholderImage
-        imageView.adyen.round(using: .fixed(AdyenUIConstants.imageCornerRadius))
-        imageView.layer.masksToBounds = true
-        imageView.layer.borderWidth = 1.0 / UIScreen.main.nativeScale
-        imageView.layer.borderColor = colors.separator.cgColor
-        imageView.backgroundColor = .clear
-        imageView.widthAnchor.constraint(equalToConstant: Layout.iconSize.width).isActive = true
-        imageView.heightAnchor.constraint(equalToConstant: Layout.iconSize.height).isActive = true
-        return imageView
+    private func createLogoView() -> PaymentLogoView {
+        let logoView = PaymentLogoView(size: Layout.iconSize, imageLoader: imageLoader)
+        logoView.shadowColor = colors.supportShadow
+        logoView.setImage(Constants.placeholderImage)
+        return logoView
     }
 
     private func applySelectionStyle(to view: UIView, selected: Bool) {

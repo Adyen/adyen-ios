@@ -52,13 +52,13 @@ final class DualBrandAccessoryViewTests: XCTestCase {
 
         wait(for: [expectation], timeout: 0.1)
 
-        XCTAssertEqual(sut.primaryLogoView.image, visaImage)
-        XCTAssertEqual(sut.secondaryLogoView.image, bcmcImage)
+        XCTAssertEqual(sut.primaryLogoView.imageView.image, visaImage)
+        XCTAssertEqual(sut.secondaryLogoView.imageView.image, bcmcImage)
         XCTAssertFalse(sut.secondaryLogoView.isHidden)
 
         sut.updateCurrentLogos([])
 
-        XCTAssertEqual(sut.primaryLogoView.image, placeholderImage)
+        XCTAssertEqual(sut.primaryLogoView.imageView.image, placeholderImage)
         XCTAssertTrue(sut.secondaryLogoView.isHidden)
     }
 
@@ -236,7 +236,7 @@ final class DualBrandAccessoryViewTests: XCTestCase {
         view.subviews.first { !($0 is UIStackView) }
     }
 
-    private func gestureRecognizers(ofOptionContaining logoView: UIImageView) -> [UIGestureRecognizer] {
+    private func gestureRecognizers(ofOptionContaining logoView: PaymentLogoView) -> [UIGestureRecognizer] {
         logoView.superview?.gestureRecognizers ?? []
     }
 
