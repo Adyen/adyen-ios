@@ -92,6 +92,7 @@ Now the shopper selects an issuer and confirms with the Continue button:
 - The title and the search bar are navigation bar items. To display them, embed the component's `viewController` in a
   `UINavigationController`.
 - Drop-in always shows the Continue button.
+- Override the description above the list and the error shown without a selection with `CheckoutLocalizationKey.issuerListDescription` and `.issuerListErrorNoSelection` in your `CheckoutLocalizationProvider`.
 
 ### Payment method type
 
@@ -176,9 +177,12 @@ These structs have no public initializers and do not conform to `Codable`. Card-
 | `dropInManageFavoritesTitle` | `dropinStoredPaymentMethodManagementTitle` |
 | `dropInManageFavoritesCardsSectionTitle` | `dropinStoredPaymentMethodManagementCardsSectionTitle` |
 | `dropInManageFavoritesOthersSectionTitle` | `dropinStoredPaymentMethodManagementOthersSectionTitle` |
+| `dropInManageFavoritesRemove` | `dropinStoredPaymentMethodManagementRemoveLabel` |
 | `dropInManageFavoritesRemoveConfirmation` | `dropinStoredPaymentMethodManagementRemoveConfirmationLabel` |
 | `dropInOtherPaymentMethods` | `dropinPreselectedPaymentMethodOtherPaymentMethodsButtonLabel` |
 | `dropInPaymentMethodListFavoritesSectionAction` | `dropinPaymentMethodListFavoritesSectionActionLabel` |
+| `dropInPaymentMethodListFavoritesSectionTitle` | `dropinPaymentMethodListFavoritesSectionTitle` |
+| `dropInPaymentMethodListOptionsTitleWithFavorites` | `dropinPaymentMethodListPaymentOptionsSectionTitleWithFavorites` |
 
 - Apart from `cardSecurityCodeLabel`, these members now take effect. Before, the SDK didn't request them, so a value returned for them had no effect.
 - The button that shows all payment methods on the preselected payment method screen uses the `adyen_checkout_dropin_preselected_payment_method_other_payment_methods_button_label` key instead of `adyen.preselectedPaymentMethod.otherOptions`. If you override this string in your own strings table, rename your override to keep the custom text.
@@ -186,6 +190,7 @@ These structs have no public initializers and do not conform to `Codable`. Card-
 ### Removed localization keys
 
 - `CheckoutLocalizationKey.cardNumberInvalidUnsupportedBrand`, `CheckoutLocalizationKey.cardDualBrandSelectorTitle` and `CheckoutLocalizationKey.dropInPaymentMethodListDescription` are removed. The SDK did not request these strings, so a value returned for them from a `CheckoutLocalizationProvider` had no effect.
+- The following `CheckoutLocalizationKey` members are removed for the same reason: `generalBack`, `generalClose`, `cardExpiryDateInvalidTooOld`, `cardExpiryDateInvalidTooFarInTheFuture`, `cardSocialSecurityNumber`, `cardSocialSecurityNumberInvalid`, `dropInPaymentMethodListOptionsSectionTitle`, `dropInPaymentMethodCardDescription`, `mbwayCountryCode`, `mbwayInvalidPhoneNumber`, `mbwayPhoneNumber` and `blikCodeHint`.
 - The following localization keys are no longer used by the SDK and are removed from the SDK strings in every language, together with their `LocalizationKey` constants. Overrides for them in your own strings table have no effect and can be deleted:
   - `adyen.paymentMethod.removeButton` (`paymentMethodRemoveButton`)
   - `adyen.sepa.consentLabel` (`sepaConsentLabel`)

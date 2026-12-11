@@ -70,7 +70,6 @@ package final class FormPhoneExtensionPickerItem: FormPickerItem<PhoneExtension>
         super.init(
             preselectedValue: preselectedExtension,
             selectableValues: selectableExtensions,
-            placeholder: "",
             style: style,
             presenter: presenter,
             configuration: .init(title: localizedString(.telephonePrefix, localizationParameters)),

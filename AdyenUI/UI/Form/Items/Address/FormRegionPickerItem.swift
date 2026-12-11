@@ -14,7 +14,6 @@ package final class FormRegionPickerItem: FormPickerItem<FormPickerElement> {
         preselectedRegion: Region?,
         selectableRegions: [Region],
         validationFailureMessage: String?,
-        placeholder: String,
         style: FormTextItemStyle,
         presenter: ViewControllerPresenter?,
         localizationParameters: LocalizationParameters? = nil,
@@ -27,7 +26,6 @@ package final class FormRegionPickerItem: FormPickerItem<FormPickerElement> {
         super.init(
             preselectedValue: preselectedValue,
             selectableValues: selectableValues,
-            placeholder: placeholder,
             style: style,
             presenter: presenter,
             configuration: configuration,

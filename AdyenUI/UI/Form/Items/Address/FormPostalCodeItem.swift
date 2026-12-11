@@ -35,7 +35,6 @@ package final class FormPostalCodeItem: FormTextItem {
 
     private func setup() {
         title = localizedString(.postalCodeFieldTitle, localizationParameters)
-        placeholder = localizedString(.postalCodeFieldPlaceholder, localizationParameters)
         validator = PostalCodeValidator(minimumLength: Constants.minLength, maximumLength: Constants.maxLength)
         validationFailureMessage = localizedString(.validationAlertTitle, localizationParameters)
         contentType = .postalCode

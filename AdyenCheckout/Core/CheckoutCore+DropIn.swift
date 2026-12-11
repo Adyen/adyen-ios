@@ -10,12 +10,12 @@ import AdyenDropIn
 extension CheckoutCore {
 
     package func createDropIn() throws -> CheckoutDropInComponent {
-        guard let paymentMethods else {
+        guard let paymentMethodsModel else {
             throw CheckoutError(code: .paymentMethodFailure, message: "No payment methods are available for Drop-in.")
         }
 
         let dropInComponent = CheckoutComponentBuilder.buildDropIn(
-            paymentMethods: paymentMethods,
+            paymentMethods: paymentMethodsModel,
             configuration: configuration,
             context: adyenContext,
             actionComponentConfiguration: actionComponentConfiguration,
@@ -40,13 +40,13 @@ extension CheckoutCore {
         return DropInPaymentComponentProvider(
             isAvailable: { paymentMethod in
                 CheckoutComponentBuilder.isAvailable(
-                    forAnyPaymentMethod: paymentMethod,
+                    for: paymentMethod,
                     configuration: checkoutConfiguration
                 )
             },
             build: { paymentMethod in
                 try CheckoutComponentBuilder.build(
-                    forAnyPaymentMethod: paymentMethod,
+                    for: paymentMethod,
                     configuration: checkoutConfiguration,
                     policy: .dropIn,
                     sessionConfiguration: sessionConfiguration,
