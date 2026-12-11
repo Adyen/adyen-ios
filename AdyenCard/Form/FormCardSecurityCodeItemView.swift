@@ -49,13 +49,6 @@ internal final class FormCardSecurityCodeItemView: FormTextItemView<FormCardSecu
         return view
     }()
 
-    override internal func updateValidation() {
-        super.updateValidation()
-        
-        alpha = item.displayMode.isVisible ? 1.0 : 0.0
-        isUserInteractionEnabled = item.displayMode.isVisible
-    }
-    
     override internal func textFieldDidBeginEditing(_ text: UITextField) {
         super.textFieldDidBeginEditing(text)
         cardHintView.isHighlighted = true

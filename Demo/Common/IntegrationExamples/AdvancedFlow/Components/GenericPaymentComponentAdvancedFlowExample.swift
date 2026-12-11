@@ -90,7 +90,11 @@ internal final class GenericPaymentComponentAdvancedFlow: InitialDataAdvancedFlo
 
         self.checkout = checkout
 
-        return try checkout.createPaymentComponent(for: PaymentMethodType.ideal)
+        guard let paymentMethod = checkout.paymentMethods.regular.first(where: { $0.type == .ideal }) else {
+            throw CheckoutError(code: .paymentMethodFailure, message: "Payment method ideal is not available.")
+        }
+
+        return try checkout.createPaymentComponent(for: paymentMethod)
     }
 
     // MARK: - Backend calls

@@ -56,8 +56,7 @@ package final class FormAddressPickerItem: FormSelectableValueItem<PostalAddress
         
         super.init(
             value: prefillAddress,
-            style: style.addressStyle.textField,
-            placeholder: addressType.placeholder(with: localizationParameters)
+            style: style.addressStyle.textField
         )
         
         self.identifier = identifier
@@ -234,13 +233,6 @@ extension FormAddressPickerItem {
 // MARK: - AddressType
 
 extension FormAddressPickerItem.AddressType {
-
-    package func placeholder(with localizationParameters: LocalizationParameters?) -> String {
-        switch self {
-        case .billing: return localizedString(.billingAddressPlaceholder, localizationParameters)
-        case .delivery: return localizedString(.deliveryAddressPlaceholder, localizationParameters)
-        }
-    }
 
     package func title(with localizationParameters: LocalizationParameters?) -> String {
         localizedString(.addressFieldTitle, localizationParameters)
