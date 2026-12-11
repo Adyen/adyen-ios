@@ -181,12 +181,15 @@ struct PaymentMethodListViewControllerTests {
     }
 
     @Test
-    func scroll_givenNavigationTransitionInProgress_shouldShowHeaderTitleWithoutFadingNavigationBar() throws {
+    func scroll_givenNavigationTransitionInProgress_shouldShowHeaderTitleWithoutFadingNavigationBar() async throws {
         // Given
         let headerTitle = "€10.00"
         let (sut, _) = makeSUT(headerTitle: headerTitle)
         let (window, navigationController) = present(sut)
         let scrollView = try scrollView(of: sut)
+        // Before iOS 18, a navigation controller that is still appearing pushes without a transition.
+        await waitUntil { navigationController.hasAppeared }
+        try #require(navigationController.hasAppeared)
         navigationController.pushViewController(UIViewController(), animated: true)
         try #require(sut.transitionCoordinator != nil)
 
@@ -419,8 +422,8 @@ struct PaymentMethodListViewControllerTests {
     /// The window is returned alongside the navigation controller, as the hierarchy only holds while the window does.
     private func present(
         _ sut: PaymentMethodListViewController
-    ) -> (window: UIWindow, navigationController: UINavigationController) {
-        let navigationController = UINavigationController(rootViewController: sut)
+    ) -> (window: UIWindow, navigationController: AppearanceTrackingNavigationController) {
+        let navigationController = AppearanceTrackingNavigationController(rootViewController: sut)
         let window = UIWindow(frame: UIScreen.main.bounds)
         window.rootViewController = navigationController
         window.isHidden = false
@@ -463,6 +466,16 @@ struct PaymentMethodListViewControllerTests {
 }
 
 // MARK: - Test Helper
+
+private final class AppearanceTrackingNavigationController: UINavigationController {
+
+    private(set) var hasAppeared = false
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        hasAppeared = true
+    }
+}
 
 private extension UINavigationBar {
 
