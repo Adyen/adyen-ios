@@ -56,22 +56,26 @@ struct PaymentMethodListViewControllerTests {
     }
 
     @Test
-    func viewDidLoad_givenNavigationController_shouldIndentLargeTitleToContent() throws {
+    func layout_givenShownInNavigationController_shouldIndentLargeTitleToContent() throws {
         // Given
         let theme = CheckoutTheme()
         let contentLeading: CGFloat = 22
         let (sut, _) = makeSUT()
-        let navigationController = CheckoutNavigationController(rootViewController: sut, theme: theme)
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = CheckoutNavigationController(rootViewController: sut, theme: theme)
 
         // When
-        sut.loadViewIfNeeded()
+        window.isHidden = false
+        window.layoutIfNeeded()
 
-        // Then - the bar places the large title at the system margin, short of the header subtitle and the item titles
-        #expect(sut.navigationController === navigationController)
+        // Then - the bar places the large title at the system margin, which is only known once the list is in a window
+        let systemMargin = sut.systemMinimumLayoutMargins.leading
+        try #require(systemMargin > 0)
         let attributes = try #require(sut.navigationItem.standardAppearance?.largeTitleTextAttributes)
         let paragraphStyle = try #require(attributes[.paragraphStyle] as? NSParagraphStyle)
-        #expect(paragraphStyle.firstLineHeadIndent == contentLeading - sut.systemMinimumLayoutMargins.leading)
+        #expect(paragraphStyle.firstLineHeadIndent == contentLeading - systemMargin)
         #expect(attributes[.font] as? UIFont == theme.elements.labels.title.font)
+        window.isHidden = true
     }
 
     @Test
