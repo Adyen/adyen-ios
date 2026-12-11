@@ -14,6 +14,7 @@ internal class PaymentMethodListViewController: UIViewController {
 
     private enum Layout {
         static let headerViewBottomMargin: CGFloat = 32
+        static let contentHorizontalMargin: CGFloat = 16
     }
 
     // MARK: - UI Elements
@@ -30,7 +31,12 @@ internal class PaymentMethodListViewController: UIViewController {
         stackView.spacing = 24
         stackView.translatesAutoresizingMaskIntoConstraints = false
         stackView.isLayoutMarginsRelativeArrangement = true
-        stackView.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0, leading: 16, bottom: 16, trailing: 16)
+        stackView.directionalLayoutMargins = NSDirectionalEdgeInsets(
+            top: 0,
+            leading: Layout.contentHorizontalMargin,
+            bottom: 16,
+            trailing: Layout.contentHorizontalMargin
+        )
         return stackView
     }()
     
@@ -91,6 +97,11 @@ internal class PaymentMethodListViewController: UIViewController {
         observeState()
     }
 
+    override internal func viewLayoutMarginsDidChange() {
+        super.viewLayoutMarginsDidChange()
+        alignLargeTitleWithContent()
+    }
+
     // MARK: - Private
 
     private func setupScrollView() {
@@ -140,9 +151,23 @@ internal class PaymentMethodListViewController: UIViewController {
         navigationItem.title = viewModel.headerTitle
         navigationItem.largeTitleDisplayMode = .always
         navigationController?.navigationBar.prefersLargeTitles = true
+        alignLargeTitleWithContent()
         // The title is the amount, so it must not end up in the back button of the screens pushed from here.
         navigationItem.backButtonDisplayMode = .generic
         setupCancelButton()
+    }
+
+    /// Indents the large title, which the bar places at the system margin, to line it up with the header subtitle and the item titles.
+    private func alignLargeTitleWithContent() {
+        guard let navigationBar = navigationController?.navigationBar else { return }
+
+        let contentLeading = Layout.contentHorizontalMargin + PaymentMethodItemView.contentHorizontalInset
+        let paragraphStyle = NSMutableParagraphStyle()
+        paragraphStyle.firstLineHeadIndent = max(0, contentLeading - systemMinimumLayoutMargins.leading)
+
+        let appearance = navigationBar.standardAppearance.copy()
+        appearance.largeTitleTextAttributes[.paragraphStyle] = paragraphStyle
+        navigationItem.standardAppearance = appearance
     }
 
     private func setupCancelButton() {

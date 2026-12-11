@@ -56,6 +56,25 @@ struct PaymentMethodListViewControllerTests {
     }
 
     @Test
+    func viewDidLoad_givenNavigationController_shouldIndentLargeTitleToContent() throws {
+        // Given
+        let theme = CheckoutTheme()
+        let contentLeading: CGFloat = 22
+        let (sut, _) = makeSUT()
+        let navigationController = CheckoutNavigationController(rootViewController: sut, theme: theme)
+
+        // When
+        sut.loadViewIfNeeded()
+
+        // Then - the bar places the large title at the system margin, short of the header subtitle and the item titles
+        #expect(sut.navigationController === navigationController)
+        let attributes = try #require(sut.navigationItem.standardAppearance?.largeTitleTextAttributes)
+        let paragraphStyle = try #require(attributes[.paragraphStyle] as? NSParagraphStyle)
+        #expect(paragraphStyle.firstLineHeadIndent == contentLeading - sut.systemMinimumLayoutMargins.leading)
+        #expect(attributes[.font] as? UIFont == theme.elements.labels.title.font)
+    }
+
+    @Test
     func viewDidLoad_shouldUseGenericBackButtonTitle() {
         // Given
         let (sut, _) = makeSUT()
