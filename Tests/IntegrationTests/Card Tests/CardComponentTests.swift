@@ -1174,6 +1174,33 @@ class CardComponentTests: XCTestCase {
         XCTAssertEqual(cvcItem.value, "")
     }
 
+    func test_securityCodeField_withHiddenCVCPolicy_shouldCollapseField() throws {
+        let sut = CardComponent(
+            paymentMethod: method,
+            context: context,
+            configuration: CardConfiguration()
+        )
+        setupRootViewController(sut.viewController)
+
+        let securityCodeItem = sut.cardViewController.items.securityCodeItem
+        let securityCodeView: FormCardSecurityCodeItemView = try XCTUnwrap(
+            sut.viewController.view.findView(with: "AdyenCard.CardComponent.securityCodeItem")
+        )
+        XCTAssertFalse(securityCodeView.isHidden)
+
+        sut.cardViewController.handleBinLookupResponse(
+            BinLookupResponse(brands: [DetectedCardBrand(brand: .bcmc, cvcPolicy: .hidden)], isCreatedLocally: false)
+        )
+        wait(until: securityCodeView, at: \.isHidden, is: true)
+        XCTAssertTrue(securityCodeItem.isHidden.wrappedValue)
+
+        sut.cardViewController.handleBinLookupResponse(
+            BinLookupResponse(brands: [DetectedCardBrand(brand: .visa, cvcPolicy: .required)], isCreatedLocally: false)
+        )
+        wait(until: securityCodeView, at: \.isHidden, is: false)
+        XCTAssertFalse(securityCodeItem.isHidden.wrappedValue)
+    }
+
     func test_expiryDateField_withDifferentPolicies_shouldUpdateOptionality() {
         let sut = CardComponent(
             paymentMethod: method,
