@@ -29,14 +29,14 @@ public struct Issuer: Codable, CustomStringConvertible, Equatable {
 }
 
 /// Online Banking  payment method.
-public struct OnlineBankingPaymentMethodModel: PaymentMethodModel {
+package struct OnlineBankingPaymentMethodModel: PaymentMethodModel {
 
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
-    public let name: String
+    package let name: String
 
     /// The available issuers.
-    public let issuers: [Issuer]
+    package let issuers: [Issuer]
 
     // MARK: - Private
 

@@ -7,11 +7,11 @@
 import Foundation
 
 /// PayTo  payment method.
-public struct PayToPaymentMethodModel: PaymentMethodModel {
+package struct PayToPaymentMethodModel: PaymentMethodModel {
 
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
-    public let name: String
+    package let name: String
 
     // MARK: - Private
 
@@ -23,17 +23,17 @@ public struct PayToPaymentMethodModel: PaymentMethodModel {
 }
 
 /// A stored PayTo payment method.
-public struct StoredPayToPaymentMethodModel: StoredPaymentMethodModel, PaymentMethodDisplayOverridable {
+package struct StoredPayToPaymentMethodModel: StoredPaymentMethodModel, PaymentMethodDisplayOverridable {
    
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
     
-    public let name: String
+    package let name: String
     
-    public let identifier: String
+    package let identifier: String
     
-    public let label: String
+    package let label: String
     
-    public let supportedShopperInteractions: [ShopperInteraction]
+    package let supportedShopperInteractions: [ShopperInteraction]
         
     package func overriddenDisplayInformation(using parameters: LocalizationParameters?) -> DisplayInformation {
         let accessibilityLabel = [

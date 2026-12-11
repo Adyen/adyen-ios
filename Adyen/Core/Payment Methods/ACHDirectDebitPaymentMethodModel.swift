@@ -7,11 +7,11 @@
 import Foundation
 
 /// An ACH Direct Debit payment method.
-public struct ACHDirectDebitPaymentMethodModel: PaymentMethodModel, PaymentMethodDisplayOverridable {
+package struct ACHDirectDebitPaymentMethodModel: PaymentMethodModel, PaymentMethodDisplayOverridable {
     
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
-    public let name: String
+    package let name: String
         
     package func overriddenDisplayInformation(using parameters: LocalizationParameters?) -> DisplayInformation {
         DisplayInformation(title: name.uppercased(), subtitle: nil, logoName: type.rawValue)
@@ -27,15 +27,15 @@ public struct ACHDirectDebitPaymentMethodModel: PaymentMethodModel, PaymentMetho
 }
 
 /// A stored ACH Direct Debit Account
-public struct StoredACHDirectDebitPaymentMethodModel: StoredPaymentMethodModel, PaymentMethodDisplayOverridable {
+package struct StoredACHDirectDebitPaymentMethodModel: StoredPaymentMethodModel, PaymentMethodDisplayOverridable {
     
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
-    public let name: String
+    package let name: String
     
-    public let identifier: String
+    package let identifier: String
 
-    public let supportedShopperInteractions: [ShopperInteraction]
+    package let supportedShopperInteractions: [ShopperInteraction]
         
     package func overriddenDisplayInformation(using parameters: LocalizationParameters?) -> DisplayInformation {
         let bankAccountLastFour = String(bankAccountNumber.suffix(4))
@@ -54,7 +54,7 @@ public struct StoredACHDirectDebitPaymentMethodModel: StoredPaymentMethodModel, 
     }
     
     /// Number of the stored account
-    public let bankAccountNumber: String
+    package let bankAccountNumber: String
     
     private enum CodingKeys: String, CodingKey {
         case type

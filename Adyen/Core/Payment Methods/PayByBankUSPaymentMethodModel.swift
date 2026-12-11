@@ -7,10 +7,10 @@
 import Foundation
 
 /// PayByBank US payment method.
-public struct PayByBankUSPaymentMethodModel: PaymentMethodModel, PaymentMethodDisplayOverridable {
-    public let type: PaymentMethodType
+package struct PayByBankUSPaymentMethodModel: PaymentMethodModel, PaymentMethodDisplayOverridable {
+    package let type: PaymentMethodType
     
-    public var name: String
+    package var name: String
 
     package static var logoNames: [String] {
         ["US-1", "US-2", "US-3", "US-4"]

@@ -7,7 +7,7 @@
 import Foundation
 
 /// Any card payment method.
-public protocol AnyCardPaymentMethodModel: PaymentMethodModel {
+package protocol AnyCardPaymentMethodModel: PaymentMethodModel {
     
     /// An array containing the supported brands, such as `"mc"`, `"visa"`, `"amex"`, `"bcmc"`.
     var brands: [CardBrand] { get }
