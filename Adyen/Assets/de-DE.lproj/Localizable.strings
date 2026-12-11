@@ -119,7 +119,6 @@
 "adyen.paymentMethods.otherMethods" = "Andere";
 "adyen.paymentMethods.storedMethods" = "Gespeichert";
 "adyen.paymentMethods.paidMethods" = "Angewandt";
-"adyen.paymentMethods.title" = "Zahlungsmethoden";
 "adyen.payment.refused.message" = "Die Zahlung wurde abgelehnt. Bitte versuchen Sie es erneut.";
 "adyen.sepa.ibanItem.title" = "Kontonummer (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "Ungültige Kontonummer";

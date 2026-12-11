@@ -119,7 +119,6 @@
 "adyen.paymentMethods.otherMethods" = "Muud";
 "adyen.paymentMethods.storedMethods" = "Salvestatud";
 "adyen.paymentMethods.paidMethods" = "Rakendatud";
-"adyen.paymentMethods.title" = "Makseviisid";
 "adyen.payment.refused.message" = "Maksest keelduti. Proovige uuesti.";
 "adyen.sepa.ibanItem.title" = "Kontonumber (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "Vale kontonumber";

@@ -17,7 +17,6 @@ struct PaymentMethodListHeaderViewTests {
         // Given
         let theme = CheckoutTheme(colors: CheckoutColors(textSecondary: .magenta))
         let viewModel = PaymentMethodListHeaderViewModel(
-            title: "€10.00",
             subtitle: "Choose a payment method",
             applePayView: nil,
             theme: theme

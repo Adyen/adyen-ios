@@ -119,7 +119,6 @@
 "adyen.paymentMethods.otherMethods" = "Andre";
 "adyen.paymentMethods.storedMethods" = "Lagret";
 "adyen.paymentMethods.paidMethods" = "Anvendt";
-"adyen.paymentMethods.title" = "Betalingsmetoder";
 "adyen.payment.refused.message" = "Betalingen ble avvist. Vennligst prøv igjen.";
 "adyen.sepa.ibanItem.title" = "Kontonummer (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "Ugyldig kontonummer";

@@ -119,7 +119,6 @@
 "adyen.paymentMethods.otherMethods" = "Άλλοι";
 "adyen.paymentMethods.storedMethods" = "Αποθηκευμένοι";
 "adyen.paymentMethods.paidMethods" = "Εφαρμοσμένες";
-"adyen.paymentMethods.title" = "Τρόποι πληρωμής";
 "adyen.payment.refused.message" = "Η πληρωμή απορρίφθηκε. Προσπαθήστε ξανά.";
 "adyen.sepa.ibanItem.title" = "Αριθμός λογαριασμού (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "Μη έγκυρος αριθμός λογαριασμού";

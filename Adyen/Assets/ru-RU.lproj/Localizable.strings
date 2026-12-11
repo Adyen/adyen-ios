@@ -119,7 +119,6 @@
 "adyen.paymentMethods.otherMethods" = "Прочие";
 "adyen.paymentMethods.storedMethods" = "Сохраненные";
 "adyen.paymentMethods.paidMethods" = "Применяется";
-"adyen.paymentMethods.title" = "Способы оплаты";
 "adyen.payment.refused.message" = "Платеж отклонен. Повторите попытку.";
 "adyen.sepa.ibanItem.title" = "Номер счета (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "Недействительный номер счета";
