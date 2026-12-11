@@ -256,13 +256,13 @@ internal final class DualBrandAccessoryView: UIView {
         primaryLogoUrl = firstLogo.url
         secondaryLogoUrl = secondLogo?.url
 
-        primaryLogoView.accessibilityValue = firstLogo.brand.name
-        primaryLogoView.isAccessibilityElement = true
+        primaryLogoView.imageView.accessibilityValue = firstLogo.brand.name
+        primaryLogoView.imageView.isAccessibilityElement = true
 
         if let secondLogo {
-            secondaryLogoView.accessibilityValue = secondLogo.brand.name
+            secondaryLogoView.imageView.accessibilityValue = secondLogo.brand.name
         }
-        secondaryLogoView.isAccessibilityElement = secondLogo != nil
+        secondaryLogoView.imageView.isAccessibilityElement = secondLogo != nil
 
         displayMode = mode
         updateLogos()
@@ -358,8 +358,9 @@ extension DualBrandAccessoryView {
     }
 
     private func createLogoView() -> PaymentLogoView {
-        let logoView = PaymentLogoView(size: Layout.iconSize, imageLoader: imageLoader)
+        let logoView = PaymentLogoView(size: Layout.iconSize)
         logoView.shadowColor = colors.supportShadow
+        logoView.imageView.accessibilityTraits.insert(.image)
         logoView.setImage(Constants.placeholderImage)
         return logoView
     }
