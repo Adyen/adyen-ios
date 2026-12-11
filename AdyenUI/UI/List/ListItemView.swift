@@ -18,7 +18,7 @@ package final class ListItemView: UIView, AnyFormItemView, AdyenObserver {
 
     private let imageLoader: ImageLoading
     
-    public var childItemViews: [AnyFormItemView] = []
+    package var childItemViews: [AnyFormItemView] = []
 
     /// The theme to use for styling.
     ///
@@ -69,14 +69,14 @@ package final class ListItemView: UIView, AnyFormItemView, AdyenObserver {
     }
     
     @available(*, unavailable)
-    public required init?(coder aDecoder: NSCoder) {
+    package required init?(coder aDecoder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
         
     // MARK: - Item
     
     /// The item displayed in the item view.
-    public var item: ListItem? {
+    package var item: ListItem? {
         didSet {
             updateItemData(item: item)
             applyTheme()
@@ -106,7 +106,7 @@ package final class ListItemView: UIView, AnyFormItemView, AdyenObserver {
         updateIcon()
     }
     
-    override public func didMoveToWindow() {
+    override package func didMoveToWindow() {
         super.didMoveToWindow()
         updateIcon()
     }

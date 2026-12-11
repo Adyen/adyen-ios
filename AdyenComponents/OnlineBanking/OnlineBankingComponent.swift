@@ -133,7 +133,7 @@ package final class OnlineBankingComponent: PaymentComponent,
         submit(data: PaymentComponentData(paymentMethodDetails: details, order: order))
     }
 
-    public func stopLoading() {
+    package func stopLoading() {
         continueButton.showsActivityIndicator = false
         formViewController.view.isUserInteractionEnabled = true
     }

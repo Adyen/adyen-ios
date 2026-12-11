@@ -12,11 +12,11 @@ package final class FormToggleItem: FormValueItem<Bool, FormToggleItemStyle> {
     /// Initializes the switch item.
     ///
     /// - Parameter style: The switch item style.
-    public init(style: FormToggleItemStyle = FormToggleItemStyle()) {
+    package init(style: FormToggleItemStyle = FormToggleItemStyle()) {
         super.init(value: false, style: style)
     }
     
-    override public func build(with builder: FormItemViewBuilder) -> AnyFormItemView {
+    override package func build(with builder: FormItemViewBuilder) -> AnyFormItemView {
         builder.build(with: self)
     }
     

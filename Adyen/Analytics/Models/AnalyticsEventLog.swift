@@ -9,21 +9,21 @@ import Foundation
 /// A log in the analytics scheme represents important checkpoints such as the pay button press, 3ds challenge etc.
 package struct AnalyticsEventLog: AnalyticsEvent {
 
-    public var id: String = UUID().uuidString
+    package var id: String = UUID().uuidString
     
-    public var timestamp = Int(Date().timeIntervalSince1970 * 1000)
+    package var timestamp = Int(Date().timeIntervalSince1970 * 1000)
 
-    public var component: String
+    package var component: String
     
-    public var type: LogType
+    package var type: LogType
     
-    public var subType: LogSubType?
+    package var subType: LogSubType?
     
-    public var target: AnalyticsEventTarget?
+    package var target: AnalyticsEventTarget?
     
-    public var message: String?
+    package var message: String?
     
-    public enum LogType: String, Encodable {
+    package enum LogType: String, Encodable {
         case action = "Action"
         case submit = "Submit"
         case redirect = "Redirect"
@@ -32,7 +32,7 @@ package struct AnalyticsEventLog: AnalyticsEvent {
         case cardScanner = "CardScanner"
     }
     
-    public enum LogSubType: String, Encodable {
+    package enum LogSubType: String, Encodable {
         case threeDS2 = "ThreeDS2"
         case redirect = "Redirect"
         case voucher = "Voucher"
@@ -53,7 +53,7 @@ package struct AnalyticsEventLog: AnalyticsEvent {
         case cardScannerFailure = "CardScannerFailure"
     }
     
-    public init(component: String, type: LogType, subType: LogSubType? = nil) {
+    package init(component: String, type: LogType, subType: LogSubType? = nil) {
         self.component = component
         self.type = type
         self.subType = subType
