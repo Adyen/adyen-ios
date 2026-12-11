@@ -87,7 +87,7 @@ struct CardComponentBillingAddressModeTests {
     }
 
     @Test
-    func full_hideForMatchingCard_detectedLocally_showsAddress_submitsAddress() async throws {
+    func billingAddress_withListedBrandDetectedLocallyInFullMode_shouldStayVisibleAndBeSubmitted() async throws {
         let expectedAddress = PostalAddressMocks.newYorkPostalAddress
 
         let proxy = makeSUT(
@@ -107,7 +107,7 @@ struct CardComponentBillingAddressModeTests {
     }
 
     @Test
-    func full_hideForMatchingCard_whenBrandDetectionChanges_hidesAddressOnlyWhileConfirmedByBinLookup() async {
+    func billingAddress_whenListedBrandDetectionChanges_shouldHideOnlyWhileConfirmedByBinLookup() async {
         let proxy = makeSUT(
             billingAddressMode: .full(supportedCountryCodes: Self.anySupportedCountryCodes, hideForCardBrands: [CardBrand.visa])
         )
@@ -125,7 +125,7 @@ struct CardComponentBillingAddressModeTests {
     }
 
     @Test
-    func full_hideForPrimaryBrandOfDualBrandCard_whenSelectionChanges_hidesAddressOnlyWhileSelected() async {
+    func billingAddress_withListedPrimaryBrandOfDualBrandCard_shouldHideOnlyWhileSelected() async {
         let proxy = makeSUT(
             billingAddressMode: .full(supportedCountryCodes: Self.anySupportedCountryCodes, hideForCardBrands: [CardBrand.visa])
         )
@@ -143,7 +143,7 @@ struct CardComponentBillingAddressModeTests {
     }
 
     @Test
-    func full_hideForSecondaryBrandOfDualBrandCard_whenSelectionChanges_hidesAddressOnlyWhileSelected() async {
+    func billingAddress_withListedSecondaryBrandOfDualBrandCard_shouldHideOnlyWhileSelected() async {
         let proxy = makeSUT(
             billingAddressMode: .full(supportedCountryCodes: Self.anySupportedCountryCodes, hideForCardBrands: [CardBrand.carteBancaire])
         )
@@ -161,7 +161,7 @@ struct CardComponentBillingAddressModeTests {
     }
 
     @Test
-    func full_hideForOneBrandOfUnselectableDualBrandCard_hidesAddressOnlyWhenItIsTheFirstBrand() async {
+    func billingAddress_withListedBrandOfUnselectableDualBrandCard_shouldHideOnlyWhenItIsFirst() async {
         let proxy = makeSUT(
             billingAddressMode: .full(supportedCountryCodes: Self.anySupportedCountryCodes, hideForCardBrands: [CardBrand.masterCard])
         )
@@ -422,7 +422,7 @@ struct CardComponentBillingAddressModeTests {
     }
 
     @Test
-    func postalCode_hideForMatchingCard_detectedLocally_showsPostalCode_submitsPostalCode() async throws {
+    func postalCode_withListedBrandDetectedLocally_shouldStayVisibleAndBeSubmitted() async throws {
         let proxy = makeSUT(
             billingAddressMode: .postalCode(hideForCardBrands: [CardBrand.visa]),
             detectedBrand: CardBrand.visa,
@@ -554,7 +554,7 @@ struct CardComponentBillingAddressModeTests {
     }
 
     @Test
-    func lookup_hideForMatchingCard_detectedLocally_showsLookup_submitsAddress() async throws {
+    func billingAddress_withListedBrandDetectedLocallyInLookupMode_shouldStayVisibleAndBeSubmitted() async throws {
         let expectedAddress = PostalAddressMocks.newYorkPostalAddress
 
         let proxy = makeSUT(
