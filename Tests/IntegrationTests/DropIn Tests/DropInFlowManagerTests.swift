@@ -265,20 +265,17 @@ struct DropInFlowManagerTests {
     }
 
     @Test("A drop in that was already cancelled is still dismissed, without notifying the merchant again.")
-    func cancelDropInDismissingWith_afterTheDropInWasCancelled_shouldDismissWithoutNotifyingTheMerchantAgain() {
+    func cancelAndDismissDropIn_afterTheDropInWasCancelled_shouldDismissWithoutNotifyingTheMerchantAgain() {
         // Given
         let environment = makeSUT()
         environment.sut.cancelDismissedDropIn()
-        var dismissCallsCount = 0
+        environment.dropInFlowRouter.dismissDropInCompletionClosure = { $0?() }
 
         // When
-        environment.sut.cancelDropIn { completion in
-            dismissCallsCount += 1
-            completion()
-        }
+        environment.sut.cancelAndDismissDropIn()
 
         // Then
-        #expect(dismissCallsCount == 1)
+        #expect(environment.dropInFlowRouter.dismissDropInCompletionCallsCount == 1)
         #expect(environment.dropInComponentDelegate.didFailWithFromCallsCount == 1)
     }
 

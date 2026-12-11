@@ -31,10 +31,8 @@ internal protocol DropInFlowManaging: AnyObject {
     func fail(with error: Error, from component: PaymentComponent)
     /// The shopper left the payment method before its submission completed, so a late action is ignored.
     func discardPendingSubmission()
-    /// Ends the payment of a drop in that the shopper is closing, and notifies the merchant of the cancellation
-    /// when `dismiss` completes, instead of while the drop in is still being dismissed.
-    /// A stack of presented screens detaches its last screen one run loop turn after that completion.
-    func cancelDropIn(dismissingWith dismiss: (_ completion: @escaping () -> Void) -> Void)
+    /// Ends the payment of a drop in that the shopper is closing, dismisses it, and notifies the merchant
+    /// of the cancellation when the dismissal completes, instead of while the drop in is still being dismissed.
     func cancelAndDismissDropIn()
     var paymentInProgressPublisher: AnyPublisher<Bool, Never> { get }
     func endPaymentAttempt()
@@ -110,19 +108,15 @@ internal class DropInFlowManager: DropInFlowManaging {
         endSubmission()
     }
 
-    internal func cancelDropIn(dismissingWith dismiss: (_ completion: @escaping () -> Void) -> Void) {
+    internal func cancelAndDismissDropIn() {
         let wasOpen = closeDropIn()
-        dismiss { [weak self] in
+        let notifyCancellationIfNeeded = { [weak self] in
             guard wasOpen else { return }
             self?.notifyCancellation()
         }
-    }
 
-    internal func cancelAndDismissDropIn() {
-        cancelDropIn { completion in
-            guard let dropInFlowRouter else { return completion() }
-            dropInFlowRouter.dismissDropIn(completion: completion)
-        }
+        guard let dropInFlowRouter else { return notifyCancellationIfNeeded() }
+        dropInFlowRouter.dismissDropIn(completion: notifyCancellationIfNeeded)
     }
 
     internal func cancelDismissedDropIn() {

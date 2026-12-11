@@ -11,9 +11,9 @@
 import SafariServices
 import XCTest
 
-/// Covers closing the web page of a redirect through the whole drop in, from the in app browser up to the merchant.
+/// Covers the shopper closing the drop in through the whole drop in, from the screen it is closed on up to the merchant.
 @MainActor
-final class DropInRedirectCancellationTests: XCTestCase {
+final class DropInCancellationTests: XCTestCase {
 
     override func setUp(completion: @escaping (Error?) -> Void) {
         UIApplication.shared.adyen.mainKeyWindow?.rootViewController?.dismiss(animated: false) {
@@ -27,7 +27,7 @@ final class DropInRedirectCancellationTests: XCTestCase {
         }
     }
 
-    // MARK: - Tests
+    // MARK: - Redirect Tests
 
     func test_redirect_whenTheWebPageIsClosedWithItsCancelButton_shouldDismissTheDropInAndThenReportTheCancellation() throws {
         // Given
@@ -71,6 +71,42 @@ final class DropInRedirectCancellationTests: XCTestCase {
         assertCancellationIsReportedOnceTheDropInIsDismissed(environment)
     }
 
+    // MARK: - Payment Method List Tests
+
+    func test_paymentMethodList_whenCancelledOnTopOfThePreselectedPaymentMethod_shouldDismissTheDropInAndThenReportTheCancellation() throws {
+        // Given
+        let environment = makeSUT(storedPaymentMethods: [makeStoredPaymentMethod()])
+        let paymentMethodList = try presentPaymentMethodList(in: environment)
+
+        // When
+        try XCTUnwrap(paymentMethodList.navigationItem.leftBarButtonItem).tap()
+
+        // Then
+        assertCancellationIsReportedOnceTheDropInIsDismissed(environment)
+    }
+
+    func test_paymentMethodList_whenCancelledOnTopOfThePreselectedPaymentMethod_shouldShowAScreenPresentedFromTheCancellation() throws {
+        // Given
+        let environment = makeSUT(storedPaymentMethods: [makeStoredPaymentMethod()])
+        let paymentMethodList = try presentPaymentMethodList(in: environment)
+        let presenter = try XCTUnwrap(environment.dropInComponent.viewController.presentingViewController)
+        let alertController = UIAlertController(title: "Error", message: nil, preferredStyle: .alert)
+        environment.dropInComponentDelegate.didFailWithFromClosure = { _, _ in
+            presenter.present(alertController, animated: false)
+        }
+
+        // When
+        try XCTUnwrap(paymentMethodList.navigationItem.leftBarButtonItem).tap()
+
+        // Then
+        wait(
+            until: { presenter.presentedViewController === alertController },
+            timeout: 10,
+            retryInterval: .milliseconds(100),
+            message: "The screen presented from the cancellation should be shown"
+        )
+    }
+
     // MARK: - Helpers
 
     /// The drop in holds its delegate weakly, so it is kept alive by the environment.
@@ -79,14 +115,14 @@ final class DropInRedirectCancellationTests: XCTestCase {
         let dropInComponentDelegate: DropInComponentDelegateMock
     }
 
-    private func makeSUT() -> Environment {
+    private func makeSUT(storedPaymentMethods: [StoredPaymentMethodMock] = []) -> Environment {
         let paymentMethods = [
             PaymentMethodMock(type: PaymentMethodType(rawValue: "firstPaymentMethod"), name: "First"),
             PaymentMethodMock(type: PaymentMethodType(rawValue: "secondPaymentMethod"), name: "Second")
         ]
 
         let dropInComponent = DropInComponent(
-            paymentMethods: PaymentMethodsModel(regular: paymentMethods, stored: []),
+            paymentMethods: PaymentMethodsModel(regular: paymentMethods, stored: storedPaymentMethods),
             context: Dummy.context,
             paymentComponentProvider: DropInPaymentComponentProvider(
                 isAvailable: { _ in true },
@@ -98,6 +134,35 @@ final class DropInRedirectCancellationTests: XCTestCase {
         dropInComponent.delegate = dropInComponentDelegate
 
         return Environment(dropInComponent: dropInComponent, dropInComponentDelegate: dropInComponentDelegate)
+    }
+
+    private func makeStoredPaymentMethod() -> StoredPaymentMethodMock {
+        StoredPaymentMethodMock(
+            identifier: "storedPaymentMethod",
+            supportedShopperInteractions: [.shopperPresent],
+            type: PaymentMethodType(rawValue: "storedPaymentMethod"),
+            name: "Stored"
+        )
+    }
+
+    /// Presents a drop in that starts on its preselected payment method, and opens the payment method list on top of it.
+    private func presentPaymentMethodList(in environment: Environment) throws -> PaymentMethodListViewController {
+        let dropInViewController = environment.dropInComponent.viewController
+        presentOnRoot(dropInViewController)
+
+        let navigationController = try XCTUnwrap(dropInViewController as? UINavigationController)
+        let preselectedPaymentMethod = try XCTUnwrap(navigationController.topViewController as? PreselectedPaymentMethodViewController)
+        preselectedPaymentMethod.viewModel.showAllPaymentMethods()
+
+        wait(
+            until: { preselectedPaymentMethod.presentedViewController?.isBeingPresented == false },
+            timeout: 10,
+            retryInterval: .milliseconds(100),
+            message: "The payment method list should be presented"
+        )
+
+        let listNavigationController = try XCTUnwrap(preselectedPaymentMethod.presentedViewController as? UINavigationController)
+        return try XCTUnwrap(listNavigationController.topViewController as? PaymentMethodListViewController)
     }
 
     /// Presents the drop in, submits a payment and handles the redirect action it results in.

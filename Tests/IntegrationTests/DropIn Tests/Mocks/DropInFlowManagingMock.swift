@@ -61,15 +61,6 @@ final class DropInFlowManagingMock: DropInFlowManaging {
         discardPendingSubmissionCallsCount += 1
     }
 
-    var cancelDropInDismissingWithCallsCount = 0
-    var cancelDropInDismissalCompletionCallsCount = 0
-    func cancelDropIn(dismissingWith dismiss: (_ completion: @escaping () -> Void) -> Void) {
-        cancelDropInDismissingWithCallsCount += 1
-        dismiss { [weak self] in
-            self?.cancelDropInDismissalCompletionCallsCount += 1
-        }
-    }
-
     var cancelAndDismissDropInCallsCount = 0
 
     func cancelAndDismissDropIn() {

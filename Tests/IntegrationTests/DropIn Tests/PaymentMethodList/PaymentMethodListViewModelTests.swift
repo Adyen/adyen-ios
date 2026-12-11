@@ -62,20 +62,8 @@ struct PaymentMethodListViewModelTests {
 
     // MARK: - Cancel Tests
 
-    @Test
-    func cancel_shouldCallRouterDismiss() {
-        // Given
-        let (sut, _, routerMock) = makeSUT()
-
-        // When
-        sut.cancel()
-
-        // Then
-        #expect(routerMock.dismissCompletionCallsCount == 1)
-    }
-
-    @Test
-    func cancel_shouldCancelDropIn() {
+    @Test("Cancelling the list closes the whole drop in, including a preselected payment method the list was opened from.")
+    func cancel_shouldCancelAndDismissTheDropIn() {
         // Given
         let (sut, dropInFlowManagerMock, _) = makeSUT()
 
@@ -83,48 +71,7 @@ struct PaymentMethodListViewModelTests {
         sut.cancel()
 
         // Then
-        #expect(dropInFlowManagerMock.cancelDropInDismissingWithCallsCount == 1)
-    }
-
-    @Test("The router dismissal already tears down the drop in, so it is not dismissed twice.")
-    func cancel_shouldNotDismissTheDropInThroughTheFlowManager() {
-        // Given
-        let (sut, dropInFlowManagerMock, _) = makeSUT()
-
-        // When
-        sut.cancel()
-
-        // Then
-        #expect(dropInFlowManagerMock.cancelAndDismissDropInCallsCount == 0)
-    }
-
-    @Test("The merchant is only notified once the drop in is gone, so the dismissal is reported when the router completes it.")
-    func cancel_shouldReportTheDismissalOnlyOnceTheRouterCompletesIt() {
-        // Given
-        let (sut, dropInFlowManagerMock, routerMock) = makeSUT()
-        var completeDismissal: (() -> Void)?
-        routerMock.dismissCompletionClosure = { completeDismissal = $0 }
-
-        // When
-        sut.cancel()
-
-        // Then
-        #expect(dropInFlowManagerMock.cancelDropInDismissalCompletionCallsCount == 0)
-        completeDismissal?()
-        #expect(dropInFlowManagerMock.cancelDropInDismissalCompletionCallsCount == 1)
-    }
-
-    @Test("Without a router there is no dismissal to wait for, and the cancellation must still be reported.")
-    func cancel_withoutARouter_shouldReportTheDismissalRightAway() {
-        // Given
-        let (sut, dropInFlowManagerMock, _) = makeSUT()
-        sut.router = nil
-
-        // When
-        sut.cancel()
-
-        // Then
-        #expect(dropInFlowManagerMock.cancelDropInDismissalCompletionCallsCount == 1)
+        #expect(dropInFlowManagerMock.cancelAndDismissDropInCallsCount == 1)
     }
 
     // MARK: - PaymentComponentDelegate Tests

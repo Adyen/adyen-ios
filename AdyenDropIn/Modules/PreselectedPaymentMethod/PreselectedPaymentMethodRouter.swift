@@ -61,7 +61,7 @@ internal class PreselectedPaymentMethodRouter: PreselectedPaymentMethodRouting {
     // MARK: - PreselectedPaymentMethodRouting
 
     internal func presentPaymentMethodList() {
-        let paymentMethodListRouter = paymentMethodListAssembler.resolvePaymentMethodListRouter(listener: self)
+        let paymentMethodListRouter = paymentMethodListAssembler.resolvePaymentMethodListRouter()
         self.childRouter = paymentMethodListRouter
         let navigationController = CheckoutNavigationController(
             rootViewController: paymentMethodListRouter.rootViewController,
@@ -150,22 +150,6 @@ internal class PreselectedPaymentMethodRouter: PreselectedPaymentMethodRouting {
         )
         childRouter = componentContainerRouter
         return componentContainerRouter.rootViewController
-    }
-}
-
-// MARK: - PaymentMethodListRouterListener
-
-extension PreselectedPaymentMethodRouter: PaymentMethodListRouterListener {
-    
-    /// Closing the payment method list closes the drop in it was opened from,
-    /// as the shopper asked to leave the flow rather than to go back.
-    internal func didDismissPaymentMethodList(completion: (() -> Void)?) {
-        let dismissingViewController = rootViewController.presentingViewController ?? rootViewController
-
-        dismissingViewController.dismiss(animated: true) { [weak self] in
-            self?.childRouter = nil
-            self?.listener?.didDismissPreselectedPaymentMethod(completion: completion)
-        }
     }
 }
 
