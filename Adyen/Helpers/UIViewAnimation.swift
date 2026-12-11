@@ -23,7 +23,7 @@ package class AnimationContext: NSObject {
     
     fileprivate let completion: ((Bool) -> Void)?
     
-    public init(
+    package init(
         animationKey: String,
         duration: TimeInterval,
         delay: TimeInterval = 0,
@@ -44,7 +44,7 @@ package final class KeyFrameAnimationContext: AnimationContext {
     
     fileprivate let keyFrameOptions: UIView.KeyframeAnimationOptions
     
-    public init(
+    package init(
         animationKey: String,
         duration: TimeInterval,
         delay: TimeInterval = 0,
@@ -69,7 +69,7 @@ package final class SpringAnimationContext: AnimationContext {
     fileprivate let dampingRatio: CGFloat
     fileprivate let velocity: CGFloat
 
-    public init(
+    package init(
         animationKey: String,
         duration: TimeInterval,
         delay: TimeInterval = 0,

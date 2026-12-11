@@ -13,7 +13,7 @@ import XCTest
 class IssuerListComponentTests: XCTestCase {
 
     private var context: AdyenContext!
-    private var paymentMethod: IssuerListPaymentMethod!
+    private var paymentMethod: IssuerListPaymentMethodModel!
     private var sut: IssuerListComponent!
 
     override func run() {
@@ -28,7 +28,7 @@ class IssuerListComponentTests: XCTestCase {
         try super.setUpWithError()
         context = Dummy.context
 
-        paymentMethod = try! AdyenCoder.decode(issuerListDictionary) as IssuerListPaymentMethod
+        paymentMethod = try! AdyenCoder.decode(issuerListDictionary) as IssuerListPaymentMethodModel
         sut = IssuerListComponent(paymentMethod: paymentMethod, context: context)
     }
 
@@ -215,6 +215,23 @@ class IssuerListComponentTests: XCTestCase {
 
         // Then
         XCTAssertEqual(try XCTUnwrap(descriptionLabel()).textColor, .magenta)
+    }
+
+    func test_headerLabels_withLocalizationProvider_shouldUseDescriptionAndErrorOverrides() throws {
+        // Given
+        let provider = IssuerListLocalizationProviderMock(values: [
+            .issuerListDescription: "Pick your bank",
+            .issuerListErrorNoSelection: "Pick a bank first"
+        ])
+        let configuration = IssuerListConfiguration(localizationParameters: LocalizationParameters().withProvider(provider))
+        sut = IssuerListComponent(paymentMethod: paymentMethod, context: context, configuration: configuration)
+
+        // When
+        _ = try presentList()
+
+        // Then
+        XCTAssertEqual(try XCTUnwrap(descriptionLabel()).text, "Pick your bank")
+        XCTAssertEqual(try XCTUnwrap(errorLabel()).text, "Pick a bank first")
     }
 
     func test_submitButtonTap_withSelectedIssuer_shouldSubmitAndShowLoading() throws {
@@ -567,7 +584,7 @@ private extension IssuerListComponentTests {
         listViewController.tableView(listViewController.tableView, didSelectRowAt: indexPaths[index])
     }
 
-    func makePaymentMethod(issuerCount: Int) throws -> IssuerListPaymentMethod {
+    func makePaymentMethod(issuerCount: Int) throws -> IssuerListPaymentMethodModel {
         let issuers = (1...issuerCount).map { ["id": "issuer_\($0)", "name": "Test Issuer \($0)"] }
         return try AdyenCoder.decode(["type": "ideal", "name": "iDEAL", "issuers": issuers] as [String: Any])
     }
@@ -607,5 +624,18 @@ private extension IssuerListComponentTests {
             .enumerated()
             .filter(\.element.isSelected)
             .map(\.offset)
+    }
+}
+
+private final class IssuerListLocalizationProviderMock: CheckoutLocalizationProvider {
+
+    private let values: [CheckoutLocalizationKey: String]
+
+    init(values: [CheckoutLocalizationKey: String]) {
+        self.values = values
+    }
+
+    func localizedString(_ key: CheckoutLocalizationKey, locale: Locale) -> String? {
+        values[key]
     }
 }

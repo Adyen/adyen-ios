@@ -5,20 +5,20 @@
 //
 
 import Adyen
-#if canImport(AdyenUI)
-    import AdyenUI
-#endif
 import AdyenCard
 import AdyenComponents
 import AdyenTwint
 import Foundation
+#if canImport(AdyenUI)
+    import AdyenUI
+#endif
 
 package enum CheckoutComponentBuilder {
     
     // swiftlint:disable function_body_length
     @MainActor
-    internal static func build(
-        for paymentMethod: PaymentMethod,
+    private static func buildRegular(
+        for paymentMethod: PaymentMethodModel,
         configuration: CheckoutConfiguration,
         policy: ComponentBuildPolicy,
         sessionConfiguration: SessionComponentConfiguration? = nil,
@@ -31,7 +31,7 @@ package enum CheckoutComponentBuilder {
             
         // components module
         #if canImport(AdyenComponents)
-            case let blikPaymentMethod as BLIKPaymentMethod:
+            case let blikPaymentMethod as BLIKPaymentMethodModel:
                 return try createComponent(
                     using: BLIKComponentFactory(),
                     paymentMethod: blikPaymentMethod,
@@ -41,7 +41,7 @@ package enum CheckoutComponentBuilder {
                     additionalCallbacks: additionalCallbacks,
                     context: context
                 )
-            case let achPaymentMethod as ACHDirectDebitPaymentMethod:
+            case let achPaymentMethod as ACHDirectDebitPaymentMethodModel:
                 return try createComponent(
                     using: ACHDirectDebitComponentFactory(),
                     paymentMethod: achPaymentMethod,
@@ -51,7 +51,7 @@ package enum CheckoutComponentBuilder {
                     additionalCallbacks: additionalCallbacks,
                     context: context
                 )
-            case let bacsPaymentMethod as BACSDirectDebitPaymentMethod:
+            case let bacsPaymentMethod as BACSDirectDebitPaymentMethodModel:
                 return try createComponent(
                     using: BACSDirectDebitFactory(),
                     paymentMethod: bacsPaymentMethod,
@@ -61,7 +61,7 @@ package enum CheckoutComponentBuilder {
                     additionalCallbacks: additionalCallbacks,
                     context: context
                 )
-            case let applePayPaymentMethod as ApplePayPaymentMethod:
+            case let applePayPaymentMethod as ApplePayPaymentMethodModel:
                 return try createComponent(
                     using: ApplePayComponentFactory(),
                     paymentMethod: applePayPaymentMethod,
@@ -71,7 +71,7 @@ package enum CheckoutComponentBuilder {
                     additionalCallbacks: additionalCallbacks,
                     context: context
                 )
-            case let issuerListPaymentMethod as IssuerListPaymentMethod:
+            case let issuerListPaymentMethod as IssuerListPaymentMethodModel:
                 return try createComponent(
                     using: IssuerListComponentFactory(),
                     paymentMethod: issuerListPaymentMethod,
@@ -81,7 +81,7 @@ package enum CheckoutComponentBuilder {
                     additionalCallbacks: additionalCallbacks,
                     context: context
                 )
-            case let genericPaymentMethod as GenericPaymentMethod:
+            case let genericPaymentMethod as GenericPaymentMethodModel:
                 return try createComponent(
                     using: GenericPaymentComponentFactory(),
                     paymentMethod: genericPaymentMethod,
@@ -95,7 +95,7 @@ package enum CheckoutComponentBuilder {
             
         // card module
         #if canImport(AdyenCard)
-            case let cardPaymentMethod as CardPaymentMethod:
+            case let cardPaymentMethod as CardPaymentMethodModel:
                 return try createComponent(
                     using: CardComponentFactory(),
                     paymentMethod: cardPaymentMethod,
@@ -105,13 +105,11 @@ package enum CheckoutComponentBuilder {
                     additionalCallbacks: additionalCallbacks,
                     context: context
                 )
-                // TODO: add other card methods like stored or write a generic one.
-            
         #endif
             
         // twint module
         #if canImport(AdyenTwint)
-            case let twintPaymentMethod as TwintPaymentMethod:
+            case let twintPaymentMethod as TwintPaymentMethodModel:
                 return try createComponent(
                     using: TwintComponentFactory(),
                     paymentMethod: twintPaymentMethod,
@@ -134,8 +132,8 @@ package enum CheckoutComponentBuilder {
     
     /// Builds stored payment components.
     @MainActor
-    internal static func build(
-        for storedPaymentMethod: StoredPaymentMethod,
+    private static func buildStored(
+        for storedPaymentMethod: StoredPaymentMethodModel,
         configuration: CheckoutConfiguration,
         policy: ComponentBuildPolicy,
         sessionConfiguration: SessionComponentConfiguration? = nil,
@@ -144,7 +142,7 @@ package enum CheckoutComponentBuilder {
         switch storedPaymentMethod {
 
         #if canImport(AdyenCard)
-            case let storedCard as StoredCardPaymentMethod:
+            case let storedCard as StoredCardPaymentMethodModel:
                 return try createStoredCardComponent(
                     storedPaymentMethod: storedCard,
                     configuration: configuration,
@@ -167,15 +165,15 @@ package enum CheckoutComponentBuilder {
     /// Builds a component for a type-erased regular or stored payment method.
     @MainActor
     package static func build(
-        forAnyPaymentMethod paymentMethod: PaymentMethod,
+        for paymentMethod: PaymentMethodModel,
         configuration: CheckoutConfiguration,
         policy: ComponentBuildPolicy,
         sessionConfiguration: SessionComponentConfiguration? = nil,
         additionalCallbacks: AdditionalCallbacksStore = .init(),
         context: AdyenContext
     ) throws -> PaymentComponent {
-        if let storedPaymentMethod = paymentMethod as? any StoredPaymentMethod {
-            return try build(
+        if let storedPaymentMethod = paymentMethod as? any StoredPaymentMethodModel {
+            return try buildStored(
                 for: storedPaymentMethod,
                 configuration: configuration,
                 policy: policy,
@@ -184,7 +182,7 @@ package enum CheckoutComponentBuilder {
             )
         }
 
-        return try build(
+        return try buildRegular(
             for: paymentMethod,
             configuration: configuration,
             policy: policy,
@@ -197,15 +195,14 @@ package enum CheckoutComponentBuilder {
     // swiftlint:disable function_body_length
     /// Returns whether a component can currently be built for a regular or stored payment method.
     ///
-    /// The regular-method dispatch mirrors ``build(for:configuration:policy:sessionConfiguration:additionalCallbacks:context:)``.
-    /// Keep both switches in sync when adding a payment method.
+    /// Keep this switch in sync with `buildRegular` when adding a payment method.
     @MainActor
     package static func isAvailable(
-        forAnyPaymentMethod paymentMethod: PaymentMethod,
+        for paymentMethod: PaymentMethodModel,
         configuration: CheckoutConfiguration
     ) -> Bool {
         // Stored methods always get a component: neither the stored card factory nor the generic stored component can fail.
-        if paymentMethod is any StoredPaymentMethod {
+        if paymentMethod is any StoredPaymentMethodModel {
             return true
         }
 
@@ -213,37 +210,37 @@ package enum CheckoutComponentBuilder {
 
         // components module
         #if canImport(AdyenComponents)
-            case let blikPaymentMethod as BLIKPaymentMethod:
+            case let blikPaymentMethod as BLIKPaymentMethodModel:
                 return isAvailable(
                     using: BLIKComponentFactory(),
                     paymentMethod: blikPaymentMethod,
                     configuration: configuration
                 )
-            case let achPaymentMethod as ACHDirectDebitPaymentMethod:
+            case let achPaymentMethod as ACHDirectDebitPaymentMethodModel:
                 return isAvailable(
                     using: ACHDirectDebitComponentFactory(),
                     paymentMethod: achPaymentMethod,
                     configuration: configuration
                 )
-            case let bacsPaymentMethod as BACSDirectDebitPaymentMethod:
+            case let bacsPaymentMethod as BACSDirectDebitPaymentMethodModel:
                 return isAvailable(
                     using: BACSDirectDebitFactory(),
                     paymentMethod: bacsPaymentMethod,
                     configuration: configuration
                 )
-            case let applePayPaymentMethod as ApplePayPaymentMethod:
+            case let applePayPaymentMethod as ApplePayPaymentMethodModel:
                 return isAvailable(
                     using: ApplePayComponentFactory(),
                     paymentMethod: applePayPaymentMethod,
                     configuration: configuration
                 )
-            case let issuerListPaymentMethod as IssuerListPaymentMethod:
+            case let issuerListPaymentMethod as IssuerListPaymentMethodModel:
                 return isAvailable(
                     using: IssuerListComponentFactory(),
                     paymentMethod: issuerListPaymentMethod,
                     configuration: configuration
                 )
-            case let genericPaymentMethod as GenericPaymentMethod:
+            case let genericPaymentMethod as GenericPaymentMethodModel:
                 return isAvailable(
                     using: GenericPaymentComponentFactory(),
                     paymentMethod: genericPaymentMethod,
@@ -253,7 +250,7 @@ package enum CheckoutComponentBuilder {
 
         // card module
         #if canImport(AdyenCard)
-            case let cardPaymentMethod as CardPaymentMethod:
+            case let cardPaymentMethod as CardPaymentMethodModel:
                 return isAvailable(
                     using: CardComponentFactory(),
                     paymentMethod: cardPaymentMethod,
@@ -263,7 +260,7 @@ package enum CheckoutComponentBuilder {
 
         // twint module
         #if canImport(AdyenTwint)
-            case let twintPaymentMethod as TwintPaymentMethod:
+            case let twintPaymentMethod as TwintPaymentMethodModel:
                 return isAvailable(
                     using: TwintComponentFactory(),
                     paymentMethod: twintPaymentMethod,
@@ -302,6 +299,7 @@ package enum CheckoutComponentBuilder {
     }
 }
 
+@MainActor
 extension CheckoutComponentBuilder {
 
     /// Creates a component using the provided factory for standard payment methods.
@@ -317,9 +315,7 @@ extension CheckoutComponentBuilder {
     ///   - sessionConfiguration: The session-owned settings, if the flow uses a session.
     ///   - additionalCallbacks: Additional callbacks provided, resolved by the factory.
     /// - Returns: A configured payment component.
-    @MainActor
-    // swiftlint:disable:next function_parameter_count
-    private static func createComponent<Factory: PaymentComponentFactory>(
+    private static func createComponent<Factory: PaymentComponentFactory>( // swiftlint:disable:this function_parameter_count
         using factory: Factory,
         paymentMethod: Factory.Method,
         configuration: CheckoutConfiguration,
@@ -345,9 +341,8 @@ extension CheckoutComponentBuilder {
         )
     }
 
-    @MainActor
     private static func createStoredCardComponent(
-        storedPaymentMethod: StoredCardPaymentMethod,
+        storedPaymentMethod: StoredCardPaymentMethodModel,
         configuration: CheckoutConfiguration,
         policy: ComponentBuildPolicy,
         sessionConfiguration: SessionComponentConfiguration?,
@@ -370,9 +365,8 @@ extension CheckoutComponentBuilder {
         )
     }
 
-    @MainActor
     private static func createStoredPaymentMethodComponent(
-        storedPaymentMethod: StoredPaymentMethod,
+        storedPaymentMethod: StoredPaymentMethodModel,
         configuration: CheckoutConfiguration,
         policy: ComponentBuildPolicy,
         context: AdyenContext
@@ -389,9 +383,8 @@ extension CheckoutComponentBuilder {
     }
     
     /// Looks up the merchant's component configuration, or the default, and applies the settings the flow provides.
-    @MainActor
     private static func resolveConfiguration<Configuration: PaymentComponentConfiguration>(
-        for paymentMethod: PaymentMethod,
+        for paymentMethod: PaymentMethodModel,
         defaultValue: @autoclosure () throws -> Configuration,
         configuration: CheckoutConfiguration,
         sessionConfiguration: SessionComponentConfiguration?,

@@ -38,17 +38,17 @@ public struct CardConfiguration: PaymentComponentConfiguration, AnyPersonalInfor
 
     /// Indicates whether to show the security fields for South Korea issued cards. Defaults to `auto`.
     /// In AUTO mode the field will appear only for card issued in "KR" (South Korea).
-    internal var koreanAuthenticationVisibility: FieldVisibility
+    internal var koreanAuthenticationVisibility: CheckoutFieldVisibility
 
     /// Indicates the visibility mode for the social security number field (CPF/CNPJ) for Brazilian cards. Defaults to `auto`.
     /// In `auto` mode the field will appear based on card bin lookup.
-    internal var socialSecurityNumberVisibility: FieldVisibility
+    internal var socialSecurityNumberVisibility: CheckoutFieldVisibility
 
     /// Indicates whether to show the security code field for stored cards. Defaults to true.
     internal var showSecurityCodeForStoredCard: Bool
 
     /// The list of supported card brands.  Defaults to nil.
-    /// By default list of supported brands is extracted from component's `AnyCardPaymentMethod`.
+    /// By default list of supported brands is extracted from component's `AnyCardPaymentMethodModel`.
     /// Use this property to enforce a custom collection of card brands.
     internal var supportedCardBrands: [CardBrand]?
 
@@ -155,7 +155,7 @@ extension CardConfiguration {
     /// - Parameter koreanAuthenticationVisibility: The visibility mode. In `.auto` mode the field will appear
     /// only for cards issued in "KR" (South Korea).
     /// - Returns: A modified copy of the configuration.
-    public func koreanAuthenticationVisibility(_ koreanAuthenticationVisibility: FieldVisibility) -> Self {
+    public func koreanAuthenticationVisibility(_ koreanAuthenticationVisibility: CheckoutFieldVisibility) -> Self {
         var copy = self
         copy.koreanAuthenticationVisibility = koreanAuthenticationVisibility
         return copy
@@ -164,7 +164,7 @@ extension CardConfiguration {
     /// Sets the visibility mode for the social security number field (CPF/CNPJ) for Brazilian cards.
     /// - Parameter socialSecurityNumberVisibility: The visibility mode. In `.auto` mode the field will appear based on card bin lookup.
     /// - Returns: A modified copy of the configuration.
-    public func socialSecurityNumberVisibility(_ socialSecurityNumberVisibility: FieldVisibility) -> Self {
+    public func socialSecurityNumberVisibility(_ socialSecurityNumberVisibility: CheckoutFieldVisibility) -> Self {
         var copy = self
         copy.socialSecurityNumberVisibility = socialSecurityNumberVisibility
         return copy
@@ -180,7 +180,7 @@ extension CardConfiguration {
     }
     
     /// Sets the list of supported card brands.
-    /// By default the list of supported brands is extracted from component's `AnyCardPaymentMethod`.
+    /// By default the list of supported brands is extracted from component's `AnyCardPaymentMethodModel`.
     /// Use this to enforce a custom collection of card brands.
     /// - Parameter supportedCardBrands: The list of supported card brands, or `nil` to use the default.
     /// - Returns: A modified copy of the configuration.
@@ -214,23 +214,6 @@ extension CardConfiguration {
 
 extension CardConfiguration {
 
-    /// The mode of input field on Component UI
-    public enum FieldVisibility: String, Codable, CaseIterable {
-
-        /// Always show the field.
-        case show
-
-        /// Never show the field.
-        case hide
-
-        /// Show the field when a specific condition is met.
-        case auto
-    }
-
-}
-
-extension CardConfiguration {
-
     /// Returns a copy with the session's store payment method visibility and installments applied.
     package func applying(_ session: SessionComponentConfiguration) -> Self {
         showStorePaymentMethod(session.showStorePaymentMethod)
@@ -238,7 +221,7 @@ extension CardConfiguration {
     }
 
     /// Returns a copy without installments when the payment method is a debit card.
-    internal func applying(_ paymentMethod: AnyCardPaymentMethod) -> Self {
+    internal func applying(_ paymentMethod: AnyCardPaymentMethodModel) -> Self {
         paymentMethod.fundingSource == .debit ? installmentConfiguration(nil) : self
     }
 }

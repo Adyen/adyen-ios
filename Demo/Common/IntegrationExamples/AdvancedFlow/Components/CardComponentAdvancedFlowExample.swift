@@ -43,7 +43,7 @@ internal final class CardComponentAdvancedFlowExample: InitialDataAdvancedFlowPr
     
     // MARK: - Presentation
     
-    private func cardComponent(from paymentMethods: PaymentMethods) async throws
+    private func cardComponent(from paymentMethods: PaymentMethodsModel) async throws
         -> CheckoutPaymentComponent {
 
         let configuration = try CheckoutConfiguration(
@@ -97,7 +97,11 @@ internal final class CardComponentAdvancedFlowExample: InitialDataAdvancedFlowPr
 
         self.checkout = checkout
 
-        return try checkout.createPaymentComponent(for: .scheme)
+        guard let paymentMethod = checkout.paymentMethods.regular.first(where: { $0.type == .scheme }) else {
+            throw CheckoutError(code: .paymentMethodFailure, message: "Payment method scheme is not available.")
+        }
+
+        return try checkout.createPaymentComponent(for: paymentMethod)
     }
 
     // MARK: - Payment response handling

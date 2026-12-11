@@ -15,11 +15,11 @@ package final class FormPhoneNumberItem: FormTextItem {
     internal let phonePrefixItem: FormPhoneExtensionPickerItem
     
     /// The phone prefix value.
-    public var prefix: String {
+    package var prefix: String {
         phonePrefixItem.value?.value ?? ""
     }
     
-    public var phoneNumber: String {
+    package var phoneNumber: String {
         prefix + value
     }
     
@@ -32,7 +32,7 @@ package final class FormPhoneNumberItem: FormTextItem {
         phoneNumber: PhoneNumber?,
         selectableValues: [PhoneExtension],
         style: FormTextItemStyle,
-        presenter: WeakReferenceViewControllerPresenter
+        presenter: ViewControllerPresenter
     ) {
         self.init(
             phoneNumber: phoneNumber,
@@ -48,7 +48,7 @@ package final class FormPhoneNumberItem: FormTextItem {
         selectableValues: [PhoneExtension],
         style: FormTextItemStyle,
         localizationParameters: LocalizationParameters? = nil,
-        presenter: WeakReferenceViewControllerPresenter
+        presenter: ViewControllerPresenter
     ) {
         phonePrefixItem = .init(
             preselectedExtension: selectableValues.preselectedPhoneNumberPrefix(for: phoneNumber),
@@ -71,7 +71,7 @@ package final class FormPhoneNumberItem: FormTextItem {
         keyboardType = .numberPad
     }
     
-    override public func build(with builder: FormItemViewBuilder) -> AnyFormItemView {
+    override package func build(with builder: FormItemViewBuilder) -> AnyFormItemView {
         builder.build(with: self)
     }
 }

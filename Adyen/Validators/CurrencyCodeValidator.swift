@@ -11,13 +11,13 @@ package struct CurrencyCodeValidator: Validator {
 
     private static let allCurrencyCodes = Set(Locale.isoCurrencyCodes)
 
-    public init() {}
+    package init() {}
 
-    public func isValid(_ value: String) -> Bool {
+    package func isValid(_ value: String) -> Bool {
         CurrencyCodeValidator.allCurrencyCodes.contains(value)
     }
 
-    public func maximumLength(for value: String) -> Int {
+    package func maximumLength(for value: String) -> Int {
         3
     }
 }

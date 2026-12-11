@@ -11,11 +11,11 @@
 // swiftlint:disable:next type_name
 final class StoredPaymentMethodManagementListenerMock: StoredPaymentMethodManagementListener {
 
-    private(set) var removedPaymentMethods: [any StoredPaymentMethod] = []
+    private(set) var removedPaymentMethods: [any StoredPaymentMethodModel] = []
     private(set) var paymentOptionsRequestCount = 0
     private(set) var dismissalCount = 0
 
-    func didRemoveStoredPaymentMethod(_ paymentMethod: any StoredPaymentMethod) {
+    func didRemoveStoredPaymentMethod(_ paymentMethod: any StoredPaymentMethodModel) {
         removedPaymentMethods.append(paymentMethod)
     }
 
@@ -32,10 +32,10 @@ final class StoredPaymentMethodManagementListenerMock: StoredPaymentMethodManage
 // swiftlint:disable:next type_name
 final class StoredPaymentMethodManagementRoutingMock: StoredPaymentMethodManagementRouting {
 
-    private(set) var removedPaymentMethods: [any StoredPaymentMethod] = []
+    private(set) var removedPaymentMethods: [any StoredPaymentMethodModel] = []
     private(set) var paymentOptionsRequestCount = 0
 
-    func didRemove(paymentMethod: any StoredPaymentMethod) {
+    func didRemove(paymentMethod: any StoredPaymentMethodModel) {
         removedPaymentMethods.append(paymentMethod)
     }
 

@@ -30,6 +30,23 @@
 
 - `AdyenContext`, `AdyenContextAware` and `Component` are no longer public. Components are created through `Checkout` and cannot be constructed or subclassed directly, so these types are not needed in integrations.
 
+### Payment and action details
+
+- `OpaqueEncodable` and `AnyEncodable` are removed. Encode `ActionComponentData.details` directly instead of its `encodable` property:
+
+```swift
+// Before
+try container.encode(data.details.encodable, forKey: .details)
+
+// After
+try container.encode(data.details, forKey: .details)
+```
+
+- The payment method details types are no longer public. The SDK builds the `/payments` request from them, so integrations don't use them: `CardDetails`, `StoredPaymentDetails`, `GenericPaymentDetails`, `ACHDirectDebitDetails`, `AffirmDetails`, `ApplePayDetails`, `AtomeDetails`, `BACSDirectDebitDetails`, `BasicPersonalInfoFormDetails`, `BLIKDetails`, `BoletoDetails`, `CashAppPayDetails`, `DokuDetails`, `GiftCardDetails`, `IssuerListDetails`, `MBWayDetails`, `MealVoucherDetails`, `OnlineBankingDetails`, `PayToDetails`, `QiwiWalletDetails`, `SEPADirectDebitDetails`, `TwintDetails` and `UPIComponentDetails`, and the `IssuerListDetails` aliases `MOLPayDetails`, `DotpayDetails`, `EPSDetails`, `EntercashDetails`, `OpenBankingDetails` and `OnlineBankingPolandDetails`.
+- `Details`, `PaymentMethodDetails` and `PartialPaymentMethodDetails` are no longer public. `AdditionalDetails` is the only details protocol left, and it refines `Encodable` directly.
+- `RedirectDetails`, `AwaitActionDetails` and `KCPDetails` are no longer public. `ActionComponentData.details` provides them as `AdditionalDetails`. Encode it as shown above without checking its concrete type.
+- `AdditionalDetails` refines `Sendable`, and `ActionComponentData` is `Sendable`, so you can pass them across concurrency domains, for example from `onAdditionalDetails` to a background networking task.
+
 ### Actions
 
 - `Action` is a struct instead of an enum, so Adyen can add action types without breaking your code. Decode it from the `action` object of the `/payments` response and pass it to `handle(action:)` as before. You can no longer switch over its cases. To check what kind of action it is, use its `type` property.
@@ -75,6 +92,7 @@ Now the shopper selects an issuer and confirms with the Continue button:
 - The title and the search bar are navigation bar items. To display them, embed the component's `viewController` in a
   `UINavigationController`.
 - Drop-in always shows the Continue button.
+- Override the description above the list and the error shown without a selection with `CheckoutLocalizationKey.issuerListDescription` and `.issuerListErrorNoSelection` in your `CheckoutLocalizationProvider`.
 
 ### Payment method type
 
@@ -95,6 +113,42 @@ Now the shopper selects an issuer and confirms with the Continue button:
 
 - The SDK doesn't support the following payment method types and leaves them out of the payment methods list, so they are no longer public: `bcmcMobileQR`, `weChatMiniProgram`, `weChatQR`, `weChatPayWeb`, `googlePay`, `afterpay`, `androidPay` and `amazonPay`. To check for one of them, compare the raw value, for example `type.rawValue == "wechatpayQR"`.
 
+### Result codes
+
+- `CheckoutResultCode` is a struct instead of an enum, so Adyen can add result codes without breaking your code. Known result codes are static properties, for example `CheckoutResultCode.authorised`. A `switch` over a `CheckoutResultCode` needs a `default` case.
+- `CheckoutResultCode.other(_:)` is removed. Use `CheckoutResultCode(rawValue:)` instead, or compare `rawValue`.
+- `CheckoutResultCode` conforms to `Hashable` and `Sendable`.
+
+### Card brands
+
+- `CardBrand` is a struct instead of an enum, so Adyen can add card brands without breaking your code. Known brands are static properties, for example `CardBrand.visa`. A `switch` over a `CardBrand` needs a `default` case.
+- `CardBrand.other(named:)` is removed. Use `CardBrand(rawValue:)` instead, for example `CardBrand(rawValue: "eftpos_australia")`.
+- A `CardBrand` created from the raw value of a known brand is equal to the static property, for example `CardBrand(rawValue: "visa") == .visa`.
+- `CardBrand` conforms to `Sendable`.
+
+### Card funding source
+
+- `CardFundingSource` is a struct instead of an enum, so Adyen can add funding sources without breaking your code. Known funding sources are static properties: `CardFundingSource.debit` and `CardFundingSource.credit`. A `switch` over a `CardFundingSource` needs a `default` case.
+- `CardFundingSource(rawValue:)` no longer returns an optional.
+- A card payment method with a funding source the SDK doesn't know no longer fails to decode. Its `fundingSource` keeps the raw value.
+- `CardFundingSource` conforms to `Sendable`.
+
+### Payment methods
+
+- The payment method model types in `Adyen` are renamed with a `Model` suffix (for example, `PaymentMethod` → `PaymentMethodModel`, `PaymentMethods` → `PaymentMethodsModel`, `CardPaymentMethod` → `CardPaymentMethodModel`, `StoredCardPaymentMethod` → `StoredCardPaymentMethodModel`).
+- The unused typealiases `DokuWalletPaymentMethod`, `AlfamartPaymentMethod` and `IndomaretPaymentMethod` are removed.
+
+#### New public types in `AdyenCheckout`
+
+- `PaymentMethod`: protocol refining `Sendable` (so `RegularPaymentMethod`, `StoredPaymentMethod`, and all conforming types are `Sendable`) with get-only `id: String`, `type: PaymentMethodType`, and `name: String`.
+- `RegularPaymentMethod`: protocol refining `PaymentMethod` for regular (non-stored) payment methods.
+- `StoredPaymentMethod`: protocol refining `PaymentMethod` for stored payment methods. It is a sibling of `RegularPaymentMethod` and does not refine it.
+- `CardPaymentMethod`: struct conforming to `RegularPaymentMethod` with `id`, `type`, `name`, `brands: [CardBrand]`, and `fundingSource: CardFundingSource?`.
+- `StoredCardPaymentMethod`: struct conforming to `StoredPaymentMethod` with `id`, `type`, `name`, `brand: CardBrand`, `lastFour: String`, `expiryMonth: String`, and `expiryYear: String`. Stored Bancontact cards are also represented as `StoredCardPaymentMethod` with `brand == .bcmc` and their decoded `type` (usually `.scheme`).
+- `PaymentMethods`: `Sendable` struct with `regular: [any RegularPaymentMethod]` and `stored: [any StoredPaymentMethod]`, in response order.
+
+These structs have no public initializers and do not conform to `Codable`. Card-like methods such as regular Bancontact are exposed as `CardPaymentMethod`; check `type` (`.scheme` or `.bcmc`) to distinguish them. Non-card payment methods are exposed through `any RegularPaymentMethod` and `any StoredPaymentMethod`.
+
 ### Colors
 
 - `UIColor.Adyen` is no longer public. Customize colors through `CheckoutTheme` and `CheckoutColors` instead, and pass the theme with `CheckoutConfiguration.theme(_:)`.
@@ -109,6 +163,10 @@ Now the shopper selects an issuer and confirms with the Continue button:
 
 - The card expiry date field now shows a hint below the field that reads "Front of card in MM/YY format" in English. Its localization key was renamed from `adyen.card.expiryItem.placeholder` to `adyen_checkout_card_expiry_date_hint`. If you override this string in your own strings table, rename your override to keep the custom text. Overrides through `CheckoutLocalizationKey.cardExpiryDateHint` keep working.
 
+### Card field visibility
+
+- `CardConfiguration.FieldVisibility` is renamed to `CheckoutFieldVisibility` and is declared in the `Adyen` module. Its cases are unchanged. If your code names the type, rename it and add `import Adyen`. Calls such as `.koreanAuthenticationVisibility(.auto)` need no change.
+
 ### Renamed localization keys
 
 - Some `CheckoutLocalizationKey` members are renamed to match the Android SDK. Rename them in your `CheckoutLocalizationProvider`:
@@ -119,9 +177,12 @@ Now the shopper selects an issuer and confirms with the Continue button:
 | `dropInManageFavoritesTitle` | `dropinStoredPaymentMethodManagementTitle` |
 | `dropInManageFavoritesCardsSectionTitle` | `dropinStoredPaymentMethodManagementCardsSectionTitle` |
 | `dropInManageFavoritesOthersSectionTitle` | `dropinStoredPaymentMethodManagementOthersSectionTitle` |
+| `dropInManageFavoritesRemove` | `dropinStoredPaymentMethodManagementRemoveLabel` |
 | `dropInManageFavoritesRemoveConfirmation` | `dropinStoredPaymentMethodManagementRemoveConfirmationLabel` |
 | `dropInOtherPaymentMethods` | `dropinPreselectedPaymentMethodOtherPaymentMethodsButtonLabel` |
 | `dropInPaymentMethodListFavoritesSectionAction` | `dropinPaymentMethodListFavoritesSectionActionLabel` |
+| `dropInPaymentMethodListFavoritesSectionTitle` | `dropinPaymentMethodListFavoritesSectionTitle` |
+| `dropInPaymentMethodListOptionsTitleWithFavorites` | `dropinPaymentMethodListPaymentOptionsSectionTitleWithFavorites` |
 
 - Apart from `cardSecurityCodeLabel`, these members now take effect. Before, the SDK didn't request them, so a value returned for them had no effect.
 - The button that shows all payment methods on the preselected payment method screen uses the `adyen_checkout_dropin_preselected_payment_method_other_payment_methods_button_label` key instead of `adyen.preselectedPaymentMethod.otherOptions`. If you override this string in your own strings table, rename your override to keep the custom text.
@@ -129,6 +190,7 @@ Now the shopper selects an issuer and confirms with the Continue button:
 ### Removed localization keys
 
 - `CheckoutLocalizationKey.cardNumberInvalidUnsupportedBrand`, `CheckoutLocalizationKey.cardDualBrandSelectorTitle` and `CheckoutLocalizationKey.dropInPaymentMethodListDescription` are removed. The SDK did not request these strings, so a value returned for them from a `CheckoutLocalizationProvider` had no effect.
+- The following `CheckoutLocalizationKey` members are removed for the same reason: `generalBack`, `generalClose`, `cardExpiryDateInvalidTooOld`, `cardExpiryDateInvalidTooFarInTheFuture`, `cardSocialSecurityNumber`, `cardSocialSecurityNumberInvalid`, `dropInPaymentMethodListOptionsSectionTitle`, `dropInPaymentMethodCardDescription`, `mbwayCountryCode`, `mbwayInvalidPhoneNumber`, `mbwayPhoneNumber` and `blikCodeHint`.
 - The following localization keys are no longer used by the SDK and are removed from the SDK strings in every language, together with their `LocalizationKey` constants. Overrides for them in your own strings table have no effect and can be deleted:
   - `adyen.paymentMethod.removeButton` (`paymentMethodRemoveButton`)
   - `adyen.sepa.consentLabel` (`sepaConsentLabel`)
@@ -453,6 +515,7 @@ Drop-in presents actions within its own navigation stack, so `onAction(_:)` is n
 - `CheckoutConfiguration` replaces flow-specific setup objects as the main integration entry point.
 - Closure callbacks replace the public delegate-first flow setup for submission and completion handling.
 - `Checkout` creates payment components for the active flow. The advanced flow is not available in this release.
+- `Checkout.handleReturn(url:)` replaces `RedirectComponent.applicationDidOpen(from:)`, which is no longer public. Call it wherever your app receives incoming URLs; see [Redirect return URLs](guides/v6/README.md#redirect-return-urls).
 - `isPaymentMethodAvailable(for:)` checks whether a payment method can be used on the device before creating its component.
 - `onAction(_:)` exposes the action's `ActionData` and the `UIViewController` the SDK built for it.
 - `PresentationDelegate` and the `presentationDelegate:` parameter of `Checkout.setup(...)` are removed in favour of `onAction(_:)`.

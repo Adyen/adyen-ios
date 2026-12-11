@@ -39,7 +39,7 @@ class ACHDirectDebitComponentTests: XCTestCase {
     }
 
     func test_formItems_withCustomTableName_shouldUseLocalizedStrings() {
-        let method = ACHDirectDebitPaymentMethod(type: .achDirectDebit, name: "test_name")
+        let method = ACHDirectDebitPaymentMethodModel(type: .achDirectDebit, name: "test_name")
 
         var config = ACHDirectDebitConfiguration()
             .billingAddressCountryCodes(["US", "GB"])
@@ -74,7 +74,7 @@ class ACHDirectDebitComponentTests: XCTestCase {
     }
     
     func test_storeDetailsItem_withEnglishLocale_shouldShowGenericTitle() {
-        let method = ACHDirectDebitPaymentMethod(type: .achDirectDebit, name: "test_name")
+        let method = ACHDirectDebitPaymentMethodModel(type: .achDirectDebit, name: "test_name")
         var config = ACHDirectDebitConfiguration()
         config.localizationParameters = LocalizationParameters(enforcedLocale: "en-US")
 
@@ -88,7 +88,7 @@ class ACHDirectDebitComponentTests: XCTestCase {
         var configuration = ACHDirectDebitConfiguration().billingAddressCountryCodes(["US", "GB"])
         configuration.theme = TestTheme.distinctive()
 
-        let paymentMethod = ACHDirectDebitPaymentMethod(type: .achDirectDebit, name: "Test name")
+        let paymentMethod = ACHDirectDebitPaymentMethodModel(type: .achDirectDebit, name: "Test name")
         let sut = ACHDirectDebitComponent(
             paymentMethod: paymentMethod,
             context: context,
@@ -120,7 +120,7 @@ class ACHDirectDebitComponentTests: XCTestCase {
 
     func test_billingAddressItem_withShopperInformation_shouldPrefillAddress() throws {
         // Given
-        let method = ACHDirectDebitPaymentMethod(type: .achDirectDebit, name: "test_name")
+        let method = ACHDirectDebitPaymentMethodModel(type: .achDirectDebit, name: "test_name")
         let config = ACHDirectDebitConfiguration()
             .shopperInformation(shopperInformation)
             .billingAddressCountryCodes(["US", "GB"])
@@ -142,7 +142,7 @@ class ACHDirectDebitComponentTests: XCTestCase {
     }
     
     func test_title_shouldUseUppercasedPaymentMethodName() {
-        let method = ACHDirectDebitPaymentMethod(type: .achDirectDebit, name: "test_name")
+        let method = ACHDirectDebitPaymentMethodModel(type: .achDirectDebit, name: "test_name")
         let config = ACHDirectDebitConfiguration().billingAddressCountryCodes(["US", "GB"])
         let sut = ACHDirectDebitComponent(
             paymentMethod: method,
@@ -158,7 +158,7 @@ class ACHDirectDebitComponentTests: XCTestCase {
     }
     
     func test_stopLoading_shouldHidePayButtonActivityIndicator() {
-        let paymentMethod = ACHDirectDebitPaymentMethod(type: .achDirectDebit, name: "Test name")
+        let paymentMethod = ACHDirectDebitPaymentMethodModel(type: .achDirectDebit, name: "Test name")
         let config = ACHDirectDebitConfiguration().billingAddressCountryCodes(["US", "GB"])
         let sut = ACHDirectDebitComponent(
             paymentMethod: paymentMethod,
@@ -176,7 +176,7 @@ class ACHDirectDebitComponentTests: XCTestCase {
     }
 
     func test_submit_withEmptyFields_shouldShowValidationErrors() {
-        let paymentMethod = ACHDirectDebitPaymentMethod(type: .achDirectDebit, name: "Test name")
+        let paymentMethod = ACHDirectDebitPaymentMethodModel(type: .achDirectDebit, name: "Test name")
         let sut = ACHDirectDebitComponent(
             paymentMethod: paymentMethod,
             context: context
@@ -205,7 +205,7 @@ class ACHDirectDebitComponentTests: XCTestCase {
             browserInfo: nil,
             analyticsProvider: AnalyticsProviderMock()
         )
-        let paymentMethod = ACHDirectDebitPaymentMethod(type: .achDirectDebit, name: "Test name")
+        let paymentMethod = ACHDirectDebitPaymentMethodModel(type: .achDirectDebit, name: "Test name")
         let configuration = ACHDirectDebitConfiguration()
             .showStorePaymentMethod(true)
             .showBillingAddress(false)
@@ -233,7 +233,7 @@ class ACHDirectDebitComponentTests: XCTestCase {
     }
 
     func test_submit_withValidInput_shouldProvideACHDirectDebitDetails() throws {
-        let paymentMethod = ACHDirectDebitPaymentMethod(type: .achDirectDebit, name: "Test name")
+        let paymentMethod = ACHDirectDebitPaymentMethodModel(type: .achDirectDebit, name: "Test name")
         let sut = ACHDirectDebitComponent(
             paymentMethod: paymentMethod,
             context: context,
@@ -280,7 +280,7 @@ class ACHDirectDebitComponentTests: XCTestCase {
             browserInfo: nil,
             analyticsProvider: analyticsProviderMock
         )
-        let paymentMethod = ACHDirectDebitPaymentMethod(type: .achDirectDebit, name: "Test name")
+        let paymentMethod = ACHDirectDebitPaymentMethodModel(type: .achDirectDebit, name: "Test name")
         let sut = ACHDirectDebitComponent(
             paymentMethod: paymentMethod,
             context: context,
@@ -299,7 +299,7 @@ class ACHDirectDebitComponentTests: XCTestCase {
 
     func test_performSubmit_shouldCallDelegateDidSubmit() throws {
         // Given
-        let paymentMethod = ACHDirectDebitPaymentMethod(type: .achDirectDebit, name: "Test name")
+        let paymentMethod = ACHDirectDebitPaymentMethodModel(type: .achDirectDebit, name: "Test name")
         let configuration = ACHDirectDebitConfiguration().showBillingAddress(false)
         let sut = ACHDirectDebitComponent(
             paymentMethod: paymentMethod,

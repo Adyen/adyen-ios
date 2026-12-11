@@ -6,10 +6,10 @@
 
 import Adyen
 import AdyenDropIn
+import Foundation
 #if canImport(AdyenUI)
     import AdyenUI
 #endif
-import Foundation
 
 /// A configuration container for customizing the behavior of Drop-in and individual components.
 ///
@@ -35,7 +35,6 @@ public struct CheckoutConfiguration {
     
     package var showsSubmitButton: Bool = true
     
-    // TODO: how we store configurations may change
     package var configurations: [CheckoutComponentType: CheckoutComponentConfiguration]
 
     package var dropInConfiguration: DropInConfiguration
@@ -113,7 +112,7 @@ public struct CheckoutConfiguration {
     }
     
     internal func configuration<T: CheckoutComponentConfiguration>(
-        for paymentMethod: PaymentMethod,
+        for paymentMethod: PaymentMethodModel,
         defaultValue: @autoclosure () throws -> T
     ) throws -> T {
         if let config = configurations[.payment(paymentMethod.type)] as? T {

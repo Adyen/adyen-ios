@@ -52,7 +52,7 @@ internal struct PaymentsRequest: APIRequest {
     internal func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         
-        try container.encode(data.paymentMethod.encodable, forKey: .paymentMethod)
+        try container.encode(data.paymentMethod, forKey: .paymentMethod)
         try container.encode(sessionData, forKey: .sessionData)
         try container.encode(data.storePaymentMethod, forKey: .storePaymentMethod)
         try container.encodeIfPresent(
@@ -109,7 +109,7 @@ internal struct PaymentsResponse: SessionDataAware, SessionResultAware {
 }
 
 internal extension PaymentsResponse {
-    func asSubmitResult(paymentMethods: PaymentMethods) -> SubmitResult {
+    func asSubmitResult(paymentMethods: PaymentMethodsModel) -> SubmitResult {
         if let action {
             return .action(action)
         }

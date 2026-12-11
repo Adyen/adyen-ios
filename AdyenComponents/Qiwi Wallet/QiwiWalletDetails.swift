@@ -8,23 +8,22 @@ import Adyen
 import Foundation
 
 /// Contains the details supplied by the Qiwi Wallet component.
-public struct QiwiWalletDetails: PaymentMethodDetails {
+package struct QiwiWalletDetails: PaymentMethodDetails {
     
-    @_spi(AdyenInternal)
-    public var checkoutAttemptId: String?
+    package var checkoutAttemptId: String?
     
     /// The payment method type.
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
     
     /// The telephone number prefix.
-    public let phonePrefix: String
+    package let phonePrefix: String
     
     /// The telephone number.
-    public let phoneNumber: String
+    package let phoneNumber: String
     
     /// An encoded string containing important SDK-specific data.
     /// It is recommended to pass this field to your server to ensure maximum performance and reliability.
-    public var sdkData: String?
+    package var sdkData: String?
     
     /// Initializes the Qiwi Wallet details.
     ///
@@ -33,7 +32,7 @@ public struct QiwiWalletDetails: PaymentMethodDetails {
     ///   - paymentMethod: The Qiwi Wallet payment method.
     ///   - phonePrefix: The telephone number prefix.
     ///   - phoneNumber: The telephone number.
-    public init(paymentMethod: PaymentMethod, phonePrefix: String, phoneNumber: String) {
+    package init(paymentMethod: PaymentMethodModel, phonePrefix: String, phoneNumber: String) {
         self.type = paymentMethod.type
         self.phonePrefix = phonePrefix
         self.phoneNumber = phoneNumber

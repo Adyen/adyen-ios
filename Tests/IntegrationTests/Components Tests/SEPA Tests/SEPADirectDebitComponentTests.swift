@@ -14,7 +14,7 @@ import XCTest
 class SEPADirectDebitComponentTests: XCTestCase {
 
     var context: AdyenContext!
-    let method = SEPADirectDebitPaymentMethod(type: .sepaDirectDebit, name: "test_name")
+    let method = SEPADirectDebitPaymentMethodModel(type: .sepaDirectDebit, name: "test_name")
 
     override func setUpWithError() throws {
         try super.setUpWithError()
@@ -91,7 +91,7 @@ class SEPADirectDebitComponentTests: XCTestCase {
         var configuration = BasicComponentConfiguration()
         configuration.theme = TestTheme.distinctive()
 
-        let sepaPaymentMethod = SEPADirectDebitPaymentMethod(type: .sepaDirectDebit, name: "Test name")
+        let sepaPaymentMethod = SEPADirectDebitPaymentMethodModel(type: .sepaDirectDebit, name: "Test name")
         let sut = SEPADirectDebitComponent(
             paymentMethod: sepaPaymentMethod,
             context: context,
@@ -121,7 +121,7 @@ class SEPADirectDebitComponentTests: XCTestCase {
     }
 
     func testBigTitle() {
-        let sepaPaymentMethod = SEPADirectDebitPaymentMethod(type: .sepaDirectDebit, name: "Test name")
+        let sepaPaymentMethod = SEPADirectDebitPaymentMethodModel(type: .sepaDirectDebit, name: "Test name")
         let sut = SEPADirectDebitComponent(paymentMethod: sepaPaymentMethod, context: context)
         
         setupRootViewController(sut.viewController)
@@ -133,7 +133,7 @@ class SEPADirectDebitComponentTests: XCTestCase {
     }
 
     func testStopLoading() {
-        let sepaPaymentMethod = SEPADirectDebitPaymentMethod(type: .sepaDirectDebit, name: "Test name")
+        let sepaPaymentMethod = SEPADirectDebitPaymentMethodModel(type: .sepaDirectDebit, name: "Test name")
         let sut = SEPADirectDebitComponent(paymentMethod: sepaPaymentMethod, context: context)
 
         setupRootViewController(sut.viewController)
@@ -147,7 +147,7 @@ class SEPADirectDebitComponentTests: XCTestCase {
     }
 
     func testEmptyFieldsValidation() {
-        let sepaPaymentMethod = SEPADirectDebitPaymentMethod(type: .sepaDirectDebit, name: "Test name")
+        let sepaPaymentMethod = SEPADirectDebitPaymentMethodModel(type: .sepaDirectDebit, name: "Test name")
         let sut = SEPADirectDebitComponent(paymentMethod: sepaPaymentMethod, context: context)
 
         setupRootViewController(sut.viewController)
@@ -166,7 +166,7 @@ class SEPADirectDebitComponentTests: XCTestCase {
     }
 
     func testSubmission() throws {
-        let sepaPaymentMethod = SEPADirectDebitPaymentMethod(type: .sepaDirectDebit, name: "Test name")
+        let sepaPaymentMethod = SEPADirectDebitPaymentMethodModel(type: .sepaDirectDebit, name: "Test name")
         let sut = SEPADirectDebitComponent(paymentMethod: sepaPaymentMethod, context: context)
 
         setupRootViewController(sut.viewController)
@@ -198,7 +198,7 @@ class SEPADirectDebitComponentTests: XCTestCase {
         let analyticsProviderMock = AnalyticsProviderMock()
         let context = Dummy.context(analyticsProvider: analyticsProviderMock)
         let mockViewController = UIViewController()
-        let sepaPaymentMethod = SEPADirectDebitPaymentMethod(type: .sepaDirectDebit, name: "Test name")
+        let sepaPaymentMethod = SEPADirectDebitPaymentMethodModel(type: .sepaDirectDebit, name: "Test name")
         let sut = SEPADirectDebitComponent(
             paymentMethod: sepaPaymentMethod,
             context: context
@@ -216,7 +216,7 @@ class SEPADirectDebitComponentTests: XCTestCase {
 
     func testSubmitShouldCallPaymentDelegateDidSubmit() throws {
         // Given
-        let paymentMethod = SEPADirectDebitPaymentMethod(type: .sepaDirectDebit, name: "Test name")
+        let paymentMethod = SEPADirectDebitPaymentMethodModel(type: .sepaDirectDebit, name: "Test name")
         let sut = SEPADirectDebitComponent(
             paymentMethod: paymentMethod,
             context: context

@@ -153,7 +153,7 @@ final class ApplePayComponentFactoryTests: XCTestCase {
     }
 
     func test_isAvailable_withNoSupportedNetworksAndOnboardingDisallowed_shouldMatchCreateFailure() throws {
-        let paymentMethod = ApplePayPaymentMethod(type: .applePay, name: "Apple Pay", brands: [])
+        let paymentMethod = ApplePayPaymentMethodModel(type: .applePay, name: "Apple Pay", brands: [])
         let configuration = try ApplePayConfiguration(
             paymentRequest: Dummy.createTestApplePayPaymentRequest()
         )
@@ -168,7 +168,7 @@ final class ApplePayComponentFactoryTests: XCTestCase {
     }
 
     func test_isAvailable_withNoSupportedNetworksAndOnboardingAllowed_shouldMatchCreateFailure() throws {
-        let paymentMethod = ApplePayPaymentMethod(type: .applePay, name: "Apple Pay", brands: [])
+        let paymentMethod = ApplePayPaymentMethodModel(type: .applePay, name: "Apple Pay", brands: [])
         let configuration = try ApplePayConfiguration(
             paymentRequest: Dummy.createTestApplePayPaymentRequest()
         )
@@ -207,7 +207,7 @@ final class ApplePayComponentFactoryTests: XCTestCase {
 
     // MARK: - Helper Methods
 
-    private func createApplePayPaymentMethod() -> ApplePayPaymentMethod? {
-        try? AdyenCoder.decode(applePayDictionary) as ApplePayPaymentMethod
+    private func createApplePayPaymentMethod() -> ApplePayPaymentMethodModel? {
+        try? AdyenCoder.decode(applePayDictionary) as ApplePayPaymentMethodModel
     }
 }

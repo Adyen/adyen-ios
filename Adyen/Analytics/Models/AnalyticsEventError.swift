@@ -9,19 +9,19 @@ import Foundation
 /// Represents an error in the analytics scheme that indicates the flow was interrupted due to an error in the SDK.
 package struct AnalyticsEventError: AnalyticsEvent {
 
-    public var id: String = UUID().uuidString
+    package var id: String = UUID().uuidString
     
-    public var timestamp = Int(Date().timeIntervalSince1970 * 1000)
+    package var timestamp = Int(Date().timeIntervalSince1970 * 1000)
      
-    public var component: String
+    package var component: String
     
-    public var errorType: ErrorType
+    package var errorType: ErrorType
     
-    public var code: String?
+    package var code: String?
     
-    public var message: String?
+    package var message: String?
     
-    public enum ErrorType: String, Encodable {
+    package enum ErrorType: String, Encodable {
         case network = "Network"
         case implementation = "Implementation"
         case `internal` = "Internal"
@@ -33,7 +33,7 @@ package struct AnalyticsEventError: AnalyticsEvent {
         case threeDS2 = "ThreeDS2"
     }
     
-    public init(component: String, type: ErrorType) {
+    package init(component: String, type: ErrorType) {
         self.component = component
         self.errorType = type
     }

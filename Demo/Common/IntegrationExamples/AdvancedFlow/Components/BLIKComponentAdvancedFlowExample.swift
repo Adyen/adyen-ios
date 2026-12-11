@@ -39,7 +39,7 @@ internal final class BLIKComponentAdvancedFlowExample: InitialDataAdvancedFlowPr
         }
     }
 
-    private func blikComponent(from paymentMethods: PaymentMethods) async throws
+    private func blikComponent(from paymentMethods: PaymentMethodsModel) async throws
         -> CheckoutPaymentComponent {
 
         let configuration = try CheckoutConfiguration(
@@ -86,7 +86,11 @@ internal final class BLIKComponentAdvancedFlowExample: InitialDataAdvancedFlowPr
 
         self.checkout = checkout
 
-        return try checkout.createPaymentComponent(for: .blik)
+        guard let paymentMethod = checkout.paymentMethods.regular.first(where: { $0.type == .blik }) else {
+            throw CheckoutError(code: .paymentMethodFailure, message: "Payment method blik is not available.")
+        }
+
+        return try checkout.createPaymentComponent(for: paymentMethod)
     }
 
     // MARK: - Backend calls

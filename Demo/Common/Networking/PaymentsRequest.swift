@@ -39,7 +39,7 @@ internal struct PaymentsRequest: APIRequest {
             try container.encode(amount, forKey: .amount)
         }
         
-        try container.encode(data.paymentMethod.encodable, forKey: .details)
+        try container.encode(data.paymentMethod, forKey: .details)
         try container.encode(data.storePaymentMethod, forKey: .storePaymentMethod)
         try container.encodeIfPresent(
             data.delegatedAuthenticationData,
@@ -171,11 +171,6 @@ internal struct PaymentsResponse: Response {
     }
     
     internal var isAccepted: Bool {
-        switch resultCode {
-        case .authorised, .received, .pending:
-            return true
-        case .refused, .cancelled, .error, .redirectShopper, .identifyShopper, .challengeShopper, .presentToShopper, .authenticationFinished, .authenticationNotRequired, .other:
-            return false
-        }
+        [.authorised, .received, .pending].contains(resultCode)
     }
 }

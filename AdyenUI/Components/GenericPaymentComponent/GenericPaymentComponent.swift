@@ -21,7 +21,7 @@ package final class GenericPaymentComponent: PaymentComponent, LoadingComponent 
     package let paymentData: PaymentComponentData
 
     /// The payment method.
-    package let paymentMethod: PaymentMethod
+    package let paymentMethod: PaymentMethodModel
 
     package let type: PaymentComponentType = .generic
     package let requiresUserInteraction: Bool = false
@@ -42,7 +42,7 @@ package final class GenericPaymentComponent: PaymentComponent, LoadingComponent 
     ///   - context: The context object for this component.
     ///   - configuration: The configuration for the component.
     package init(
-        paymentMethod: PaymentMethod,
+        paymentMethod: PaymentMethodModel,
         context: AdyenContext,
         paymentData: PaymentComponentData,
         configuration: BasicComponentConfiguration = .init()
@@ -61,7 +61,7 @@ package final class GenericPaymentComponent: PaymentComponent, LoadingComponent 
     ///   - order: The partial order for this payment.
     ///   - configuration: The configuration for the component.
     package init(
-        paymentMethod: PaymentMethod,
+        paymentMethod: PaymentMethodModel,
         context: AdyenContext,
         order: PartialPaymentOrder?,
         configuration: BasicComponentConfiguration = .init()
@@ -105,22 +105,21 @@ package final class GenericPaymentComponent: PaymentComponent, LoadingComponent 
 }
 
 /// Describes a payment details that contains nothing but the payment method type name.
-public struct GenericPaymentDetails: PaymentMethodDetails {
+package struct GenericPaymentDetails: PaymentMethodDetails {
     
-    @_spi(AdyenInternal)
-    public var checkoutAttemptId: String?
+    package var checkoutAttemptId: String?
     
     /// An encoded string containing important SDK-specific data.
     /// It is recommended to pass this field to your server to ensure maximum performance and reliability.
-    public var sdkData: String?
+    package var sdkData: String?
 
     /// The payment method type name.
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
     /// Initializes an `EmptyPaymentDetails`.
     ///
     /// - Parameter type: The payment method type name.
-    public init(type: PaymentMethodType) {
+    package init(type: PaymentMethodType) {
         self.type = type
     }
 

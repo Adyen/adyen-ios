@@ -23,7 +23,7 @@ class BACSViewControllerTests: XCTestCase {
         tracker = BACSDirectDebitComponentTrackerProtocolMock()
         itemsFactory = makeItemsFactoryMock()
 
-        let paymentMethod = BACSDirectDebitPaymentMethod(type: .bacsDirectDebit, name: "BACS Direct Debit")
+        let paymentMethod = BACSDirectDebitPaymentMethodModel(type: .bacsDirectDebit, name: "BACS Direct Debit")
         let amount = Amount(value: 10570, currencyCode: "USD", localeIdentifier: nil)
         let configuration = BasicComponentConfiguration(showsSubmitButton: true)
 

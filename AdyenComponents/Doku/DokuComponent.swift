@@ -17,7 +17,7 @@ package final class DokuComponent: AbstractPersonalInformationComponent {
     /// Configuration for Doku Component
     package typealias Configuration = PersonalInformationConfiguration
 
-    private let dokuPaymentMethod: DokuPaymentMethod
+    private let dokuPaymentMethod: DokuPaymentMethodModel
 
     /// Initializes the Doku component.
     /// - Parameters:
@@ -25,7 +25,7 @@ package final class DokuComponent: AbstractPersonalInformationComponent {
     ///   - context: The context object for this component.
     ///   - configuration: The component's configuration.
     package init(
-        paymentMethod: DokuPaymentMethod,
+        paymentMethod: DokuPaymentMethodModel,
         context: AdyenContext,
         configuration: Configuration = .init()
     ) {
@@ -38,13 +38,11 @@ package final class DokuComponent: AbstractPersonalInformationComponent {
         )
     }
 
-    @_spi(AdyenInternal)
-    override public func submitButtonTitle() -> String {
+    override package func submitButtonTitle() -> String {
         localizedString(.confirmPurchase, configuration.localizationParameters)
     }
 
-    @_spi(AdyenInternal)
-    override public func createPaymentDetails() throws -> PaymentMethodDetails {
+    override package func createPaymentDetails() throws -> PaymentMethodDetails {
         guard let firstNameItem,
               let lastNameItem,
               let emailItem else {

@@ -9,23 +9,23 @@ import Foundation
 
 package struct ClientKeyRequest: APIRequest {
 
-    public typealias ResponseType = ClientKeyResponse
+    package typealias ResponseType = ClientKeyResponse
     
-    public var path: String {
+    package var path: String {
         "checkoutshopper/v1/clientKeys/\(clientKey)"
     }
     
-    public let clientKey: String
+    package let clientKey: String
     
-    public var counter: UInt = 0
+    package var counter: UInt = 0
     
-    public var headers: [String: String] = [:]
+    package var headers: [String: String] = [:]
     
-    public let queryParameters: [URLQueryItem] = []
+    package let queryParameters: [URLQueryItem] = []
     
-    public let method: HTTPMethod = .get
+    package let method: HTTPMethod = .get
     
-    public init(clientKey: String) {
+    package init(clientKey: String) {
         self.clientKey = clientKey
     }
     

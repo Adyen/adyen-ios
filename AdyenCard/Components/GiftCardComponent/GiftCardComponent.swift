@@ -21,10 +21,10 @@ package final class GiftCardComponent: PaymentComponent,
     internal let amount: Amount
     
     internal enum PartialPaymentMethodType {
-        case giftCard(GiftCardPaymentMethod)
-        case mealVoucher(MealVoucherPaymentMethod)
+        case giftCard(GiftCardPaymentMethodModel)
+        case mealVoucher(MealVoucherPaymentMethodModel)
         
-        internal var partialPaymentMethod: PartialPaymentMethod {
+        internal var partialPaymentMethod: PartialPaymentMethodModel {
             switch self {
             case let .giftCard(giftCardPaymentMethod):
                 return giftCardPaymentMethod
@@ -40,7 +40,7 @@ package final class GiftCardComponent: PaymentComponent,
     private let partialPaymentMethodType: PartialPaymentMethodType
 
     /// The gift card payment method.
-    package var paymentMethod: PaymentMethod {
+    package var paymentMethod: PaymentMethodModel {
         partialPaymentMethodType.partialPaymentMethod
     }
 
@@ -79,7 +79,7 @@ package final class GiftCardComponent: PaymentComponent,
     ///   Defaults to `true`.
     ///   - showsSecurityCodeField: Indicates whether to show the security code field at all.
     package convenience init(
-        paymentMethod: GiftCardPaymentMethod,
+        paymentMethod: GiftCardPaymentMethodModel,
         context: AdyenContext,
         amount: Amount,
         style: FormComponentStyle = FormComponentStyle(),
@@ -107,7 +107,7 @@ package final class GiftCardComponent: PaymentComponent,
     ///   Defaults to `true`.
     ///   - showsSecurityCodeField: Indicates whether to show the security code field at all.
     package convenience init(
-        paymentMethod: MealVoucherPaymentMethod,
+        paymentMethod: MealVoucherPaymentMethodModel,
         context: AdyenContext,
         amount: Amount,
         style: FormComponentStyle = FormComponentStyle(),

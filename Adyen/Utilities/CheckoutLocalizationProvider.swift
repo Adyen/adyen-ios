@@ -42,9 +42,7 @@ public struct CheckoutLocalizationKey: Hashable {
 // MARK: - General
 
 extension CheckoutLocalizationKey {
-    public static let generalBack = CheckoutLocalizationKey(name: "generalBack")
     public static let generalCancel = CheckoutLocalizationKey(localizationKey: .cancelButton)
-    public static let generalClose = CheckoutLocalizationKey(name: "generalClose")
     public static let generalOptional = CheckoutLocalizationKey(localizationKey: .fieldTitleOptional)
     public static let generalSearchHint = CheckoutLocalizationKey(localizationKey: .searchPlaceholder)
     public static let payButtonLabelZeroAmount = CheckoutLocalizationKey(localizationKey: .payButtonLabelZeroAmount)
@@ -66,8 +64,6 @@ extension CheckoutLocalizationKey {
     public static let cardExpiryDate = CheckoutLocalizationKey(localizationKey: .cardExpiryItemTitle)
     public static let cardExpiryDateHint = CheckoutLocalizationKey(localizationKey: .cardExpiryDateHint)
     public static let cardExpiryDateInvalid = CheckoutLocalizationKey(localizationKey: .cardExpiryItemInvalid)
-    public static let cardExpiryDateInvalidTooOld = CheckoutLocalizationKey(name: "cardExpiryDateInvalidTooOld")
-    public static let cardExpiryDateInvalidTooFarInTheFuture = CheckoutLocalizationKey(name: "cardExpiryDateInvalidTooFarInTheFuture")
     public static let cardSecurityCodeLabel = CheckoutLocalizationKey(localizationKey: .cardSecurityCodeLabel)
     public static let cardSecurityCodeHintThreeDigits = CheckoutLocalizationKey(localizationKey: .cardSecurityCodeHintThreeDigits)
     public static let cardSecurityCodeHintFourDigits = CheckoutLocalizationKey(localizationKey: .cardSecurityCodeHintFourDigits)
@@ -83,8 +79,6 @@ extension CheckoutLocalizationKey {
     public static let cardHolderNameInvalid = CheckoutLocalizationKey(localizationKey: .cardNameItemInvalid)
     public static let cardStoreDetailsLabel = CheckoutLocalizationKey(localizationKey: .cardStoreDetailsLabel)
     public static let cardDualBrandSelectorDescription = CheckoutLocalizationKey(localizationKey: .cardDualBrandSelectorDescription)
-    public static let cardSocialSecurityNumber = CheckoutLocalizationKey(name: "cardSocialSecurityNumber")
-    public static let cardSocialSecurityNumberInvalid = CheckoutLocalizationKey(name: "cardSocialSecurityNumberInvalid")
     /// The card installments section title.
     public static let cardInstallmentsTitle = CheckoutLocalizationKey(localizationKey: .cardInstallmentsTitle)
     /// The one-time payment option title.
@@ -125,7 +119,9 @@ extension CheckoutLocalizationKey {
     public static let dropinStoredPaymentMethodManagementOthersSectionTitle = CheckoutLocalizationKey(
         localizationKey: .dropinStoredPaymentMethodManagementOthersSectionTitle
     )
-    public static let dropInManageFavoritesRemove = CheckoutLocalizationKey(name: "dropInManageFavoritesRemove")
+    public static let dropinStoredPaymentMethodManagementRemoveLabel = CheckoutLocalizationKey(
+        localizationKey: .removeButton
+    )
     public static let dropinStoredPaymentMethodManagementRemoveConfirmationLabel = CheckoutLocalizationKey(
         localizationKey: .dropinStoredPaymentMethodManagementRemoveConfirmationLabel
     )
@@ -159,16 +155,15 @@ extension CheckoutLocalizationKey {
     public static let dropinPreselectedPaymentMethodButtonLabel = CheckoutLocalizationKey(
         localizationKey: .dropinPreselectedPaymentMethodButtonLabel
     )
-    // swiftlint:disable:next line_length
-    public static let dropInPaymentMethodListFavoritesSectionTitle = CheckoutLocalizationKey(name: "dropInPaymentMethodListFavoritesSectionTitle")
+    public static let dropinPaymentMethodListFavoritesSectionTitle = CheckoutLocalizationKey(
+        localizationKey: .paymentMethodsStoredMethods
+    )
     public static let dropinPaymentMethodListFavoritesSectionActionLabel = CheckoutLocalizationKey(
         localizationKey: .dropinPaymentMethodListFavoritesSectionActionLabel
     )
-    // swiftlint:disable:next line_length
-    public static let dropInPaymentMethodListOptionsSectionTitle = CheckoutLocalizationKey(name: "dropInPaymentMethodListOptionsSectionTitle")
-    // swiftlint:disable:next line_length
-    public static let dropInPaymentMethodListOptionsTitleWithFavorites = CheckoutLocalizationKey(name: "dropInPaymentMethodListOptionsTitleWithFavorites")
-    public static let dropInPaymentMethodCardDescription = CheckoutLocalizationKey(name: "dropInPaymentMethodCardDescription")
+    public static let dropinPaymentMethodListPaymentOptionsSectionTitleWithFavorites = CheckoutLocalizationKey(
+        localizationKey: .paymentMethodsOtherMethods
+    )
     public static let dropinStoredPaymentMethodDescription = CheckoutLocalizationKey(localizationKey: .dropinStoredPaymentMethodDescription)
     // swiftlint:disable:next line_length
     public static let dropinStoredPaymentMethodDescriptionWithAmount = CheckoutLocalizationKey(localizationKey: .dropinStoredPaymentMethodDescriptionWithAmount)
@@ -193,19 +188,17 @@ extension CheckoutLocalizationKey {
     public static let awaitStatus = CheckoutLocalizationKey(localizationKey: .awaitStatus)
 }
 
-// MARK: - MBWay
+// MARK: - Issuer list
 
 extension CheckoutLocalizationKey {
-    public static let mbwayCountryCode = CheckoutLocalizationKey(name: "mbwayCountryCode")
-    public static let mbwayInvalidPhoneNumber = CheckoutLocalizationKey(name: "mbwayInvalidPhoneNumber")
-    public static let mbwayPhoneNumber = CheckoutLocalizationKey(name: "mbwayPhoneNumber")
+    public static let issuerListDescription = CheckoutLocalizationKey(localizationKey: .issuerListDescription)
+    public static let issuerListErrorNoSelection = CheckoutLocalizationKey(localizationKey: .issuerListErrorNoSelection)
 }
 
 // MARK: - BLIK
 
 extension CheckoutLocalizationKey {
     public static let blikCode = CheckoutLocalizationKey(localizationKey: .blikCode)
-    public static let blikCodeHint = CheckoutLocalizationKey(name: "blikCodeHint")
     public static let blikCodeInvalid = CheckoutLocalizationKey(localizationKey: .blikInvalid)
     public static let blikHelperText = CheckoutLocalizationKey(localizationKey: .blikHelp)
 }
@@ -224,7 +217,7 @@ extension CheckoutLocalizationKey {
 /// translated into the target language. The SDK resolves strings from `Bundle.main` first,
 /// so your translations are picked up automatically with no provider required.
 ///
-// TODO: Provide reference doc/link to the file with all SDK keys
+// TODO: V6 Provide reference doc/link to the file with all SDK keys
 public protocol CheckoutLocalizationProvider {
     func localizedString(_ key: CheckoutLocalizationKey, locale: Locale) -> String?
 }

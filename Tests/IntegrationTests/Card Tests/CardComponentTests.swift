@@ -18,7 +18,7 @@ class CardComponentTests: XCTestCase {
         Dummy.context
     }
 
-    var method: CardPaymentMethod {
+    var method: CardPaymentMethodModel {
         .init(
             type: .bcmc,
             name: "Test name",
@@ -37,7 +37,7 @@ class CardComponentTests: XCTestCase {
     
     func test_supportedCardBrands_whenPaymentMethodBrandsIncludeUSDebitBrands_shouldIncludeUSDebitBrands() {
         let brands: [CardBrand] = [.visa, .masterCard, .accel, .pulse, .star, .nyce]
-        let paymentMethod = CardPaymentMethod(
+        let paymentMethod = CardPaymentMethodModel(
             type: .bcmc,
             name: "Test name",
             fundingSource: .credit,
@@ -656,7 +656,7 @@ class CardComponentTests: XCTestCase {
 
     func test_cardLogos_onInit_shouldShowUpTo4CardBrands() throws {
         // Given
-        let method = CardPaymentMethod(type: .bcmc, name: "Test name", fundingSource: .credit, brands: [.visa, .americanExpress, .masterCard, .maestro, .jcb, .chinaUnionPay])
+        let method = CardPaymentMethodModel(type: .bcmc, name: "Test name", fundingSource: .credit, brands: [.visa, .americanExpress, .masterCard, .maestro, .jcb, .chinaUnionPay])
         let sut = CardComponent(
             paymentMethod: method,
             context: context
@@ -1025,7 +1025,7 @@ class CardComponentTests: XCTestCase {
     }
     
     func test_brazilSSNField_withShowMode_shouldAlwaysBeVisible() throws {
-        let method = CardPaymentMethod(type: .bcmc, name: "Test name", fundingSource: .credit, brands: [.visa, .americanExpress, .masterCard, .elo])
+        let method = CardPaymentMethodModel(type: .bcmc, name: "Test name", fundingSource: .credit, brands: [.visa, .americanExpress, .masterCard, .elo])
 
         var configuration = CardConfiguration()
         configuration.socialSecurityNumberVisibility = .show
@@ -1132,7 +1132,7 @@ class CardComponentTests: XCTestCase {
             DetectedCardBrand(brand: .masterCard, cvcPolicy: .hidden)
         ]
 
-        let method = CardPaymentMethod(
+        let method = CardPaymentMethodModel(
             type: .scheme,
             name: "Test name",
             fundingSource: .credit,
@@ -1172,6 +1172,33 @@ class CardComponentTests: XCTestCase {
         cvcItem.value = "123"
         cvcItem.displayMode = .hidden
         XCTAssertEqual(cvcItem.value, "")
+    }
+
+    func test_securityCodeField_withHiddenCVCPolicy_shouldCollapseField() throws {
+        let sut = CardComponent(
+            paymentMethod: method,
+            context: context,
+            configuration: CardConfiguration()
+        )
+        setupRootViewController(sut.viewController)
+
+        let securityCodeItem = sut.cardViewController.items.securityCodeItem
+        let securityCodeView: FormCardSecurityCodeItemView = try XCTUnwrap(
+            sut.viewController.view.findView(with: "AdyenCard.CardComponent.securityCodeItem")
+        )
+        XCTAssertFalse(securityCodeView.isHidden)
+
+        sut.cardViewController.handleBinLookupResponse(
+            BinLookupResponse(brands: [DetectedCardBrand(brand: .bcmc, cvcPolicy: .hidden)], isCreatedLocally: false)
+        )
+        wait(until: securityCodeView, at: \.isHidden, is: true)
+        XCTAssertTrue(securityCodeItem.isHidden.wrappedValue)
+
+        sut.cardViewController.handleBinLookupResponse(
+            BinLookupResponse(brands: [DetectedCardBrand(brand: .visa, cvcPolicy: .required)], isCreatedLocally: false)
+        )
+        wait(until: securityCodeView, at: \.isHidden, is: false)
+        XCTAssertFalse(securityCodeItem.isHidden.wrappedValue)
     }
 
     func test_expiryDateField_withDifferentPolicies_shouldUpdateOptionality() {
@@ -1978,7 +2005,7 @@ class CardComponentTests: XCTestCase {
         sut.viewController.loadViewIfNeeded()
 
         let response = BinLookupResponse(
-            brands: [DetectedCardBrand(brand: .masterCard), DetectedCardBrand(brand: .other(named: "eftpos_australia"))],
+            brands: [DetectedCardBrand(brand: .masterCard), DetectedCardBrand(brand: CardBrand(rawValue: "eftpos_australia"))],
             issuingCountryCode: "AU",
             isCreatedLocally: false
         )

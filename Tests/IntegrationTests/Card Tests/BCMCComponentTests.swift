@@ -40,8 +40,8 @@ class BCMCComponentTests: XCTestCase {
 
     func test_cardViewController_shouldRequireKeyboardInput() throws {
         // Given
-        let cardPaymentMethod = CardPaymentMethod(type: .bcmc, name: "Test name", fundingSource: .debit, brands: [.accel])
-        let paymentMethod = BCMCPaymentMethod(cardPaymentMethod: cardPaymentMethod)
+        let cardPaymentMethod = CardPaymentMethodModel(type: .bcmc, name: "Test name", fundingSource: .debit, brands: [.accel])
+        let paymentMethod = BCMCPaymentMethodModel(cardPaymentMethod: cardPaymentMethod)
         let sut = BCMCComponent(
             paymentMethod: paymentMethod,
             context: context,
@@ -59,8 +59,8 @@ class BCMCComponentTests: XCTestCase {
     
     func test_component_withDefaultConfig_shouldShowAllRequiredFields() {
         let brands: [CardBrand] = [.bcmc, .visa, .maestro]
-        let cardPaymentMethod = CardPaymentMethod(type: .bcmc, name: "Test name", fundingSource: .debit, brands: brands)
-        let paymentMethod = BCMCPaymentMethod(cardPaymentMethod: cardPaymentMethod)
+        let cardPaymentMethod = CardPaymentMethodModel(type: .bcmc, name: "Test name", fundingSource: .debit, brands: brands)
+        let paymentMethod = BCMCPaymentMethodModel(cardPaymentMethod: cardPaymentMethod)
         let sut = BCMCComponent(
             paymentMethod: paymentMethod,
             context: context,
@@ -81,8 +81,8 @@ class BCMCComponentTests: XCTestCase {
     }
     
     func test_cardLogos_whenValidCardEntered_shouldHideSupportedLogos() {
-        let cardPaymentMethod = CardPaymentMethod(type: .bcmc, name: "Test name", fundingSource: .debit, brands: [.chinaUnionPay])
-        let paymentMethod = BCMCPaymentMethod(cardPaymentMethod: cardPaymentMethod)
+        let cardPaymentMethod = CardPaymentMethodModel(type: .bcmc, name: "Test name", fundingSource: .debit, brands: [.chinaUnionPay])
+        let paymentMethod = BCMCPaymentMethodModel(cardPaymentMethod: cardPaymentMethod)
         let sut = BCMCComponent(
             paymentMethod: paymentMethod,
             context: context,
@@ -113,8 +113,8 @@ class BCMCComponentTests: XCTestCase {
     
     func test_holderNameField_whenConfigured_shouldBeVisible() {
         let brands: [CardBrand] = [.argencard]
-        let cardPaymentMethod = CardPaymentMethod(type: .bcmc, name: "Test name", fundingSource: .credit, brands: brands)
-        let paymentMethod = BCMCPaymentMethod(cardPaymentMethod: cardPaymentMethod)
+        let cardPaymentMethod = CardPaymentMethodModel(type: .bcmc, name: "Test name", fundingSource: .credit, brands: brands)
+        let paymentMethod = BCMCPaymentMethodModel(cardPaymentMethod: cardPaymentMethod)
         var configuration = CardConfiguration()
         configuration.showCardholderName = true
         let sut = BCMCComponent(
@@ -137,8 +137,8 @@ class BCMCComponentTests: XCTestCase {
     
     func test_storePaymentMethodField_whenConfiguredToHide_shouldNotBeVisible() {
         let brands: [CardBrand] = [.bcmc]
-        let cardPaymentMethod = CardPaymentMethod(type: .bcmc, name: "Test name", fundingSource: .debit, brands: brands)
-        let paymentMethod = BCMCPaymentMethod(cardPaymentMethod: cardPaymentMethod)
+        let cardPaymentMethod = CardPaymentMethodModel(type: .bcmc, name: "Test name", fundingSource: .debit, brands: brands)
+        let paymentMethod = BCMCPaymentMethodModel(cardPaymentMethod: cardPaymentMethod)
         var configuration = CardConfiguration()
         configuration.showStorePaymentMethod = false
         let sut = BCMCComponent(
@@ -161,8 +161,8 @@ class BCMCComponentTests: XCTestCase {
     
     func test_cardNumber_withValidBCMCCard_shouldDetectCardBrand() throws {
         let brands: [CardBrand] = [.bcmc]
-        let cardPaymentMethod = CardPaymentMethod(type: .bcmc, name: "Test name", fundingSource: .debit, brands: brands)
-        let paymentMethod = BCMCPaymentMethod(cardPaymentMethod: cardPaymentMethod)
+        let cardPaymentMethod = CardPaymentMethodModel(type: .bcmc, name: "Test name", fundingSource: .debit, brands: brands)
+        let paymentMethod = BCMCPaymentMethodModel(cardPaymentMethod: cardPaymentMethod)
         let sut = BCMCComponent(
             paymentMethod: paymentMethod,
             context: context
@@ -180,8 +180,8 @@ class BCMCComponentTests: XCTestCase {
     }
     
     func test_cardNumber_withInvalidCard_shouldNotDetectCardBrand() throws {
-        let cardPaymentMethod = CardPaymentMethod(type: .bcmc, name: "Test name", fundingSource: .credit, brands: [.maestro])
-        let paymentMethod = BCMCPaymentMethod(cardPaymentMethod: cardPaymentMethod)
+        let cardPaymentMethod = CardPaymentMethodModel(type: .bcmc, name: "Test name", fundingSource: .credit, brands: [.maestro])
+        let paymentMethod = BCMCPaymentMethodModel(cardPaymentMethod: cardPaymentMethod)
         let sut = BCMCComponent(
             paymentMethod: paymentMethod,
             context: context
@@ -199,8 +199,8 @@ class BCMCComponentTests: XCTestCase {
     }
     
     func test_submit_withValidPaymentData_shouldCallDelegate() throws {
-        let cardPaymentMethod = CardPaymentMethod(type: .bcmc, name: "Test name", fundingSource: .credit, brands: [.masterCard])
-        let paymentMethod = BCMCPaymentMethod(cardPaymentMethod: cardPaymentMethod)
+        let cardPaymentMethod = CardPaymentMethodModel(type: .bcmc, name: "Test name", fundingSource: .credit, brands: [.masterCard])
+        let paymentMethod = BCMCPaymentMethodModel(cardPaymentMethod: cardPaymentMethod)
         let sut = BCMCComponent(
             paymentMethod: paymentMethod,
             context: context
@@ -235,7 +235,7 @@ class BCMCComponentTests: XCTestCase {
 
         XCTAssertEqual(delegate.didSubmitCallsCount, 1)
         let arguments = try XCTUnwrap(delegate.didSubmitReceivedArguments)
-        let data = try AdyenCoder.encode(arguments.data.paymentMethod.encodable) as Data
+        let data = try AdyenCoder.encode(arguments.data.paymentMethod) as Data
         
         let resultJson = try XCTUnwrap(JSONSerialization.jsonObject(with: data, options: JSONSerialization.ReadingOptions(rawValue: 0)) as? [String: Any])
         
@@ -252,8 +252,8 @@ class BCMCComponentTests: XCTestCase {
     
     func test_onBinLookup_withLessThan11Digits_shouldNotBeCalled() throws {
         let brands: [CardBrand] = [.bcmc]
-        let method = CardPaymentMethod(type: .bcmc, name: "Test name", fundingSource: .debit, brands: brands)
-        let paymentMethod = BCMCPaymentMethod(cardPaymentMethod: method)
+        let method = CardPaymentMethodModel(type: .bcmc, name: "Test name", fundingSource: .debit, brands: brands)
+        let paymentMethod = BCMCPaymentMethodModel(cardPaymentMethod: method)
         let expectation = XCTestExpectation(description: "onBinLookup should not fire for < 11 digits")
         expectation.isInverted = true
         let sut = BCMCComponent(
@@ -273,8 +273,8 @@ class BCMCComponentTests: XCTestCase {
     }
 
     func test_onBinChange_withCorrectBIN_shouldReturnBINValue() throws {
-        let method = CardPaymentMethod(type: .bcmc, name: "Test name", fundingSource: .debit, brands: [.masterCard])
-        let paymentMethod = BCMCPaymentMethod(cardPaymentMethod: method)
+        let method = CardPaymentMethodModel(type: .bcmc, name: "Test name", fundingSource: .debit, brands: [.masterCard])
+        let paymentMethod = BCMCPaymentMethodModel(cardPaymentMethod: method)
         let expectationBin = XCTestExpectation(description: "Bin Expectation")
         let sut = BCMCComponent(
             paymentMethod: paymentMethod,
@@ -297,8 +297,8 @@ class BCMCComponentTests: XCTestCase {
     }
 
     func test_onBinChange_whenTypingDigits_shouldFirePerDigitUpToSixThenStopWithoutThrottling() throws {
-        let method = CardPaymentMethod(type: .bcmc, name: "Test name", fundingSource: .debit, brands: [.masterCard])
-        let paymentMethod = BCMCPaymentMethod(cardPaymentMethod: method)
+        let method = CardPaymentMethodModel(type: .bcmc, name: "Test name", fundingSource: .debit, brands: [.masterCard])
+        let paymentMethod = BCMCPaymentMethodModel(cardPaymentMethod: method)
         var receivedBins: [String] = []
         let sut = BCMCComponent(
             paymentMethod: paymentMethod,
@@ -330,8 +330,8 @@ class BCMCComponentTests: XCTestCase {
             expectationBinLookup.fulfill()
         }
         
-        let method = CardPaymentMethod(type: .bcmc, name: "Test name", fundingSource: .debit, brands: [.masterCard])
-        let paymentMethod = BCMCPaymentMethod(cardPaymentMethod: method)
+        let method = CardPaymentMethodModel(type: .bcmc, name: "Test name", fundingSource: .debit, brands: [.masterCard])
+        let paymentMethod = BCMCPaymentMethodModel(cardPaymentMethod: method)
         let expectationBin = XCTestExpectation(description: "Bin Expectation")
         let sut = BCMCComponent(
             paymentMethod: paymentMethod,
@@ -365,8 +365,8 @@ class BCMCComponentTests: XCTestCase {
             expectationBinLookup.fulfill()
         }
         
-        let method = CardPaymentMethod(type: .bcmc, name: "Test name", fundingSource: .debit, brands: [.masterCard])
-        let paymentMethod = BCMCPaymentMethod(cardPaymentMethod: method)
+        let method = CardPaymentMethodModel(type: .bcmc, name: "Test name", fundingSource: .debit, brands: [.masterCard])
+        let paymentMethod = BCMCPaymentMethodModel(cardPaymentMethod: method)
         let expectationBin = XCTestExpectation(description: "Bin Expectation")
         let sut = BCMCComponent(
             paymentMethod: paymentMethod,
@@ -392,8 +392,8 @@ class BCMCComponentTests: XCTestCase {
     }
     
     func test_onBinLookup_withIncorrectCardAndLessThan11Digits_shouldNotBeCalled() throws {
-        let method = CardPaymentMethod(type: .bcmc, name: "Test name", fundingSource: .debit, brands: [.argencard])
-        let paymentMethod = BCMCPaymentMethod(cardPaymentMethod: method)
+        let method = CardPaymentMethodModel(type: .bcmc, name: "Test name", fundingSource: .debit, brands: [.argencard])
+        let paymentMethod = BCMCPaymentMethodModel(cardPaymentMethod: method)
         let expectation = XCTestExpectation(description: "onBinLookup should not fire for < 11 digits")
         expectation.isInverted = true
         let sut = BCMCComponent(
@@ -413,8 +413,8 @@ class BCMCComponentTests: XCTestCase {
     }
 
     func test_submit_withInvalidCardNumber_shouldShowValidationError() throws {
-        let cardPaymentMethod = CardPaymentMethod(type: .bcmc, name: "Test name", fundingSource: .debit, brands: [.maestro])
-        let paymentMethod = BCMCPaymentMethod(cardPaymentMethod: cardPaymentMethod)
+        let cardPaymentMethod = CardPaymentMethodModel(type: .bcmc, name: "Test name", fundingSource: .debit, brands: [.maestro])
+        let paymentMethod = BCMCPaymentMethodModel(cardPaymentMethod: cardPaymentMethod)
         let sut = BCMCComponent(
             paymentMethod: paymentMethod,
             context: context
@@ -452,8 +452,8 @@ class BCMCComponentTests: XCTestCase {
     }
     
     func test_viewController_shouldNotShowBigTitle() {
-        let cardPaymentMethod = CardPaymentMethod(type: .bcmc, name: "Test name", fundingSource: .credit, brands: [.visa])
-        let paymentMethod = BCMCPaymentMethod(cardPaymentMethod: cardPaymentMethod)
+        let cardPaymentMethod = CardPaymentMethodModel(type: .bcmc, name: "Test name", fundingSource: .credit, brands: [.visa])
+        let paymentMethod = BCMCPaymentMethodModel(cardPaymentMethod: cardPaymentMethod)
         let sut = BCMCComponent(
             paymentMethod: paymentMethod,
             context: context
@@ -469,13 +469,13 @@ class BCMCComponentTests: XCTestCase {
         // Given
         let analyticsProviderMock = AnalyticsProviderMock()
         let context = Dummy.context(analyticsProvider: analyticsProviderMock)
-        let cardPaymentMethod = CardPaymentMethod(
+        let cardPaymentMethod = CardPaymentMethodModel(
             type: .bcmc,
             name: "Test name",
             fundingSource: .credit,
             brands: [.visa, .americanExpress, .masterCard]
         )
-        let paymentMethod = BCMCPaymentMethod(cardPaymentMethod: cardPaymentMethod)
+        let paymentMethod = BCMCPaymentMethodModel(cardPaymentMethod: cardPaymentMethod)
         let sut = BCMCComponent(
             paymentMethod: paymentMethod,
             context: context

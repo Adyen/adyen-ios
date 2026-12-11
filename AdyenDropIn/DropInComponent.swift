@@ -9,10 +9,10 @@ import AdyenActions
 import AdyenCard
 import AdyenComponents
 import AdyenNetworking
+import UIKit
 #if canImport(AdyenTwint)
     import AdyenTwint
 #endif
-import UIKit
 
 /**
  A component that handles the entire flow of payment selection and payment details entry.
@@ -62,7 +62,7 @@ package final class DropInComponent: NSObject,
     internal var selectedPaymentComponent: PaymentComponent?
 
     /// The payment methods to display.
-    package internal(set) var paymentMethods: PaymentMethods
+    package internal(set) var paymentMethods: PaymentMethodsModel
 
     /// The title text on the first page of drop in component.
     package let title: String
@@ -82,7 +82,7 @@ package final class DropInComponent: NSObject,
     ///   - title: Name of the application. To be displayed on a first payment page.
     ///            If no external value provided, the Main Bundle's name would be used.
     package init(
-        paymentMethods: PaymentMethods,
+        paymentMethods: PaymentMethodsModel,
         context: AdyenContext,
         configuration: DropInConfiguration = .init(),
         actionComponentConfiguration: CheckoutActionComponent.Configuration = .init(),
@@ -106,7 +106,7 @@ package final class DropInComponent: NSObject,
 
     //    /// For testing only
     //    internal init(
-    //        paymentMethods: PaymentMethods,
+    //        paymentMethods: PaymentMethodsModel,
     //        context: AdyenContext,
     //        configuration: DropInConfiguration = .init(),
     //        title: String? = nil,
@@ -158,14 +158,14 @@ package final class DropInComponent: NSObject,
 
     private var apiClient: AsyncAPIClientProtocol
 
-    /// Reloads the DropIn with a partial payment order and a new `PaymentMethods` object.
+    /// Reloads the DropIn with a partial payment order and a new `PaymentMethodsModel` object.
     ///
     /// - Parameter order: The partial payment order.
     /// - Parameter paymentMethods: The new payment methods.
     /// - Throws: `PartialPaymentError.missingOrderData` in case `order.orderData` is `nil`.
     package func reload(
         with order: PartialPaymentOrder,
-        _ paymentMethods: PaymentMethods
+        _ paymentMethods: PaymentMethodsModel
     ) throws {
         guard let orderData = order.orderData else { throw PartialPaymentError.missingOrderData }
         let request = OrderStatusRequest(orderData: orderData)

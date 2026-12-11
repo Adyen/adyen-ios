@@ -13,8 +13,8 @@ import XCTest
 @MainActor
 final class BLIKComponentUITests: XCTestCase {
 
-    private var paymentMethod: BLIKPaymentMethod {
-        BLIKPaymentMethod(type: .blik, name: "test_name")
+    private var paymentMethod: BLIKPaymentMethodModel {
+        BLIKPaymentMethodModel(type: .blik, name: "test_name")
     }
 
     private var context: AdyenContext {

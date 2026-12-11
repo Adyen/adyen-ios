@@ -35,28 +35,28 @@ final class CheckoutComponentBuilderAvailabilityTests: XCTestCase {
         let configuration = try makeCheckoutConfiguration(
             configurations: [.payment(.applePay): makeApplePayConfiguration()]
         )
-        let paymentMethods: [PaymentMethod] = try [
-            XCTUnwrap(AdyenCoder.decode(["type": "blik", "name": "BLIK"]) as BLIKPaymentMethod),
-            XCTUnwrap(AdyenCoder.decode(["type": "ach", "name": "ACH Direct Debit"]) as ACHDirectDebitPaymentMethod),
-            XCTUnwrap(AdyenCoder.decode(["type": "directdebit_GB", "name": "BACS Direct Debit"]) as BACSDirectDebitPaymentMethod),
-            ApplePayPaymentMethod(type: .applePay, name: "Apple Pay", brands: ["visa", "mc"]),
-            GenericPaymentMethod(type: .payPal, name: "PayPal"),
-            XCTUnwrap(AdyenCoder.decode(["type": "scheme", "name": "Cards", "brands": ["mc", "visa"]]) as CardPaymentMethod),
-            TwintPaymentMethod(type: .twint, name: "Twint"),
+        let paymentMethods: [PaymentMethodModel] = try [
+            XCTUnwrap(AdyenCoder.decode(["type": "blik", "name": "BLIK"]) as BLIKPaymentMethodModel),
+            XCTUnwrap(AdyenCoder.decode(["type": "ach", "name": "ACH Direct Debit"]) as ACHDirectDebitPaymentMethodModel),
+            XCTUnwrap(AdyenCoder.decode(["type": "directdebit_GB", "name": "BACS Direct Debit"]) as BACSDirectDebitPaymentMethodModel),
+            ApplePayPaymentMethodModel(type: .applePay, name: "Apple Pay", brands: ["visa", "mc"]),
+            GenericPaymentMethodModel(type: .payPal, name: "PayPal"),
+            XCTUnwrap(AdyenCoder.decode(["type": "scheme", "name": "Cards", "brands": ["mc", "visa"]]) as CardPaymentMethodModel),
+            TwintPaymentMethodModel(type: .twint, name: "Twint"),
             XCTUnwrap(AdyenCoder.decode([
                 "type": "eps",
                 "name": "EPS",
                 "issuers": [["id": "issuer_1", "name": "Issuer 1"]]
-            ] as [String: Any]) as IssuerListPaymentMethod)
+            ] as [String: Any]) as IssuerListPaymentMethodModel)
         ]
 
         for paymentMethod in paymentMethods {
             let isAvailable = CheckoutComponentBuilder.isAvailable(
-                forAnyPaymentMethod: paymentMethod,
+                for: paymentMethod,
                 configuration: configuration
             )
             let builtComponent = try? CheckoutComponentBuilder.build(
-                forAnyPaymentMethod: paymentMethod,
+                for: paymentMethod,
                 configuration: configuration,
                 policy: .components(configuration),
                 context: context
@@ -71,10 +71,10 @@ final class CheckoutComponentBuilderAvailabilityTests: XCTestCase {
         let paymentMethod = UnsupportedPaymentMethod()
         let configuration = makeCheckoutConfiguration()
 
-        XCTAssertFalse(CheckoutComponentBuilder.isAvailable(forAnyPaymentMethod: paymentMethod, configuration: configuration))
+        XCTAssertFalse(CheckoutComponentBuilder.isAvailable(for: paymentMethod, configuration: configuration))
         XCTAssertThrowsError(
             try CheckoutComponentBuilder.build(
-                forAnyPaymentMethod: paymentMethod,
+                for: paymentMethod,
                 configuration: configuration,
                 policy: .components(configuration),
                 context: context
@@ -95,38 +95,38 @@ final class CheckoutComponentBuilderAvailabilityTests: XCTestCase {
             "expiryYear": "2018",
             "holderName": "test",
             "supportedShopperInteractions": ["Ecommerce", "ContAuth"]
-        ]) as StoredCardPaymentMethod
+        ]) as StoredCardPaymentMethodModel
         let storedPayPal = try AdyenCoder.decode([
             "type": "paypal",
             "id": "9314881977134904",
             "name": "PayPal",
             "shopperEmail": "example@shopper.com",
             "supportedShopperInteractions": ["Ecommerce", "ContAuth"]
-        ]) as StoredPayPalPaymentMethod
+        ]) as StoredPayPalPaymentMethodModel
         let configuration = makeCheckoutConfiguration()
 
-        XCTAssertTrue(CheckoutComponentBuilder.isAvailable(forAnyPaymentMethod: storedCard, configuration: configuration))
-        XCTAssertTrue(CheckoutComponentBuilder.isAvailable(forAnyPaymentMethod: storedPayPal, configuration: configuration))
+        XCTAssertTrue(CheckoutComponentBuilder.isAvailable(for: storedCard, configuration: configuration))
+        XCTAssertTrue(CheckoutComponentBuilder.isAvailable(for: storedPayPal, configuration: configuration))
     }
 
     // MARK: - Apple Pay
 
     func test_isAvailable_withApplePayAndNoConfiguration_shouldOnlyOmitApplePay() throws {
         let configuration = makeCheckoutConfiguration()
-        let applePay = ApplePayPaymentMethod(type: .applePay, name: "Apple Pay", brands: ["visa", "mc"])
-        let card = try AdyenCoder.decode(["type": "scheme", "name": "Cards", "brands": ["mc", "visa"]]) as CardPaymentMethod
+        let applePay = ApplePayPaymentMethodModel(type: .applePay, name: "Apple Pay", brands: ["visa", "mc"])
+        let card = try AdyenCoder.decode(["type": "scheme", "name": "Cards", "brands": ["mc", "visa"]]) as CardPaymentMethodModel
 
-        XCTAssertFalse(CheckoutComponentBuilder.isAvailable(forAnyPaymentMethod: applePay, configuration: configuration))
-        XCTAssertTrue(CheckoutComponentBuilder.isAvailable(forAnyPaymentMethod: card, configuration: configuration))
+        XCTAssertFalse(CheckoutComponentBuilder.isAvailable(for: applePay, configuration: configuration))
+        XCTAssertTrue(CheckoutComponentBuilder.isAvailable(for: card, configuration: configuration))
     }
 
     func test_isAvailable_withApplePayUnableToPay_shouldReturnFalse() throws {
         let configuration = try makeCheckoutConfiguration(
             configurations: [.payment(.applePay): makeApplePayConfiguration().allowOnboarding(false)]
         )
-        let applePay = ApplePayPaymentMethod(type: .applePay, name: "Apple Pay", brands: [])
+        let applePay = ApplePayPaymentMethodModel(type: .applePay, name: "Apple Pay", brands: [])
 
-        XCTAssertFalse(CheckoutComponentBuilder.isAvailable(forAnyPaymentMethod: applePay, configuration: configuration))
+        XCTAssertFalse(CheckoutComponentBuilder.isAvailable(for: applePay, configuration: configuration))
     }
 
     // MARK: - Issuer list
@@ -136,13 +136,13 @@ final class CheckoutComponentBuilderAvailabilityTests: XCTestCase {
             "type": "eps",
             "name": "EPS",
             "issuers": [[String: String]]()
-        ] as [String: Any]) as IssuerListPaymentMethod
+        ] as [String: Any]) as IssuerListPaymentMethodModel
         let configuration = makeCheckoutConfiguration()
 
-        XCTAssertFalse(CheckoutComponentBuilder.isAvailable(forAnyPaymentMethod: paymentMethod, configuration: configuration))
+        XCTAssertFalse(CheckoutComponentBuilder.isAvailable(for: paymentMethod, configuration: configuration))
         XCTAssertThrowsError(
             try CheckoutComponentBuilder.build(
-                forAnyPaymentMethod: paymentMethod,
+                for: paymentMethod,
                 configuration: configuration,
                 policy: .components(configuration),
                 context: context
@@ -153,7 +153,7 @@ final class CheckoutComponentBuilderAvailabilityTests: XCTestCase {
     // MARK: - Configuration resolution
 
     func test_isAvailable_withMerchantConfiguration_shouldPassMerchantConfigurationToFactory() throws {
-        let paymentMethod = try AdyenCoder.decode(["type": "blik", "name": "BLIK"]) as BLIKPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(["type": "blik", "name": "BLIK"]) as BLIKPaymentMethodModel
         let localizationParameters = LocalizationParameters(enforcedLocale: "it-IT")
         var blikConfiguration = BasicComponentConfiguration()
         blikConfiguration.showsSubmitButton = true
@@ -178,7 +178,7 @@ final class CheckoutComponentBuilderAvailabilityTests: XCTestCase {
     }
 
     func test_isAvailable_withoutMerchantConfiguration_shouldPassFactoryDefaultToFactory() throws {
-        let paymentMethod = try AdyenCoder.decode(["type": "blik", "name": "BLIK"]) as BLIKPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(["type": "blik", "name": "BLIK"]) as BLIKPaymentMethodModel
         let factory = AvailabilitySpyFactory()
 
         _ = CheckoutComponentBuilder.isAvailable(
@@ -192,7 +192,7 @@ final class CheckoutComponentBuilderAvailabilityTests: XCTestCase {
     }
 
     func test_isAvailable_whenFactoryReportsUnavailable_shouldReturnFalse() throws {
-        let paymentMethod = try AdyenCoder.decode(["type": "blik", "name": "BLIK"]) as BLIKPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(["type": "blik", "name": "BLIK"]) as BLIKPaymentMethodModel
         let factory = AvailabilitySpyFactory(isAvailable: false)
 
         XCTAssertFalse(
@@ -222,7 +222,7 @@ final class CheckoutComponentBuilderAvailabilityTests: XCTestCase {
     }
 }
 
-private struct UnsupportedPaymentMethod: PaymentMethod {
+private struct UnsupportedPaymentMethod: PaymentMethodModel {
     var type: PaymentMethodType {
         PaymentMethodType(rawValue: "unsupported")
     }
@@ -239,11 +239,11 @@ private struct UnsupportedPaymentMethod: PaymentMethod {
 @MainActor
 private final class AvailabilitySpyFactory: PaymentComponentFactory {
     typealias Configuration = BasicComponentConfiguration
-    typealias Method = BLIKPaymentMethod
+    typealias Method = BLIKPaymentMethodModel
     typealias Component = BLIKComponent
 
     private let isAvailableResult: Bool
-    private(set) var receivedPaymentMethods: [BLIKPaymentMethod] = []
+    private(set) var receivedPaymentMethods: [BLIKPaymentMethodModel] = []
     private(set) var receivedConfigurations: [BasicComponentConfiguration] = []
     private(set) var defaultConfigurationCallsCount = 0
 
@@ -251,14 +251,14 @@ private final class AvailabilitySpyFactory: PaymentComponentFactory {
         self.isAvailableResult = isAvailable
     }
 
-    func isAvailable(for paymentMethod: BLIKPaymentMethod, configuration: BasicComponentConfiguration) -> Bool {
+    func isAvailable(for paymentMethod: BLIKPaymentMethodModel, configuration: BasicComponentConfiguration) -> Bool {
         receivedPaymentMethods.append(paymentMethod)
         receivedConfigurations.append(configuration)
         return isAvailableResult
     }
 
     func create(
-        with paymentMethod: BLIKPaymentMethod,
+        with paymentMethod: BLIKPaymentMethodModel,
         context: AdyenContext,
         configuration: BasicComponentConfiguration,
         callbacks _: Never?

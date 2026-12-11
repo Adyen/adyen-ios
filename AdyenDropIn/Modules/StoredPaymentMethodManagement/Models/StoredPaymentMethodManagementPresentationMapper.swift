@@ -19,7 +19,7 @@ internal struct StoredPaymentMethodManagementPresentationMapper {
         self.logoURLProvider = logoURLProvider
     }
 
-    internal func sections(from paymentMethods: [any StoredPaymentMethod]) -> [StoredPaymentMethodManagementSection] {
+    internal func sections(from paymentMethods: [any StoredPaymentMethodModel]) -> [StoredPaymentMethodManagementSection] {
         let items = paymentMethods.map(item(from:))
         let cards = items.filter { sectionKind(for: $0.paymentMethod) == .cards }
         let other = items.filter { sectionKind(for: $0.paymentMethod) == .other }
@@ -30,7 +30,7 @@ internal struct StoredPaymentMethodManagementPresentationMapper {
         ].compactMap { $0 }
     }
 
-    private func removalActionTitle(for paymentMethod: any StoredPaymentMethod) -> String {
+    private func removalActionTitle(for paymentMethod: any StoredPaymentMethodModel) -> String {
         localizedString(
             .dropinStoredPaymentMethodManagementRemoveConfirmationLabel,
             localizationParameters,
@@ -38,7 +38,7 @@ internal struct StoredPaymentMethodManagementPresentationMapper {
         )
     }
 
-    private func item(from paymentMethod: any StoredPaymentMethod) -> StoredPaymentMethodManagementItem {
+    private func item(from paymentMethod: any StoredPaymentMethodModel) -> StoredPaymentMethodManagementItem {
         let displayInformation = paymentMethod.displayInformation(using: localizationParameters)
 
         return StoredPaymentMethodManagementItem(
@@ -52,22 +52,22 @@ internal struct StoredPaymentMethodManagementPresentationMapper {
         )
     }
 
-    private func sectionKind(for paymentMethod: any StoredPaymentMethod) -> StoredPaymentMethodManagementSection.Kind {
+    private func sectionKind(for paymentMethod: any StoredPaymentMethodModel) -> StoredPaymentMethodManagementSection.Kind {
         switch paymentMethod {
-        case is StoredCardPaymentMethod, is StoredBCMCPaymentMethod:
+        case is StoredCardPaymentMethodModel, is StoredBCMCPaymentMethodModel:
             .cards
         default:
             .other
         }
     }
 
-    private func removalTitle(for paymentMethod: any StoredPaymentMethod) -> String {
+    private func removalTitle(for paymentMethod: any StoredPaymentMethodModel) -> String {
         switch paymentMethod {
-        case let card as StoredCardPaymentMethod:
+        case let card as StoredCardPaymentMethodModel:
             return cardRemovalTitle(name: card.name, lastFour: card.lastFour)
-        case let card as StoredBCMCPaymentMethod:
+        case let card as StoredBCMCPaymentMethodModel:
             return cardRemovalTitle(name: card.name, lastFour: card.lastFour)
-        case let ach as StoredACHDirectDebitPaymentMethod:
+        case let ach as StoredACHDirectDebitPaymentMethodModel:
             return cardRemovalTitle(name: ach.name, lastFour: String(ach.bankAccountNumber.suffix(4)))
         default:
             return paymentMethod.name

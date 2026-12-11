@@ -31,6 +31,7 @@ internal final class FormCardSecurityCodeItem: FormTextInputItem, AdyenObserver 
 
     @AdyenObservable(.required) internal var displayMode: DisplayMode {
         didSet {
+            isHidden.wrappedValue = !displayMode.isVisible
             updateFormState()
         }
     }

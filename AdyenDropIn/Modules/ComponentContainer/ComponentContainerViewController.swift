@@ -37,13 +37,13 @@ internal class ComponentContainerViewController: UIViewController {
     }
     
     @available(*, unavailable)
-    public required init?(coder aDecoder: NSCoder) {
+    internal required init?(coder aDecoder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     
     // MARK: - View life cycle
     
-    override public func viewDidLoad() {
+    override internal func viewDidLoad() {
         super.viewDidLoad()
         setupComponentView()
         setupNavigationItem()
@@ -51,15 +51,15 @@ internal class ComponentContainerViewController: UIViewController {
         observePaymentProgress()
     }
     
-    override public func viewWillDisappear(_ animated: Bool) {
+    override internal func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         navigationController?.setNavigationLock(active: false)
     }
     
-    override public func viewDidDisappear(_ animated: Bool) {
+    override internal func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
-        let isRemovedFromNavigation = navigationController?.viewControllers.contains(self) != true
-        guard isRemovedFromNavigation || isBeingDismissed || navigationController?.isBeingDismissed == true else { return }
+        // Only cancel when the shopper leaves the payment form, not when a secondary screen or an action covers it.
+        guard isLeavingScreen else { return }
         componentViewController.resignFirstResponder()
         viewModel.cancel()
     }

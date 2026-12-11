@@ -30,7 +30,7 @@ final class CheckoutComponentBuilderDropInTests: XCTestCase {
             .hideStoredPaymentMethods(true)
 
         let dropIn = CheckoutComponentBuilder.buildDropIn(
-            paymentMethods: PaymentMethods(regular: [], stored: []),
+            paymentMethods: PaymentMethodsModel(regular: [], stored: []),
             configuration: checkoutConfiguration,
             context: Dummy.context,
             actionComponentConfiguration: .init(),

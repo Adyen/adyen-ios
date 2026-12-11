@@ -16,7 +16,7 @@ class BACSDirectDebitComponentTests: XCTestCase {
     var context: AdyenContext!
     var sut: BACSDirectDebitComponent!
 
-    let paymentMethod = BACSDirectDebitPaymentMethod(
+    let paymentMethod = BACSDirectDebitPaymentMethodModel(
         type: .bacsDirectDebit,
         name: "BACS Direct Debit"
     )

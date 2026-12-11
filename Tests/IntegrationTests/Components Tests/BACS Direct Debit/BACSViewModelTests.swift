@@ -24,7 +24,7 @@ class BACSViewModelTests: XCTestCase {
         tracker = BACSDirectDebitComponentTrackerProtocolMock()
         itemsFactory = itemsFactoryMock
         let amount = Amount(value: 10570, currencyCode: "USD", localeIdentifier: nil)
-        let paymentMethod = BACSDirectDebitPaymentMethod(type: .bacsDirectDebit, name: "BACS Direct Debit")
+        let paymentMethod = BACSDirectDebitPaymentMethodModel(type: .bacsDirectDebit, name: "BACS Direct Debit")
         let configuration = BasicComponentConfiguration(showsSubmitButton: true)
 
         onSubmitCallsCount = 0
@@ -81,7 +81,7 @@ class BACSViewModelTests: XCTestCase {
 
     func test_items_whenShowsSubmitButtonIsFalse_shouldNotCreateSubmitButton() {
         // Given
-        let paymentMethod = BACSDirectDebitPaymentMethod(type: .bacsDirectDebit, name: "BACS Direct Debit")
+        let paymentMethod = BACSDirectDebitPaymentMethodModel(type: .bacsDirectDebit, name: "BACS Direct Debit")
         let configuration = BasicComponentConfiguration(showsSubmitButton: false)
 
         let viewModel = BACSViewModel(

@@ -13,7 +13,7 @@ import UIKit
 
 /// A component that provides a form for ACH Direct Debit payment.
 @MainActor
-package final class ACHDirectDebitComponent: PaymentComponent,
+package final class ACHDirectDebitComponent: SecondaryScreenPresentingComponent,
     LoadingComponent {
     
     private enum ViewIdentifier {
@@ -29,7 +29,7 @@ package final class ACHDirectDebitComponent: PaymentComponent,
     /// The context object for this component.
     package let context: AdyenContext
     
-    package var paymentMethod: PaymentMethod {
+    package var paymentMethod: PaymentMethodModel {
         achDirectDebitPaymentMethod
     }
 
@@ -46,6 +46,10 @@ package final class ACHDirectDebitComponent: PaymentComponent,
         style: configuration.style
     )
 
+    package private(set) lazy var presenter = RoutablePresenter(
+        default: ModalSecondaryScreenPresenter { [weak self] in self?.viewController }
+    )
+
     private var defaultCountryCode: String? {
         RegionRepository.initialCountryCode(supportedCountryCodes: supportedCountryCodes)
     }
@@ -55,7 +59,7 @@ package final class ACHDirectDebitComponent: PaymentComponent,
         return codes.isEmpty ? nil : codes
     }
     
-    private let achDirectDebitPaymentMethod: ACHDirectDebitPaymentMethod
+    private let achDirectDebitPaymentMethod: ACHDirectDebitPaymentMethodModel
 
     // MARK: - Init
     
@@ -65,7 +69,7 @@ package final class ACHDirectDebitComponent: PaymentComponent,
     ///   - context: The context object for this component.
     ///   - configuration: Configuration for the component.
     package init(
-        paymentMethod: ACHDirectDebitPaymentMethod,
+        paymentMethod: ACHDirectDebitPaymentMethodModel,
         context: AdyenContext,
         configuration: ACHDirectDebitConfiguration = .init()
     ) {
@@ -237,7 +241,7 @@ package final class ACHDirectDebitComponent: PaymentComponent,
             style: configuration.style,
             localizationParameters: configuration.localizationParameters,
             identifier: identifier,
-            presenter: self
+            presenter: presenter
         )
     }()
     
@@ -303,16 +307,5 @@ extension ACHDirectDebitComponent: ViewControllerDelegate {
     package func viewDidLoad(viewController: UIViewController) {
         sendInitialAnalytics()
         sendDidLoadEvent()
-    }
-}
-
-extension ACHDirectDebitComponent: ViewControllerPresenter {
-    
-    package func presentViewController(_ viewController: UIViewController, animated: Bool) {
-        self.viewController.presentViewController(viewController, animated: animated)
-    }
-    
-    package func dismissViewController(animated: Bool) {
-        self.viewController.dismissViewController(animated: animated)
     }
 }

@@ -381,7 +381,7 @@ final class CheckoutComponentBuilderTests: XCTestCase {
         )
 
         let component = try CheckoutComponentBuilder.build(
-            forAnyPaymentMethod: paymentMethod,
+            for: paymentMethod,
             configuration: checkoutConfiguration,
             policy: .components(checkoutConfiguration),
             additionalCallbacks: AdditionalCallbacksStore([callbacks]),
@@ -594,7 +594,7 @@ final class CheckoutComponentBuilderTests: XCTestCase {
             "type": "ideal",
             "name": "iDEAL"
         ]
-        let paymentMethod = try XCTUnwrap(try? AdyenCoder.decode(dict) as GenericPaymentMethod)
+        let paymentMethod = try XCTUnwrap(try? AdyenCoder.decode(dict) as GenericPaymentMethodModel)
 
         // When
         let component = try CheckoutComponentBuilder.build(
@@ -615,7 +615,7 @@ final class CheckoutComponentBuilderTests: XCTestCase {
             "type": "ideal",
             "name": "iDEAL"
         ]
-        let paymentMethod = try XCTUnwrap(try? AdyenCoder.decode(dict) as GenericPaymentMethod)
+        let paymentMethod = try XCTUnwrap(try? AdyenCoder.decode(dict) as GenericPaymentMethodModel)
         var genericConfig = BasicComponentConfiguration()
         genericConfig.showsSubmitButton = false
 
@@ -850,7 +850,7 @@ final class CheckoutComponentBuilderTests: XCTestCase {
             "type": "ideal",
             "name": "iDEAL"
         ]
-        let paymentMethod = try XCTUnwrap(try? AdyenCoder.decode(dict) as GenericPaymentMethod)
+        let paymentMethod = try XCTUnwrap(try? AdyenCoder.decode(dict) as GenericPaymentMethodModel)
         let customTheme = CheckoutTheme(colors: CheckoutColors(primary: .yellow))
 
         checkoutConfiguration = makeCheckoutConfiguration()
@@ -950,13 +950,13 @@ final class CheckoutComponentBuilderTests: XCTestCase {
 
     // MARK: - Runtime Dispatch Tests
 
-    func test_buildForAnyPaymentMethod_withRegularMethod_shouldUseRegularBuilder() throws {
+    func test_build_withRegularMethod_shouldUseRegularBuilder() throws {
         // Given
-        let paymentMethod: any PaymentMethod = try XCTUnwrap(createCardPaymentMethod())
+        let paymentMethod: any PaymentMethodModel = try XCTUnwrap(createCardPaymentMethod())
 
         // When
         let component = try CheckoutComponentBuilder.build(
-            forAnyPaymentMethod: paymentMethod,
+            for: paymentMethod,
             configuration: checkoutConfiguration,
             policy: .components(checkoutConfiguration),
             context: context
@@ -966,13 +966,13 @@ final class CheckoutComponentBuilderTests: XCTestCase {
         XCTAssertTrue(component is CardComponent)
     }
 
-    func test_buildForAnyPaymentMethod_withStoredMethod_shouldUseStoredBuilder() throws {
+    func test_build_withStoredMethod_shouldUseStoredBuilder() throws {
         // Given
-        let paymentMethod: any PaymentMethod = try XCTUnwrap(createStoredCardPaymentMethod())
+        let paymentMethod: any PaymentMethodModel = try XCTUnwrap(createStoredCardPaymentMethod())
 
         // When
         let component = try CheckoutComponentBuilder.build(
-            forAnyPaymentMethod: paymentMethod,
+            for: paymentMethod,
             configuration: checkoutConfiguration,
             policy: .components(checkoutConfiguration),
             context: context
@@ -1162,7 +1162,7 @@ final class CheckoutComponentBuilderTests: XCTestCase {
             }
 
         let component = try CheckoutComponentBuilder.build(
-            forAnyPaymentMethod: paymentMethod,
+            for: paymentMethod,
             configuration: checkoutConfiguration,
             policy: .components(checkoutConfiguration),
             additionalCallbacks: AdditionalCallbacksStore([callbacks]),
@@ -1198,57 +1198,57 @@ final class CheckoutComponentBuilderTests: XCTestCase {
     
     // MARK: - Helper Methods
     
-    private func createBLIKPaymentMethod() -> BLIKPaymentMethod? {
+    private func createBLIKPaymentMethod() -> BLIKPaymentMethodModel? {
         let dict: [String: Any] = [
             "type": "blik",
             "name": "BLIK"
         ]
-        return try? AdyenCoder.decode(dict) as BLIKPaymentMethod
+        return try? AdyenCoder.decode(dict) as BLIKPaymentMethodModel
     }
 
-    private func createIssuerListPaymentMethod() throws -> IssuerListPaymentMethod {
+    private func createIssuerListPaymentMethod() throws -> IssuerListPaymentMethodModel {
         try AdyenCoder.decode([
             "type": "eps",
             "name": "EPS",
             "issuers": [["id": "issuer_1", "name": "Issuer 1"]]
-        ] as [String: Any]) as IssuerListPaymentMethod
+        ] as [String: Any]) as IssuerListPaymentMethodModel
     }
 
-    private func createTwintPaymentMethod() -> TwintPaymentMethod {
-        TwintPaymentMethod(type: .twint, name: "Twint")
+    private func createTwintPaymentMethod() -> TwintPaymentMethodModel {
+        TwintPaymentMethodModel(type: .twint, name: "Twint")
     }
     
-    private func createACHPaymentMethod() -> ACHDirectDebitPaymentMethod? {
+    private func createACHPaymentMethod() -> ACHDirectDebitPaymentMethodModel? {
         let dict: [String: Any] = [
             "type": "ach",
             "name": "ACH Direct Debit"
         ]
-        return try? AdyenCoder.decode(dict) as ACHDirectDebitPaymentMethod
+        return try? AdyenCoder.decode(dict) as ACHDirectDebitPaymentMethodModel
     }
 
-    private func createBACSPaymentMethod() -> BACSDirectDebitPaymentMethod? {
+    private func createBACSPaymentMethod() -> BACSDirectDebitPaymentMethodModel? {
         let dict: [String: Any] = [
             "type": "directdebit_GB",
             "name": "BACS Direct Debit"
         ]
-        return try? AdyenCoder.decode(dict) as BACSDirectDebitPaymentMethod
+        return try? AdyenCoder.decode(dict) as BACSDirectDebitPaymentMethodModel
     }
 
-    private func createCardPaymentMethod(fundingSource: String? = nil) -> CardPaymentMethod? {
+    private func createCardPaymentMethod(fundingSource: String? = nil) -> CardPaymentMethodModel? {
         var dict: [String: Any] = [
             "type": "scheme",
             "name": "Cards",
             "brands": ["mc", "visa"]
         ]
         dict["fundingSource"] = fundingSource
-        return try? AdyenCoder.decode(dict) as CardPaymentMethod
+        return try? AdyenCoder.decode(dict) as CardPaymentMethodModel
     }
     
-    private func createApplePayPaymentMethod() -> ApplePayPaymentMethod? {
-        try? AdyenCoder.decode(applePayDictionary) as ApplePayPaymentMethod
+    private func createApplePayPaymentMethod() -> ApplePayPaymentMethodModel? {
+        try? AdyenCoder.decode(applePayDictionary) as ApplePayPaymentMethodModel
     }
 
-    private func createStoredCardPaymentMethod() -> StoredCardPaymentMethod? {
+    private func createStoredCardPaymentMethod() -> StoredCardPaymentMethodModel? {
         let dict: [String: Any] = [
             "type": "scheme",
             "id": "9314881977134903",
@@ -1264,10 +1264,10 @@ final class CheckoutComponentBuilderTests: XCTestCase {
                 "ContAuth"
             ]
         ]
-        return try? AdyenCoder.decode(dict) as StoredCardPaymentMethod
+        return try? AdyenCoder.decode(dict) as StoredCardPaymentMethodModel
     }
     
-    private func createStoredPayPalPaymentMethod() -> StoredPayPalPaymentMethod? {
+    private func createStoredPayPalPaymentMethod() -> StoredPayPalPaymentMethodModel? {
         let dict: [String: Any] = [
             "type": "paypal",
             "id": "9314881977134903",
@@ -1278,10 +1278,10 @@ final class CheckoutComponentBuilderTests: XCTestCase {
                 "ContAuth"
             ]
         ]
-        return try? AdyenCoder.decode(dict) as StoredPayPalPaymentMethod
+        return try? AdyenCoder.decode(dict) as StoredPayPalPaymentMethodModel
     }
     
-    private func createStoredBCMCPaymentMethod() -> StoredBCMCPaymentMethod? {
+    private func createStoredBCMCPaymentMethod() -> StoredBCMCPaymentMethodModel? {
         let dict: [String: Any] = [
             "expiryMonth": "10",
             "expiryYear": "2020",
@@ -1295,7 +1295,7 @@ final class CheckoutComponentBuilderTests: XCTestCase {
             "holderName": "Checkout Shopper PlaceHolder",
             "name": "Maestro"
         ]
-        return try? AdyenCoder.decode(dict) as StoredBCMCPaymentMethod
+        return try? AdyenCoder.decode(dict) as StoredBCMCPaymentMethodModel
     }
     
     private func payButtonView(in component: PaymentComponent) -> UIView? {

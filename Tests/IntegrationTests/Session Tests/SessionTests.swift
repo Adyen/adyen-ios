@@ -19,7 +19,7 @@ class SessionTests: XCTestCase {
     var analyticsProviderMock: AnalyticsProviderMock!
     var context: AdyenContext!
     var sut: Session!
-    var expectedPaymentMethods: PaymentMethods!
+    var expectedPaymentMethods: PaymentMethodsModel!
 
     override func run() {
         AdyenDependencyValues.runTestWithValues {
@@ -34,7 +34,7 @@ class SessionTests: XCTestCase {
         analyticsProviderMock = AnalyticsProviderMock(checkoutAttemptId: "d06da733-ec41-4739-a532-5e8deab1262e16547639430681e1b021221a98c4bf13f7366b30fec4b376cc8450067ff98998682dd24fc9bda")
         context = Dummy.context(analyticsProvider: analyticsProviderMock)
 
-        expectedPaymentMethods = try AdyenCoder.decode(paymentMethodsDictionary) as PaymentMethods
+        expectedPaymentMethods = try AdyenCoder.decode(paymentMethodsDictionary) as PaymentMethodsModel
     }
 
     override func tearDownWithError() throws {
@@ -214,7 +214,7 @@ class SessionTests: XCTestCase {
         ))]
         sut = initializeSession(expectedPaymentMethods: expectedPaymentMethods, apiClient: apiClient)
 
-        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.last as? MBWayPaymentMethod)
+        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.last as? MBWayPaymentMethodModel)
         let data = PaymentComponentData(
             paymentMethodDetails: MBWayDetails(paymentMethod: paymentMethod, telephoneNumber: "telephone"),
             order: nil
@@ -244,7 +244,7 @@ class SessionTests: XCTestCase {
         ))]
         sut = initializeSession(expectedPaymentMethods: expectedPaymentMethods, apiClient: apiClient)
 
-        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.last as? MBWayPaymentMethod)
+        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.last as? MBWayPaymentMethodModel)
         let data = PaymentComponentData(
             paymentMethodDetails: MBWayDetails(paymentMethod: paymentMethod, telephoneNumber: "telephone"),
             order: nil
@@ -293,7 +293,7 @@ class SessionTests: XCTestCase {
         ]
         sut = initializeSession(expectedPaymentMethods: expectedPaymentMethods, apiClient: apiClient)
 
-        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.last as? MBWayPaymentMethod)
+        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.last as? MBWayPaymentMethodModel)
         let data = PaymentComponentData(
             paymentMethodDetails: MBWayDetails(paymentMethod: paymentMethod, telephoneNumber: "telephone"),
             order: nil
@@ -319,7 +319,7 @@ class SessionTests: XCTestCase {
         apiClient.mockedResults = [.failure(Dummy.error)]
         sut = initializeSession(expectedPaymentMethods: expectedPaymentMethods, apiClient: apiClient)
 
-        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.last as? MBWayPaymentMethod)
+        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.last as? MBWayPaymentMethodModel)
         let data = PaymentComponentData(
             paymentMethodDetails: MBWayDetails(paymentMethod: paymentMethod, telephoneNumber: "telephone"),
             order: nil
@@ -369,7 +369,7 @@ class SessionTests: XCTestCase {
         ))]
         sut = initializeSession(expectedPaymentMethods: expectedPaymentMethods, apiClient: apiClient)
 
-        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.first as? GiftCardPaymentMethod)
+        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.first as? GiftCardPaymentMethodModel)
         let data = PaymentComponentData(
             paymentMethodDetails: GiftCardDetails(paymentMethod: paymentMethod, encryptedCardNumber: "card", encryptedSecurityCode: "cvc"),
             order: nil
@@ -390,7 +390,7 @@ class SessionTests: XCTestCase {
         ))]
         sut = initializeSession(expectedPaymentMethods: expectedPaymentMethods, apiClient: apiClient)
 
-        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.first as? GiftCardPaymentMethod)
+        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.first as? GiftCardPaymentMethodModel)
         let data = PaymentComponentData(
             paymentMethodDetails: GiftCardDetails(paymentMethod: paymentMethod, encryptedCardNumber: "card", encryptedSecurityCode: "cvc"),
             order: nil
@@ -409,7 +409,7 @@ class SessionTests: XCTestCase {
         apiClient.mockedResults = [.failure(Dummy.error)]
         sut = initializeSession(expectedPaymentMethods: expectedPaymentMethods, apiClient: apiClient)
 
-        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.first as? GiftCardPaymentMethod)
+        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.first as? GiftCardPaymentMethodModel)
         let data = PaymentComponentData(
             paymentMethodDetails: GiftCardDetails(paymentMethod: paymentMethod, encryptedCardNumber: "card", encryptedSecurityCode: "cvc"),
             order: nil
@@ -500,7 +500,7 @@ class SessionTests: XCTestCase {
         apiClient.mockedResults = [.success(EmptyResponse())]
         sut = initializeSession(expectedPaymentMethods: expectedPaymentMethods, apiClient: apiClient)
 
-        let stored = try XCTUnwrap(expectedPaymentMethods.stored.first as? StoredCardPaymentMethod)
+        let stored = try XCTUnwrap(expectedPaymentMethods.stored.first as? StoredCardPaymentMethodModel)
         try await sut.disable(storedPaymentMethod: stored)
     }
 
@@ -509,7 +509,7 @@ class SessionTests: XCTestCase {
         apiClient.mockedResults = [.failure(Dummy.error)]
         sut = initializeSession(expectedPaymentMethods: expectedPaymentMethods, apiClient: apiClient)
 
-        let stored = try XCTUnwrap(expectedPaymentMethods.stored.first as? StoredCardPaymentMethod)
+        let stored = try XCTUnwrap(expectedPaymentMethods.stored.first as? StoredCardPaymentMethodModel)
         do {
             try await sut.disable(storedPaymentMethod: stored)
             XCTFail("Expected error to be thrown")
@@ -666,7 +666,7 @@ class SessionTests: XCTestCase {
     }
 
     private func initializeSession(
-        expectedPaymentMethods: PaymentMethods,
+        expectedPaymentMethods: PaymentMethodsModel,
         apiClient: APIClientMock = APIClientMock(),
         configuration: SessionSetupResponse.Configuration = .init(installmentOptions: nil, enableStoreDetails: true)
     ) -> Session {

@@ -69,7 +69,7 @@ package final class FormAddressItem: FormValueItem<PostalAddress, AddressStyle>,
         initialCountry: String?,
         configuration: Configuration,
         identifier: String? = nil,
-        presenter: ViewControllerPresenter?,
+        presenter: ViewControllerPresenter,
         addressViewModelBuilder: AddressViewModelBuilder
     ) {
         self.initialCountry = initialCountry
@@ -114,7 +114,6 @@ package final class FormAddressItem: FormValueItem<PostalAddress, AddressStyle>,
                 .countryFieldInvalid,
                 configuration.localizationParameters
             ),
-            placeholder: localizedString(.countryFieldPlaceholder, configuration.localizationParameters),
             style: style.textField,
             presenter: presenter,
             localizationParameters: configuration.localizationParameters,
@@ -196,7 +195,6 @@ package final class FormAddressItem: FormValueItem<PostalAddress, AddressStyle>,
             preselectedRegion: defaultRegion,
             selectableRegions: subRegions,
             validationFailureMessage: validationMessage,
-            placeholder: itemTitle,
             style: style.textField,
             presenter: presenter,
             configuration: .init(title: itemTitle)
@@ -210,7 +208,6 @@ package final class FormAddressItem: FormValueItem<PostalAddress, AddressStyle>,
         let item = FormTextInputItem(style: style.textField)
         item.validationFailureMessage = validationMessage
         item.title = viewModel.labels[field].map { localizedString($0, configuration.localizationParameters) }
-        item.placeholder = viewModel.placeholder[field].map { localizedString($0, configuration.localizationParameters) }
         item.contentType = field.contentType
         
         if viewModel.optionalFields.contains(field) {

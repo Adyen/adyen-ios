@@ -47,7 +47,7 @@ internal final class GenericPaymentComponentAdvancedFlow: InitialDataAdvancedFlo
         }
     }
 
-    private func genericPaymentComponent(from paymentMethods: PaymentMethods) async throws -> CheckoutPaymentComponent {
+    private func genericPaymentComponent(from paymentMethods: PaymentMethodsModel) async throws -> CheckoutPaymentComponent {
         let configuration = try CheckoutConfiguration(
             environment: ConfigurationConstants.componentsEnvironment,
             clientKey: ConfigurationConstants.clientKey,
@@ -90,7 +90,11 @@ internal final class GenericPaymentComponentAdvancedFlow: InitialDataAdvancedFlo
 
         self.checkout = checkout
 
-        return try checkout.createPaymentComponent(for: PaymentMethodType.ideal)
+        guard let paymentMethod = checkout.paymentMethods.regular.first(where: { $0.type == .ideal }) else {
+            throw CheckoutError(code: .paymentMethodFailure, message: "Payment method ideal is not available.")
+        }
+
+        return try checkout.createPaymentComponent(for: paymentMethod)
     }
 
     // MARK: - Backend calls
