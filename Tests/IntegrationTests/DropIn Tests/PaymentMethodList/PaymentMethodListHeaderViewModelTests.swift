@@ -13,30 +13,12 @@ import UIKit
 struct PaymentMethodListHeaderViewModelTests {
 
     @Test
-    func init_shouldSetAmount() {
-        // Given
-        let expectedAmount = "€100.00"
-
-        // When
-        let sut = PaymentMethodListHeaderViewModel(
-            title: expectedAmount,
-            subtitle: "Test",
-            applePayView: nil,
-            theme: .init()
-        )
-
-        // Then
-        #expect(sut.title == expectedAmount)
-    }
-
-    @Test
     func init_shouldSetSubtitle() {
         // Given
         let expectedSubtitle = "Select your payment method"
 
         // When
         let sut = PaymentMethodListHeaderViewModel(
-            title: "€1.00",
             subtitle: expectedSubtitle,
             applePayView: nil,
             theme: .init()
@@ -50,7 +32,6 @@ struct PaymentMethodListHeaderViewModelTests {
     func applePayView_givenNil_shouldBeNil() {
         // Given
         let sut = PaymentMethodListHeaderViewModel(
-            title: "€1.00",
             subtitle: "Test",
             applePayView: nil,
             theme: .init()
@@ -67,7 +48,6 @@ struct PaymentMethodListHeaderViewModelTests {
 
         // When
         let sut = PaymentMethodListHeaderViewModel(
-            title: "€1.00",
             subtitle: "Test",
             applePayView: applePayView,
             theme: .init()

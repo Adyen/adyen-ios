@@ -8,7 +8,6 @@ import AdyenUI
 import UIKit
 
 internal struct PaymentMethodListHeaderViewModel {
-    internal let title: String
     internal let subtitle: String
     /// The Apple Pay component's button, or `nil` when Apple Pay isn't available.
     internal let applePayView: UIView?

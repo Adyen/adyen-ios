@@ -17,7 +17,6 @@ struct PaymentMethodListHeaderViewTests {
         // Given
         let theme = CheckoutTheme(colors: CheckoutColors(textSecondary: .magenta))
         let viewModel = PaymentMethodListHeaderViewModel(
-            title: "€10.00",
             subtitle: "Choose a payment method",
             applePayView: nil,
             theme: theme
@@ -30,23 +29,5 @@ struct PaymentMethodListHeaderViewTests {
         let subtitleLabel = try #require(sut.firstLabel(withText: viewModel.subtitle))
         #expect(subtitleLabel.textColor == theme.colors.textSecondary)
         #expect(subtitleLabel.font == theme.elements.labels.body.font)
-    }
-
-    @Test("The title is a heading for assistive technologies, as the navigation bar has no title until the header scrolls away.")
-    func init_shouldMarkTheTitleAsHeader() throws {
-        // Given
-        let viewModel = PaymentMethodListHeaderViewModel(
-            title: "€10.00",
-            subtitle: "Choose a payment method",
-            applePayView: nil,
-            theme: CheckoutTheme()
-        )
-
-        // When
-        let sut = PaymentMethodListHeaderView(viewModel: viewModel)
-
-        // Then
-        let titleLabel = try #require(sut.firstLabel(withText: viewModel.title))
-        #expect(titleLabel.accessibilityTraits.contains(.header))
     }
 }

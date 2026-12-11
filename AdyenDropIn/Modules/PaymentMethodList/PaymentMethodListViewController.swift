@@ -14,7 +14,6 @@ internal class PaymentMethodListViewController: UIViewController {
 
     private enum Layout {
         static let headerViewBottomMargin: CGFloat = 32
-        static let navigationTitleFadeDuration: TimeInterval = 0.2
     }
 
     // MARK: - UI Elements
@@ -31,13 +30,12 @@ internal class PaymentMethodListViewController: UIViewController {
         stackView.spacing = 24
         stackView.translatesAutoresizingMaskIntoConstraints = false
         stackView.isLayoutMarginsRelativeArrangement = true
-        stackView.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16)
+        stackView.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 0, leading: 16, bottom: 16, trailing: 16)
         return stackView
     }()
     
     private lazy var headerView: PaymentMethodListHeaderView = {
         let headerViewModel = PaymentMethodListHeaderViewModel(
-            title: headerTitle,
             subtitle: viewModel.subtitle,
             applePayView: embedApplePayViewController(),
             theme: viewModel.theme
@@ -59,7 +57,6 @@ internal class PaymentMethodListViewController: UIViewController {
     // MARK: - Properties
 
     private let viewModel: PaymentMethodListViewModelProtocol
-    private let headerTitle: String
     private var cancellables = Set<AnyCancellable>()
     
     private var theme: CheckoutTheme {
@@ -72,7 +69,6 @@ internal class PaymentMethodListViewController: UIViewController {
         viewModel: PaymentMethodListViewModelProtocol
     ) {
         self.viewModel = viewModel
-        self.headerTitle = viewModel.headerTitle
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -98,12 +94,11 @@ internal class PaymentMethodListViewController: UIViewController {
     // MARK: - Private
 
     private func setupScrollView() {
-        scrollView.delegate = self
         view.addSubview(scrollView)
         scrollView.addSubview(contentStackView)
         
         NSLayoutConstraint.activate([
-            scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            scrollView.topAnchor.constraint(equalTo: view.topAnchor),
             scrollView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
             scrollView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
@@ -142,8 +137,10 @@ internal class PaymentMethodListViewController: UIViewController {
     }
 
     private func setupNavigationItem() {
-        navigationItem.largeTitleDisplayMode = .never
-        // The title follows the scroll position, so it must not end up in the back button of the screens pushed from here.
+        navigationItem.title = viewModel.headerTitle
+        navigationItem.largeTitleDisplayMode = .always
+        navigationController?.navigationBar.prefersLargeTitles = true
+        // The title is the amount, so it must not end up in the back button of the screens pushed from here.
         navigationItem.backButtonDisplayMode = .generic
         setupCancelButton()
     }
@@ -159,26 +156,6 @@ internal class PaymentMethodListViewController: UIViewController {
 
     @objc private func cancelTapped() {
         viewModel.cancel()
-    }
-
-    /// Shows the header title in the navigation bar once it has scrolled out of view.
-    private func updateNavigationTitle() {
-        // The scroll view also reports scrolling during the first layout pass, before the header has a layout.
-        guard let titleMaxY = headerView.titleMaxY else { return }
-
-        let headerTitleMaxY = headerView.convert(CGPoint(x: 0, y: titleMaxY), to: scrollView).y
-        let visibleTop = scrollView.contentOffset.y + scrollView.adjustedContentInset.top
-        let title = visibleTop >= headerTitleMaxY ? headerTitle : nil
-        guard navigationItem.title != title else { return }
-
-        // The bar is shared with the other screens, so it isn't faded while a push or pop is animating it.
-        if transitionCoordinator == nil {
-            let fade = CATransition()
-            fade.type = .fade
-            fade.duration = Layout.navigationTitleFadeDuration
-            navigationController?.navigationBar.layer.add(fade, forKey: nil)
-        }
-        navigationItem.title = title
     }
 
     private func observeState() {
@@ -213,14 +190,5 @@ internal class PaymentMethodListViewController: UIViewController {
             let sectionView = PaymentMethodSectionView(section: section)
             paymentMethodSectionsStackView.addArrangedSubview(sectionView)
         }
-    }
-}
-
-// MARK: - UIScrollViewDelegate
-
-extension PaymentMethodListViewController: UIScrollViewDelegate {
-
-    internal func scrollViewDidScroll(_ scrollView: UIScrollView) {
-        updateNavigationTitle()
     }
 }

@@ -29,16 +29,30 @@ struct PaymentMethodListViewControllerTests {
     }
 
     @Test
-    func viewDidLoad_shouldNotShowNavigationItemTitle() {
+    func viewDidLoad_shouldShowHeaderTitleAsLargeNavigationItemTitle() {
         // Given
-        let (sut, _) = makeSUT()
+        let headerTitle = "€10.00"
+        let (sut, _) = makeSUT(headerTitle: headerTitle)
 
         // When
         sut.loadViewIfNeeded()
 
         // Then
-        #expect(sut.navigationItem.title == nil)
-        #expect(sut.navigationItem.largeTitleDisplayMode == .never)
+        #expect(sut.navigationItem.title == headerTitle)
+        #expect(sut.navigationItem.largeTitleDisplayMode == .always)
+    }
+
+    @Test
+    func viewDidLoad_givenNavigationController_shouldPreferLargeTitles() {
+        // Given
+        let (sut, _) = makeSUT()
+        let navigationController = UINavigationController(rootViewController: sut)
+
+        // When
+        sut.loadViewIfNeeded()
+
+        // Then
+        #expect(navigationController.navigationBar.prefersLargeTitles)
     }
 
     @Test
@@ -49,7 +63,7 @@ struct PaymentMethodListViewControllerTests {
         // When
         sut.loadViewIfNeeded()
 
-        // Then - screens pushed from the list must not show the scroll-dependent title in their back button
+        // Then - screens pushed from the list must not show the amount in their back button
         #expect(sut.navigationItem.backButtonDisplayMode == .generic)
     }
 
@@ -87,119 +101,6 @@ struct PaymentMethodListViewControllerTests {
 
         // Then - verify view hierarchy is set up (scrollView is added to view)
         #expect(sut.view.subviews.contains { $0 is UIScrollView })
-    }
-
-    // MARK: - Navigation Title Tests
-
-    @Test
-    func presentation_givenHeaderTitleInView_shouldNotShowNavigationItemTitle() {
-        // Given
-        let (sut, _) = makeSUT()
-
-        // When
-        let (window, _) = present(sut)
-
-        // Then
-        #expect(sut.navigationItem.title == nil)
-        window.isHidden = true
-    }
-
-    @Test
-    func scroll_givenHeaderNotLaidOut_shouldNotShowNavigationItemTitle() throws {
-        // Given
-        let (sut, _) = makeSUT()
-        sut.loadViewIfNeeded()
-        let scrollView = try scrollView(of: sut)
-
-        // When
-        scrollView.delegate?.scrollViewDidScroll?(scrollView)
-
-        // Then
-        #expect(sut.navigationItem.title == nil)
-    }
-
-    @Test
-    func scroll_givenHeaderTitleScrolledOutOfView_shouldShowHeaderTitleInNavigationBar() throws {
-        // Given
-        let headerTitle = "€10.00"
-        let (sut, _) = makeSUT(headerTitle: headerTitle)
-        let scrollView = try layoutScrollView(of: sut)
-        let headerTitleMaxY = try headerTitleMaxY(in: scrollView, headerTitle: headerTitle)
-
-        // When
-        scrollView.contentOffset.y = headerTitleMaxY
-
-        // Then
-        #expect(sut.navigationItem.title == headerTitle)
-    }
-
-    @Test
-    func scroll_givenHeaderTitlePartiallyVisible_shouldNotShowNavigationItemTitle() throws {
-        // Given
-        let headerTitle = "€10.00"
-        let (sut, _) = makeSUT(headerTitle: headerTitle)
-        let scrollView = try layoutScrollView(of: sut)
-        let headerTitleMaxY = try headerTitleMaxY(in: scrollView, headerTitle: headerTitle)
-
-        // When
-        scrollView.contentOffset.y = headerTitleMaxY - 1
-
-        // Then
-        #expect(sut.navigationItem.title == nil)
-    }
-
-    @Test
-    func scroll_givenHeaderTitleScrolledBackIntoView_shouldClearNavigationItemTitle() throws {
-        // Given
-        let headerTitle = "€10.00"
-        let (sut, _) = makeSUT(headerTitle: headerTitle)
-        let scrollView = try layoutScrollView(of: sut)
-        scrollView.contentOffset.y = try headerTitleMaxY(in: scrollView, headerTitle: headerTitle)
-
-        // When
-        scrollView.contentOffset.y = 0
-
-        // Then
-        #expect(sut.navigationItem.title == nil)
-    }
-
-    @Test
-    func scroll_givenHeaderTitleScrolledOutOfView_shouldFadeNavigationBar() throws {
-        // Given
-        let headerTitle = "€10.00"
-        let (sut, _) = makeSUT(headerTitle: headerTitle)
-        let (window, navigationController) = present(sut)
-        let scrollView = try scrollView(of: sut)
-
-        // When
-        scrollView.contentOffset.y = try headerTitleMaxY(in: scrollView, headerTitle: headerTitle)
-
-        // Then
-        #expect(sut.navigationItem.title == headerTitle)
-        #expect(navigationController.navigationBar.hasFadeTransition)
-        window.isHidden = true
-    }
-
-    @Test
-    func scroll_givenNavigationTransitionInProgress_shouldShowHeaderTitleWithoutFadingNavigationBar() async throws {
-        // Given
-        let headerTitle = "€10.00"
-        let (sut, _) = makeSUT(headerTitle: headerTitle)
-        let (window, navigationController) = present(sut)
-        let scrollView = try scrollView(of: sut)
-        // Before iOS 18, a navigation controller that is still appearing pushes without a transition.
-        await waitUntil { navigationController.hasAppeared }
-        try #require(navigationController.hasAppeared)
-        navigationController.pushViewController(UIViewController(), animated: true)
-        try #require(sut.transitionCoordinator != nil)
-
-        // When
-        scrollView.contentOffset.y = try headerTitleMaxY(in: scrollView, headerTitle: headerTitle)
-
-        // Then
-        #expect(sut.navigationItem.title == headerTitle)
-        #expect(navigationController.navigationBar.hasFadeTransition == false)
-        window.isHidden = true
     }
 
     // MARK: - Cancel Button Tests
@@ -419,35 +320,6 @@ struct PaymentMethodListViewControllerTests {
         )
     }
 
-    /// The window is returned alongside the navigation controller, as the hierarchy only holds while the window does.
-    private func present(
-        _ sut: PaymentMethodListViewController
-    ) -> (window: UIWindow, navigationController: AppearanceTrackingNavigationController) {
-        let navigationController = AppearanceTrackingNavigationController(rootViewController: sut)
-        let window = UIWindow(frame: UIScreen.main.bounds)
-        window.rootViewController = navigationController
-        window.isHidden = false
-        window.layoutIfNeeded()
-
-        return (window, navigationController)
-    }
-
-    private func layoutScrollView(of sut: PaymentMethodListViewController) throws -> UIScrollView {
-        sut.loadViewIfNeeded()
-        sut.view.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
-        sut.view.layoutIfNeeded()
-        return try scrollView(of: sut)
-    }
-
-    private func scrollView(of sut: PaymentMethodListViewController) throws -> UIScrollView {
-        try #require(sut.view.subviews.compactMap { $0 as? UIScrollView }.first)
-    }
-
-    private func headerTitleMaxY(in scrollView: UIScrollView, headerTitle: String) throws -> CGFloat {
-        let label = try #require(scrollView.firstLabel(withText: headerTitle))
-        return label.convert(label.bounds, to: scrollView).maxY
-    }
-
     private func makeSUT(headerTitle: String = "€1.00") -> (
         sut: PaymentMethodListViewController,
         viewModelMock: TestablePaymentMethodListViewModel
@@ -466,23 +338,6 @@ struct PaymentMethodListViewControllerTests {
 }
 
 // MARK: - Test Helper
-
-private final class AppearanceTrackingNavigationController: UINavigationController {
-
-    private(set) var hasAppeared = false
-
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
-        hasAppeared = true
-    }
-}
-
-private extension UINavigationBar {
-
-    var hasFadeTransition: Bool {
-        (layer.animationKeys() ?? []).contains { layer.animation(forKey: $0) is CATransition }
-    }
-}
 
 private class TestablePaymentMethodListViewModel: PaymentMethodListViewModelProtocol {
 

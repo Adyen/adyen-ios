@@ -21,16 +21,6 @@ internal final class PaymentMethodListHeaderView: UIView {
 
     // MARK: - UI Elements
     
-    private lazy var amountLabel: AdyenLabel = {
-        let label = AdyenLabel()
-        label.text = viewModel.title
-        label.accessibilityTraits.insert(.header)
-        label.numberOfLines = 1
-        label.adjustsFontForContentSizeCategory = true
-        label.translatesAutoresizingMaskIntoConstraints = false
-        return label
-    }()
-    
     private lazy var subtitleLabel: AdyenLabel = {
         let label = AdyenLabel()
         label.text = viewModel.subtitle
@@ -41,12 +31,11 @@ internal final class PaymentMethodListHeaderView: UIView {
     }()
     
     private lazy var labelsStackView: UIStackView = {
-        let stackView = UIStackView(arrangedSubviews: [amountLabel, subtitleLabel])
+        let stackView = UIStackView(arrangedSubviews: [subtitleLabel])
         stackView.axis = .vertical
-        stackView.spacing = 4
         stackView.alignment = .leading
         stackView.translatesAutoresizingMaskIntoConstraints = false
-        // The labels are inset like the item content, so that they line up with the item titles
+        // The subtitle is inset like the item content, so that it lines up with the item titles
         // rather than with the edges the item backgrounds and the Apple Pay button reach out to.
         stackView.isLayoutMarginsRelativeArrangement = true
         stackView.directionalLayoutMargins = Layout.labelMargins
@@ -83,14 +72,6 @@ internal final class PaymentMethodListHeaderView: UIView {
         fatalError("init(coder:) has not been implemented")
     }
     
-    // MARK: - Internal
-
-    /// The bottom edge of the title in the coordinate space of the header, or `nil` while the title isn't laid out yet.
-    internal var titleMaxY: CGFloat? {
-        guard !amountLabel.bounds.isEmpty else { return nil }
-        return amountLabel.convert(amountLabel.bounds, to: self).maxY
-    }
-
     // MARK: - Private
     
     private func setupView() {
@@ -119,9 +100,6 @@ internal final class PaymentMethodListHeaderView: UIView {
     }
 
     private func applyTheme() {
-        // Amount Label
-        amountLabel.apply(viewModel.theme.elements.labels.title)
-
         // Subtitle Label
         subtitleLabel.apply(viewModel.theme.elements.labels.body)
         subtitleLabel.textColor = viewModel.theme.colors.textSecondary
