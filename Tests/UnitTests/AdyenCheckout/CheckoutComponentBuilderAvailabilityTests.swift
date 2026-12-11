@@ -52,11 +52,11 @@ final class CheckoutComponentBuilderAvailabilityTests: XCTestCase {
 
         for paymentMethod in paymentMethods {
             let isAvailable = CheckoutComponentBuilder.isAvailable(
-                forAnyPaymentMethod: paymentMethod,
+                for: paymentMethod,
                 configuration: configuration
             )
             let builtComponent = try? CheckoutComponentBuilder.build(
-                forAnyPaymentMethod: paymentMethod,
+                for: paymentMethod,
                 configuration: configuration,
                 policy: .components(configuration),
                 context: context
@@ -71,10 +71,10 @@ final class CheckoutComponentBuilderAvailabilityTests: XCTestCase {
         let paymentMethod = UnsupportedPaymentMethod()
         let configuration = makeCheckoutConfiguration()
 
-        XCTAssertFalse(CheckoutComponentBuilder.isAvailable(forAnyPaymentMethod: paymentMethod, configuration: configuration))
+        XCTAssertFalse(CheckoutComponentBuilder.isAvailable(for: paymentMethod, configuration: configuration))
         XCTAssertThrowsError(
             try CheckoutComponentBuilder.build(
-                forAnyPaymentMethod: paymentMethod,
+                for: paymentMethod,
                 configuration: configuration,
                 policy: .components(configuration),
                 context: context
@@ -105,8 +105,8 @@ final class CheckoutComponentBuilderAvailabilityTests: XCTestCase {
         ]) as StoredPayPalPaymentMethodModel
         let configuration = makeCheckoutConfiguration()
 
-        XCTAssertTrue(CheckoutComponentBuilder.isAvailable(forAnyPaymentMethod: storedCard, configuration: configuration))
-        XCTAssertTrue(CheckoutComponentBuilder.isAvailable(forAnyPaymentMethod: storedPayPal, configuration: configuration))
+        XCTAssertTrue(CheckoutComponentBuilder.isAvailable(for: storedCard, configuration: configuration))
+        XCTAssertTrue(CheckoutComponentBuilder.isAvailable(for: storedPayPal, configuration: configuration))
     }
 
     // MARK: - Apple Pay
@@ -116,8 +116,8 @@ final class CheckoutComponentBuilderAvailabilityTests: XCTestCase {
         let applePay = ApplePayPaymentMethodModel(type: .applePay, name: "Apple Pay", brands: ["visa", "mc"])
         let card = try AdyenCoder.decode(["type": "scheme", "name": "Cards", "brands": ["mc", "visa"]]) as CardPaymentMethodModel
 
-        XCTAssertFalse(CheckoutComponentBuilder.isAvailable(forAnyPaymentMethod: applePay, configuration: configuration))
-        XCTAssertTrue(CheckoutComponentBuilder.isAvailable(forAnyPaymentMethod: card, configuration: configuration))
+        XCTAssertFalse(CheckoutComponentBuilder.isAvailable(for: applePay, configuration: configuration))
+        XCTAssertTrue(CheckoutComponentBuilder.isAvailable(for: card, configuration: configuration))
     }
 
     func test_isAvailable_withApplePayUnableToPay_shouldReturnFalse() throws {
@@ -126,7 +126,7 @@ final class CheckoutComponentBuilderAvailabilityTests: XCTestCase {
         )
         let applePay = ApplePayPaymentMethodModel(type: .applePay, name: "Apple Pay", brands: [])
 
-        XCTAssertFalse(CheckoutComponentBuilder.isAvailable(forAnyPaymentMethod: applePay, configuration: configuration))
+        XCTAssertFalse(CheckoutComponentBuilder.isAvailable(for: applePay, configuration: configuration))
     }
 
     // MARK: - Issuer list
@@ -139,10 +139,10 @@ final class CheckoutComponentBuilderAvailabilityTests: XCTestCase {
         ] as [String: Any]) as IssuerListPaymentMethodModel
         let configuration = makeCheckoutConfiguration()
 
-        XCTAssertFalse(CheckoutComponentBuilder.isAvailable(forAnyPaymentMethod: paymentMethod, configuration: configuration))
+        XCTAssertFalse(CheckoutComponentBuilder.isAvailable(for: paymentMethod, configuration: configuration))
         XCTAssertThrowsError(
             try CheckoutComponentBuilder.build(
-                forAnyPaymentMethod: paymentMethod,
+                for: paymentMethod,
                 configuration: configuration,
                 policy: .components(configuration),
                 context: context

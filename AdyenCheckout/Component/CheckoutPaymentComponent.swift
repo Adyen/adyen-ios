@@ -9,16 +9,19 @@ import UIKit
 
 /// A component that handles payment method UI and data collection.
 ///
-/// Create instances using `Checkout.createPaymentComponent(for:)`.
+/// Create instances by selecting an entry from ``Checkout/paymentMethods`` and calling
+/// ``Checkout/createPaymentComponent(for:)``.
 ///
 /// ```swift
-/// let component = try checkout.createPaymentComponent(for: .scheme)
+/// if let card = checkout.paymentMethods.regular.first(where: { $0.type == .scheme }) {
+///     let component = try checkout.createPaymentComponent(for: card)
+/// }
 /// ```
 @MainActor
 public final class CheckoutPaymentComponent {
-    
+
     internal let paymentComponent: PaymentComponent
-    
+
     /// The view controller of the component.
     ///
     /// - Important: You can optionally embed this view controller in a `UINavigationController`
@@ -26,7 +29,7 @@ public final class CheckoutPaymentComponent {
     public var viewController: UIViewController {
         paymentComponent.viewController
     }
-    
+
     package init(paymentComponent: PaymentComponent) {
         self.paymentComponent = paymentComponent
     }
