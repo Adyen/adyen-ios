@@ -88,6 +88,9 @@ public struct CheckoutCallbacks: CheckoutResultCallbacks, Sendable {
 
     /// Sets a callback to present an action's view controller.
     ///
+    /// The callback is invoked only for actions that need UI to be handled.
+    /// It is not invoked for actions that are handled without UI.
+    ///
     /// When unset, checkout presents on the initiating payment component.
     /// Drop-in presents its own actions without invoking this callback.
     ///

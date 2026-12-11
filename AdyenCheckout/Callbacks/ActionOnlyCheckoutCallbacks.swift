@@ -69,6 +69,9 @@ public struct ActionOnlyCheckoutCallbacks: CheckoutResultCallbacks, Sendable {
 
     /// Sets a callback to present an action's view controller.
     ///
+    /// The callback is invoked only for actions that need UI to be handled.
+    /// It is not invoked for actions that are handled without UI.
+    ///
     /// - Parameter handler: The callback invoked before action presentation.
     ///   - actionData: The ``ActionData`` describing the action, including its ``ActionData/type``.
     ///   - actionViewController: The `UIViewController` the SDK built for the action.

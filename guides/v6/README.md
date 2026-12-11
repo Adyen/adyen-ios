@@ -129,7 +129,7 @@ Call `checkout.handle(action:)` when your backend returns an action.
 
 ## Presenting actions
 
-Checkout builds the view controller for an action — a 3D Secure challenge, a voucher, a QR code — and hands it to `onAction(_:)` together with an `ActionData` describing the action. Present it from your own UI layer:
+When an action needs UI to be handled, checkout builds the view controller and hands it to `onAction(_:)` together with an `ActionData` describing the action. Present it from your own UI layer:
 
 ```swift
 .onAction { actionData, actionViewController in
@@ -141,6 +141,8 @@ Checkout builds the view controller for an action — a 3D Secure challenge, a v
 `ActionData.type` is an `ActionType`, a `RawRepresentable` struct with the known values `redirect`, `nativeRedirect`, `threeDS2`, `sdk`, `qrCode`, `await` and `voucher`. It is a struct rather than an enum so that new action types do not break exhaustive `switch` statements in your code — always handle unknown values.
 
 `onAction(_:)` is a modifier on both callbacks values, not on the checkout object. When you do not set it, checkout presents the action on the payment component that started the flow. The action-only flow has no such component, so it always needs a handler.
+
+`onAction(_:)` is not invoked for every action. Actions that are handled without UI do not invoke it.
 
 Drop-in presents actions within its own navigation stack, so `onAction(_:)` is not invoked for actions raised inside a Drop-in flow.
 
