@@ -7,14 +7,14 @@
 import Foundation
 
 /// Any Gift Card payment method.
-public struct GiftCardPaymentMethodModel: PartialPaymentMethodModel, PaymentMethodDisplayOverridable {
+package struct GiftCardPaymentMethodModel: PartialPaymentMethodModel, PaymentMethodDisplayOverridable {
 
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
-    public let name: String
+    package let name: String
     
     /// The brand of the gift card.
-    public let brand: String
+    package let brand: String
 
     package func overriddenDisplayInformation(using parameters: LocalizationParameters?) -> DisplayInformation {
         DisplayInformation(title: name, subtitle: nil, logoName: brand)

@@ -7,22 +7,22 @@
 import Foundation
 
 /// A stored PayPal account.
-public struct StoredPayPalPaymentMethodModel: StoredPaymentMethodModel, PaymentMethodDisplayOverridable {
+package struct StoredPayPalPaymentMethodModel: StoredPaymentMethodModel, PaymentMethodDisplayOverridable {
     
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
-    public let name: String
+    package let name: String
     
-    public let identifier: String
+    package let identifier: String
 
-    public let supportedShopperInteractions: [ShopperInteraction]
+    package let supportedShopperInteractions: [ShopperInteraction]
 
     package func overriddenDisplayInformation(using parameters: LocalizationParameters?) -> DisplayInformation {
         DisplayInformation(title: name, subtitle: emailAddress, logoName: type.rawValue)
     }
     
     /// The email address of the PayPal account.
-    public let emailAddress: String
+    package let emailAddress: String
 
     // MARK: - Decoding
     

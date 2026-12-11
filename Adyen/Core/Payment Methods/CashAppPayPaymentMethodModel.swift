@@ -7,19 +7,19 @@
 import Foundation
 
 /// Cash App Pay payment method
-public struct CashAppPayPaymentMethodModel: PaymentMethodModel {
+package struct CashAppPayPaymentMethodModel: PaymentMethodModel {
    
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
     
-    public let name: String
+    package let name: String
     
     /// Client key that Cash App uses to attribute API calls.
-    public let clientId: String
+    package let clientId: String
     
     /// ID of the client or brand account that will charge customers.
-    public let scopeId: String
+    package let scopeId: String
     
-    public init(from decoder: Decoder) throws {
+    package init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.type = try container.decode(PaymentMethodType.self, forKey: .type)
         self.name = try container.decode(String.self, forKey: .name)
@@ -29,7 +29,7 @@ public struct CashAppPayPaymentMethodModel: PaymentMethodModel {
         self.scopeId = try configuration.decode(String.self, forKey: .scopeId)
     }
     
-    public func encode(to encoder: Encoder) throws {
+    package func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         
         try container.encode(type, forKey: .type)

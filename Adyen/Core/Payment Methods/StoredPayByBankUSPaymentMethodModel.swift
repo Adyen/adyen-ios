@@ -7,17 +7,17 @@
 import Foundation
 
 /// Stored PayByBank US payment method.
-public struct StoredPayByBankUSPaymentMethodModel: StoredPaymentMethodModel, PaymentMethodDisplayOverridable {
+package struct StoredPayByBankUSPaymentMethodModel: StoredPaymentMethodModel, PaymentMethodDisplayOverridable {
 
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
-    public let name: String
+    package let name: String
     
-    public let label: String?
+    package let label: String?
     
-    public let identifier: String
+    package let identifier: String
 
-    public let supportedShopperInteractions: [ShopperInteraction]
+    package let supportedShopperInteractions: [ShopperInteraction]
     
     package func overriddenDisplayInformation(using parameters: LocalizationParameters?) -> DisplayInformation {
         let title: String

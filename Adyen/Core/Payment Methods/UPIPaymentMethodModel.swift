@@ -7,14 +7,14 @@
 import Foundation
 
 /// UPI  payment method.
-public struct UPIPaymentMethodModel: PaymentMethodModel {
+package struct UPIPaymentMethodModel: PaymentMethodModel {
 
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
-    public let name: String
+    package let name: String
 
     /// The available UPI apps.
-    public let apps: [Issuer]?
+    package let apps: [Issuer]?
 
     // MARK: - Private
 

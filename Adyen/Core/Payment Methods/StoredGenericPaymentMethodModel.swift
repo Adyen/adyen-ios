@@ -7,15 +7,15 @@
 import Foundation
 
 /// A stored payment method that does not require any handling and could be submitted directly.
-public struct StoredGenericPaymentMethodModel: StoredPaymentMethodModel {
+package struct StoredGenericPaymentMethodModel: StoredPaymentMethodModel {
 
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
-    public let name: String
+    package let name: String
     
-    public let identifier: String
+    package let identifier: String
 
-    public let supportedShopperInteractions: [ShopperInteraction]
+    package let supportedShopperInteractions: [ShopperInteraction]
 
     // MARK: - Decoding
     
