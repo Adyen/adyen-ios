@@ -16,7 +16,8 @@ public enum BillingAddressMode {
     /// Displays a simplified form with only a postal code field.
     ///
     /// - Parameter hideForCardBrands: Card brands for which the postal code field should be hidden
-    ///   when detected via BIN lookup. On dual-branded cards, the selected brand is used.
+    ///   when detected via BIN lookup. On dual-branded cards, the selected brand is used,
+    ///   or the first detected brand when the shopper cannot select one.
     case postalCode(
         hideForCardBrands: Set<CardBrand> = []
     )
@@ -27,7 +28,8 @@ public enum BillingAddressMode {
     ///   - supportedCountryCodes: Set of uppercase ISO 3166-1 alpha-2 country codes supported for the billing address.
     ///     When empty, all countries are available.
     ///   - hideForCardBrands: Card brands for which the address form should be hidden
-    ///     when detected via BIN lookup. On dual-branded cards, the selected brand is used.
+    ///     when detected via BIN lookup. On dual-branded cards, the selected brand is used,
+    ///     or the first detected brand when the shopper cannot select one.
     case full(
         supportedCountryCodes: Set<String> = [],
         hideForCardBrands: Set<CardBrand> = []
@@ -37,7 +39,8 @@ public enum BillingAddressMode {
     ///
     /// - Parameters:
     ///   - hideForCardBrands: Card brands for which the address lookup should be hidden
-    ///     when detected via BIN lookup. On dual-branded cards, the selected brand is used.
+    ///     when detected via BIN lookup. On dual-branded cards, the selected brand is used,
+    ///     or the first detected brand when the shopper cannot select one.
     ///
     /// Supply `AddressCallbacks` in the checkout callbacks to look up and complete addresses.
     /// Without them, `Checkout.setup` throws `CheckoutError` with the `invalidConfiguration` code.
