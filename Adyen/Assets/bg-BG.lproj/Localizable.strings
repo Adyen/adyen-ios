@@ -119,7 +119,6 @@
 "adyen.paymentMethods.otherMethods" = "Други";
 "adyen.paymentMethods.storedMethods" = "Съхранени";
 "adyen.paymentMethods.paidMethods" = "Приложено";
-"adyen.paymentMethods.title" = "Начини на плащане";
 "adyen.payment.refused.message" = "Плащането е отказано. Моля, опитайте отново.";
 "adyen.sepa.ibanItem.title" = "Номер на сметката (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "Невалиден номер на сметка";

@@ -119,7 +119,6 @@
 "adyen.paymentMethods.otherMethods" = "其他";
 "adyen.paymentMethods.storedMethods" = "已儲存";
 "adyen.paymentMethods.paidMethods" = "已套用";
-"adyen.paymentMethods.title" = "付款方式";
 "adyen.payment.refused.message" = "付款被拒絕。請再試一次。";
 "adyen.sepa.ibanItem.title" = "帳戶號碼 (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "帳戶號碼無效";

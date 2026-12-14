@@ -19,16 +19,6 @@ struct PaymentMethodListViewModelTests {
     // MARK: - Protocol Conformance Tests
 
     @Test
-    func title_shouldReturnLocalizedPaymentMethodsTitle() {
-        // Given
-        let (sut, _, _) = makeSUT()
-
-        // Then
-        let expectedTitle = localizedString(.paymentMethodsTitle, LocalizationParameters())
-        #expect(sut.title == expectedTitle)
-    }
-
-    @Test
     func paymentMethodSections_shouldMatchComponentManagerSections() {
         // Given
         let (sut, _, _) = makeSUT()

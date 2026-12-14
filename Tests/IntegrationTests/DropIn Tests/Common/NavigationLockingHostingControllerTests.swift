@@ -22,6 +22,15 @@ struct NavigationLockingHostingControllerTests {
         #expect(environment.sut.isModalInPresentation)
     }
 
+    @Test("The screen has no navigation title, so it keeps the bar inline instead of inheriting a large title from the screen below.")
+    func init_shouldKeepTheNavigationTitleInline() {
+        // When
+        let environment = makeSUT()
+
+        // Then
+        #expect(environment.sut.navigationItem.largeTitleDisplayMode == .never)
+    }
+
     @Test("A pushed screen keeps the system back button, so swiping back works while no payment is in progress.")
     func pushedScreen_shouldKeepTheSystemBackButton() {
         // Given
