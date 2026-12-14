@@ -1,6 +1,6 @@
 # API Reference
 
-The Adyen Checkout SDK API Reference. Symbol links refer to public types in `Adyen`; types from other SDK modules are shown as code.
+The Adyen Checkout SDK API Reference.
 
 ## Checkout
 
