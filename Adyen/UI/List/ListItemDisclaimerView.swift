@@ -105,8 +105,8 @@ internal final class ListItemDisclaimerView: UIView {
     private func font(for font: UIFont) -> UIFont {
         guard let textStyle = font.fontDescriptor.object(forKey: .textStyle) as? UIFont.TextStyle else { return font }
         let descriptor = UIFontDescriptor.preferredFontDescriptor(withTextStyle: textStyle, compatibleWith: traitCollection)
-        let traitedDescriptor = descriptor.withSymbolicTraits(font.fontDescriptor.symbolicTraits) ?? descriptor
-        return UIFont(descriptor: traitedDescriptor, size: 0)
+        let styledDescriptor = descriptor.withSymbolicTraits(font.fontDescriptor.symbolicTraits) ?? descriptor
+        return UIFont(descriptor: styledDescriptor, size: 0)
     }
 
     override internal func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
