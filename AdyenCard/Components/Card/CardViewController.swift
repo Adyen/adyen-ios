@@ -335,30 +335,29 @@ extension CardViewController {
         if configuration.showCardholderName {
             append(items.holderNameItem)
         }
+        
+        if configuration.showStorePaymentMethod {
+            append(items.storeDetailsItem)
+        }
+        
+        if configuration.socialSecurityNumberVisibility != .hide {
+            append(items.socialSecurityNumberItem)
+        }
 
         if configuration.koreanAuthenticationVisibility != .hide {
             append(items.additionalAuthCodeItem)
             append(items.additionalAuthPasswordItem)
         }
         
-        if configuration.socialSecurityNumberVisibility != .hide {
-            append(items.socialSecurityNumberItem)
+        if let billingAddressItem {
+            billingAddressSectionItem = billingAddressItem
+            append(billingAddressItem)
         }
         
         if let installmentsItem {
             installmentsSectionItem = installmentsItem
             append(installmentsItem)
             bindInstallmentsSectionVisibility()
-        }
-        
-        if configuration.showStorePaymentMethod {
-            append(items.storeDetailsItem)
-            append(FormSpacerItem())
-        }
-        
-        if let billingAddressItem {
-            billingAddressSectionItem = billingAddressItem
-            append(billingAddressItem)
         }
         
         if configuration.showsSubmitButton {
