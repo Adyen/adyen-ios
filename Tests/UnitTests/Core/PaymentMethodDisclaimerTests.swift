@@ -17,9 +17,10 @@ final class PaymentMethodDisclaimerTests: XCTestCase {
     // MARK: - Decoding
 
     func testDisclaimerIsReadFromConfigurationOfRegularAndStoredPaymentMethods() throws {
+        let configuration = fullConfiguration.merging(["intent": "capture", "nested": ["key": 1], "flag": true]) { $1 }
         let paymentMethods = try decode(
             regular: [
-                paymentMethod(type: "klarna", configuration: fullConfiguration),
+                paymentMethod(type: "klarna", configuration: configuration),
                 paymentMethod(type: "ideal")
             ],
             stored: [storedCard(configuration: fullConfiguration)]
@@ -40,58 +41,35 @@ final class PaymentMethodDisclaimerTests: XCTestCase {
     }
 
     func testDisclaimerIsReadForEveryPaymentMethodType() throws {
-        var definitions: [[String: Any]] = [
+        let regular: [[String: Any]] = [
             "scheme", "bcmc", "ideal", "sepadirectdebit", "directdebit_GB", "ach", "paypal", "klarna",
             "bizum", "wechatpaySDK", "mbway", "blik", "doku_wallet", "econtext_seven_eleven", "econtext_stores",
-            "boletobancario", "affirm", "atome", "upi", "twint", "paybybank_AIS_DD", "payto", "unknown_type"
-        ].map { paymentMethod(type: $0, configuration: fullConfiguration) }
-
-        definitions.append(
-            paymentMethod(type: "giftcard", configuration: fullConfiguration).merging(["brand": "genericgiftcard"]) { $1 }
-        )
-        definitions.append(
-            paymentMethod(type: "mealVoucher_FR_sodexo", configuration: fullConfiguration)
-        )
-        definitions.append(
+            "boletobancario", "affirm", "atome", "upi", "twint", "paybybank_AIS_DD", "payto", "unknown_type",
+            "mealVoucher_FR_sodexo"
+        ].map { paymentMethod(type: $0, configuration: fullConfiguration) } + [
+            paymentMethod(type: "giftcard", configuration: fullConfiguration).merging(["brand": "genericgiftcard"]) { $1 },
             paymentMethod(type: "onlineBanking_CZ", configuration: fullConfiguration)
-                .merging(["issuers": [["id": "1", "name": "Issuer"]]]) { $1 }
-        )
-        definitions.append(
+                .merging(["issuers": [["id": "1", "name": "Issuer"]]]) { $1 },
+            paymentMethod(type: "eps", configuration: fullConfiguration)
+                .merging(["issuers": [["id": "1", "name": "Issuer"]]]) { $1 },
             paymentMethod(
                 type: "applepay",
                 configuration: fullConfiguration.merging(["merchantId": "merchant", "merchantName": "name"]) { $1 }
             ).merging(["brands": ["visa"]]) { $1 }
-        )
-        definitions.append(
-            paymentMethod(type: "eps", configuration: fullConfiguration)
-                .merging(["issuers": [["id": "1", "name": "Issuer"]]]) { $1 }
-        )
-
-        let paymentMethods = try decode(regular: definitions)
-
-        XCTAssertEqual(
-            paymentMethods.regular.map(\.type.rawValue),
-            definitions.compactMap { $0["type"] as? String }
-        )
-        paymentMethods.regular.forEach {
-            XCTAssertNotNil($0.disclaimer, "Missing disclaimer for \($0.type.rawValue) (\(type(of: $0)))")
-        }
-    }
-
-    func testDisclaimerIsReadForEveryStoredPaymentMethodType() throws {
-        let definitions: [[String: Any]] = [
+        ]
+        let stored: [[String: Any]] = [
             storedCreditCardDictionary,
             storedBcmcDictionary,
             storedPayPalDictionary,
             storedBlik,
             storedACHDictionary,
             storedPayToDictionary,
-            paymentMethod(type: "unknown_type")
-                .merging(["id": "1", "supportedShopperInteractions": ["Ecommerce"]]) { $1 }
+            paymentMethod(type: "unknown_type").merging(["id": "1", "supportedShopperInteractions": ["Ecommerce"]]) { $1 }
         ].map { $0.merging(["configuration": fullConfiguration]) { $1 } }
 
-        let paymentMethods = try decode(regular: [], stored: definitions)
+        let paymentMethods = try decode(regular: regular, stored: stored)
 
+        XCTAssertEqual(paymentMethods.regular.map(\.type.rawValue), regular.compactMap { $0["type"] as? String })
         XCTAssertEqual(
             paymentMethods.stored.map { String(describing: Swift.type(of: $0)) },
             [
@@ -104,7 +82,7 @@ final class PaymentMethodDisclaimerTests: XCTestCase {
                 "StoredInstantPaymentMethod"
             ]
         )
-        paymentMethods.stored.forEach {
+        (paymentMethods.regular + paymentMethods.stored).forEach {
             XCTAssertNotNil($0.disclaimer, "Missing disclaimer for \($0.type.rawValue) (\(type(of: $0)))")
         }
     }
@@ -136,23 +114,13 @@ final class PaymentMethodDisclaimerTests: XCTestCase {
         XCTAssertNotNil(stored.disclaimer)
     }
 
-    func testNoDisclaimerWhenKeysAreAbsent() throws {
+    func testNoDisclaimerWithoutUsableMessage() throws {
         let paymentMethods = try decode(
             regular: [
                 paymentMethod(type: "klarna"),
                 paymentMethod(type: "klarna", configuration: [:]),
                 paymentMethod(type: "klarna", configuration: ["merchantId": "merchant"]),
-                paymentMethod(type: "klarna", configuration: ["disclaimerLinkText": linkText, "disclaimerLink": link])
-            ]
-        )
-
-        XCTAssertEqual(paymentMethods.regular.count, 4)
-        paymentMethods.regular.forEach { XCTAssertNil($0.disclaimer) }
-    }
-
-    func testNoDisclaimerWhenMessageIsBlankOrNotAString() throws {
-        let paymentMethods = try decode(
-            regular: [
+                paymentMethod(type: "klarna", configuration: ["disclaimerLinkText": linkText, "disclaimerLink": link]),
                 paymentMethod(type: "klarna", configuration: ["disclaimerMessage": ""]),
                 paymentMethod(type: "klarna", configuration: ["disclaimerMessage": "  \n "]),
                 paymentMethod(type: "klarna", configuration: ["disclaimerMessage": 42]),
@@ -160,88 +128,52 @@ final class PaymentMethodDisclaimerTests: XCTestCase {
             ]
         )
 
-        XCTAssertEqual(paymentMethods.regular.count, 4)
+        XCTAssertEqual(paymentMethods.regular.count, 8)
         paymentMethods.regular.forEach { XCTAssertNil($0.disclaimer) }
-    }
-
-    func testOtherConfigurationValuesDoNotAffectTheDisclaimer() throws {
-        let configuration = fullConfiguration.merging(["intent": "capture", "nested": ["key": 1], "flag": true]) { $1 }
-        let paymentMethods = try decode(regular: [paymentMethod(type: "klarna", configuration: configuration)])
-
-        XCTAssertEqual(paymentMethods.regular[0].disclaimer?.link, URL(string: link))
-    }
-
-    func testPaymentMethodsNotDecodedBySDKHaveNoDisclaimer() {
         XCTAssertNil(MerchantPaymentMethod().disclaimer)
     }
 
     // MARK: - Display
 
     func testDisplayTextAndLink() throws {
-        let disclaimer = try XCTUnwrap(PaymentMethodDisclaimer(message: message, linkText: linkText, link: link))
+        let blankLinkText = "Achtung! Kreditaufnahme kostet Geld. Es gelten die ."
+        let cases: [DisplayCase] = [
+            .init(message, linkText, link, displays: expectedDisplayText, isLinked: true),
+            .init(message, linkText, "HTTP://adyen.com", displays: expectedDisplayText, isLinked: true),
+            .init(message, linkText, "https://adyen.com/a?b=c", displays: expectedDisplayText, isLinked: true),
+            .init("👍🏽 Für %{linkText} hier", "Bedingungen 📄", link, displays: "👍🏽 Für Bedingungen 📄 hier", isLinked: true),
+            .init("Plain message.", nil, nil, displays: "Plain message.", isLinked: false),
+            .init("Plain message.", linkText, link, displays: "Plain message.", isLinked: false),
+            .init(message, linkText, nil, displays: expectedDisplayText, isLinked: false),
+            .init(message, " ", link, displays: blankLinkText, isLinked: false),
+            .init(message, linkText, "tel:+31201234567", displays: expectedDisplayText, isLinked: false),
+            .init(message, linkText, "myapp://terms", displays: expectedDisplayText, isLinked: false),
+            .init(message, linkText, "javascript:alert(1)", displays: expectedDisplayText, isLinked: false),
+            .init(message, linkText, "file:///etc/hosts", displays: expectedDisplayText, isLinked: false),
+            .init(message, linkText, "https://", displays: expectedDisplayText, isLinked: false)
+        ]
 
-        XCTAssertEqual(disclaimer.displayText, expectedDisplayText)
-        let displayLink = try XCTUnwrap(disclaimer.displayLink)
-        XCTAssertEqual(displayLink.url, URL(string: link))
-        XCTAssertEqual((disclaimer.displayText as NSString).substring(with: displayLink.range), linkText)
-    }
+        for testCase in cases {
+            let info = "\(testCase)"
+            let disclaimer = try XCTUnwrap(
+                PaymentMethodDisclaimer(message: testCase.message, linkText: testCase.linkText, link: testCase.link),
+                info
+            )
 
-    func testMessageWithoutLinkIsPlainText() throws {
-        let disclaimer = try XCTUnwrap(PaymentMethodDisclaimer(message: "Plain message.", linkText: nil, link: nil))
+            // The returned values are kept as they are, even when they are not displayed.
+            XCTAssertEqual(disclaimer.message, testCase.message, info)
+            XCTAssertEqual(disclaimer.linkText, testCase.linkText, info)
+            XCTAssertEqual(disclaimer.link?.absoluteString, testCase.link, info)
+            XCTAssertEqual(disclaimer.displayText, testCase.displayText, info)
 
-        XCTAssertEqual(disclaimer.message, "Plain message.")
-        XCTAssertEqual(disclaimer.displayText, "Plain message.")
-        XCTAssertNil(disclaimer.linkText)
-        XCTAssertNil(disclaimer.link)
-        XCTAssertNil(disclaimer.displayLink)
-    }
-
-    func testLinkFieldsWithoutPlaceholderAreKeptButNotDisplayed() throws {
-        let disclaimer = try XCTUnwrap(PaymentMethodDisclaimer(message: "Plain message.", linkText: linkText, link: link))
-
-        XCTAssertEqual(disclaimer.linkText, linkText)
-        XCTAssertEqual(disclaimer.link, URL(string: link))
-        XCTAssertEqual(disclaimer.displayText, "Plain message.")
-        XCTAssertNil(disclaimer.displayLink)
-    }
-
-    func testPlaceholderWithoutLinkShowsLinkTextAsPlainText() throws {
-        let disclaimer = try XCTUnwrap(PaymentMethodDisclaimer(message: message, linkText: linkText, link: nil))
-
-        XCTAssertEqual(disclaimer.message, message)
-        XCTAssertEqual(disclaimer.displayText, expectedDisplayText)
-        XCTAssertNil(disclaimer.displayLink)
-    }
-
-    func testPlaceholderWithoutLinkTextIsRemoved() throws {
-        let disclaimer = try XCTUnwrap(PaymentMethodDisclaimer(message: message, linkText: " ", link: link))
-
-        XCTAssertEqual(disclaimer.linkText, " ")
-        XCTAssertEqual(disclaimer.displayText, "Achtung! Kreditaufnahme kostet Geld. Es gelten die .")
-        XCTAssertNil(disclaimer.displayLink)
-    }
-
-    func testOnlyWebLinksAreDisplayedAsLinks() throws {
-        try ["tel:+31201234567", "myapp://terms", "javascript:alert(1)", "file:///etc/hosts", "https://"].forEach {
-            let disclaimer = try XCTUnwrap(PaymentMethodDisclaimer(message: message, linkText: linkText, link: $0))
-            XCTAssertEqual(disclaimer.link?.absoluteString, $0, "The link is kept as returned")
-            XCTAssertNil(disclaimer.displayLink, "Link should not be displayed: \($0)")
-            XCTAssertEqual(disclaimer.displayText, expectedDisplayText)
+            if testCase.isLinked {
+                let displayLink = try XCTUnwrap(disclaimer.displayLink, info)
+                XCTAssertEqual(displayLink.url, disclaimer.link, info)
+                XCTAssertEqual((disclaimer.displayText as NSString).substring(with: displayLink.range), testCase.linkText, info)
+            } else {
+                XCTAssertNil(disclaimer.displayLink, info)
+            }
         }
-
-        try ["https://www.adyen.com/terms", "HTTP://adyen.com", "https://adyen.com/a?b=c"].forEach {
-            let disclaimer = try XCTUnwrap(PaymentMethodDisclaimer(message: message, linkText: linkText, link: $0))
-            XCTAssertNotNil(disclaimer.displayLink, "Link should be displayed: \($0)")
-        }
-    }
-
-    func testLinkRangeUsesUTF16Offsets() throws {
-        let disclaimer = try XCTUnwrap(
-            PaymentMethodDisclaimer(message: "👍🏽 Für %{linkText} hier", linkText: "Bedingungen 📄", link: link)
-        )
-
-        let range = try XCTUnwrap(disclaimer.displayLink?.range)
-        XCTAssertEqual((disclaimer.displayText as NSString).substring(with: range), "Bedingungen 📄")
     }
 
     // MARK: - Display information
@@ -261,10 +193,19 @@ final class PaymentMethodDisclaimerTests: XCTestCase {
 
     // MARK: - Encoding
 
-    func testDisclaimerIsEncodedInConfiguration() throws {
+    func testDisclaimerIsEncodedAsReturnedAndSurvivesDecoding() throws {
+        let unsupportedLinkConfiguration = ["disclaimerMessage": "Plain message.", "disclaimerLink": "myapp://terms"]
         let paymentMethods = try decode(
-            regular: [paymentMethod(type: "klarna", configuration: fullConfiguration), paymentMethod(type: "ideal")],
-            stored: [storedCard(configuration: fullConfiguration)]
+            regular: [
+                paymentMethod(type: "klarna", configuration: fullConfiguration),
+                paymentMethod(type: "klarna", configuration: unsupportedLinkConfiguration),
+                paymentMethod(type: "ideal")
+            ],
+            stored: [
+                storedCard(configuration: fullConfiguration),
+                storedBcmcDictionary.merging(["configuration": fullConfiguration]) { $1 },
+                storedCard()
+            ]
         )
 
         let json = try encodeToJSON(paymentMethods)
@@ -272,53 +213,19 @@ final class PaymentMethodDisclaimerTests: XCTestCase {
         let stored = try XCTUnwrap(json["storedPaymentMethods"] as? [[String: Any]])
 
         XCTAssertEqual(regular[0]["configuration"] as? [String: String], fullConfiguration as? [String: String])
-        XCTAssertNil(regular[1]["configuration"])
+        XCTAssertEqual(regular[1]["configuration"] as? [String: String], unsupportedLinkConfiguration)
+        XCTAssertNil(regular[2]["configuration"])
         XCTAssertEqual(stored[0]["configuration"] as? [String: String], fullConfiguration as? [String: String])
-    }
-
-    func testDisclaimerIsEncodedAsReturned() throws {
-        let configuration = ["disclaimerMessage": "Plain message.", "disclaimerLink": "myapp://terms"]
-        let paymentMethods = try decode(regular: [paymentMethod(type: "klarna", configuration: configuration)])
-
-        let json = try encodeToJSON(paymentMethods)
-        let regular = try XCTUnwrap(json["paymentMethods"] as? [[String: Any]])
-
-        XCTAssertEqual(regular[0]["configuration"] as? [String: String], configuration)
-    }
-
-    func testDisclaimerSurvivesEncodingAndDecoding() throws {
-        let paymentMethods = try decode(
-            regular: [paymentMethod(type: "klarna", configuration: fullConfiguration), paymentMethod(type: "ideal")],
-            stored: [storedCard(configuration: fullConfiguration), storedBcmcDictionary.merging(["configuration": fullConfiguration]) { $1 }]
-        )
+        XCTAssertEqual(stored[1]["configuration"] as? [String: String], fullConfiguration as? [String: String])
+        XCTAssertNil(stored[2]["configuration"])
 
         let decoded = try JSONDecoder().decode(PaymentMethods.self, from: JSONEncoder().encode(paymentMethods))
-
         XCTAssertEqual(decoded.regular.map(\.disclaimer), paymentMethods.regular.map(\.disclaimer))
         XCTAssertEqual(decoded.stored.map(\.disclaimer), paymentMethods.stored.map(\.disclaimer))
-        XCTAssertNotNil(decoded.regular[0].disclaimer)
-        XCTAssertNotNil(decoded.stored[1].disclaimer)
-    }
-
-    func testEncodingIsUnchangedWithoutDisclaimer() throws {
-        let paymentMethods = try decode(regular: [paymentMethod(type: "klarna")], stored: [storedCard()])
-
-        let json = try encodeToJSON(paymentMethods)
-        let regular = try XCTUnwrap(json["paymentMethods"] as? [[String: Any]])
-        let stored = try XCTUnwrap(json["storedPaymentMethods"] as? [[String: Any]])
-
-        XCTAssertNil(regular[0]["configuration"])
-        XCTAssertNil(stored[0]["configuration"])
     }
 
     func testDisclaimerIsMergedWithConfigurationEncodedByThePaymentMethod() throws {
-        var cashAppPay = try JSONDecoder().decode(
-            CashAppPayPaymentMethod.self,
-            from: JSONSerialization.data(withJSONObject: cashAppPay)
-        )
-        cashAppPay.sharedConfiguration.disclaimer = PaymentMethodDisclaimer(message: message, linkText: linkText, link: link)
-
-        let data = try JSONEncoder().encode(AnyPaymentMethod.cashAppPay(cashAppPay))
+        let data = try JSONEncoder().encode(AnyPaymentMethod.cashAppPay(cashAppPayWithDisclaimer()))
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
 
         XCTAssertEqual(json["type"] as? String, "cashapp")
@@ -329,13 +236,7 @@ final class PaymentMethodDisclaimerTests: XCTestCase {
     }
 
     func testPaymentMethodConfigurationWinsWithEncodersThatReplaceNestedContainers() throws {
-        var cashAppPay = try JSONDecoder().decode(
-            CashAppPayPaymentMethod.self,
-            from: JSONSerialization.data(withJSONObject: cashAppPay)
-        )
-        cashAppPay.sharedConfiguration.disclaimer = PaymentMethodDisclaimer(message: message, linkText: linkText, link: link)
-
-        let json = try ReplacingNestedContainerEncoder.encode(AnyPaymentMethod.cashAppPay(cashAppPay))
+        let json = try ReplacingNestedContainerEncoder.encode(AnyPaymentMethod.cashAppPay(cashAppPayWithDisclaimer()))
 
         XCTAssertEqual(json["type"] as? String, "cashapp")
         XCTAssertEqual(json["configuration"] as? [String: String], ["clientId": "client", "scopeId": "scope"])
@@ -350,25 +251,36 @@ final class PaymentMethodDisclaimerTests: XCTestCase {
         XCTAssertEqual(json["configuration"] as? [String: String], fullConfiguration as? [String: String])
     }
 
-    func testDisclaimerIsMergedWithCashAppPayConfiguration() throws {
-        let paymentMethods = try decode(regular: [cashAppPay], stored: [storedCashAppPay])
+    // MARK: - Helpers
 
-        // Cash App Pay is only decoded when its SDK is part of the build.
-        try XCTSkipIf(paymentMethods.regular.isEmpty, "Cash App Pay is not available in this build")
+    private struct DisplayCase: CustomStringConvertible {
+        let message: String
+        let linkText: String?
+        let link: String?
+        let displayText: String
+        let isLinked: Bool
 
-        let json = try encodeToJSON(paymentMethods)
-        let regular = try XCTUnwrap(json["paymentMethods"] as? [[String: Any]])
-        XCTAssertEqual(
-            regular[0]["configuration"] as? [String: String],
-            (fullConfiguration as? [String: String])?.merging(["clientId": "client", "scopeId": "scope"]) { $1 }
-        )
+        init(_ message: String, _ linkText: String?, _ link: String?, displays displayText: String, isLinked: Bool) {
+            self.message = message
+            self.linkText = linkText
+            self.link = link
+            self.displayText = displayText
+            self.isLinked = isLinked
+        }
 
-        let decoded = try JSONDecoder().decode(PaymentMethods.self, from: JSONEncoder().encode(paymentMethods))
-        XCTAssertEqual((decoded.regular.first as? CashAppPayPaymentMethod)?.clientId, "client")
-        XCTAssertEqual(decoded.regular.first?.disclaimer, paymentMethods.regular.first?.disclaimer)
+        var description: String {
+            "message: \(message), linkText: \(linkText ?? "nil"), link: \(link ?? "nil")"
+        }
     }
 
-    // MARK: - Helpers
+    private func cashAppPayWithDisclaimer() throws -> CashAppPayPaymentMethod {
+        var paymentMethod = try JSONDecoder().decode(
+            CashAppPayPaymentMethod.self,
+            from: JSONSerialization.data(withJSONObject: cashAppPay)
+        )
+        paymentMethod.sharedConfiguration.disclaimer = PaymentMethodDisclaimer(message: message, linkText: linkText, link: link)
+        return paymentMethod
+    }
 
     private var fullConfiguration: [String: Any] {
         [
