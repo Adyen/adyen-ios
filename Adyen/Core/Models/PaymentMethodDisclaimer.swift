@@ -74,8 +74,8 @@ extension PaymentMethodDisclaimer {
               Constants.supportedLinkSchemes.contains(scheme),
               link.host?.isEmpty == false else { return nil }
 
-        let location = (String(message[..<placeholderRange.lowerBound]) as NSString).length
-        return DisplayLink(url: link, range: NSRange(location: location, length: (linkText as NSString).length))
+        let location = message[..<placeholderRange.lowerBound].utf16.count
+        return DisplayLink(url: link, range: NSRange(location: location, length: linkText.utf16.count))
     }
 
     private var displayLinkText: String? {
