@@ -10,8 +10,6 @@ The `AdyenCheckout` module provides a unified way to configure and create paymen
 - Consistent component creation through `CheckoutComponentBuilder`
 - Type-safe configuration storage and retrieval
 
-Integrators pick an entry from `checkout.paymentMethods.regular` or `.stored` and pass it to `isPaymentMethodAvailable(for:)` or `createPaymentComponent(for:)`. `Checkout` looks up the decoded model by the entry's `id` and passes it to `CheckoutComponentBuilder`. Decoded `*PaymentMethodModel` types are `package`, so integrators never use them directly.
-
 ```
 CheckoutConfiguration (public API)
     │
