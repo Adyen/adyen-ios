@@ -65,9 +65,7 @@ internal class DropInRouter: DropInRouting {
                 listener: self
             )
         case .paymentMethodList:
-            router = paymentMethodListAssembler.resolvePaymentMethodListRouter(
-                listener: self
-            )
+            router = paymentMethodListAssembler.resolvePaymentMethodListRouter()
         }
 
         self.childRouter = router
@@ -129,16 +127,6 @@ extension DropInRouter: PreselectedPaymentMethodRouterListener {
     internal func didDismissPreselectedPaymentMethod(completion: (() -> Void)?) {
         childRouter = nil
         completion?()
-    }
-}
-
-// MARK: - PaymentMethodListRouterListener
-
-extension DropInRouter: PaymentMethodListRouterListener {
-    
-    /// Dismissing the payment method list dismisses the drop in it is the root of.
-    internal func didDismissPaymentMethodList(completion: (() -> Void)?) {
-        dismissDropIn(completion: completion)
     }
 }
 

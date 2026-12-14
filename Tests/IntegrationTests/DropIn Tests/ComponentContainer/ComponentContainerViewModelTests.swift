@@ -108,8 +108,7 @@ struct ComponentContainerViewModelTests {
         sut.cancelDropIn()
 
         // Then
-        #expect(dropInFlowManagerMock.cancelDropInCallsCount == 1)
-        #expect(dropInFlowManagerMock.dismissDropInCallsCount == 1)
+        #expect(dropInFlowManagerMock.cancelAndDismissDropInCallsCount == 1)
         #expect(dropInFlowManagerMock.discardPendingSubmissionCallsCount == 0)
         #expect(routerMock.dismissCompletionCallsCount == 0)
     }

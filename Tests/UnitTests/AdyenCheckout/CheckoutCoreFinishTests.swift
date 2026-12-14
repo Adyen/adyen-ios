@@ -293,6 +293,80 @@ final class CheckoutCoreFinishTests: XCTestCase {
         XCTAssertEqual(failureCount, 1)
     }
 
+    func test_cancellingDropInWhileSubmitting_shouldDropTheResultThatArrivesBeforeTheCancellationIsReported() async {
+        let component = PaymentComponentMock(paymentMethod: paymentMethod)
+        let dropIn = DropInComponentMock()
+        let (submitGate, openSubmitGate) = AsyncStream<Void>.makeStream()
+        let submitStarted = expectation(description: "onSubmit started")
+        let submitReturned = expectation(description: "onSubmit returned")
+        onSubmit = { _ in
+            submitStarted.fulfill()
+            for await _ in submitGate {}
+            submitReturned.fulfill()
+            return .completion(resultCode: CheckoutResultCode.authorised.rawValue)
+        }
+        let completed = expectation(description: "onComplete must not be called")
+        completed.isInverted = true
+        onComplete = { _ in completed.fulfill() }
+        let failed = expectation(description: "onFailure called")
+        var failureCodes: [CheckoutError.Code] = []
+        onFailure = { error in
+            failureCodes.append(error.code)
+            failed.fulfill()
+        }
+
+        let sut = makeCheckout()
+        sut.didSubmit(makePaymentData(), from: component, in: dropIn)
+        await fulfillment(of: [submitStarted], timeout: 1)
+        sut.willCancel(dropIn)
+
+        openSubmitGate.finish()
+        await fulfillment(of: [submitReturned], timeout: 1)
+        await fulfillment(of: [completed], timeout: 0.3)
+
+        sut.didFail(with: ComponentError.cancelled, from: dropIn)
+        await fulfillment(of: [failed], timeout: 1)
+        XCTAssertEqual(failureCodes, [.cancelled])
+    }
+
+    func test_cancellingDropInWhileProvidingDetails_shouldDropTheResultThatArrivesBeforeTheCancellationIsReported() async {
+        let dropIn = DropInComponentMock()
+        let component = PaymentComponentMock(paymentMethod: paymentMethod)
+        let (detailsGate, openDetailsGate) = AsyncStream<Void>.makeStream()
+        let detailsStarted = expectation(description: "onAdditionalDetails started")
+        let detailsReturned = expectation(description: "onAdditionalDetails returned")
+        onAdditionalDetails = { _ in
+            detailsStarted.fulfill()
+            for await _ in detailsGate {}
+            detailsReturned.fulfill()
+            return .completion(resultCode: CheckoutResultCode.authorised.rawValue)
+        }
+        let completed = expectation(description: "onComplete must not be called")
+        completed.isInverted = true
+        onComplete = { _ in completed.fulfill() }
+        let failed = expectation(description: "onFailure called")
+        var failureCodes: [CheckoutError.Code] = []
+        onFailure = { error in
+            failureCodes.append(error.code)
+            failed.fulfill()
+        }
+        let data = ActionComponentData(details: AwaitActionDetails(payload: "payload"), paymentData: "payment-data")
+
+        let sut = makeCheckout()
+        sut.pendingPaymentComponent = component
+        sut.didProvide(data, from: ActionComponentMock(), in: dropIn)
+        await fulfillment(of: [detailsStarted], timeout: 1)
+        sut.willCancel(dropIn)
+
+        openDetailsGate.finish()
+        await fulfillment(of: [detailsReturned], timeout: 1)
+        await fulfillment(of: [completed], timeout: 0.3)
+
+        sut.didFail(with: ComponentError.cancelled, from: dropIn)
+        await fulfillment(of: [failed], timeout: 1)
+        XCTAssertEqual(failureCodes, [.cancelled])
+    }
+
     // MARK: - Ending the drop in payment attempt
 
     func test_dropInSubmitCompletion_shouldEndTheDropInPaymentAttempt() async {

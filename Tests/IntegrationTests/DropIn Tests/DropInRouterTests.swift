@@ -212,37 +212,6 @@ struct DropInRouterTests {
         #expect(sut.childRouter == nil)
     }
 
-    // MARK: - PaymentMethodListRouterListener Tests
-
-    @Test("Dismissing the payment method list dismisses the drop in it is the root of.")
-    func didDismissPaymentMethodList_shouldDismissTheDropIn() {
-        // Given
-        let sut = makeSUT()
-        let presentation = present(sut.rootViewController)
-
-        // When
-        sut.didDismissPaymentMethodList(completion: nil)
-
-        // Then
-        #expect(presentation.presenter.dismissCallsCount == 1)
-    }
-
-    @Test
-    func didDismissPaymentMethodList_shouldReleaseChildRouterAndCallCompletion() throws {
-        // Given
-        let sut = makeSUT()
-        let presentation = present(sut.rootViewController)
-        try #require(sut.childRouter != nil)
-        var completionCalled = false
-
-        // When
-        sut.didDismissPaymentMethodList { completionCalled = true }
-
-        // Then
-        #expect(sut.childRouter == nil)
-        #expect(completionCalled)
-    }
-
     // MARK: - PreselectedPaymentMethodRouterListener Tests
 
     @Test("The preselected module dismisses itself, so the drop in only releases it.")
@@ -311,7 +280,7 @@ struct DropInRouterTests {
         theme: CheckoutTheme = CheckoutTheme()
     ) -> DropInRouter {
         let paymentMethodListAssembler = PaymentMethodListAssemblerProtocolMock()
-        paymentMethodListAssembler.resolvePaymentMethodListRouterListenerReturnValue = paymentMethodListRouter
+        paymentMethodListAssembler.resolvePaymentMethodListRouterReturnValue = paymentMethodListRouter
             ?? makeRouterMock(rootViewController: makeViewControllerInNavigation())
 
         return DropInRouter(
