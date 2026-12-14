@@ -44,19 +44,6 @@ The entry points for integrating the SDK.
 - ``AdditionalDetailsResult``
 - ``DelegatedAuthenticationData``
 
-## Payment Methods
-
-Use `Checkout.paymentMethods` in `AdyenCheckout` to select public payment method values. The decoded payment method models in `Adyen` are not public.
-
-The following types are public in `AdyenCheckout`:
-
-- `PaymentMethods`
-- `PaymentMethod`
-- `RegularPaymentMethod`
-- `StoredPaymentMethod`
-- `CardPaymentMethod`
-- `StoredCardPaymentMethod`
-
 ## Actions
 
 - ``Action``
