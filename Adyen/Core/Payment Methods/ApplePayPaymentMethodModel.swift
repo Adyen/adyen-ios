@@ -7,14 +7,14 @@
 import Foundation
 
 /// An Apple pay payment method.
-public struct ApplePayPaymentMethodModel: PaymentMethodModel {
+package struct ApplePayPaymentMethodModel: PaymentMethodModel {
     
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
     
-    public let name: String
+    package let name: String
 
     /// List of networks enabled on CA.
-    public let brands: [String]?
+    package let brands: [String]?
     
     // MARK: - Private
 

@@ -7,11 +7,11 @@
 import Foundation
 
 /// BACS Direct Debit payment method.
-public struct BACSDirectDebitPaymentMethodModel: PaymentMethodModel {
+package struct BACSDirectDebitPaymentMethodModel: PaymentMethodModel {
 
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
-    public let name: String
+    package let name: String
 
     // MARK: - Private
 

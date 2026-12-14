@@ -7,15 +7,15 @@
 import Foundation
 
 /// Stored Blik payment.
-public struct StoredBLIKPaymentMethodModel: StoredPaymentMethodModel, PaymentMethodDisplayOverridable {
+package struct StoredBLIKPaymentMethodModel: StoredPaymentMethodModel, PaymentMethodDisplayOverridable {
 
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
-    public let name: String
+    package let name: String
     
-    public let identifier: String
+    package let identifier: String
 
-    public let supportedShopperInteractions: [ShopperInteraction]
+    package let supportedShopperInteractions: [ShopperInteraction]
     
     package func overriddenDisplayInformation(using parameters: LocalizationParameters?) -> DisplayInformation {
         DisplayInformation(title: name.uppercased(), subtitle: nil, logoName: type.rawValue)

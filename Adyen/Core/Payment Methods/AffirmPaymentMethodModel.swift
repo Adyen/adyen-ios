@@ -7,11 +7,11 @@
 import Foundation
 
 /// Affirm payment method.
-public struct AffirmPaymentMethodModel: PaymentMethodModel {
+package struct AffirmPaymentMethodModel: PaymentMethodModel {
     
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
     
-    public let name: String
+    package let name: String
     
     // MARK: - Private
     

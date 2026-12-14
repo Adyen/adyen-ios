@@ -7,7 +7,6 @@
 "adyen.error.unknown" = "TestBundle-An unknown error occurred";
 "adyen.validationAlert.title" = "TestBundle-Invalid Input";
 "adyen.paymentMethods.otherMethods" = "TestBundle-Select other method";
-"adyen.paymentMethods.title" = "TestBundle-Payment Methods";
 "adyen.sepa.ibanItem.title" = "TestBundle-Account Number (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "TestBundle-Invalid account number";
 "adyen.sepa.nameItem.title" = "TestBundle-Holder Name";

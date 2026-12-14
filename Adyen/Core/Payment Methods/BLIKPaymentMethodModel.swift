@@ -7,11 +7,11 @@
 import Foundation
 
 /// A BLIK payment method.
-public struct BLIKPaymentMethodModel: PaymentMethodModel, PaymentMethodDisplayOverridable {
+package struct BLIKPaymentMethodModel: PaymentMethodModel, PaymentMethodDisplayOverridable {
     
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
-    public let name: String
+    package let name: String
     
     package func overriddenDisplayInformation(using parameters: LocalizationParameters?) -> DisplayInformation {
         DisplayInformation(title: name.uppercased(), subtitle: nil, logoName: type.rawValue)

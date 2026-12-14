@@ -5,7 +5,6 @@
 //
 
 import Adyen
-@_spi(AdyenInternal) import protocol Adyen.PaymentMethodModel
 import AdyenEncryption
 import AdyenUI
 @_spi(AdyenInternal) import class AdyenUI.FormValueItem

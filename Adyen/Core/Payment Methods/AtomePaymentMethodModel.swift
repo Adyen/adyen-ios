@@ -7,11 +7,11 @@
 import Foundation
 
 /// Atome payment method.
-public struct AtomePaymentMethodModel: PaymentMethodModel {
+package struct AtomePaymentMethodModel: PaymentMethodModel {
     
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
     
-    public let name: String
+    package let name: String
     
     // MARK: - Private
     

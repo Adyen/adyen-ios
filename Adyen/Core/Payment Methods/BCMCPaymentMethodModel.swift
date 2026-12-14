@@ -7,26 +7,26 @@
 import Foundation
 
 /// A Bancontact card payment method.
-public struct BCMCPaymentMethodModel: AnyCardPaymentMethodModel {
+package struct BCMCPaymentMethodModel: AnyCardPaymentMethodModel {
 
     private var cardPaymentMethod: CardPaymentMethodModel
 
-    public var type: PaymentMethodType {
+    package var type: PaymentMethodType {
         cardPaymentMethod.type
     }
 
-    public var name: String {
+    package var name: String {
         cardPaymentMethod.name
     }
     
     /// An array containing the supported brands, such as `"mc"`, `"visa"`, `"amex"`, `"bcmc"`.
     ///
     /// Used to configure the `supportedCardBrands` on the `BCMCComponent`'s configuration
-    public var brands: [CardBrand] {
+    package var brands: [CardBrand] {
         cardPaymentMethod.brands
     }
     
-    public var fundingSource: CardFundingSource? {
+    package var fundingSource: CardFundingSource? {
         cardPaymentMethod.fundingSource
     }
     
@@ -34,12 +34,12 @@ public struct BCMCPaymentMethodModel: AnyCardPaymentMethodModel {
         self.cardPaymentMethod = cardPaymentMethod
     }
     
-    public init(from decoder: Decoder) throws {
+    package init(from decoder: Decoder) throws {
         let cardPaymentMethod = try CardPaymentMethodModel(from: decoder)
         self.init(cardPaymentMethod: cardPaymentMethod)
     }
     
-    public func encode(to encoder: Encoder) throws {
+    package func encode(to encoder: Encoder) throws {
         try cardPaymentMethod.encode(to: encoder)
     }
 }

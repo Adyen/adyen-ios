@@ -7,11 +7,11 @@
 import Foundation
 
 /// Twint payment method
-public struct TwintPaymentMethodModel: PaymentMethodModel {
+package struct TwintPaymentMethodModel: PaymentMethodModel {
    
-    public var type: PaymentMethodType
+    package var type: PaymentMethodType
 
-    public var name: String
+    package var name: String
 
     // MARK: - Private
 

@@ -7,11 +7,11 @@
 import Foundation
 
 /// A MB Way payment method.
-public struct MBWayPaymentMethodModel: PaymentMethodModel {
+package struct MBWayPaymentMethodModel: PaymentMethodModel {
     
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
     
-    public let name: String
+    package let name: String
     
     private enum CodingKeys: String, CodingKey {
         case type

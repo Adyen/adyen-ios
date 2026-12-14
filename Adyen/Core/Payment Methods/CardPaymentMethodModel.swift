@@ -7,20 +7,20 @@
 import Foundation
 
 /// A card payment method.
-public struct CardPaymentMethodModel: AnyCardPaymentMethodModel, PaymentMethodDisplayOverridable {
+package struct CardPaymentMethodModel: AnyCardPaymentMethodModel, PaymentMethodDisplayOverridable {
     
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
     
-    public let name: String
+    package let name: String
     
-    public let fundingSource: CardFundingSource?
+    package let fundingSource: CardFundingSource?
     
     /// An array containing the supported brands, such as `"mc"`, `"visa"`, `"amex"`, `"bcmc"`.
-    public let brands: [CardBrand]
+    package let brands: [CardBrand]
     
     // MARK: - Decoding
     
-    public init(from decoder: Decoder) throws {
+    package init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.type = try container.decode(PaymentMethodType.self, forKey: .type)
         self.name = try container.decode(String.self, forKey: .name)
@@ -49,19 +49,19 @@ public struct CardPaymentMethodModel: AnyCardPaymentMethodModel, PaymentMethodDi
 }
 
 /// A stored card.
-public struct StoredCardPaymentMethodModel: StoredPaymentMethodModel, AnyCardPaymentMethodModel, PaymentMethodDisplayOverridable {
+package struct StoredCardPaymentMethodModel: StoredPaymentMethodModel, AnyCardPaymentMethodModel, PaymentMethodDisplayOverridable {
     
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
     
-    public let name: String
+    package let name: String
     
-    public let identifier: String
+    package let identifier: String
 
-    public var brands: [CardBrand] {
+    package var brands: [CardBrand] {
         [brand]
     }
 
-    public var fundingSource: CardFundingSource?
+    package var fundingSource: CardFundingSource?
 
     package var descriptionProvider = StoredCardDescriptionProvider()
 
@@ -85,22 +85,22 @@ public struct StoredCardPaymentMethodModel: StoredPaymentMethodModel, AnyCardPay
         )
     }
 
-    public let supportedShopperInteractions: [ShopperInteraction]
+    package let supportedShopperInteractions: [ShopperInteraction]
     
     /// The brand of the stored card, such as `"mc"` or `"visa"`.
-    public let brand: CardBrand
+    package let brand: CardBrand
     
     /// The last four digits of the card number.
-    public let lastFour: String
+    package let lastFour: String
     
     /// The month the card expires.
-    public let expiryMonth: String
+    package let expiryMonth: String
     
     /// The year the card expires.
-    public let expiryYear: String
+    package let expiryYear: String
     
     /// The name of the cardholder.
-    public let holderName: String?
+    package let holderName: String?
     
     // MARK: - Decoding
     

@@ -7,18 +7,18 @@
 import Foundation
 
 /// An issuer list payment method, such as Open Banking.
-public struct IssuerListPaymentMethodModel: PaymentMethodModel {
+package struct IssuerListPaymentMethodModel: PaymentMethodModel {
 
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
-    public let name: String
+    package let name: String
     
     /// The available issuers.
-    public let issuers: [Issuer]
+    package let issuers: [Issuer]
     
     // MARK: - Coding
     
-    public init(from decoder: Decoder) throws {
+    package init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.type = try container.decode(PaymentMethodType.self, forKey: .type)
         self.name = try container.decode(String.self, forKey: .name)
@@ -44,7 +44,7 @@ public struct IssuerListPaymentMethodModel: PaymentMethodModel {
         }
     }
     
-    public func encode(to encoder: Encoder) throws {
+    package func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(type, forKey: .type)
         try container.encode(name, forKey: .name)
