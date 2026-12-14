@@ -10,18 +10,10 @@ import AdyenUI
 import Foundation
 import UIKit
 
-// sourcery:AutoMockable
-@MainActor
-internal protocol PreselectedPaymentMethodRouterListener: AnyObject {
-    func didDismissPreselectedPaymentMethod(completion: (() -> Void)?)
-}
-
-// sourcery:AutoMockable
 @MainActor
 internal protocol PreselectedPaymentMethodRouting: Router {
     func presentPaymentMethodList()
     func present(component: PaymentComponent)
-    func dismiss(completion: (() -> Void)?)
 }
 
 @MainActor
@@ -33,7 +25,6 @@ internal class PreselectedPaymentMethodRouter: PreselectedPaymentMethodRouting {
     // MARK: - Properties
 
     internal let rootViewController: UIViewController
-    private weak var listener: PreselectedPaymentMethodRouterListener?
     private let paymentMethodListAssembler: PaymentMethodListAssemblerProtocol
     private let componentContainerAssembler: ComponentContainerAssemblerProtocol
     private let storedPaymentMethodContentAssembler: StoredPaymentMethodContentAssembling
@@ -44,14 +35,12 @@ internal class PreselectedPaymentMethodRouter: PreselectedPaymentMethodRouting {
     
     internal init(
         viewController: UIViewController,
-        listener: PreselectedPaymentMethodRouterListener?,
         paymentMethodListAssembler: PaymentMethodListAssemblerProtocol,
         componentContainerAssembler: ComponentContainerAssemblerProtocol,
         storedPaymentMethodContentAssembler: StoredPaymentMethodContentAssembling,
         theme: CheckoutTheme
     ) {
         self.rootViewController = viewController
-        self.listener = listener
         self.paymentMethodListAssembler = paymentMethodListAssembler
         self.componentContainerAssembler = componentContainerAssembler
         self.storedPaymentMethodContentAssembler = storedPaymentMethodContentAssembler
@@ -80,13 +69,6 @@ internal class PreselectedPaymentMethodRouter: PreselectedPaymentMethodRouting {
             presentModalComponent(component)
         case .generic:
             break
-        }
-    }
-
-    internal func dismiss(completion: (() -> Void)?) {
-        rootViewController.dismiss(animated: true) { [weak self] in
-            self?.childRouter = nil
-            self?.listener?.didDismissPreselectedPaymentMethod(completion: completion)
         }
     }
 
