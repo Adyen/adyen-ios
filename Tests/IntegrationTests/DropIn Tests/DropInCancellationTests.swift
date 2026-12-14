@@ -71,6 +71,20 @@ final class DropInCancellationTests: XCTestCase {
         assertCancellationIsReportedOnceTheDropInIsDismissed(environment)
     }
 
+    // MARK: - Preselected Payment Method Tests
+
+    func test_preselectedPaymentMethod_whenCancelled_shouldDismissTheDropInAndThenReportTheCancellation() throws {
+        // Given
+        let environment = makeSUT(storedPaymentMethods: [makeStoredPaymentMethod()])
+        let preselectedPaymentMethod = try presentPreselectedPaymentMethod(in: environment)
+
+        // When
+        try cancelButtonItem(of: preselectedPaymentMethod).tap()
+
+        // Then
+        assertCancellationIsReportedOnceTheDropInIsDismissed(environment)
+    }
+
     // MARK: - Payment Method List Tests
 
     func test_paymentMethodList_whenCancelledOnTopOfThePreselectedPaymentMethod_shouldDismissTheDropInAndThenReportTheCancellation() throws {
@@ -145,13 +159,24 @@ final class DropInCancellationTests: XCTestCase {
         )
     }
 
-    /// Presents a drop in that starts on its preselected payment method, and opens the payment method list on top of it.
-    private func presentPaymentMethodList(in environment: Environment) throws -> PaymentMethodListViewController {
+    /// Presents a drop in that starts on its preselected payment method.
+    private func presentPreselectedPaymentMethod(in environment: Environment) throws -> PreselectedPaymentMethodViewController {
         let dropInViewController = environment.dropInComponent.viewController
         presentOnRoot(dropInViewController)
 
         let navigationController = try XCTUnwrap(dropInViewController as? UINavigationController)
-        let preselectedPaymentMethod = try XCTUnwrap(navigationController.topViewController as? PreselectedPaymentMethodViewController)
+        return try XCTUnwrap(navigationController.topViewController as? PreselectedPaymentMethodViewController)
+    }
+
+    /// The preselected payment method is a hosting controller, whose bar button items are only found in item groups once it is on screen.
+    private func cancelButtonItem(of viewController: UIViewController) throws -> UIBarButtonItem {
+        let navigationItem = viewController.navigationItem
+        return try XCTUnwrap(navigationItem.leftBarButtonItem ?? navigationItem.leadingItemGroups.first?.barButtonItems.first)
+    }
+
+    /// Presents a drop in that starts on its preselected payment method, and opens the payment method list on top of it.
+    private func presentPaymentMethodList(in environment: Environment) throws -> PaymentMethodListViewController {
+        let preselectedPaymentMethod = try presentPreselectedPaymentMethod(in: environment)
         preselectedPaymentMethod.viewModel.showAllPaymentMethods()
 
         wait(

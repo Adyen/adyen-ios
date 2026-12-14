@@ -35,7 +35,6 @@ struct PreselectedPaymentMethodRouterTests {
 
     private func makeSUT(
         viewController: UIViewController = UIViewController(),
-        listener: PreselectedPaymentMethodRouterListenerMock? = nil,
         paymentMethodListRouter: RouterMock? = nil,
         theme: CheckoutTheme = CheckoutTheme()
     ) -> PreselectedPaymentMethodRouter {
@@ -44,7 +43,6 @@ struct PreselectedPaymentMethodRouterTests {
 
         return PreselectedPaymentMethodRouter(
             viewController: viewController,
-            listener: listener ?? PreselectedPaymentMethodRouterListenerMock(),
             paymentMethodListAssembler: paymentMethodListAssembler,
             componentContainerAssembler: ComponentContainerAssemblerProtocolMock(),
             storedPaymentMethodContentAssembler: StoredPaymentMethodContentAssemblerStub(),

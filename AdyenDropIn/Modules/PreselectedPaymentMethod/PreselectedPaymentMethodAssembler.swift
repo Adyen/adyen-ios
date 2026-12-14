@@ -8,11 +8,9 @@ import Adyen
 import Foundation
 import UIKit
 
-// sourcery:AutoMockable
 @MainActor
 internal protocol PreselectedPaymentMethodAssemblerProtocol {
     func resolvePreselectedPaymentMethodRouter(
-        listener: PreselectedPaymentMethodRouterListener?,
         component: PaymentComponent,
         title: String
     ) -> Router
@@ -57,7 +55,6 @@ internal struct PreselectedPaymentMethodAssembler: PreselectedPaymentMethodAssem
     // MARK: - PreselectedPaymentMethodAssemblerProtocol
     
     internal func resolvePreselectedPaymentMethodRouter(
-        listener: PreselectedPaymentMethodRouterListener?,
         component: PaymentComponent,
         title: String
     ) -> Router {
@@ -74,7 +71,6 @@ internal struct PreselectedPaymentMethodAssembler: PreselectedPaymentMethodAssem
         let viewController = PreselectedPaymentMethodViewController(viewModel: viewModel)
         let router = PreselectedPaymentMethodRouter(
             viewController: viewController,
-            listener: listener,
             paymentMethodListAssembler: paymentMethodListAssembler,
             componentContainerAssembler: componentContainerAssembler,
             storedPaymentMethodContentAssembler: storedPaymentMethodContentAssembler,
