@@ -15,6 +15,8 @@ public struct PayToPaymentMethod: PaymentMethod {
 
     public var merchantProvidedDisplayInformation: MerchantCustomDisplayInformation?
 
+    internal var sharedConfiguration = PaymentMethodConfiguration()
+
     @_spi(AdyenInternal)
     public func buildComponent(using builder: PaymentComponentBuilder) -> PaymentComponent? {
         builder.build(paymentMethod: self)
@@ -43,6 +45,8 @@ public struct StoredPayToPaymentMethod: StoredPaymentMethod {
     public let supportedShopperInteractions: [ShopperInteraction]
     
     public var merchantProvidedDisplayInformation: MerchantCustomDisplayInformation?
+    
+    internal var sharedConfiguration = PaymentMethodConfiguration()
     
     @_spi(AdyenInternal)
     public func buildComponent(using builder: PaymentComponentBuilder) -> PaymentComponent? {

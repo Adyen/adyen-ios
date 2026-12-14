@@ -92,6 +92,72 @@ class SessionTests: XCTestCase {
         waitForExpectations(timeout: 2, handler: nil)
     }
     
+    func testSessionSetupResponseCarriesPaymentMethodDisclaimer() throws {
+        let dictionary: [String: Any] = [
+            "countryCode": "DE",
+            "shopperLocale": "de-DE",
+            "paymentMethods": [
+                "paymentMethods": [
+                    [
+                        "type": "klarna",
+                        "name": "Klarna",
+                        "configuration": [
+                            "disclaimerMessage": "Es gelten die %{linkText}.",
+                            "disclaimerLinkText": "AGB",
+                            "disclaimerLink": "https://www.adyen.com/terms"
+                        ]
+                    ],
+                    ["type": "paypal", "name": "PayPal"]
+                ]
+            ],
+            "amount": ["value": 220, "currency": "EUR"],
+            "sessionData": "session_data_1",
+            "configuration": ["enableStoreDetails": false]
+        ]
+        let apiClient = APIClientMock()
+        apiClient.mockedResults = try [.success(AdyenCoder.decode(dictionary) as SessionSetupResponse)]
+
+        let expectation = expectation(description: "Expect session object to be initialized")
+        AdyenSession.initialize(
+            with: .init(
+                sessionIdentifier: "session_id",
+                initialSessionData: "session_data_0",
+                context: context
+            ),
+            delegate: SessionDelegateMock(),
+            presentationDelegate: PresentationDelegateMock(),
+            baseAPIClient: apiClient
+        ) { result in
+            switch result {
+            case .failure:
+                XCTFail()
+            case let .success(session):
+                let paymentMethods = session.sessionContext.paymentMethods
+                XCTAssertEqual(paymentMethods.regular.map(\.name), ["Klarna", "PayPal"])
+                XCTAssertEqual(paymentMethods.regular[0].disclaimer?.message, "Es gelten die %{linkText}.")
+                XCTAssertEqual(paymentMethods.regular[0].disclaimer?.linkText, "AGB")
+                XCTAssertEqual(paymentMethods.regular[0].disclaimer?.link, URL(string: "https://www.adyen.com/terms"))
+                XCTAssertNil(paymentMethods.regular[1].disclaimer)
+
+                // Cross-platform SDKs pass the session's payment methods on as JSON.
+                do {
+                    let json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(paymentMethods)) as? [String: Any]
+                    let regular = json?["paymentMethods"] as? [[String: Any]]
+                    XCTAssertEqual(regular?[0]["configuration"] as? [String: String], [
+                        "disclaimerMessage": "Es gelten die %{linkText}.",
+                        "disclaimerLinkText": "AGB",
+                        "disclaimerLink": "https://www.adyen.com/terms"
+                    ])
+                    XCTAssertNil(regular?[1]["configuration"])
+                } catch {
+                    XCTFail("Encoding failed: \(error)")
+                }
+            }
+            expectation.fulfill()
+        }
+        waitForExpectations(timeout: 2, handler: nil)
+    }
+    
     func testDidSubmitWithNoActionAndNoOrder() throws {
         let expectedPaymentMethods = try AdyenCoder.decode(paymentMethodsDictionary) as PaymentMethods
         let sut = try initializeSession(expectedPaymentMethods: expectedPaymentMethods)

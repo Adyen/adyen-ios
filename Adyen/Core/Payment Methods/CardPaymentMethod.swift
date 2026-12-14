@@ -15,6 +15,8 @@ public struct CardPaymentMethod: AnyCardPaymentMethod {
     
     public var merchantProvidedDisplayInformation: MerchantCustomDisplayInformation?
     
+    internal var sharedConfiguration = PaymentMethodConfiguration()
+    
     public let fundingSource: CardFundingSource?
     
     /// An array containing the supported brands, such as `"mc"`, `"visa"`, `"amex"`, `"bcmc"`.
@@ -63,6 +65,8 @@ public struct StoredCardPaymentMethod: StoredPaymentMethod, AnyCardPaymentMethod
     public let name: String
     
     public var merchantProvidedDisplayInformation: MerchantCustomDisplayInformation?
+
+    internal var sharedConfiguration = PaymentMethodConfiguration()
 
     public let identifier: String
 
