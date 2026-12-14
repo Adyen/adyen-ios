@@ -51,7 +51,7 @@ internal class DropInFlowManager: DropInFlowManaging {
 
     /// Whether the payment session is expected to return an action to handle.
     private var isAwaitingAction = false
-    private var didCloseDropIn = false
+    private var didEndDropIn = false
     @Published private var isPaymentInProgress = false
 
     private var dropInComponentDelegate: DropInComponentDelegate? {
@@ -109,7 +109,7 @@ internal class DropInFlowManager: DropInFlowManaging {
     }
 
     internal func cancelAndDismissDropIn() {
-        let wasOpen = closeDropIn()
+        let wasOpen = cancelDropInIfStillOpen()
         let notifyCancellationIfNeeded = { [weak self] in
             guard wasOpen else { return }
             self?.notifyCancellation()
@@ -120,7 +120,7 @@ internal class DropInFlowManager: DropInFlowManaging {
     }
 
     internal func cancelDismissedDropIn() {
-        guard closeDropIn() else { return }
+        guard cancelDropInIfStillOpen() else { return }
         notifyCancellation()
     }
 
@@ -140,17 +140,17 @@ internal class DropInFlowManager: DropInFlowManaging {
         isAwaitingAction = false
     }
 
-    private func markDropInAsClosed() -> Bool {
-        guard !didCloseDropIn else { return false }
-        didCloseDropIn = true
+    private func endDropInIfStillOpen() -> Bool {
+        guard !didEndDropIn else { return false }
+        didEndDropIn = true
 
         endSubmission()
         sendExitEvent()
         return true
     }
 
-    private func closeDropIn() -> Bool {
-        guard markDropInAsClosed() else { return false }
+    private func cancelDropInIfStillOpen() -> Bool {
+        guard endDropInIfStillOpen() else { return false }
 
         actionComponent?.cancel()
 
@@ -174,7 +174,7 @@ internal class DropInFlowManager: DropInFlowManaging {
     }
 
     private func completeDropIn() {
-        guard markDropInAsClosed(), let dropInComponent, let actionComponent else { return }
+        guard endDropInIfStillOpen(), let dropInComponent, let actionComponent else { return }
         dropInComponentDelegate?.didComplete(from: actionComponent, in: dropInComponent)
     }
 
@@ -203,7 +203,7 @@ internal class DropInFlowManager: DropInFlowManaging {
 extension DropInFlowManager: ActionComponentDelegate {
 
     internal func didProvide(_ data: ActionComponentData, from component: any ActionComponent) {
-        guard !didCloseDropIn else { return }
+        guard !didEndDropIn else { return }
 
         // The details are sent to the payment session, which can return a follow up action,
         // as happens between the fingerprint and the challenge of a 3DS2 authentication.
@@ -214,7 +214,7 @@ extension DropInFlowManager: ActionComponentDelegate {
     }
 
     internal func didFail(with error: any Error, from component: any ActionComponent) {
-        guard !didCloseDropIn else { return }
+        guard !didEndDropIn else { return }
 
         endSubmission()
 
