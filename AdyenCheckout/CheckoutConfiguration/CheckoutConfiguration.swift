@@ -173,7 +173,7 @@ extension CheckoutConfiguration {
     ///
     /// Hide the button when you want to trigger the payment yourself by calling `submit()` on the component.
     ///
-    /// - Note: This applies only to components created with `createPaymentComponent(for:)`.
+    /// - Note: This applies only to components created with `createPaymentComponent`.
     ///   Drop-in ignores it and always shows the submit buttons of the components it presents.
     /// - Parameter showsSubmitButton: Whether components show their submit button. Defaults to `true`.
     /// - Returns: A modified copy of the configuration.

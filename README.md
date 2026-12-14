@@ -167,7 +167,9 @@ let checkout = try await Checkout.setup(
 `createPaymentComponent(for:)` returns a `CheckoutPaymentComponent`. Use its `viewController` for presentation.
 
 ```swift
-present(UINavigationController(rootViewController: component.viewController), animated: true)
+guard let viewController = component.viewController else { return }
+
+present(UINavigationController(rootViewController: viewController), animated: true)
 ```
 
 ### Presenting actions

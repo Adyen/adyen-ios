@@ -150,7 +150,7 @@ Drop-in presents actions within its own navigation stack, so `onAction(_:)` is n
 `createPaymentComponent(for:)` returns `CheckoutPaymentComponent`. Use its `viewController` for presentation.
 
 ```swift
-let viewController = component.viewController
+guard let viewController = component.viewController else { return }
 
 let navigationController = UINavigationController(rootViewController: viewController)
 viewController.navigationItem.leftBarButtonItem = .init(

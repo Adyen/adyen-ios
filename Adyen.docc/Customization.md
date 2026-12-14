@@ -8,7 +8,7 @@ To customize strings, see: <doc:Localization>.
 
 ## Styling
 
-Drop-in and Components use the checkout-wide `CheckoutTheme` configured on `CheckoutConfiguration`.
+Drop-in and Components use the checkout-wide ``CheckoutTheme`` configured on ``CheckoutConfiguration``.
 
 ```swift
 let theme = CheckoutTheme(
@@ -25,4 +25,4 @@ let configuration = try CheckoutConfiguration(
 .theme(theme)
 ```
 
-For a full list of customization options, see <doc:API-Reference>.
+For a full list of customization options can be found in the <doc:API-Reference>.

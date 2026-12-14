@@ -6,34 +6,34 @@ The Adyen Checkout SDK API Reference.
 
 The entry points for integrating the SDK.
 
-- `Checkout`
-- `ActionOnlyCheckout`
-- `CheckoutPaymentComponent`
+- ``Checkout``
+- ``ActionOnlyCheckout``
+- ``CheckoutPaymentComponent``
 
 ## Configuration
 
-- `CheckoutConfiguration`
-- `CheckoutConfigurationBuilder`
+- ``CheckoutConfiguration``
+- ``CheckoutConfigurationBuilder``
 - ``APIContext``
 - ``AnalyticsConfiguration``
-- `CardConfiguration`
-- `ApplePayConfiguration`
-- `AuthenticationConfiguration`
+- ``CardConfiguration``
+- ``ApplePayConfiguration``
+- ``AuthenticationConfiguration``
 - ``InstallmentConfiguration``
 - ``InstallmentOptions``
 - ``Installments``
-- `BillingAddressMode`
+- ``BillingAddressMode``
 - ``CheckoutFieldVisibility``
 
 ## Checkout Results and Callbacks
 
-- `CheckoutCallbacks`
-- `ActionOnlyCheckoutCallbacks`
+- ``CheckoutCallbacks``
+- ``ActionOnlyCheckoutCallbacks``
 - ``CheckoutAdditionalCallbacks``
-- `CheckoutAdditionalCallbacksBuilder`
-- `CardCallbacks`
+- ``CheckoutAdditionalCallbacksBuilder``
+- ``CardCallbacks``
 - ``AddressCallbacks``
-- `ApplePayCallbacks`
+- ``ApplePayCallbacks``
 - ``CheckoutResultCode``
 - ``CheckoutError``
 - ``AdvancedCheckoutResult``
@@ -60,42 +60,70 @@ The following types are public in `AdyenCheckout`:
 ## Actions
 
 - ``Action``
-- ``ActionData``
-- ``ActionType``
+- ``RedirectAction``
+- ``AwaitAction``
+- ``RedirectableAwaitAction``
+- ``QRCodeAction``
+- ``SDKAction``
+- ``DocumentAction``
+- ``TwintSDKAction``
+- ``TwintSDKData``
+- ``WeChatPaySDKAction``
+- ``WeChatPaySDKData``
+
+### Voucher actions
+
+- ``AnyVoucherAction``
+- ``VoucherAction``
+- ``GenericVoucherAction``
+- ``BoletoVoucherAction``
+- ``DokuVoucherAction``
+- ``MultibancoVoucherAction``
+- ``OXXOVoucherAction``
+- ``EContextATMVoucherAction``
+- ``EContextStoresVoucherAction``
+
+### 3D Secure 2
+
+- ``ThreeDS2Action``
+- ``ThreeDS2FingerprintAction``
+- ``ThreeDS2ChallengeAction``
 
 ## Card Utilities
 
 - ``CardBrand``
 - ``CardFundingSource``
-- `CardExpiryDateFormatter`
-- `CardExpiryDateValidator`
-- `CardNumberFormatter`
-- `CardNumberValidator`
-- `CardSecurityCodeFormatter`
-- `CardSecurityCodeValidator`
-- `BinLookupData`
-- `BinLookupBrand`
-- `threeDS2SdkVersion`
+- ``CardExpiryDateFormatter``
+- ``CardExpiryDateValidator``
+- ``CardNumberFormatter``
+- ``CardNumberValidator``
+- ``CardSecurityCodeFormatter``
+- ``CardSecurityCodeValidator``
+- ``BinLookupData``
+- ``BinLookupBrand``
+- ``threeDS2SdkVersion``
 
 ## Encryption
 
-- `CheckoutEncryptor`
-- `CheckoutCard`
-- `CheckoutEncryptedCard`
+- ``CheckoutEncryptor``
+- ``CheckoutCard``
+- ``CheckoutEncryptedCard``
 
 ## Theming and UI
 
-- `CheckoutTheme`
-- `CheckoutColors`
-- `CheckoutConfigurable`
-- `ViewStyle`
-- `TintableStyle`
-- `ContainerView`
-- `RedirectComponentStyle`
+- ``CheckoutTheme``
+- ``CheckoutColors``
+- ``CheckoutConfigurable``
+- ``ViewStyle``
+- ``TintableStyle``
+- ``ContainerView``
+- ``RedirectComponentStyle``
 
 ## Public Protocols
 
+- ``Component``
 - ``AdditionalDetails``
+- ``PresentationDelegate``
 
 ## Models
 
