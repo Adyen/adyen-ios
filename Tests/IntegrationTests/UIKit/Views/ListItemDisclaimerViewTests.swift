@@ -218,4 +218,88 @@ final class ListItemDisclaimerViewTests: XCTestCase {
 
         return sut
     }
+
+    // MARK: - Text size
+
+    func testDisclaimerFollowsTextSizeWhenShown() throws {
+        let item = ListItem(title: "Title", subtitle: "Subtitle")
+        item.disclaimer = disclaimerWithLink
+        let sut = makeItemView(for: item, contentSizeCategory: .accessibilityExtraExtraExtraLarge)
+
+        try assertDisclaimerMatchesSubtitleFont(in: sut)
+        XCTAssertGreaterThan(try disclaimerFont(in: sut).pointSize, ListItemStyle().subtitle.font.pointSize)
+    }
+
+    func testDisclaimerFollowsTextSizeWhenItemIsUpdatedAfterTextSizeChange() throws {
+        let item = ListItem(title: "Title", subtitle: "Subtitle")
+        item.disclaimer = disclaimerWithLink
+        let sut = makeItemView(for: item, contentSizeCategory: .large)
+        let defaultSize = try disclaimerFont(in: sut).pointSize
+
+        try setContentSizeCategory(.accessibilityExtraExtraExtraLarge, around: sut)
+        sut.item = item
+        sut.superview?.layoutIfNeeded()
+
+        try assertDisclaimerMatchesSubtitleFont(in: sut)
+        XCTAssertGreaterThan(try disclaimerFont(in: sut).pointSize, defaultSize)
+    }
+
+    func testDisclaimerFollowsTextSizeChangeWhileShown() throws {
+        let item = ListItem(title: "Title", subtitle: "Subtitle")
+        item.disclaimer = disclaimerWithLink
+        let sut = makeItemView(for: item, contentSizeCategory: .large)
+        let defaultSize = try disclaimerFont(in: sut).pointSize
+
+        try setContentSizeCategory(.accessibilityExtraExtraExtraLarge, around: sut)
+        sut.superview?.layoutIfNeeded()
+
+        try assertDisclaimerMatchesSubtitleFont(in: sut)
+        XCTAssertGreaterThan(try disclaimerFont(in: sut).pointSize, defaultSize)
+    }
+
+    private func disclaimerFont(in itemView: ListItemView) throws -> UIFont {
+        let textView = try XCTUnwrap(itemView.disclaimerView.subviews.first as? UITextView)
+        return try XCTUnwrap(textView.attributedText.attribute(.font, at: 0, effectiveRange: nil) as? UIFont)
+    }
+
+    private func assertDisclaimerMatchesSubtitleFont(in itemView: ListItemView, line: UInt = #line) throws {
+        let stackView = try XCTUnwrap(itemView.disclaimerView.superview as? UIStackView)
+        let subtitleLabel = try XCTUnwrap(stackView.arrangedSubviews[1] as? UILabel)
+        XCTAssertEqual(try disclaimerFont(in: itemView).pointSize, subtitleLabel.font.pointSize, line: line)
+    }
+
+    private func makeItemView(for item: ListItem, contentSizeCategory: UIContentSizeCategory) -> ListItemView {
+        let sut = ListItemView()
+        sut.translatesAutoresizingMaskIntoConstraints = false
+
+        let parent = UIViewController()
+        let child = UIViewController()
+        child.view.backgroundColor = .white
+        parent.addChild(child)
+        parent.view.addSubview(child.view)
+        child.view.frame = parent.view.bounds
+        child.didMove(toParent: parent)
+        parent.setOverrideTraitCollection(UITraitCollection(preferredContentSizeCategory: contentSizeCategory), forChild: child)
+
+        child.view.addSubview(sut)
+        NSLayoutConstraint.activate([
+            sut.topAnchor.constraint(equalTo: child.view.topAnchor, constant: 100),
+            sut.leadingAnchor.constraint(equalTo: child.view.leadingAnchor),
+            sut.widthAnchor.constraint(equalToConstant: 320)
+        ])
+
+        setupRootViewController(parent)
+        sut.item = item
+        child.view.layoutIfNeeded()
+        return sut
+    }
+
+    private func setContentSizeCategory(_ category: UIContentSizeCategory, around itemView: ListItemView) throws {
+        let parent = try XCTUnwrap(itemView.window?.rootViewController)
+        let child = try XCTUnwrap(parent.children.first)
+        parent.setOverrideTraitCollection(UITraitCollection(preferredContentSizeCategory: category), forChild: child)
+        // Trait changes are delivered to the views during layout.
+        parent.view.setNeedsLayout()
+        parent.view.layoutIfNeeded()
+    }
 }

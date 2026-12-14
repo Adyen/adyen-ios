@@ -59,8 +59,16 @@ internal final class ListItemDisclaimerView: UIView {
     ///   - linkColor: The color of the link text.
     internal func update(disclaimer: PaymentMethodDisclaimer?, style: TextStyle, linkColor: UIColor) {
         self.disclaimer = disclaimer
+        self.style = style
+        self.linkColor = linkColor
+        render()
+    }
 
-        guard let disclaimer else {
+    private var style: TextStyle?
+    private var linkColor: UIColor?
+
+    private func render() {
+        guard let disclaimer, let style, let linkColor else {
             textView.attributedText = nil
             return
         }
@@ -71,7 +79,7 @@ internal final class ListItemDisclaimerView: UIView {
         let attributedText = NSMutableAttributedString(
             string: disclaimer.displayText,
             attributes: [
-                .font: style.font,
+                .font: font(for: style.font),
                 .foregroundColor: style.color,
                 .paragraphStyle: paragraphStyle
             ]
@@ -89,6 +97,22 @@ internal final class ListItemDisclaimerView: UIView {
 
         textView.attributedText = attributedText
         textView.backgroundColor = style.backgroundColor
+    }
+
+    /// Resolves a text style font for the current content size category, like a label that adjusts its font does.
+    ///
+    /// `adjustsFontForContentSizeCategory` doesn't rescale fonts set through attributed text, so the text is rendered again on changes.
+    private func font(for font: UIFont) -> UIFont {
+        guard let textStyle = font.fontDescriptor.object(forKey: .textStyle) as? UIFont.TextStyle else { return font }
+        let descriptor = UIFontDescriptor.preferredFontDescriptor(withTextStyle: textStyle, compatibleWith: traitCollection)
+        let traitedDescriptor = descriptor.withSymbolicTraits(font.fontDescriptor.symbolicTraits) ?? descriptor
+        return UIFont(descriptor: traitedDescriptor, size: 0)
+    }
+
+    override internal func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        guard traitCollection.preferredContentSizeCategory != previousTraitCollection?.preferredContentSizeCategory else { return }
+        render()
     }
 
     /// The actions that make the link reachable for assistive technologies when the disclaimer is not an accessibility element itself.
@@ -151,7 +175,6 @@ internal final class ListItemDisclaimerView: UIView {
         textView.backgroundColor = .clear
         textView.textContainerInset = .zero
         textView.textContainer.lineFragmentPadding = 0
-        textView.adjustsFontForContentSizeCategory = true
         return textView
     }()
 }
