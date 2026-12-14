@@ -259,6 +259,76 @@ class FormCardNumberItemViewTests: XCTestCase {
         XCTAssertFalse(scanButtonTapped)
         scanButton?.sendActions(for: .touchUpInside)
     }
+
+    func test_makeCardScanAccessoryView_shouldOnlyUseSolidBackgroundBeforeiOS26() {
+        let sut = setupSut()
+
+        let cardScanAccessoryView = sut.makeCardScanAccessoryView(
+            title: "Scan card",
+            backgroundColor: .red,
+            #selector(sut.scanButtonMockTapped)
+        )
+
+        let scanButton = cardScanAccessoryView.subviews.last as? UIButton
+        XCTAssertNil(cardScanAccessoryView.backgroundColor)
+        if #available(iOS 26.0, *) {
+            XCTAssertNil(scanButton?.backgroundColor)
+            XCTAssertNotNil(scanButton?.configuration)
+        } else {
+            XCTAssertEqual(scanButton?.backgroundColor, .red)
+        }
+    }
+
+    func test_makeCardScanAccessoryView_fromiOS26_shouldStretchScanButtonAcrossAccessoryView() throws {
+        guard #available(iOS 26.0, *) else {
+            throw XCTSkip("The glass scan button is only used from iOS 26")
+        }
+        let sut = setupSut()
+
+        let cardScanAccessoryView = sut.makeCardScanAccessoryView(
+            title: "Scan card",
+            backgroundColor: .red,
+            #selector(sut.scanButtonMockTapped)
+        )
+        cardScanAccessoryView.widthAnchor.constraint(equalToConstant: 400).isActive = true
+        cardScanAccessoryView.layoutIfNeeded()
+
+        let scanButton = try XCTUnwrap(cardScanAccessoryView.subviews.last as? UIButton)
+        XCTAssertEqual(scanButton.frame.minX, 16)
+        XCTAssertEqual(scanButton.frame.width, 368)
+    }
+
+    func test_makeCardScanAccessoryView_fromiOS26_shouldBakeThemeTintIntoScanButtonImage() throws {
+        guard #available(iOS 26.0, *) else {
+            throw XCTSkip("The glass scan button is only used from iOS 26")
+        }
+        let sut = setupSut()
+
+        let cardScanAccessoryView = sut.makeCardScanAccessoryView(
+            title: "Scan card",
+            backgroundColor: .red,
+            #selector(sut.scanButtonMockTapped)
+        )
+
+        let scanButton = try XCTUnwrap(cardScanAccessoryView.subviews.last as? UIButton)
+        XCTAssertEqual(scanButton.configuration?.image?.renderingMode, .alwaysOriginal)
+        XCTAssertEqual(scanButton.configuration?.baseForegroundColor, sut.theme.colors.highlight)
+    }
+
+    func test_updateCardScanAccessoryViewBackgroundColor_shouldOnlyUpdateSolidBackgroundBeforeiOS26() {
+        let item = FormCardNumberItem(cardBrandLogos: [], scanCardHandler: {})
+        let sut = FormCardNumberItemView(item: item)
+
+        sut.updateCardScanAccessoryViewBackgroundColor(.red)
+
+        let scanButton = sut.textField.inputAccessoryView?.subviews.last as? UIButton
+        XCTAssertNotNil(scanButton)
+        if #available(iOS 26.0, *) {
+            XCTAssertNil(scanButton?.backgroundColor)
+        } else {
+            XCTAssertEqual(scanButton?.backgroundColor, .red)
+        }
+    }
 }
 
 private extension FormCardNumberItemView {
