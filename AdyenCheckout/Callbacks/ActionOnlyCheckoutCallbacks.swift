@@ -69,8 +69,9 @@ public struct ActionOnlyCheckoutCallbacks: CheckoutResultCallbacks, Sendable {
 
     /// Sets a callback to present an action's view controller.
     ///
-    /// The callback is invoked only for actions that need UI to be handled.
-    /// It is not invoked for actions that are handled without UI.
+    /// The callback is invoked only when an action has a view controller for you to present.
+    /// It is not invoked when the SDK handles the action on its own.
+    /// For example, the SDK presents the 3DS2 challenge itself.
     ///
     /// - Parameter handler: The callback invoked before action presentation.
     ///   - actionData: The ``ActionData`` describing the action, including its ``ActionData/type``.

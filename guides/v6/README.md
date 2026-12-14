@@ -129,7 +129,7 @@ Call `checkout.handle(action:)` when your backend returns an action.
 
 ## Presenting actions
 
-When an action needs UI to be handled, checkout builds the view controller and hands it to `onAction(_:)` together with an `ActionData` describing the action. Present it from your own UI layer:
+When an action has a view controller for you to present, checkout builds it and hands it to `onAction(_:)` together with an `ActionData` describing the action. Present it from your own UI layer:
 
 ```swift
 .onAction { actionData, actionViewController in
@@ -142,7 +142,7 @@ When an action needs UI to be handled, checkout builds the view controller and h
 
 `onAction(_:)` is a modifier on both callbacks values, not on the checkout object. When you do not set it, checkout presents the action on the payment component that started the flow. The action-only flow has no such component, so it always needs a handler.
 
-`onAction(_:)` is not invoked for every action. Actions that are handled without UI do not invoke it.
+`onAction(_:)` is not invoked for every action, only when an action has a view controller for you to present. For example, the SDK presents the 3DS2 challenge itself, so the challenge does not invoke `onAction(_:)`.
 
 Drop-in presents actions within its own navigation stack, so `onAction(_:)` is not invoked for actions raised inside a Drop-in flow.
 
