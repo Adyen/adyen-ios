@@ -88,6 +88,10 @@ public struct CheckoutCallbacks: CheckoutResultCallbacks, Sendable {
 
     /// Sets a callback to present an action's view controller.
     ///
+    /// The callback is invoked only when an action has a view controller for you to present.
+    /// It is not invoked when the SDK handles the action on its own.
+    /// For example, the SDK presents the 3DS2 challenge itself.
+    ///
     /// When unset, checkout presents on the initiating payment component.
     /// Drop-in presents its own actions without invoking this callback.
     ///

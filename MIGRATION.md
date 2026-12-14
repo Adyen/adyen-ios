@@ -506,6 +506,8 @@ Both `CheckoutCallbacks` and `ActionOnlyCheckoutCallbacks` expose the optional `
 
 `onAction(_:)` replaces the `presentationDelegate:` parameter of `Checkout.setup(...)`, which has been removed along with the public `PresentationDelegate` protocol. Drop the argument and the conformance from your integration.
 
+`onAction(_:)` is invoked only when an action has a view controller for you to present. It is not invoked when the SDK handles the action on its own. For example, the SDK presents the 3DS2 challenge itself, so the challenge does not invoke `onAction(_:)`.
+
 Drop-in presents actions within its own navigation stack, so `onAction(_:)` is not invoked for actions raised inside a Drop-in flow.
 
 #### Summary
