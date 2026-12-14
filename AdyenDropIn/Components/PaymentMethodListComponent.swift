@@ -106,7 +106,8 @@ internal final class PaymentMethodListComponent: ComponentLoader, PresentableCom
             style: style.listItem,
             accessibilityLabel: displayInformation.accessibilityLabel
         )
-        listItem.disclaimer = component.paymentMethod.disclaimer
+        // Disclaimers are not shown for stored payment methods yet.
+        listItem.disclaimer = component.paymentMethod is StoredPaymentMethod ? nil : component.paymentMethod.disclaimer
         listItem.disclaimerLinkHandler = { [weak self] url in
             self?.presentDisclaimerLink(url)
         }

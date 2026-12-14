@@ -350,4 +350,28 @@ class PaymentMethodListComponentTests: XCTestCase {
         XCTAssertNotNil(items[0].disclaimer?.displayLink)
         XCTAssertNil(items[1].disclaimer)
     }
+
+    func testDisclaimerIsNotShownForStoredPaymentMethods() throws {
+        let paymentMethods = try AdyenCoder.decode([
+            "paymentMethods": [
+                ["type": "klarna", "name": "Klarna", "configuration": disclaimerConfiguration]
+            ],
+            "storedPaymentMethods": [
+                storedCreditCardDictionary.merging(["configuration": disclaimerConfiguration]) { $1 }
+            ]
+        ]) as PaymentMethods
+        let storedCard = try XCTUnwrap(paymentMethods.stored.first)
+        XCTAssertNotNil(storedCard.disclaimer, "The disclaimer is still available on the payment method")
+
+        let stored = PaymentComponentMock(paymentMethod: storedCard)
+        let klarna = try PaymentComponentMock(paymentMethod: XCTUnwrap(paymentMethods.regular.first))
+        let sut = PaymentMethodListComponent(
+            context: Dummy.context,
+            components: [ComponentsSection(components: [stored]), ComponentsSection(components: [klarna])]
+        )
+
+        let items = sut.listViewController.sections.flatMap(\.items)
+        XCTAssertNil(items[0].disclaimer)
+        XCTAssertNotNil(items[1].disclaimer)
+    }
 }
