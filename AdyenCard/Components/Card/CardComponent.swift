@@ -271,7 +271,8 @@ extension BillingAddressMode {
         }
     }
 
-    internal func shouldHide(for cardBrands: [CardBrand]) -> Bool {
-        !hideForCardBrands.isDisjoint(with: cardBrands)
+    internal func shouldHide(for cardBrand: CardBrand?) -> Bool {
+        guard let cardBrand else { return false }
+        return hideForCardBrands.contains(cardBrand)
     }
 }

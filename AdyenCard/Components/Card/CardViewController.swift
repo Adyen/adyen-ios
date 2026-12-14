@@ -249,8 +249,6 @@ internal class CardViewController: FormViewController {
         
         issuingCountryCode = response.issuingCountryCode
         items.numberContainerItem.update(brands: brands)
-        
-        updateAddressItemVisibility(basedOn: brands)
     }
 
     private func triggerBrandEvent(
@@ -284,8 +282,8 @@ internal class CardViewController: FormViewController {
 
 extension CardViewController {
     
-    private func updateAddressItemVisibility(basedOn brands: [DetectedCardBrand]) {
-        let shouldHide = configuration.billingAddressMode.shouldHide(for: brands.map(\.brand))
+    private func updateAddressItemVisibility(basedOn brand: CardBrand?) {
+        let shouldHide = configuration.billingAddressMode.shouldHide(for: brand)
         switch configuration.billingAddressMode {
         case .lookup, .full:
             items.billingAddressPickerItem?.isVisible = !shouldHide
@@ -316,9 +314,10 @@ extension CardViewController {
         items.additionalAuthPasswordItem.isHidden.wrappedValue = kcpItemsHidden
         items.additionalAuthCodeItem.isHidden.wrappedValue = kcpItemsHidden
         items.socialSecurityNumberItem.isHidden.wrappedValue = shouldHideSocialSecurityItem(with: brand)
-        // Card-based installment options only apply to brands confirmed by `/binLookup`.
+        // Card-based installment options and `hideForCardBrands` only apply to brands confirmed by `/binLookup`.
         let reliableBrand = brand?.isReliable == true ? brand?.brand : nil
         items.installmentsItem?.update(cardBrand: reliableBrand)
+        updateAddressItemVisibility(basedOn: reliableBrand)
     }
     
     // MARK: Private methods
