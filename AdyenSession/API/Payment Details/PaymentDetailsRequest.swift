@@ -41,7 +41,7 @@ internal struct PaymentDetailsRequest: APIRequest {
     
     internal func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(details.encodable, forKey: .details)
+        try container.encode(details, forKey: .details)
         try container.encodeIfPresent(paymentData, forKey: .paymentData)
         try container.encode(sessionData, forKey: .sessionData)
     }

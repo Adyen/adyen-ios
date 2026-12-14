@@ -7,29 +7,28 @@
 import Adyen
 
 /// Contains the details supplied by the Cash App Pay component.
-public struct CashAppPayDetails: PaymentMethodDetails {
+package struct CashAppPayDetails: PaymentMethodDetails {
     
-    @_spi(AdyenInternal)
-    public var checkoutAttemptId: String?
+    package var checkoutAttemptId: String?
     
     /// The payment method type.
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
     
     /// The grant Id for the payment.
-    public let grantId: String?
+    package let grantId: String?
     
     /// Grant id for recurring payments.
-    public let onFileGrantId: String?
+    package let onFileGrantId: String?
     
     /// Unique identifier for this customer issued by Cash App.
-    public let customerId: String?
+    package let customerId: String?
     
     /// Public identifier for the customer on Cash App.
-    public let cashtag: String?
+    package let cashtag: String?
     
     /// An encoded string containing important SDK-specific data.
     /// It is recommended to pass this field to your server to ensure maximum performance and reliability.
-    public var sdkData: String?
+    package var sdkData: String?
     
     /// Initializes the Cash App Pay details.
     /// - Parameters:
@@ -38,8 +37,8 @@ public struct CashAppPayDetails: PaymentMethodDetails {
     ///   - onFileGrantId: Grant id for recurring payments.
     ///   - customerId: Unique identifier for this customer issued by Cash App.
     ///   - cashtag: Public identifier for the customer on Cash App.
-    public init(
-        paymentMethod: CashAppPayPaymentMethod,
+    package init(
+        paymentMethod: CashAppPayPaymentMethodModel,
         grantId: String?,
         onFileGrantId: String?,
         customerId: String?,

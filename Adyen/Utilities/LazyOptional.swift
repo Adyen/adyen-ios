@@ -18,11 +18,11 @@ package final class LazyOptional<ValueType> {
     /// Initializes the property wrapper.
     ///
     /// - Parameter initialize: A closure that builds the wrapped object when needed.
-    public init(initialize: @autoclosure @escaping () -> ValueType) {
+    package init(initialize: @autoclosure @escaping () -> ValueType) {
         self.initialize = initialize
     }
     
-    public var wrappedValue: ValueType {
+    package var wrappedValue: ValueType {
         
         get {
             if _wrappedValue == nil {
@@ -37,12 +37,12 @@ package final class LazyOptional<ValueType> {
         
     }
     
-    public var projectedValue: LazyOptional {
+    package var projectedValue: LazyOptional {
         self
     }
     
     /// Dealloc the property, and it will get initialized when called again.
-    public func reset() {
+    package func reset() {
         _wrappedValue = nil
     }
 }

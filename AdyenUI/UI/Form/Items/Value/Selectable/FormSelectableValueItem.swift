@@ -20,7 +20,7 @@ open class FormSelectableValueItem<ValueType: Equatable>: FormValidatableValueIt
     public init(
         value: ValueType,
         style: FormTextItemStyle,
-        placeholder: String
+        placeholder: String? = nil
     ) {
         selectionHandler = {
             AdyenAssertion.assertionFailure(message: "'selectionHandler' needs to be provided on '\(String(describing: Self.self))'")

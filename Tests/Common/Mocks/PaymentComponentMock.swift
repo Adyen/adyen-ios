@@ -5,20 +5,27 @@
 //
 
 @_spi(AdyenInternal) import Adyen
+import AdyenUI
 
 class PaymentComponentMock: PaymentComponent {
 
     var context: AdyenContext = Dummy.context
 
-    var paymentMethod: PaymentMethod
+    var paymentMethod: PaymentMethodModel
 
     var delegate: PaymentComponentDelegate?
 
+    var viewController: UIViewController = .init()
+
     var type: PaymentComponentType {
-        .initiable(self)
+        .generic
     }
 
-    init(paymentMethod: PaymentMethod) {
+    var requiresUserInteraction: Bool {
+        false
+    }
+
+    init(paymentMethod: PaymentMethodModel) {
         self.paymentMethod = paymentMethod
     }
 
@@ -40,7 +47,7 @@ class PaymentComponentMock: PaymentComponent {
 
         if shouldCallDelegateOnSubmit {
             let details: PaymentMethodDetails
-            if let storedPaymentMethod = paymentMethod as? StoredPaymentMethod {
+            if let storedPaymentMethod = paymentMethod as? StoredPaymentMethodModel {
                 details = StoredPaymentDetails(paymentMethod: storedPaymentMethod)
             } else {
                 details = GenericPaymentDetails(type: paymentMethod.type)
@@ -51,24 +58,26 @@ class PaymentComponentMock: PaymentComponent {
     }
 }
 
-class PresentablePaymentComponentMock: PaymentComponentMock, PresentablePaymentComponent, LoadingComponent {
+class PresentablePaymentComponentMock: PaymentComponentMock, LoadingComponent {
 
     // MARK: - Properties
 
-    var viewController: UIViewController
-
     override var type: PaymentComponentType {
-        .regular(self)
+        .regular
+    }
+
+    override var requiresUserInteraction: Bool {
+        true
     }
 
     // MARK: - Initializers
 
     init(
-        paymentMethod: PaymentMethod,
+        paymentMethod: PaymentMethodModel,
         viewController: UIViewController
     ) {
-        self.viewController = viewController
         super.init(paymentMethod: paymentMethod)
+        self.viewController = viewController
     }
 
     // MARK: - stopLoading
@@ -88,18 +97,21 @@ class PresentablePaymentComponentMock: PaymentComponentMock, PresentablePaymentC
 
 class StoredComponentMock: PaymentComponentMock, StoredPaymentComponent {
 
-    var viewController: UIViewController
     var order: PartialPaymentOrder?
 
     override var type: PaymentComponentType {
-        .stored(self)
+        .stored
+    }
+
+    override var requiresUserInteraction: Bool {
+        true
     }
 
     init(
-        paymentMethod: PaymentMethod,
+        paymentMethod: PaymentMethodModel,
         viewController: UIViewController
     ) {
-        self.viewController = viewController
         super.init(paymentMethod: paymentMethod)
+        self.viewController = viewController
     }
 }

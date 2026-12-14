@@ -7,7 +7,7 @@
 import Foundation
 
 /// The data supplied by an action component upon completion.
-public struct ActionComponentData {
+public struct ActionComponentData: Sendable {
     
     /// The additional details supplied by the action component.
     public let details: AdditionalDetails

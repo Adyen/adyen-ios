@@ -5,30 +5,37 @@
 //
 
 import Adyen
-#if canImport(AdyenActions)
-    import AdyenActions
-#endif
+import AdyenActions
+import Combine
 import Foundation
 import UIKit
 
 // sourcery:AutoMockable
 @MainActor
-internal protocol ActionPresenter: AnyObject {
-    func present(actionViewController: UIViewController)
-    func didCancel(actionComponent: ActionComponent)
+internal protocol DropInDismissing: AnyObject {
+    func dismissDropIn(completion: (() -> Void)?)
 }
 
+/// The root router of the drop in, on which the flow manager presents actions and which it dismisses.
 // sourcery:AutoMockable
 @MainActor
-internal protocol DropInFlowManaging {
-    func submit(
-        _ data: PaymentComponentData,
-        from component: PaymentComponent,
-        actionPresenter: ActionPresenter
-    )
+internal protocol DropInFlowRouting: PaymentActionPresenting, DropInDismissing {}
+
+@MainActor
+internal protocol DropInFlowManaging: AnyObject {
+    var dropInFlowRouter: DropInFlowRouting? { get set }
+    /// Submits the payment, presenting the action returned by the payment session, if any, on the root router.
+    func submit(_ data: PaymentComponentData, from component: PaymentComponent)
+    /// Handles the action returned by the payment session for the pending submission.
+    func receive(action: Action)
     func fail(with error: Error, from component: PaymentComponent)
-    func cancel(component: PaymentComponent)
-    func handle(action: Action)
+    /// The shopper left the payment method before its submission completed, so a late action is ignored.
+    func discardPendingSubmission()
+    /// Notifies the merchant that the user closed the drop in before submitting a payment.
+    func cancelDropIn()
+    func dismissDropIn()
+    var paymentInProgressPublisher: AnyPublisher<Bool, Never> { get }
+    func endPaymentAttempt()
 }
 
 @MainActor
@@ -36,52 +43,60 @@ internal class DropInFlowManager: DropInFlowManaging {
 
     // MARK: - Properties
 
+    internal weak var dropInFlowRouter: DropInFlowRouting?
     private weak var dropInComponent: DropInComponent?
-    private weak var dropInComponentDelegate: DropInComponentDelegate?
     private let context: AdyenContext
-    private let configuration: DropInComponent.Configuration
-    private weak var actionPresenter: ActionPresenter?
+    private let actionComponentConfiguration: CheckoutActionComponent.Configuration
+    private let paymentActionAssembler: PaymentActionAssemblerProtocol
+
+    /// Whether the payment session is expected to return an action to handle.
+    private var isAwaitingAction = false
+    private var didCloseDropIn = false
+    @Published private var isPaymentInProgress = false
+
+    private var dropInComponentDelegate: DropInComponentDelegate? {
+        dropInComponent?.delegate
+    }
+
+    internal private(set) var actionComponent: CheckoutActionComponent?
 
     // MARK: - Initializers
 
     internal init(
         dropInComponent: DropInComponent,
-        dropInComponentDelegate: DropInComponentDelegate?,
         context: AdyenContext,
-        configuration: DropInComponent.Configuration
+        actionComponentConfiguration: CheckoutActionComponent.Configuration,
+        paymentActionAssembler: PaymentActionAssemblerProtocol
     ) {
         self.dropInComponent = dropInComponent
-        self.dropInComponentDelegate = dropInComponentDelegate
         self.context = context
-        self.configuration = configuration
+        self.actionComponentConfiguration = actionComponentConfiguration
+        self.paymentActionAssembler = paymentActionAssembler
     }
-
-    // MARK: - Private
-
-    private lazy var actionComponent: CheckoutActionComponent = {
-        let actionComponent = CheckoutActionComponent(context: context)
-        actionComponent.delegate = self
-        actionComponent.presentationDelegate = self
-        actionComponent.configuration.style = configuration.style.actionComponent
-        actionComponent.configuration.localizationParameters = configuration.localizationParameters
-        actionComponent.configuration.authentication = configuration.actionComponent.authentication
-        actionComponent.configuration.twint = configuration.actionComponent.twint
-        return actionComponent
-    }()
 
     // MARK: - DropInFlowManaging
 
+    internal var paymentInProgressPublisher: AnyPublisher<Bool, Never> {
+        $isPaymentInProgress.eraseToAnyPublisher()
+    }
+
     internal func submit(
         _ data: PaymentComponentData,
-        from component: PaymentComponent,
-        actionPresenter: ActionPresenter
+        from component: PaymentComponent
     ) {
-        Task { [weak self] in
-            guard let self, let dropInComponent else { return }
-            self.actionPresenter = actionPresenter
-            let updatedData = await component.prepareSubmitData(from: data)
-            dropInComponentDelegate?.didSubmit(updatedData, from: component, in: dropInComponent)
-        }
+        isAwaitingAction = true
+        isPaymentInProgress = true
+        notifyDidSubmit(data, from: component)
+    }
+
+    internal func receive(action: Action) {
+        // An action can arrive when none is expected,
+        // for example when the drop in was closed while the payment was in flight.
+        guard isAwaitingAction else { return }
+        isAwaitingAction = false
+
+        actionComponent = makeActionComponentIfNeeded()
+        actionComponent?.handle(action)
     }
 
     internal func fail(with error: Error, from component: PaymentComponent) {
@@ -89,13 +104,78 @@ internal class DropInFlowManager: DropInFlowManaging {
         dropInComponentDelegate?.didFail(with: error, from: component, in: dropInComponent)
     }
 
-    internal func cancel(component: PaymentComponent) {
-        guard let dropInComponent else { return }
-        dropInComponentDelegate?.didCancel(component: component, from: dropInComponent)
+    internal func discardPendingSubmission() {
+        endSubmission()
     }
 
-    internal func handle(action: Action) {
-        actionComponent.handle(action)
+    internal func cancelDropIn() {
+        guard !didCloseDropIn else { return }
+        didCloseDropIn = true
+
+        endSubmission()
+        actionComponent?.cancel()
+        sendExitEvent()
+
+        guard let dropInComponent else { return }
+        dropInComponentDelegate?.didFail(with: ComponentError.cancelled, from: dropInComponent)
+    }
+
+    internal func dismissDropIn() {
+        dropInFlowRouter?.dismissDropIn(completion: nil)
+    }
+
+    internal func endPaymentAttempt() {
+        endSubmission()
+        isPaymentInProgress = false
+    }
+
+    // MARK: - Private
+
+    private func notifyDidSubmit(_ data: PaymentComponentData, from component: PaymentComponent) {
+        guard let dropInComponent else { return }
+        dropInComponentDelegate?.didSubmit(data, from: component, in: dropInComponent)
+    }
+
+    private func endSubmission() {
+        isAwaitingAction = false
+    }
+
+    private func didDismissAction(ofType actionType: ActionType) {
+        if actionType == .voucher {
+            completeDropIn()
+        } else {
+            cancelDropIn()
+        }
+    }
+
+    private func completeDropIn() {
+        guard !didCloseDropIn else { return }
+        didCloseDropIn = true
+
+        endSubmission()
+        sendExitEvent()
+
+        guard let dropInComponent, let actionComponent else { return }
+        dropInComponentDelegate?.didComplete(from: actionComponent, in: dropInComponent)
+    }
+
+    private func makeActionComponentIfNeeded() -> CheckoutActionComponent {
+        if let actionComponent {
+            return actionComponent
+        }
+
+        let actionComponent = CheckoutActionComponent(
+            context: context,
+            configuration: actionComponentConfiguration
+        )
+        actionComponent.delegate = self
+        actionComponent.actionPresentationDelegate = self
+        return actionComponent
+    }
+
+    private func sendExitEvent() {
+        let logEvent = AnalyticsEventLog(component: AnalyticsConstants.dropInComponentIdentifier, type: .closed)
+        context.analyticsProvider?.add(log: logEvent)
     }
 }
 
@@ -103,39 +183,48 @@ internal class DropInFlowManager: DropInFlowManaging {
 
 extension DropInFlowManager: ActionComponentDelegate {
 
-    internal func didOpenExternalApplication(component: any ActionComponent) {
-        component.stopLoading()
-
-        guard let dropInComponent else { return }
-        dropInComponentDelegate?.didOpenExternalApplication(component: component, in: dropInComponent)
-    }
-
     internal func didProvide(_ data: ActionComponentData, from component: any ActionComponent) {
+        // The details are sent to the payment session, which can return a follow up action,
+        // as happens between the fingerprint and the challenge of a 3DS2 authentication.
+        isAwaitingAction = true
+
         guard let dropInComponent else { return }
         dropInComponentDelegate?.didProvide(data, from: component, in: dropInComponent)
     }
 
-    internal func didComplete(from component: any ActionComponent) {
-        guard let dropInComponent else { return }
-        dropInComponentDelegate?.didComplete(from: component, in: dropInComponent)
-    }
-
     internal func didFail(with error: any Error, from component: any ActionComponent) {
-        guard let dropInComponent else { return }
+        endSubmission()
 
+        // Dismissing an action, for example by closing the web page of a redirect,
+        // dismisses the drop in as there is no way back to the payment details.
         if case ComponentError.cancelled = error {
-            actionPresenter?.didCancel(actionComponent: component)
-        } else {
-            dropInComponentDelegate?.didFail(with: error, from: component, in: dropInComponent)
+            guard !didCloseDropIn else { return }
+            cancelDropIn()
+            return dismissDropIn()
         }
+
+        guard let dropInComponent else { return }
+        dropInComponentDelegate?.didFail(with: error, from: component, in: dropInComponent)
     }
 }
 
-// MARK: - PresentationDelegate
+// MARK: - ActionPresentationDelegate
 
-extension DropInFlowManager: PresentationDelegate {
+extension DropInFlowManager: ActionPresentationDelegate {
 
-    internal func present(viewController: UIViewController) {
-        actionPresenter?.present(actionViewController: viewController)
+    internal func present(actionViewController: UIViewController, actionData: ActionData) {
+        guard let dropInFlowRouter else { return }
+
+        // The action module dismisses the drop in through its listener,
+        // so only the merchant needs to be notified of the dismissal.
+        let paymentActionRouter = paymentActionAssembler.resolvePaymentActionRouter(
+            for: actionViewController,
+            listener: dropInFlowRouter,
+            onDismiss: { [weak self] in
+                self?.didDismissAction(ofType: actionData.type)
+            }
+        )
+
+        dropInFlowRouter.present(paymentActionRouter: paymentActionRouter)
     }
 }

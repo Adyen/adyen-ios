@@ -38,7 +38,7 @@ import XCTest
             .init(
                 sdkData: .init(token: "token", isStored: false),
                 paymentData: "paymentData",
-                paymentMethodType: "paymentMethodType",
+                paymentMethodType: .twint,
                 type: "type"
             )
         }
@@ -52,17 +52,14 @@ import XCTest
             with twintSpy: TwintSpy,
             configuration: TwintActionConfiguration = .dummy,
             context: AdyenContext = Dummy.context,
-            presentationDelegate: PresentationDelegate?,
+            actionPresentationDelegate: ActionPresentationDelegate?,
             delegate: ActionComponentDelegate?,
             shouldFailPolling: Bool = false
         ) -> TwintSDKActionComponent {
         
             let pollingHandler = PollingHandlerMock()
-            let pollingBuilder = AwaitActionHandlerProviderMock { _ in
+            let pollingBuilder = AwaitActionHandlerProviderMock {
                 pollingHandler
-            } onQRHandler: { _ in
-                XCTFail("onQRHandler should not have been called")
-                return PollingHandlerMock()
             }
         
             let component = TwintSDKActionComponent(
@@ -83,21 +80,21 @@ import XCTest
                 }
             }
         
-            component.presentationDelegate = presentationDelegate
+            component.actionPresentationDelegate = actionPresentationDelegate
             component.delegate = delegate
         
             return component
         }
     
-        // MARK: PresentationDelegateMock
+        // MARK: ActionPresentationDelegateMock
     
-        /// PresentationDelegateMock that fails when `doPresent` is called
-        static func failingPresentationDelegateMock() -> PresentationDelegateMock {
-            let presentationDelegateMock = PresentationDelegateMock()
-            presentationDelegateMock.doPresent = { _ in
+        /// ActionPresentationDelegateMock that fails when `doPresent` is called
+        static func failingActionPresentationDelegateMock() -> ActionPresentationDelegateMock {
+            let actionPresentationDelegateMock = ActionPresentationDelegateMock()
+            actionPresentationDelegateMock.doPresent = { _ in
                 XCTFail("Nothing should have been displayed")
             }
-            return presentationDelegateMock
+            return actionPresentationDelegateMock
         }
     
         /// ActionComponentDelegateMock that fails when `onDidFail` is called

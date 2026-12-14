@@ -22,7 +22,7 @@ class GiftCardComponentTests: XCTestCase {
 
     var sut: GiftCardComponent!
 
-    var giftCardPaymentMethod: GiftCardPaymentMethod!
+    var giftCardPaymentMethod: GiftCardPaymentMethodModel!
 
     var amountToPay: Amount {
         Dummy.amount
@@ -54,7 +54,7 @@ class GiftCardComponentTests: XCTestCase {
 
     override func setUpWithError() throws {
         try super.setUpWithError()
-        giftCardPaymentMethod = GiftCardPaymentMethod(type: .giftcard, name: "testName", brand: "testBrand")
+        giftCardPaymentMethod = GiftCardPaymentMethodModel(type: .giftCard, name: "testName", brand: "testBrand")
         context = Dummy.context
 
         sut = GiftCardComponent(
@@ -82,7 +82,7 @@ class GiftCardComponentTests: XCTestCase {
     func testGiftCardUI() {
 
         // Given
-        let paymentMethod = GiftCardPaymentMethod(type: .giftcard, name: "testName", brand: "testBrand")
+        let paymentMethod = GiftCardPaymentMethodModel(type: .giftCard, name: "testName", brand: "testBrand")
         sut = GiftCardComponent(
             partialPaymentMethodType: .giftCard(paymentMethod),
             context: context,
@@ -101,7 +101,7 @@ class GiftCardComponentTests: XCTestCase {
     func testMealVoucherUI() {
 
         // Given
-        let paymentMethod = MealVoucherPaymentMethod(type: .mealVoucherSodexo, name: "Sodexo")
+        let paymentMethod = MealVoucherPaymentMethodModel(type: .mealVoucherSodexo, name: "Sodexo")
         sut = GiftCardComponent(
             partialPaymentMethodType: .mealVoucher(paymentMethod),
             context: context,
@@ -120,7 +120,7 @@ class GiftCardComponentTests: XCTestCase {
     func testMealVoucherDetails() throws {
 
         // Given
-        let paymentMethod = MealVoucherPaymentMethod(type: .mealVoucherSodexo, name: "Sodexo")
+        let paymentMethod = MealVoucherPaymentMethodModel(type: .mealVoucherSodexo, name: "Sodexo")
         sut = GiftCardComponent(
             partialPaymentMethodType: .mealVoucher(paymentMethod),
             context: context,
@@ -307,13 +307,6 @@ class GiftCardComponentTests: XCTestCase {
             XCTFail("partialPaymentDelegate.onRequestOrder must not be called.")
         }
 
-        let onSubmitExpectation = expectation(description: "Expect delegateMock.onDidSubmit to be called.")
-        delegateMock.onDidSubmit = { data, component in
-            XCTAssertNil(data.order)
-            XCTAssertTrue(component === self.sut)
-            onSubmitExpectation.fulfill()
-        }
-
         sut.viewController.loadViewIfNeeded()
 
         XCTAssertTrue(try XCTUnwrap(errorView?.isHidden))
@@ -321,6 +314,11 @@ class GiftCardComponentTests: XCTestCase {
         populate(cardNumber: "60643650100000000000", pin: "73737")
 
         payButtonItemViewButton?.sendActions(for: .touchUpInside)
+
+        let submitted = try XCTUnwrap(delegateMock.didSubmitReceivedArguments)
+        XCTAssertNil(submitted.data.order)
+        XCTAssertTrue(submitted.component === sut)
+        XCTAssertEqual(delegateMock.didSubmitCallsCount, 1)
 
         wait(for: .seconds(1))
 
@@ -393,12 +391,6 @@ class GiftCardComponentTests: XCTestCase {
             onRequestOrderExpectation.fulfill()
         }
 
-        let onSubmitExpectation = expectation(description: "Expect delegateMock.onDidSubmit to be called.")
-        delegateMock.onDidSubmit = { data, component in
-            XCTAssertEqual(data.order, expectedOrder)
-            onSubmitExpectation.fulfill()
-        }
-
         readyToSubmitPaymentComponentDelegate.onShowConfirmation = { _, _ in
             XCTFail("readyToSubmitPaymentComponentDelegate.onShowConfirmation must not be called")
         }
@@ -410,6 +402,10 @@ class GiftCardComponentTests: XCTestCase {
         populate(cardNumber: "60643650100000000000", pin: "73737")
 
         payButtonItemViewButton?.sendActions(for: .touchUpInside)
+
+        let submittedData = try XCTUnwrap(delegateMock.didSubmitReceivedArguments?.data)
+        XCTAssertEqual(submittedData.order, expectedOrder)
+        XCTAssertEqual(delegateMock.didSubmitCallsCount, 1)
 
         wait(for: .seconds(1))
 
@@ -439,12 +435,6 @@ class GiftCardComponentTests: XCTestCase {
             XCTFail("This should never be called because there is already an order")
         }
 
-        let onSubmitExpectation = expectation(description: "Expect delegateMock.onDidSubmit to be called.")
-        delegateMock.onDidSubmit = { data, component in
-            XCTAssertEqual(data.order, expectedOrder)
-            onSubmitExpectation.fulfill()
-        }
-
         readyToSubmitPaymentComponentDelegate.onShowConfirmation = { _, _ in
             XCTFail("readyToSubmitPaymentComponentDelegate.onShowConfirmation must not be called")
         }
@@ -456,6 +446,10 @@ class GiftCardComponentTests: XCTestCase {
         populate(cardNumber: "60643650100000000000", pin: "73737")
 
         payButtonItemViewButton?.sendActions(for: .touchUpInside)
+
+        let submittedData = try XCTUnwrap(delegateMock.didSubmitReceivedArguments?.data)
+        XCTAssertEqual(submittedData.order, expectedOrder)
+        XCTAssertEqual(delegateMock.didSubmitCallsCount, 1)
 
         wait(for: .seconds(1))
 
@@ -555,7 +549,7 @@ class GiftCardComponentTests: XCTestCase {
     func testMealVoucherHidingSecurityCodeItemView() {
 
         // Given
-        let paymentMethod = MealVoucherPaymentMethod(type: .mealVoucherSodexo, name: "Sodexo")
+        let paymentMethod = MealVoucherPaymentMethodModel(type: .mealVoucherSodexo, name: "Sodexo")
         sut = GiftCardComponent(
             partialPaymentMethodType: .mealVoucher(paymentMethod),
             context: context,
@@ -575,7 +569,7 @@ class GiftCardComponentTests: XCTestCase {
 
     func testPartialConfirmationPaymentMethod() {
 
-        let giftCard = GiftCardPaymentMethod(type: .giftcard, name: "Giftcard", brand: "giftcard")
+        let giftCard = GiftCardPaymentMethodModel(type: .giftCard, name: "Giftcard", brand: "giftcard")
 
         let paymentMethod = PartialConfirmationPaymentMethod(
             paymentMethod: giftCard,

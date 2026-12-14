@@ -5,9 +5,9 @@
 //
 
 @_spi(AdyenInternal) @testable import Adyen
-@_spi(AdyenInternal) @testable import AdyenUI
 @_spi(AdyenInternal) @testable import AdyenCard
 @_spi(AdyenInternal) @testable import AdyenCheckout
+@_spi(AdyenInternal) @testable import AdyenUI
 import XCTest
 
 @MainActor
@@ -17,7 +17,7 @@ final class CardComponentLocalizationFlowTests: XCTestCase {
         Dummy.context
     }
 
-    private var paymentMethod: CardPaymentMethod {
+    private var paymentMethod: CardPaymentMethodModel {
         .init(
             type: .scheme,
             name: "Cards",
@@ -38,7 +38,7 @@ final class CardComponentLocalizationFlowTests: XCTestCase {
         expectVisibleTitles(
             of: sut,
             numberTitle: "Global number",
-            securityCodeTitle: localizedString(.cardCvcItemTitle, localizationParameters)
+            securityCodeTitle: localizedString(.cardSecurityCodeLabel, localizationParameters)
         )
     }
 
@@ -54,7 +54,7 @@ final class CardComponentLocalizationFlowTests: XCTestCase {
         expectVisibleTitles(
             of: sut,
             numberTitle: "Card #",
-            securityCodeTitle: localizedString(.cardCvcItemTitle, localizationParameters)
+            securityCodeTitle: localizedString(.cardSecurityCodeLabel, localizationParameters)
         )
     }
 
@@ -64,27 +64,52 @@ final class CardComponentLocalizationFlowTests: XCTestCase {
         expectVisibleTitles(
             of: sut,
             numberTitle: localizedString(.cardNumberItemTitle, nil),
-            securityCodeTitle: localizedString(.cardCvcItemTitle, nil)
+            securityCodeTitle: localizedString(.cardSecurityCodeLabel, nil)
         )
     }
 
     func test_cardComponent_builtFromCheckoutConfiguration_withGlobalProvider_shouldRenderCoBadgedSelectorStrings() throws {
         let provider = CardComponentLocalizationFlowProviderMock(values: [
-            .cardDualBrandSelectorTitle: "Pick your card",
             .cardDualBrandSelectorDescription: "Choose the brand for this payment"
         ])
 
         let sut = try makeSUT(globalProvider: provider)
 
-        XCTAssertEqual(sut.cardViewController.items.coBadgedCardItem.title, "Pick your card")
-        XCTAssertEqual(sut.cardViewController.items.coBadgedCardItem.subtitle, "Choose the brand for this payment")
+        XCTAssertEqual(
+            sut.cardViewController.items.numberContainerItem.brandDescriptionItem.content.text,
+            "Choose the brand for this payment"
+        )
+    }
+
+    func test_cardComponent_builtFromCheckoutConfiguration_withGlobalProvider_shouldRenderInstallmentsStrings() throws {
+        let provider = CardComponentLocalizationFlowProviderMock(values: [
+            .cardInstallmentsTitle: "Custom payment plan",
+            .cardInstallmentsPickerTitle: "Custom installments",
+            .cardInstallmentsOneTimeDescription: "Custom full amount today"
+        ])
+
+        var cardConfiguration = CardConfiguration()
+        cardConfiguration.installmentConfiguration = InstallmentConfiguration(
+            defaultOptions: InstallmentOptions(values: [2, 3])
+        )
+
+        let sut = try makeSUT(
+            configuration: cardConfiguration,
+            globalProvider: provider
+        )
+        setupRootViewController(sut.viewController)
+
+        XCTAssertEqual(sut.cardViewController.items.installmentsItem?.title, "Custom installments")
+        XCTAssertEqual(sut.cardViewController.items.installmentsItem?.placeholder, "Custom full amount today")
+        XCTAssertNotNil(sectionHeaderView(containing: "Custom payment plan", in: sut.cardViewController.view))
     }
 
     private func makeSUT(
+        configuration: CardConfiguration = .init(),
         globalProvider: (any CheckoutLocalizationProvider)? = nil,
         localizationParameters: LocalizationParameters? = nil
     ) throws -> CardComponent {
-        var cardConfiguration = CardConfiguration()
+        var cardConfiguration = configuration
         cardConfiguration.localizationParameters = localizationParameters
 
         var checkoutConfiguration = makeCheckoutConfiguration(
@@ -102,6 +127,7 @@ final class CardComponentLocalizationFlowTests: XCTestCase {
         let component = try CheckoutComponentBuilder.build(
             for: paymentMethod,
             configuration: checkoutConfiguration,
+            policy: .components(checkoutConfiguration),
             context: context
         )
         return try XCTUnwrap(component as? CardComponent)
@@ -112,7 +138,6 @@ final class CardComponentLocalizationFlowTests: XCTestCase {
     ) -> CheckoutConfiguration {
         CheckoutConfiguration(
             apiContext: Dummy.apiContext,
-            amount: Dummy.amount,
             analyticsApiContext: nil,
             analyticsConfiguration: .init(),
             configurations: configurations
@@ -129,6 +154,25 @@ final class CardComponentLocalizationFlowTests: XCTestCase {
         let items = sut.cardViewController.items
         XCTAssertEqual(items.numberContainerItem.numberItem.title, numberTitle, file: file, line: line)
         XCTAssertEqual(items.securityCodeItem.title, securityCodeTitle, file: file, line: line)
+    }
+
+    private func sectionHeaderView(containing text: String, in view: UIView) -> FormSectionHeaderItemView? {
+        if let sectionView = view as? FormSectionHeaderItemView, containsLabel(withText: text, in: sectionView) {
+            return sectionView
+        }
+        for subview in view.subviews {
+            if let found = sectionHeaderView(containing: text, in: subview) {
+                return found
+            }
+        }
+        return nil
+    }
+
+    private func containsLabel(withText text: String, in view: UIView) -> Bool {
+        if let label = view as? UILabel, label.text == text {
+            return true
+        }
+        return view.subviews.contains { containsLabel(withText: text, in: $0) }
     }
 }
 

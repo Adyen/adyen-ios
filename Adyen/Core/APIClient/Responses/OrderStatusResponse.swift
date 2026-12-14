@@ -34,7 +34,7 @@ package struct OrderStatusResponse: Response {
     }
 }
 
-package struct OrderPaymentMethod: PaymentMethod, PaymentMethodDisplayOverridable {
+package struct OrderPaymentMethod: PaymentMethodModel, PaymentMethodDisplayOverridable {
 
     package var name: String {
         String.Adyen.securedString + lastFour

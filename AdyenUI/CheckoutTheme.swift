@@ -39,7 +39,7 @@ public struct CheckoutTheme {
     /// Returns a new theme with the specified corner radius.
     /// - Parameter cornerRadius: The corner radius to apply to UI elements.
     /// - Returns: A new `CheckoutTheme` instance.
-    public func cornerRadius(_ cornerRadius: CGFloat) -> CheckoutTheme {
+    package func cornerRadius(_ cornerRadius: CGFloat) -> CheckoutTheme {
         CheckoutTheme(
             colors: colors,
             elements: elements,

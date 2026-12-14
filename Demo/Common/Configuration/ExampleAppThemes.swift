@@ -84,6 +84,8 @@ internal enum ExampleAppTheme: String, CaseIterable {
     case midnight = "Midnight"
     case sunset = "Sunset"
     case staticBrand = "Static Brand"
+    /// Uses the colors picked on the theme screen. See `ThemeSettings.checkoutTheme`.
+    case custom = "Custom"
 
     internal static let defaultOption = ExampleAppTheme.defaultTheme
 
@@ -98,6 +100,8 @@ internal enum ExampleAppTheme: String, CaseIterable {
             return sunsetTheme
         case .staticBrand:
             return staticBrandTheme
+        case .custom:
+            return CheckoutTheme.default
         }
     }
 
@@ -114,7 +118,7 @@ internal enum ExampleAppTheme: String, CaseIterable {
             colors: .init(
                 background: ExampleColors.darkBackground,
                 container: ExampleColors.darkContainer,
-                containerOutline: ExampleColors.white.withAlphaComponent(0.15),
+                containerOutline: ExampleColors.purple.withAlphaComponent(0.15),
                 primary: ExampleColors.purple,
                 textOnPrimary: ExampleColors.white,
                 highlight: ExampleColors.purple,
@@ -122,12 +126,11 @@ internal enum ExampleAppTheme: String, CaseIterable {
                 textOnDestructive: ExampleColors.white,
                 disabled: ExampleColors.gray,
                 textOnDisabled: ExampleColors.gray2,
-                separator: ExampleColors.white.withAlphaComponent(0.1),
+                separator: ExampleColors.purple.withAlphaComponent(0.2),
                 text: ExampleColors.purple,
                 textSecondary: ExampleColors.gray
             )
         )
-        .cornerRadius(8.0)
     }
 
     /// Sunset theme - Warm orange tones (Dynamic)
@@ -149,7 +152,6 @@ internal enum ExampleAppTheme: String, CaseIterable {
                 textSecondary: ExampleColors.gray
             )
         )
-        .cornerRadius(12.0)
     }
 
     /// Static Brand theme - Non-dynamic colors (does NOT adapt to dark mode)
@@ -179,6 +181,5 @@ internal enum ExampleAppTheme: String, CaseIterable {
                 textSecondary: brandTextSecondary
             )
         )
-        .cornerRadius(10.0)
     }
 }

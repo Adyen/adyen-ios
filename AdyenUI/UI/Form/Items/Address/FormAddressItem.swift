@@ -35,7 +35,7 @@ package final class FormAddressItem: FormValueItem<PostalAddress, AddressStyle>,
     
     private var publisherObservers: [AddressField: Observation] = [:]
     
-    private var initialCountry: String
+    private var initialCountry: String?
     
     private lazy var validationMessage = localizedString(.validationAlertTitle, configuration.localizationParameters)
     
@@ -61,15 +61,15 @@ package final class FormAddressItem: FormValueItem<PostalAddress, AddressStyle>,
     
     /// Initializes the form address item.
     /// - Parameters:
-    ///   - initialCountry: The initially set country
+    ///   - initialCountry: The initially set country, or `nil` to select no country.
     ///   - configuration: The configuration of the FormAddressItem
     ///   - identifier: The item identifier
     ///   - addressViewModelBuilder: The Address view model builder
     package init(
-        initialCountry: String,
+        initialCountry: String?,
         configuration: Configuration,
         identifier: String? = nil,
-        presenter: ViewControllerPresenter?,
+        presenter: ViewControllerPresenter,
         addressViewModelBuilder: AddressViewModelBuilder
     ) {
         self.initialCountry = initialCountry
@@ -91,8 +91,7 @@ package final class FormAddressItem: FormValueItem<PostalAddress, AddressStyle>,
     
     internal lazy var headerItem: FormLabelItem = {
         let item = FormLabelItem(
-            text: localizedString(.billingAddressSectionTitle, configuration.localizationParameters),
-            style: style.title
+            text: localizedString(.billingAddressSectionTitle, configuration.localizationParameters)
         )
         item.identifier = ViewIdentifierBuilder.build(scopeInstance: self, postfix: "title")
         return item
@@ -105,7 +104,6 @@ package final class FormAddressItem: FormValueItem<PostalAddress, AddressStyle>,
             from: locale as NSLocale,
             with: self.configuration.supportedCountryCodes
         )
-        .sorted { $0.name < $1.name }
         
         let defaultCountry = countries.first { $0.identifier == initialCountry }
         
@@ -116,10 +114,13 @@ package final class FormAddressItem: FormValueItem<PostalAddress, AddressStyle>,
                 .countryFieldInvalid,
                 configuration.localizationParameters
             ),
-            title: localizedString(.countryFieldTitle, configuration.localizationParameters),
-            placeholder: localizedString(.countryFieldPlaceholder, configuration.localizationParameters),
             style: style.textField,
             presenter: presenter,
+            localizationParameters: configuration.localizationParameters,
+            configuration: .init(
+                title: localizedString(.countryPickerTitle, configuration.localizationParameters),
+                subtitle: localizedString(.countryPickerDescription, configuration.localizationParameters)
+            ),
             identifier: ViewIdentifierBuilder.build(scopeInstance: self, postfix: "country")
         )
     }()
@@ -146,7 +147,7 @@ package final class FormAddressItem: FormValueItem<PostalAddress, AddressStyle>,
     }
     
     private func reloadFields() {
-        let subRegions = RegionRepository.subRegions(for: context.countryCode)
+        let subRegions = context.countryCode.flatMap(RegionRepository.subRegions(for:))
         addressViewModel = addressViewModelBuilder.build(context: context)
         
         let header: FormItem? = configuration.showsHeader ? headerItem.padding() : nil
@@ -194,10 +195,9 @@ package final class FormAddressItem: FormValueItem<PostalAddress, AddressStyle>,
             preselectedRegion: defaultRegion,
             selectableRegions: subRegions,
             validationFailureMessage: validationMessage,
-            title: itemTitle,
-            placeholder: itemTitle,
             style: style.textField,
-            presenter: presenter
+            presenter: presenter,
+            configuration: .init(title: itemTitle)
         )
         
         bind(item: item, to: .stateOrProvince, subRegions: subRegions)
@@ -208,7 +208,6 @@ package final class FormAddressItem: FormValueItem<PostalAddress, AddressStyle>,
         let item = FormTextInputItem(style: style.textField)
         item.validationFailureMessage = validationMessage
         item.title = viewModel.labels[field].map { localizedString($0, configuration.localizationParameters) }
-        item.placeholder = viewModel.placeholder[field].map { localizedString($0, configuration.localizationParameters) }
         item.contentType = field.contentType
         
         if viewModel.optionalFields.contains(field) {

@@ -1,3 +1,113 @@
+// V6
+// Keys introduced in v6. Add all new keys to this section.
+// Describe each key in a block comment on the line directly above it, without a blank line in between. Smartling shows it to translators.
+
+/* Label of the main pay button when the amount is zero: the shopper is not charged and only saves their payment details for future payments. Keep it short. */
+"adyen_checkout_pay_button_label_zero_amount" = "Išsaugoti duomenis";
+/* Card form: label of the toggle that lets the shopper save their card for future payments. */
+"adyen_checkout_card_store_details_label" = "Įsiminti mano kortelės duomenis būsimiems mokėjimams";
+/* Payment forms other than the card form, for example Cash App Pay or ACH Direct Debit: label of the toggle that lets the shopper save their payment details for future payments. */
+"adyen_checkout_store_details_label" = "Įsiminti kitam kartui";
+/* Card form: helper text below the expiry date field. It tells the shopper where to find the date on the card and the input format: MM is the two-digit month, YY is the two-digit year. */
+"adyen_checkout_card_expiry_date_hint" = "Kortelės priekyje, MM/MM formatu";
+/* Card form: text below the card number field, shown when the card supports two card brands (co-badged card) and the shopper can choose which brand to pay with. */
+"adyen_checkout_card_dual_brand_selector_description" = "Galite pasirinkti pageidaujamą mokėjimo kortelės prekių ženklą. Tai neprivaloma.";
+/* Payment method list screen: description below the screen title, shown when the shopper is making a payment. */
+"adyen_checkout_dropin_payment_method_list_description_complete_payment" = "Pasirinkite pageidaujamą mokėjimo būdą ir atlikite mokėjimą";
+/* Payment method list screen: description below the screen title, shown when the amount is zero: the shopper is not charged and only saves their payment details. */
+"adyen_checkout_dropin_payment_method_list_description_save_details" = "Pasirinkite pageidaujamą mokėjimo būdą ir išsaugokite savo duomenis būsimoms operacijoms";
+/* Payment method list screen: screen title, shown when the amount is zero: the shopper is not charged and only saves their payment details. */
+"adyen_checkout_dropin_payment_method_list_title_save_details" = "Išsaugoti duomenis";
+/* Saved payment method screen: text below the saved payment method, shown when the amount is unknown. %@ is replaced with the payment method name, for example "Visa" or "PayPal". */
+"adyen_checkout_dropin_stored_payment_method_description" = "Naudokite %1$@ mokėjimui";
+/* Saved payment method screen: text below the saved payment method. %1$@ is replaced with the payment method name, for example "Visa" or "PayPal". %2$@ is replaced with the formatted amount including the currency, for example "$140.98". */
+"adyen_checkout_dropin_stored_payment_method_description_with_amount" = "Naudokite %1$@, kad sumokėtumėte %2$@";
+/* Saved payment method screen: text below the saved payment method, shown when the amount is zero: the shopper is not charged and only saves their payment details. %@ is replaced with the payment method name, for example "Visa" or "PayPal". */
+"adyen_checkout_dropin_stored_payment_method_description_save_details" = "Naudokite %1$@, kad išsaugotumėte duomenis";
+/* Saved payment method screen, shown first when the shopper has a saved payment method: label of the main button that continues with that payment method. %@ is replaced with the payment method name, for example "Visa". Keep it short. */
+"adyen_checkout_dropin_preselected_payment_method_button_label" = "Naudoti %1$@";
+/* Address form: label of the country/region field, and title of the screen where the shopper selects their country or region. */
+"adyen_checkout_country_picker_title" = "Šalis arba regionas";
+/* Country/region selection screen: description below the screen title. The screen has a search field and a list of countries and regions. */
+"adyen_checkout_country_picker_description" = "Ieškokite ir pasirinkite savo šalį / regioną.";
+/* Card form: header of the section that contains the installments field. */
+"adyen_checkout_card_installments_title" = "Mokėjimo planas";
+/* Card form: label of the installments field, and title of the screen where the shopper selects how to pay: at once, as a revolving payment, or in installments. */
+"adyen_checkout_card_installments_picker_title" = "Įmokos";
+/* Installments selection screen: description below the screen title. */
+"adyen_checkout_card_installments_picker_description" = "Padalykite bendrą sumą į mėnesines įmokas, užuot šiandien sumokėję visą sumą.";
+/* Installments: name of the option to pay the full amount at once. Shown in the list of options and as the selected value of the installments field. */
+"adyen_checkout_card_installments_one_time_label" = "Vienkartinis mokėjimas";
+/* Installments: description of the option to pay the full amount at once. Shown below the option name in the list of options and as helper text below the installments field. */
+"adyen_checkout_card_installments_one_time_description" = "Sumokėkite visą sumą šiandien";
+/* Installments: name of the revolving payment option, where the shopper pays a fixed amount each month. Shown in the list of options and as the selected value of the installments field. */
+"adyen_checkout_card_installments_revolving_label" = "Atnaujinamasis mokėjimas";
+/* Installments: description of the revolving payment option, shown below the option name in the list of options. */
+"adyen_checkout_card_installments_revolving_description" = "Iš anksto nustatyta suma kiekvieną mėnesį";
+/* Installments: name of an option to pay in a fixed number of installments. %@ is replaced with the number of installments, for example "3 Installments". Shown in the list of options and as the selected value of the installments field. */
+"adyen_checkout_card_installments_regular_label" = "Įmokos: %1$@";
+/* Installments: description of an option to pay in installments, shown below the option name when the amount of each payment is not shown. %@ is replaced with the number of monthly payments, for example "3 monthly payments". */
+"adyen_checkout_card_installments_regular_description" = "Mėnesinės įmokos: %1$@";
+/* Installments: description of an option to pay in installments, shown below the option name. %1$@ is replaced with the number of monthly payments. %2$@ is replaced with the formatted amount of each payment including the currency. Example: "3 monthly payments of $33.95". */
+"adyen_checkout_card_installments_regular_description_with_price" = "Mėnesinės įmokos: %1$@ po %2$@";
+/* Card form: label of the field for the card security code (CVC/CVV). */
+"adyen_checkout_card_security_code_label" = "Saugos kodas";
+/* Card form: helper text below the security code field, for cards with a 3-digit code on the back. */
+"adyen_checkout_card_security_code_hint_three_digits" = "3 skaitmenys kortelės galinėje pusėje";
+/* Card form: helper text below the security code field, for cards with a 4-digit code on the front, such as American Express. */
+"adyen_checkout_card_security_code_hint_four_digits" = "4 skaitmenys kortelės priekyje";
+/* Card form: error message below the security code field when it is left empty, for cards with a 3-digit code on the back. */
+"adyen_checkout_card_security_code_error_empty_three_digits" = "Įveskite saugos kodą. 3 skaitmenys kortelės galinėje pusėje";
+/* Card form: error message below the security code field when it is left empty, for cards with a 4-digit code on the front, such as American Express. */
+"adyen_checkout_card_security_code_error_empty_four_digits" = "Įveskite saugos kodą. 4 skaitmenys kortelės priekyje";
+/* Card form: error message below the security code field when the entered code is incomplete, for cards with a 3-digit code on the back. */
+"adyen_checkout_card_security_code_error_incomplete_three_digits" = "Įveskite tinkamą saugos kodą. 3 skaitmenys kortelės galinėje pusėje";
+/* Card form: error message below the security code field when the entered code is incomplete, for cards with a 4-digit code on the front, such as American Express. */
+"adyen_checkout_card_security_code_error_incomplete_four_digits" = "Įveskite tinkamą saugos kodą. 4 skaitmenys kortelės priekyje";
+/* Saved payment method screen, shown first when the shopper has a saved payment method: label of the secondary button that opens the list of all payment methods. Keep it short. */
+"adyen_checkout_dropin_preselected_payment_method_other_payment_methods_button_label" = "Kiti mokėjimo būdai";
+/* Title of the screen where the shopper views and removes their saved payment methods. Verb. */
+"adyen_checkout_dropin_stored_payment_method_management_title" = "Tvarkyti";
+/* Payment method list screen: button next to the header of the section with saved payment methods ("Favorites"). It opens the screen where the shopper removes saved payment methods. Verb. Keep it short. */
+"adyen_checkout_dropin_payment_method_list_favorites_section_action_label" = "Tvarkyti";
+/* Saved payment methods management screen: description below the screen title. */
+"adyen_checkout_dropin_stored_payment_method_management_description" = "Tvarkykite savo mėgstamus mokėjimo būdus";
+/* Saved payment methods management screen: header of the section that lists the saved cards. */
+"adyen_checkout_dropin_stored_payment_method_management_cards_section_title" = "Kortelės";
+/* Saved payment methods management screen: header of the section that lists the saved payment methods that are not cards. "Other" refers to payment methods. */
+"adyen_checkout_dropin_stored_payment_method_management_others_section_title" = "Kiti";
+/* Saved payment methods management screen: label of the button that confirms removing a saved payment method. %@ is replaced with the saved payment method, for example "Visa •••• 3432" or "PayPal". */
+"adyen_checkout_dropin_stored_payment_method_management_remove_confirmation_label" = "Pašalinti %1$@";
+/* Saved payment methods management screen: title shown when the shopper has no saved payment methods left. */
+"adyen_checkout_dropin_stored_payment_method_management_empty_title" = "Čia nieko nėra!";
+/* Saved payment methods management screen: message below the title when the shopper has no saved payment methods left. */
+"adyen_checkout_dropin_stored_payment_method_management_empty_description" = "Jūs neturite išsaugotų mokėjimo būdų.";
+/* Saved payment methods management screen: label of the button shown when the shopper has no saved payment methods left. It takes the shopper to the list of payment methods. */
+"adyen_checkout_dropin_stored_payment_method_management_payment_options_label" = "Mokėjimo būdai";
+/* Payment method list screen: screen title, shown when the amount is unknown. When the amount is known, the amount is shown as the title instead. */
+"adyen_checkout_dropin_payment_method_list_title_payment_options" = "Mokėjimo būdai";
+/* Saved payment methods management screen: error message shown when removing a saved payment method failed. */
+"adyen_checkout_dropin_stored_payment_method_management_removal_error" = "Nepavyko pašalinti jūsų mokėjimo būdo, bandykite dar kartą vėliau.";
+/* Status shown below a saved card that has expired, in the payment method list and on the saved payment methods management screen. "Expired" refers to the card. */
+"adyen_checkout_dropin_stored_payment_method_status_expired" = "Nebegalioja";
+/* Loading screen shown after the shopper selects a payment method that needs no further input, for example one that continues on another website or app: description below the payment method name. */
+"adyen_checkout_dropin_generic_payment_method_description" = "Būsite nukreipti į kitą proceso žingsnį.";
+/* Loading screen shown after the shopper selects a payment method that needs no further input: status text below the loading indicator. */
+"adyen_checkout_dropin_generic_payment_method_progress_status" = "Apdorojama…";
+/* Selection screen where the shopper picks their bank or provider from a list and then presses the continue button: description above the list. */
+"adyen_checkout_issuer_list_description" = "Pasirinkite pageidaujamą parinktį ir paspauskite „Tęsti“";
+/* Selection screen where the shopper picks their bank or provider from a list and then presses the continue button: error message that replaces the description above the list when the shopper presses the continue button without selecting an option. */
+"adyen_checkout_issuer_list_error_no_selection" = "Norėdami tęsti, pasirinkite parinktį";
+/* Waiting screen shown while the shopper completes the payment outside the checkout, in the payment provider's app or website: screen title. */
+"adyen_checkout_await_title" = "Laukiama";
+/* Waiting screen shown while the shopper completes the payment outside the checkout, in the payment provider's app or website: description below the screen title. */
+"adyen_checkout_await_description" = "Užbaikite mokėjimą teikėjo programėlėje arba svetainėje.";
+/* Waiting screen shown while the shopper completes the payment outside the checkout, in the payment provider's app or website: status text below the loading indicator. */
+"adyen_checkout_await_status" = "Laukiama užbaigimo…";
+
+// V5
+// Legacy keys from v5. They will eventually be removed.
+// Do not add new keys here or update existing ones. Add new content to the V6 section above.
 "adyen.submitButton" = "Mokėti";
 "adyen.submitButton.formatted" = "Mokėti %@";
 "adyen.cancelButton" = "Atšaukti";
@@ -10,15 +120,12 @@
 "adyen.paymentMethods.storedMethods" = "Išsaugoti";
 "adyen.paymentMethods.paidMethods" = "Taikomi";
 "adyen.paymentMethods.title" = "Mokėjimo būdai";
-"adyen.paymentMethod.removeButton" = "Taip, pašalinti";
 "adyen.payment.refused.message" = "Mokėjimas buvo atmestas. Bandykite dar kartą.";
 "adyen.sepa.ibanItem.title" = "Sąskaitos numeris (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "Netinkamas sąskaitos numeris";
 "adyen.sepa.nameItem.title" = "Turėtojo vardas ir pavardė";
 "adyen.sepa.nameItem.placeholder" = "J. Smith";
-"adyen.sepa.consentLabel" = "Paspaudę aukščiau esantį mygtuką, sutinkate, kad nurodyta suma bus nurašyta iš jūsų banko sąskaitos.";
 "adyen.sepa.nameItem.invalid" = "Turėtojo vardas ir pavardė netinkami";
-"adyen.card.storeDetailsButton" = "Prisiminti kitą kartą";
 "adyen.card.nameItem.title" = "Vardas ant kortelės";
 "adyen.card.nameItem.placeholder" = "J. Smith";
 "adyen.card.nameItem.invalid" = "Įveskite vardą ir pavardę, kaip nurodyta ant kortelės";
@@ -27,43 +134,25 @@
 "adyen.card.numberItem.invalid" = "Netinkamas kortelės numeris";
 "adyen.card.expiryItem.title" = "Galiojimo data";
 "adyen.card.expiryItem.title.optional" = "Galiojimo data (neprivaloma)";
-"adyen.card.expiryItem.placeholder" = "mm/MM";
 "adyen.card.expiryItem.invalid" = "Netinkama galiojimo data";
 "adyen.card.expiryItem.accessibilityLabel" = "Mėnuo, 2 skaitmenys, metai, 2 skaitmenys";
-"adyen.card.cvcItem.invalid" = "Netinkamas CVC / CVV formatas";
-"adyen.card.cvcItem.title" = "Saugos kodas";
 "adyen.card.cvcItem.placeholder" = "123";
-"adyen.card.stored.title" = "Patikrinkite savo kortelę";
-"adyen.card.stored.message" = "Įveskite %@ CVC kodą";
-"adyen.card.stored.expires" = "Galioja iki %@";
-"adyen.card.numberItem.unsupportedBrand" = "„%@“ nepalaikomas";
 "adyen.card.numberItem.unknownBrand" = "Įvestas kortelės prekės ženklas nepalaikomas";
 "adyen.card.scanYourCardButton" = "Nuskaitykite savo kortelę";
-"adyen.creditCard.dualBrand.title" = "Kortelės prekių ženklas";
-"adyen.creditCard.dualBrand.description" = "Pasirinkite kortelės, kuria pageidaujate atsiskaityti, prekių ženklą. Tai neprivaloma.";
-"adyen.dropIn.stored.title" = "Patvirtinti %@ mokėjimą";
-"adyen.dropIn.preselected.openAll.title" = "Keisti mokėjimo būdą";
 "adyen.continueTo" = "Eiti į %@";
 "adyen.continueTitle" = "Tęsti";
 "adyen.phoneNumber.title" = "Telefono numeris";
 "adyen.phoneNumber.invalid" = "Netinkamas telefono numeris";
 "adyen.telephonePrefix" = "Kreipinys";
 "adyen.phoneNumber.placeholder" = "123–456–789";
-"adyen.card.cvcItem.placeholder.digits" = "%@ skaitmenys";
 "adyen.emailItem.title" = "El. pašto adresas";
 "adyen.emailItem.placeHolder" = "El. pašto adresas";
 "adyen.emailItem.invalid" = "Netinkamas el. pašto adresas";
 "adyen.moreOptions" = "Daugiau parinkčių";
-"adyen.applePay.total" = "Iš viso";
-"adyen.mbway.confirmPayment" = "Patvirtinkite mokėjimą MB WAY programoje";
-"adyen.await.waitForConfirmation" = "Laukiama patvirtinimo";
-"adyen.blik.confirmPayment" = "Atidarykite savo bankininkystės programą, kad patvirtintumėte mokėjimą.";
 "adyen.blik.invalid" = "Įveskite 6 skaičius";
 "adyen.blik.code" = "6 skaitmenų kodas";
 "adyen.blik.help" = "Gaukite kodą iš savo banko programos.";
 "adyen.blik.placeholder" = "";
-"adyen.preauthorizeWith" = "Išankstinis autorizavimas naudojant %@";
-"adyen.confirmPreauthorization" = "Patvirtinti išankstinį įgaliojimą";
 "adyen.card.cvcItem.title.optional" = "Saugos kodas (neprivaloma)";
 "adyen.confirmPurchase" = "Patvirtinti pirkimą";
 "adyen.lastName" = "Pavardė";
@@ -80,9 +169,7 @@
 "adyen.voucher.introduction" = "Dėkojame, kad pirkote, norėdami užbaigti mokėjimą, naudokite šią informaciją.";
 "adyen.voucher.readInstructions" = "Perskaitykite instrukcijas";
 "adyen.voucher.saveImage" = "";
-"adyen.voucher.finish" = "";
 "adyen.card.brazilSSN.placeholder" = "";
-"adyen.amount" = "Suma";
 "adyen.voucher.entity" = "Subjektas";
 "adyen.pix.instructions" = "Norėdami užbaigti mokėjimą, savo banko programėle nuskaitykite QR kodą arba nukopijuokite toliau pateiktą PIX kodą.";
 "adyen.pix.expirationLabel" = "Jūs turite mokėti %@";
@@ -94,7 +181,6 @@
 "adyen.billingAddress.placeholder" = "Jūsų sąskaitų siuntimo adresas";
 "adyen.deliveryAddressSection.title" = "Pristatymo adresas";
 "adyen.deliveryAddress.placeholder" = "Jūsų pristatymo adresas";
-"adyen.countryField.title" = "Šalis / regionas";
 "adyen.countryField.placeholder" = "Šalis / regionas";
 "adyen.countryField.invalid" = "Netinkama šalis / regionas";
 "adyen.addressField.title" = "Adresas";
@@ -112,31 +198,20 @@
 "adyen.zipCodeField.title" = "Pašto indeksas";
 "adyen.zipCodeField.placeholder" = "Pašto indeksas";
 "adyen.stateField.title" = "Valstija";
-"adyen.stateField.placeholder" = "Valstija";
 "adyen.selectStateField.placeholder" = "Pasirinkite valstiją";
-"adyen.stateOrProvinceField.title" = "Valstija arba provincija";
-"adyen.stateOrProvinceField.placeholder" = "Valstija arba provincija";
 "adyen.selectStateOrProvinceField.placeholder" = "Pasirinkite provinciją arba teritoriją";
 "adyen.provinceOrTerritoryField.title" = "Provincija arba teritorija";
 "adyen.provinceOrTerritoryField.placeholder" = "Provincija arba teritorija";
 "adyen.apartmentSuiteField.title" = "Apartamentai / liukso numeris";
 "adyen.apartmentSuiteField.placeholder" = "Apartamentai / liukso numeris";
-"adyen.errorFeedback.emptyField" = "Privalomas laukas, užpildykite jį.";
-"adyen.errorFeedback.incorrectFormat" = "Įvesties formatas negalioja.";
 "adyen.field.title.optional" = "(neprivaloma)";
 "adyen.boletobancario.btnLabel" = "Generuoti „Boleto“";
 "adyen.boleto.sendCopyToEmail" = "Siųskite kopiją į mano el. paštą";
-"adyen.boleto.personalDetails" = "Asmeniniai duomenys";
 "adyen.boleto.socialSecurityNumber" = "CPF / CNPJ";
 "adyen.boleto.download.pdf" = "Atsisiųsti PDF";
 "adyen.giftcard.currencyError" = "Dovanų kortelės galioja tik ta valiuta, kuria jos buvo išduotos";
 "adyen.giftcard.noBalance" = "Šios dovanų kortelės likutis yra nulinis";
-"adyen.giftcard.remove.title" = "Patvirtinkite kortelės išėmimą";
-"adyen.giftcard.remove.message" = "Pašalinti pridėtas dovanų korteles?";
-"adyen.giftcard.paymentMethod.title" = "Pridėta dovanų kortelė";
 "adyen.partialPayment.remainingBalance" = "Likęs likutis bus %@";
-"adyen.partialPayment.payRemainingAmount" = "Pasirinkite mokėjimo būdą likusiam %@";
-"adyen.card.taxNumber.label" = "Kortelės turėtojo gimimo data (MMMMDD) arba įmonės registracijos numeris (10 skaitmenų)";
 "adyen.card.taxNumber.placeholder" = "MMMMDD / 0123456789";
 "adyen.card.taxNumber.invalid" = "Netinkama kortelės turėtojo gimimo data arba įmonės registracijos numeris";
 "adyen.card.encryptedPassword.label" = "Pirmieji 2 kortelės slaptažodžio skaitmenys";
@@ -146,13 +221,6 @@
 "adyen.affirm.deliveryAddressToggle.title" = "Atskiras pristatymo adresas";
 "adyen.voucher.shopperReference" = "Pirkėjo nuoroda";
 "adyen.voucher.alternativeReference" = "Alternatyvi nuoroda";
-"adyen.card.installments.numberOfInstallments" = "Įmokų skaičius";
-"adyen.card.installments.oneTime" = "Vienkartinis mokėjimas";
-"adyen.card.installments.title" = "Mokėjimas įmokomis";
-"adyen.card.installments.revolving" = "Atnaujinamasis mokėjimas";
-"adyen.card.installments.monthsAndPrice" = "%@x %@";
-"adyen.card.installments.months" = "%@ mėn.";
-"adyen.card.installments.plan" = "Mokėjimo būdas";
 "adyen.bacs.holderNameField.title" = "Banko sąskaitos turėtojo vardas ir pavardė";
 "adyen.bacs.bankAccountNumberField.title" = "Banko sąskaitos numeris";
 "adyen.bacs.bankLocationIdField.title" = "Rūšiavimo kodas";
@@ -190,18 +258,14 @@
 "adyen.upi.collect.instruction" = "Įveskite savo UPI ID";
 "adyen.upi.mode.enterUpiId" = "UPI ID";
 "adyen.upi.collect.field.invalidIdError" = "Įveskite galiojantį UPI";
-"adyen.upi.collect.confirmPayment" = "Laukiama jūsų patvirtinimo…";
-"adyen.upi.vpaWaitingMessage" = "Atidarykite savo UPI programą, kad patvirtintumėte mokėjimą";
 "adyen.upi.qrcode.timerMessage" = "Turite %@ patvirtinti";
 "adyen.upi.qrcode.instructions" = "Padarykite ekrano kopiją ir įkelkite ją į UPI programą arba nuskaitykite QR kodą naudodami pageidaujamą UPI programą, kad užbaigtumėte mokėjimą.";
-"adyen.cashAppPay.title" = "";
 "adyen.cashAppPay.cashtag" = "";
 "adyen.twint.noAppsInstalled.message" = "Šiame įrenginyje neįdiegta arba pasenusi TWINT versija. Atnaujinkite arba įdiekite TWINT programą.";
 "adyen.threeds2.DA.registration.title" = "Saugus atsiskaitymas";
 "adyen.threeds2.DA.biometrics" = "biometrinis";
 "adyen.threeds2.DA.faceID" = "„FaceID“";
 "adyen.threeds2.DA.touchID" = "„TouchID“";
-"adyen.threeds2.DA.opticID" = "„OpticID“";
 "adyen.threeds2.DA.registration.description" = "Kitą kartą su šia kortele atskiskaitykite greičiau";
 "adyen.threeds2.DA.registration.firstInfo" = "Praleiskite rankinį duomenų įvedimą ir pagreitinkite atsiskaitymą";
 "adyen.threeds2.DA.registration.secondInfo" = "Atsiskaitykite naudodami %@ arba prieigos kodą";
@@ -255,7 +319,6 @@
 "adyen.payto.payid.abn.hint" = "Australijos įmonės numeris";
 "adyen.payto.payid.label.orgid" = "Organizacijos identifikatorius";
 "adyen.payto.payid.orgid.hint" = "Organizacijos registracijos numeris";
-"adyen.payto.bsb.label.bankAccountNumber" = "Banko sąskaitos numeris";
 "adyen.payto.bsb.bankStateBranch.hint" = "Banko valstybinis skyrius";
 "adyen.payto.bsb.description" = "Įveskite banko sąskaitos numerį ir banko filialo kodą, susietą su jūsų sąskaita, kad galėtumėte tęsti";
 "adyen.payto.payid.phone.hint" = "Mobilusis telefonas";
@@ -268,7 +331,6 @@
 "adyen.payto.bsb.bankStateBranch.invalid" = "Įveskite teisingą banko filialo kodą";
 "adyen.payto.bsb.bankAccountNumber.invalid" = "Įveskite teisingą banko sąskaitos numerį";
 "adyen.payto.payid.description" = "Įveskite „PayID“ ir sąskaitos duomenis, susietus su jūsų „PayTo“ sąskaita.";
-"adyen.payto.await.description" = "Dėkojame, kad perkate. Užbaikite mokėjimą prisijungę prie savo banko sąskaitos, patvirtinkite „PayTo“ sutartį ir mokėjimo sąlygas.";
 "adyen.card.scanner.camera.access.denied.alert.title" = "Suteikti prieigą prie kameros";
 "adyen.card.scanner.camera.access.denied.alert.message" = "Anksčiau prieigos užklausa buvo atmesta. Norėdami nuskaityti korteles, suteikite prieigą skiltyje „Nustatymai“.";
 "adyen.card.scanner.camera.access.denied.alert.settingsButton.title" = "Atidarykite skiltį „Nustatymai“";

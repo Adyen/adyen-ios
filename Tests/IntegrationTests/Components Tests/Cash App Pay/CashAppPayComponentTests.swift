@@ -34,8 +34,8 @@ import XCTest
             }
         """
     
-        lazy var paymentMethod: CashAppPayPaymentMethod = {
-            try! JSONDecoder().decode(CashAppPayPaymentMethod.self, from: paymentMethodString.data(using: .utf8)!)
+        lazy var paymentMethod: CashAppPayPaymentMethodModel = {
+            try! JSONDecoder().decode(CashAppPayPaymentMethodModel.self, from: paymentMethodString.data(using: .utf8)!)
         }()
     
         private static var integrationError: PayKit.IntegrationError = .init(
@@ -120,7 +120,18 @@ import XCTest
             //  XCTAssertEqual(sut.viewController.view.backgroundColor, .green)
         }
 
-        func testSwitchVisible() throws {
+        func test_storeDetailsItem_withEnglishLocale_shouldShowGenericTitle() throws {
+            let config = try CashAppPayConfiguration(
+                redirectURL: XCTUnwrap(URL(string: "test")),
+                showsStorePaymentMethodField: true,
+                localizationParameters: LocalizationParameters(enforcedLocale: "en-US")
+            )
+            let sut = CashAppPayComponent(paymentMethod: paymentMethod, context: context, configuration: config)
+
+            XCTAssertEqual(sut.storeDetailsItem.title, "Remember for next time")
+        }
+
+        func test_storeDetailsItem_withStoreFieldEnabled_shouldBeVisible() throws {
             
             let config = try CashAppPayConfiguration(redirectURL: XCTUnwrap(URL(string: "test")), showsStorePaymentMethodField: true)
             let sut = CashAppPayComponent(paymentMethod: paymentMethod, context: context, configuration: config)
@@ -132,7 +143,7 @@ import XCTest
             XCTAssertNotNil(storeDetailsToggleView)
         }
         
-        func testSwitchHidden() throws {
+        func test_storeDetailsItem_withStoreFieldDisabled_shouldBeHidden() throws {
             
             let config = try CashAppPayConfiguration(redirectURL: XCTUnwrap(URL(string: "test")), showsStorePaymentMethodField: false)
             let sut = CashAppPayComponent(paymentMethod: paymentMethod, context: context, configuration: config)
@@ -144,7 +155,27 @@ import XCTest
             XCTAssertNil(storeDetailsToggleView)
         }
         
-        func testStopLoading() throws {
+        func test_requiresUserInteraction_withStoreFieldEnabled_shouldBeTrue() throws {
+            let config = try CashAppPayConfiguration(
+                redirectURL: XCTUnwrap(URL(string: "test")),
+                showsStorePaymentMethodField: true
+            )
+            let sut = CashAppPayComponent(paymentMethod: paymentMethod, context: context, configuration: config)
+
+            XCTAssertTrue(sut.requiresUserInteraction)
+        }
+
+        func test_requiresUserInteraction_withStoreFieldDisabled_shouldBeFalse() throws {
+            let config = try CashAppPayConfiguration(
+                redirectURL: XCTUnwrap(URL(string: "test")),
+                showsStorePaymentMethodField: false
+            )
+            let sut = CashAppPayComponent(paymentMethod: paymentMethod, context: context, configuration: config)
+
+            XCTAssertFalse(sut.requiresUserInteraction)
+        }
+
+        func test_stopLoading_shouldHideButtonActivityIndicator() throws {
             let config = try CashAppPayConfiguration(redirectURL: XCTUnwrap(URL(string: "test")), showsStorePaymentMethodField: true)
             let sut = CashAppPayComponent(paymentMethod: paymentMethod, context: context, configuration: config)
             
@@ -156,7 +187,7 @@ import XCTest
             XCTAssertFalse(sut.cashAppPayButton.showsActivityIndicator)
         }
         
-        func testViewDidLoadShouldSendInitialCall() throws {
+        func test_viewDidLoad_shouldSendInitialAndRenderedEvents() throws {
             
             // Given
             let analyticsProviderMock = AnalyticsProviderMock()
@@ -164,6 +195,7 @@ import XCTest
                 apiContext: Dummy.apiContext,
                 amount: Dummy.amount,
                 publicKey: Dummy.publicKey,
+                browserInfo: nil,
                 analyticsProvider: analyticsProviderMock
             )
             let config = try CashAppPayConfiguration(redirectURL: XCTUnwrap(URL(string: "test")))
@@ -179,7 +211,7 @@ import XCTest
             XCTAssertEqual(infoType, .rendered)
         }
         
-        func testComponent_ShouldPaymentMethodTypeBeCashAppPay() throws {
+        func test_paymentMethodType_shouldBeCashAppPay() throws {
             // Given
             let expectedPaymentMethodType: PaymentMethodType = .cashAppPay
             let config = try CashAppPayConfiguration(redirectURL: XCTUnwrap(URL(string: "test")))
@@ -192,7 +224,62 @@ import XCTest
             XCTAssertEqual(paymentMethodType, expectedPaymentMethodType)
         }
         
-        func testOneTimeSubmitDetails() throws {
+        func test_storeDetailsItem_withZeroAmount_shouldShowAndSubmitShopperChoice() throws {
+            let configuration = try CashAppPayConfiguration(
+                redirectURL: XCTUnwrap(URL(string: "test")),
+                showsStorePaymentMethodField: true
+            )
+            let zeroAmountContext = AdyenContext(
+                apiContext: Dummy.apiContext,
+                amount: Amount(value: 0, currencyCode: "USD"),
+                publicKey: Dummy.publicKey,
+                browserInfo: nil,
+                analyticsProvider: AnalyticsProviderMock()
+            )
+            let sut = CashAppPayComponent(
+                paymentMethod: paymentMethod,
+                context: zeroAmountContext,
+                configuration: configuration
+            )
+            let delegate = PaymentComponentDelegateMock()
+            sut.delegate = delegate
+            sut.viewController.loadViewIfNeeded()
+
+            let storeDetailsToggleView: UIView? = sut.viewController.view.findView(
+                with: "AdyenCashAppPay.CashAppPayComponent.storeDetailsItem"
+            )
+            XCTAssertNotNil(storeDetailsToggleView)
+
+            sut.submitApprovedRequest(with: [onFileGrant], profile: .init(id: "testId", cashtag: "testtag"))
+
+            let submittedData = try XCTUnwrap(delegate.didSubmitReceivedArguments?.data)
+            XCTAssertEqual(submittedData.storePaymentMethod, false)
+        }
+
+        func test_submit_withStoreFieldHiddenAndStorePaymentMethodEnabled_shouldSubmitTrue() throws {
+            // Given
+            let configuration = try CashAppPayConfiguration(
+                redirectURL: XCTUnwrap(URL(string: "test")),
+                showsStorePaymentMethodField: false,
+                storePaymentMethod: true
+            )
+            let sut = CashAppPayComponent(
+                paymentMethod: paymentMethod,
+                context: context,
+                configuration: configuration
+            )
+            let delegate = PaymentComponentDelegateMock()
+            sut.delegate = delegate
+
+            // When
+            sut.submitApprovedRequest(with: [onFileGrant], profile: .init(id: "testId", cashtag: "testtag"))
+
+            // Then
+            let submittedData = try XCTUnwrap(delegate.didSubmitReceivedArguments?.data)
+            XCTAssertEqual(submittedData.storePaymentMethod, true)
+        }
+
+        func test_submitApprovedRequest_withOneTimeGrant_shouldSubmitOneTimeDetails() throws {
             let config = try CashAppPayConfiguration(redirectURL: XCTUnwrap(URL(string: "test")))
             let sut = CashAppPayComponent(paymentMethod: paymentMethod, context: context, configuration: config)
             
@@ -200,30 +287,29 @@ import XCTest
             sut.delegate = delegate
             sut.viewController.loadViewIfNeeded()
 
-            let delegateExpectation = expectation(description: "PaymentComponentDelegate must be called when submit button is clicked.")
             let finalizationExpectation = expectation(description: "Component should finalize.")
-            delegate.onDidSubmit = { data, component in
-                XCTAssertTrue(component === sut)
-                XCTAssertTrue(data.paymentMethod is CashAppPayDetails)
-                let details = data.paymentMethod as! CashAppPayDetails
-                
-                XCTAssertEqual(details.grantId, "grantId1")
-                XCTAssertNil(details.cashtag)
-                XCTAssertEqual(details.customerId, "testId")
-                XCTAssertNil(details.onFileGrantId)
 
-                sut.finalizeIfNeeded(with: true, completion: {
-                    finalizationExpectation.fulfill()
-                })
-                delegateExpectation.fulfill()
-            }
-            
             sut.submitApprovedRequest(with: [oneTimeGrant], profile: .init(id: "testId", cashtag: "testtag"))
-            
+
+            let submitted = try XCTUnwrap(delegate.didSubmitReceivedArguments)
+            XCTAssertTrue(submitted.component === sut)
+            XCTAssertTrue(submitted.data.paymentMethod is CashAppPayDetails)
+            let details = try XCTUnwrap(submitted.data.paymentMethod as? CashAppPayDetails)
+
+            XCTAssertEqual(details.grantId, "grantId1")
+            XCTAssertNil(details.cashtag)
+            XCTAssertEqual(details.customerId, "testId")
+            XCTAssertNil(details.onFileGrantId)
+
+            Task {
+                await sut.finalizeIfNeeded(success: true)
+                finalizationExpectation.fulfill()
+            }
+
             waitForExpectations(timeout: 10, handler: nil)
         }
         
-        func testOneTimeAndOnFileSubmitDetails() throws {
+        func test_submitApprovedRequest_withOneTimeAndOnFileGrants_shouldSubmitBothGrants() throws {
             let config = try CashAppPayConfiguration(redirectURL: XCTUnwrap(URL(string: "test")))
             let sut = CashAppPayComponent(paymentMethod: paymentMethod, context: context, configuration: config)
             
@@ -231,30 +317,29 @@ import XCTest
             sut.delegate = delegate
             sut.viewController.loadViewIfNeeded()
 
-            let delegateExpectation = expectation(description: "PaymentComponentDelegate must be called when submit button is clicked.")
             let finalizationExpectation = expectation(description: "Component should finalize.")
-            delegate.onDidSubmit = { data, component in
-                XCTAssertTrue(component === sut)
-                XCTAssertTrue(data.paymentMethod is CashAppPayDetails)
-                let details = data.paymentMethod as! CashAppPayDetails
-                
-                XCTAssertEqual(details.grantId, "grantId1")
-                XCTAssertEqual(details.customerId, "testId")
-                XCTAssertEqual(details.cashtag, "testtag")
-                XCTAssertEqual(details.onFileGrantId, "onFileGrantId1")
 
-                sut.finalizeIfNeeded(with: true, completion: {
-                    finalizationExpectation.fulfill()
-                })
-                delegateExpectation.fulfill()
-            }
-            
             sut.submitApprovedRequest(with: [oneTimeGrant, onFileGrant], profile: .init(id: "testId", cashtag: "testtag"))
-            
+
+            let submitted = try XCTUnwrap(delegate.didSubmitReceivedArguments)
+            XCTAssertTrue(submitted.component === sut)
+            XCTAssertTrue(submitted.data.paymentMethod is CashAppPayDetails)
+            let details = try XCTUnwrap(submitted.data.paymentMethod as? CashAppPayDetails)
+
+            XCTAssertEqual(details.grantId, "grantId1")
+            XCTAssertEqual(details.customerId, "testId")
+            XCTAssertEqual(details.cashtag, "testtag")
+            XCTAssertEqual(details.onFileGrantId, "onFileGrantId1")
+
+            Task {
+                await sut.finalizeIfNeeded(success: true)
+                finalizationExpectation.fulfill()
+            }
+
             waitForExpectations(timeout: 10, handler: nil)
         }
 
-        func testSubmitShouldCallPaymentDelegateDidSubmit() throws {
+        func test_performSubmit_shouldCallDelegateDidSubmit() throws {
             // Given
             let configuration = try CashAppPayConfiguration(redirectURL: XCTUnwrap(URL(string: "test")))
             let sut = CashAppPayComponent(
@@ -267,26 +352,22 @@ import XCTest
             let paymentDelegateMock = PaymentComponentDelegateMock()
             sut.delegate = paymentDelegateMock
 
-            let didSubmitExpectation = XCTestExpectation(description: "Expect delegate.didSubmit() to be called.")
             let finalizationExpectation = expectation(description: "Component should finalize.")
-
-            paymentDelegateMock.onDidSubmit = { _, _ in
-                sut.finalizeIfNeeded(with: true, completion: {
-                    finalizationExpectation.fulfill()
-                })
-                didSubmitExpectation.fulfill()
-            }
 
             // When
             sut.performSubmit()
             sut.submitApprovedRequest(with: [oneTimeGrant, onFileGrant], profile: .init(id: "testId", cashtag: "testtag"))
 
             // Then
-            wait(for: [finalizationExpectation, didSubmitExpectation], timeout: 10)
+            Task {
+                await sut.finalizeIfNeeded(success: true)
+                finalizationExpectation.fulfill()
+            }
+            wait(for: [finalizationExpectation], timeout: 10)
             XCTAssertEqual(paymentDelegateMock.didSubmitCallsCount, 1)
         }
         
-        func testSubmitFailure() throws {
+        func test_submitApprovedRequest_withoutGrants_shouldFailWithErrorEvent() throws {
             let analyticsProviderMock = AnalyticsProviderMock()
             let config = try CashAppPayConfiguration(redirectURL: XCTUnwrap(URL(string: "test")))
             let sut = CashAppPayComponent(
@@ -317,7 +398,7 @@ import XCTest
             wait(for: [failureExpectation], timeout: 5)
         }
         
-        func testIntegrationError() throws {
+        func test_stateDidChange_withIntegrationError_shouldFailWithErrorEvent() throws {
             let analyticsProviderMock = AnalyticsProviderMock()
             let config = try CashAppPayConfiguration(redirectURL: XCTUnwrap(URL(string: "test")))
             let sut = CashAppPayComponent(
@@ -347,7 +428,7 @@ import XCTest
             wait(for: [errorExpectation], timeout: 5)
         }
         
-        func testApiError() throws {
+        func test_stateDidChange_withAPIError_shouldFailWithErrorEvent() throws {
             let analyticsProviderMock = AnalyticsProviderMock()
             let config = try CashAppPayConfiguration(redirectURL: XCTUnwrap(URL(string: "test")))
             let sut = CashAppPayComponent(
@@ -377,7 +458,7 @@ import XCTest
             wait(for: [errorExpectation], timeout: 5)
         }
         
-        func testUnexpectedError() throws {
+        func test_stateDidChange_withUnexpectedError_shouldFailWithErrorEvent() throws {
             let analyticsProviderMock = AnalyticsProviderMock()
             let config = try CashAppPayConfiguration(redirectURL: XCTUnwrap(URL(string: "test")))
             let sut = CashAppPayComponent(
@@ -407,7 +488,7 @@ import XCTest
             wait(for: [errorExpectation], timeout: 5)
         }
         
-        func testNetworkError() throws {
+        func test_stateDidChange_withNetworkError_shouldFailWithErrorEvent() throws {
             let analyticsProviderMock = AnalyticsProviderMock()
             let config = try CashAppPayConfiguration(redirectURL: XCTUnwrap(URL(string: "test")))
             let sut = CashAppPayComponent(

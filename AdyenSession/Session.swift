@@ -5,9 +5,6 @@
 //
 
 import Adyen
-#if canImport(AdyenActions)
-    import AdyenActions
-#endif
 import AdyenNetworking
 import Foundation
 
@@ -17,9 +14,6 @@ package final class Session: SessionProtocol {
     
     /// The session context information.
     package internal(set) var state: Session.State
-    
-    /// The presentation delegate.
-    package weak var presentationDelegate: PresentationDelegate?
     
     internal let context: AdyenContext
     
@@ -47,11 +41,9 @@ package final class Session: SessionProtocol {
     internal init(
         state: Session.State,
         baseAPIClient: AsyncAPIClientProtocol,
-        context: AdyenContext,
-        presentationDelegate: PresentationDelegate? = nil
+        context: AdyenContext
     ) {
         self.state = state
-        self.presentationDelegate = presentationDelegate
         self.baseAPIClient = baseAPIClient
         self.context = context
     }
@@ -181,7 +173,7 @@ extension Session {
         _ = try? await apiClient.performAsync(request) as CancelOrderResponse
     }
     
-    package func disable(storedPaymentMethod: StoredPaymentMethod) async throws {
+    package func disable(storedPaymentMethod: StoredPaymentMethodModel) async throws {
         let request = DisableStoredPaymentMethodRequest(
             sessionId: state.identifier,
             sessionData: state.data,
@@ -243,7 +235,7 @@ extension Session {
         package let amount: Amount
         
         /// The payment methods
-        package let paymentMethods: PaymentMethods
+        package let paymentMethods: PaymentMethodsModel
         
         /// Result code from the latest API call
         package internal(set) var resultCode: CheckoutResultCode?

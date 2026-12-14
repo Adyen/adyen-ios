@@ -17,13 +17,11 @@ internal final class CardComponentExample: InitialDataFlowProtocol {
     
     internal weak var presenter: PresenterExampleProtocol?
 
-    private var checkout: SessionCheckout?
+    private var checkout: Checkout?
     private var adyenComponent: CheckoutPaymentComponent?
     
     internal lazy var apiClient = ApiClientHelper.generateApiClient()
     
-    internal var context: AdyenContext?
-
     // MARK: - Initializers
 
     internal init() {}
@@ -50,41 +48,53 @@ internal final class CardComponentExample: InitialDataFlowProtocol {
     private func cardComponent(from sessionResponse: SessionResponse) async throws -> CheckoutPaymentComponent {
         let configuration = try CheckoutConfiguration(
             environment: ConfigurationConstants.componentsEnvironment,
-            amount: ConfigurationConstants.current.amount,
             clientKey: ConfigurationConstants.clientKey,
             analyticsConfiguration: .init(
                 isEnabled: ConfigurationConstants.current.analyticsSettings.isEnabled
             )
         ) {
             ConfigurationConstants.current.cardConfiguration
-                .onBinChange { bin in
-                    print("Here is the bin \(bin)")
+            AuthenticationConfiguration()
+                .requestorAppURL(ConfigurationConstants.returnUrl)
+        }
+        .theme(ConfigurationConstants.current.themeSettings.checkoutTheme)
+        
+        let callbacks = CheckoutCallbacks(
+            onComplete: { [weak self] result in
+                self?.dismissAndShowAlert(
+                    result.resultCode.isSuccess,
+                    result.resultCode.rawValue
+                )
+            },
+            onFailure: { [weak self] error in
+                self?.dismissAndShowAlert(false, error.localizedDescription)
+            }
+        ) {
+            CardCallbacks()
+                .onBinChange { binValue in
+                    print("Here is the bin \(binValue)")
                 }
                 .onBinLookup { data in
                     print("Bin lookup response \(data)")
                 }
-            AuthenticationConfiguration()
-                .requestorAppURL(ConfigurationConstants.returnUrl)
+            if let addressCallbacks = ConfigurationConstants.current.addressCallbacks {
+                addressCallbacks
+            }
         }
-        
+
         let checkout = try await Checkout.setup(
             with: sessionResponse,
             configuration: configuration,
-            presentationDelegate: self
+            callbacks: callbacks
         )
-        .onComplete { [weak self] result in
-            self?.dismissAndShowAlert(
-                result.resultCode.isSuccess,
-                result.resultCode.rawValue
-            )
-        }
-        .onFailure { [weak self] error in
-            self?.dismissAndShowAlert(false, error.localizedDescription)
-        }
         
         self.checkout = checkout
         
-        return try checkout.createPaymentComponent(for: .scheme)
+        guard let paymentMethod = checkout.paymentMethods.regular.first(where: { $0.type == .scheme }) else {
+            throw CheckoutError(code: .paymentMethodFailure, message: "Payment method scheme is not available.")
+        }
+
+        return try checkout.createPaymentComponent(for: paymentMethod)
     }
 
     private func startLoading() {
@@ -115,19 +125,12 @@ internal final class CardComponentExample: InitialDataFlowProtocol {
     }
 }
 
-extension CardComponentExample: PresentationDelegate {
-    internal func present(viewController: UIViewController) {
-        presenter?.present(viewController: viewController, completion: nil)
-    }
-}
-
 private extension CardComponentExample {
     
     func viewController(for component: CheckoutPaymentComponent) -> UIViewController {
-        guard let viewController = component.viewController else { fatalError("Cannot find component's view controller") }
-        
-        let navigation = UINavigationController(rootViewController: viewController)
-        viewController.navigationItem.leftBarButtonItem = .init(
+        let componentViewController = component.viewController
+        let navigation = UINavigationController(rootViewController: componentViewController)
+        componentViewController.navigationItem.leftBarButtonItem = .init(
             barButtonSystemItem: .cancel,
             target: self,
             action: #selector(cancelPressed)

@@ -6,18 +6,14 @@
 
 import Adyen
 @_spi(AdyenInternal) import struct Adyen.LocalizationKey
-#if canImport(AdyenUI)
-    import AdyenUI
-    @_spi(AdyenInternal) import class AdyenUI.FormViewController
-#endif
-#if canImport(AdyenEncryption)
-    import AdyenEncryption
-#endif
+import AdyenEncryption
+import AdyenUI
+@_spi(AdyenInternal) import class AdyenUI.FormViewController
 import UIKit
 
 /// A component that provides a form for ACH Direct Debit payment.
 @MainActor
-package final class ACHDirectDebitComponent: PresentablePaymentComponent,
+package final class ACHDirectDebitComponent: SecondaryScreenPresentingComponent,
     LoadingComponent {
     
     private enum ViewIdentifier {
@@ -33,7 +29,7 @@ package final class ACHDirectDebitComponent: PresentablePaymentComponent,
     /// The context object for this component.
     package let context: AdyenContext
     
-    package var paymentMethod: PaymentMethod {
+    package var paymentMethod: PaymentMethodModel {
         achDirectDebitPaymentMethod
     }
 
@@ -42,16 +38,28 @@ package final class ACHDirectDebitComponent: PresentablePaymentComponent,
     /// Component configuration
     package var configuration: ACHDirectDebitConfiguration
 
+    package let type: PaymentComponentType = .regular
+    package let requiresUserInteraction: Bool = true
+
     package lazy var viewController: UIViewController = SecuredViewController(
         child: formViewController,
         style: configuration.style
     )
 
-    private var defaultCountryCode: String {
-        configuration.billingAddressCountryCodes.first ?? "US"
+    package private(set) lazy var presenter = RoutablePresenter(
+        default: ModalSecondaryScreenPresenter { [weak self] in self?.viewController }
+    )
+
+    private var defaultCountryCode: String? {
+        RegionRepository.initialCountryCode(supportedCountryCodes: supportedCountryCodes)
+    }
+
+    private var supportedCountryCodes: Set<String>? {
+        let codes = Set(configuration.billingAddressCountryCodes)
+        return codes.isEmpty ? nil : codes
     }
     
-    private let achDirectDebitPaymentMethod: ACHDirectDebitPaymentMethod
+    private let achDirectDebitPaymentMethod: ACHDirectDebitPaymentMethodModel
 
     // MARK: - Init
     
@@ -61,7 +69,7 @@ package final class ACHDirectDebitComponent: PresentablePaymentComponent,
     ///   - context: The context object for this component.
     ///   - configuration: Configuration for the component.
     package init(
-        paymentMethod: ACHDirectDebitPaymentMethod,
+        paymentMethod: ACHDirectDebitPaymentMethodModel,
         context: AdyenContext,
         configuration: ACHDirectDebitConfiguration = .init()
     ) {
@@ -90,13 +98,15 @@ package final class ACHDirectDebitComponent: PresentablePaymentComponent,
     
     private func submitEncryptedData(publicKey: String) {
         do {
-            let encryptedBankAccountNumber = try BankDetailsEncryptor.encrypt(
-                accountNumber: bankAccountNumberItem.value,
-                with: publicKey
+            let encryptedBankAccountNumber = try CheckoutEncryptor.encrypt(
+                field: .bankAccountNumber,
+                value: bankAccountNumberItem.value,
+                publicKey: publicKey
             )
-            let encryptedBankRoutingNumber = try BankDetailsEncryptor.encrypt(
-                routingNumber: bankRoutingNumberItem.value,
-                with: publicKey
+            let encryptedBankRoutingNumber = try CheckoutEncryptor.encrypt(
+                field: .bankRoutingNumber,
+                value: bankRoutingNumberItem.value,
+                publicKey: publicKey
             )
             
             let details = ACHDirectDebitDetails(
@@ -125,8 +135,7 @@ package final class ACHDirectDebitComponent: PresentablePaymentComponent,
     
     internal lazy var headerItem: FormLabelItem = {
         let item = FormLabelItem(
-            text: localizedString(.achBankAccountTitle, configuration.localizationParameters),
-            style: configuration.style.sectionHeader
+            text: localizedString(.achBankAccountTitle, configuration.localizationParameters)
         )
         item.identifier = ViewIdentifierBuilder.build(
             scopeInstance: self,
@@ -201,7 +210,7 @@ package final class ACHDirectDebitComponent: PresentablePaymentComponent,
     
     internal lazy var storeDetailsItem: FormToggleItem = {
         let storeDetailsItem = FormToggleItem(style: configuration.style.toggle)
-        storeDetailsItem.title = localizedString(.cardStoreDetailsButton, configuration.localizationParameters)
+        storeDetailsItem.title = localizedString(.storeDetailsLabel, configuration.localizationParameters)
         storeDetailsItem.identifier = ViewIdentifierBuilder.build(scopeInstance: self, postfix: ViewIdentifier.storeDetailsItem)
         
         return storeDetailsItem
@@ -217,7 +226,7 @@ package final class ACHDirectDebitComponent: PresentablePaymentComponent,
         
         if
             let prefillCountryCode = configuration.shopperInformation?.billingAddress?.country,
-            configuration.billingAddressCountryCodes.contains(prefillCountryCode) {
+            supportedCountryCodes?.contains(prefillCountryCode) ?? true {
             initialCountry = prefillCountryCode
         }
         
@@ -226,13 +235,13 @@ package final class ACHDirectDebitComponent: PresentablePaymentComponent,
         return FormAddressPickerItem(
             for: .billing,
             initialCountry: initialCountry,
-            supportedCountryCodes: configuration.billingAddressCountryCodes,
+            supportedCountryCodes: supportedCountryCodes,
             prefillAddress: prefillAddress,
             theme: configuration.theme,
             style: configuration.style,
             localizationParameters: configuration.localizationParameters,
             identifier: identifier,
-            presenter: self
+            presenter: presenter
         )
     }()
     
@@ -242,10 +251,9 @@ package final class ACHDirectDebitComponent: PresentablePaymentComponent,
             scopeInstance: self,
             postfix: ViewIdentifier.payButtonItem
         )
-        item.title = localizedSubmitButtonTitle(
+        item.title = AmountAwarePaymentStringsPolicy.payButtonTitle(
             with: context.amount,
-            style: .immediate,
-            configuration.localizationParameters
+            localizationParameters: configuration.localizationParameters
         )
         item.buttonSelectionHandler = { [weak self] in
             self?.performSubmit()
@@ -299,16 +307,5 @@ extension ACHDirectDebitComponent: ViewControllerDelegate {
     package func viewDidLoad(viewController: UIViewController) {
         sendInitialAnalytics()
         sendDidLoadEvent()
-    }
-}
-
-extension ACHDirectDebitComponent: ViewControllerPresenter {
-    
-    package func presentViewController(_ viewController: UIViewController, animated: Bool) {
-        self.viewController.presentViewController(viewController, animated: animated)
-    }
-    
-    package func dismissViewController(animated: Bool) {
-        self.viewController.dismissViewController(animated: animated)
     }
 }

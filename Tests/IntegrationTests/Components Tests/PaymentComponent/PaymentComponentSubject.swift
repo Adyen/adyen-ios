@@ -8,17 +8,20 @@
 import Foundation
 import UIKit
 
-class PaymentComponentSubject: PresentablePaymentComponent {
+class PaymentComponentSubject: PaymentComponent {
 
     // MARK: - Properties
 
     var context: AdyenContext
     var delegate: PaymentComponentDelegate?
     var paymentMethodBehavior: SDKData.PaymentMethodBehavior = .nativeComponent
-    var order: PartialPaymentOrder?
-    var paymentMethod: PaymentMethod
+    let type: PaymentComponentType = .regular
+    let requiresUserInteraction: Bool = true
 
-    /// PresentablePaymentComponent requirement
+    var order: PartialPaymentOrder?
+    var paymentMethod: PaymentMethodModel
+
+    /// PaymentComponent requirement
     var viewController: UIViewController {
         UIViewController()
     }
@@ -29,7 +32,7 @@ class PaymentComponentSubject: PresentablePaymentComponent {
         context: AdyenContext,
         delegate: PaymentComponentDelegate,
         order: PartialPaymentOrder?,
-        paymentMethod: PaymentMethod
+        paymentMethod: PaymentMethodModel
     ) {
         self.context = context
         self.delegate = delegate

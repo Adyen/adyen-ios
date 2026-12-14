@@ -7,19 +7,33 @@
 import Adyen
 import UIKit
 
-package final class FormPickerSearchViewController<Option: FormPickable>: UINavigationController {
+private enum FormPickerLayout {
+    static let horizontalInset: CGFloat = 16
+    static let searchTextFieldToResultsSpacing: CGFloat = 24
+    static let listItemSpacing: CGFloat = 12
+    static let listItemHorizontalInset: CGFloat = 14
+}
+
+/// Lets the shopper pick one option from a searchable list, like an installment plan, a country or a phone prefix.
+///
+/// Content only: whoever presents it adds the navigation bar and the close or back button.
+package final class FormPickerSearchViewController<Option: FormPickable>: SearchViewController {
     
     package convenience init(
         style: Style = .init(),
-        title: String?,
+        configuration: FormPickerConfiguration,
+        theme: CheckoutTheme = .default,
         options: [Option],
+        selectedOption: Option? = nil,
         selectionHandler: @escaping (Option) -> Void
     ) {
         self.init(
             localizationParameters: nil,
             style: style,
-            title: title,
+            configuration: configuration,
+            theme: theme,
             options: options,
+            selectedOption: selectedOption,
             selectionHandler: selectionHandler
         )
     }
@@ -27,66 +41,78 @@ package final class FormPickerSearchViewController<Option: FormPickable>: UINavi
     package init(
         localizationParameters: LocalizationParameters? = nil,
         style: Style = .init(),
-        title: String?,
+        configuration: FormPickerConfiguration,
+        theme: CheckoutTheme = .default,
         options: [Option],
+        selectedOption: Option? = nil,
         selectionHandler: @escaping (Option) -> Void
     ) {
+        let selectedOptionIdentifier = selectedOption?.identifier
         let viewModel = SearchViewController.ViewModel(
             localizationParameters: localizationParameters,
             style: style,
+            theme: theme,
             searchBarPlaceholder: nil,
-            shouldFocusSearchBarOnAppearance: true
+            shouldShowSearchBar: configuration.isSearchEnabled,
+            shouldFocusSearchBarOnAppearance: configuration.isSearchEnabled
         ) { searchTerm, handler in
             
             let results = options
                 .filter { $0.matches(searchTerm: searchTerm) }
-                .map { $0.toListItem(with: selectionHandler) }
+                .map {
+                    $0.toListItem(
+                        isSelected: $0.identifier == selectedOptionIdentifier,
+                        selectionHandler: selectionHandler
+                    )
+                }
             
             handler(results)
         }
         
-        let searchViewController = SearchViewController(
+        // An in-content header is only rendered when a subtitle is provided;
+        // otherwise the title is shown in the navigation bar.
+        let headerView: UIView? = configuration.subtitle == nil
+            ? nil
+            : FormPickerHeaderView(configuration: configuration, theme: theme)
+
+        super.init(
             viewModel: viewModel,
-            emptyView: EmptyView()
+            emptyView: EmptyView(),
+            headerView: headerView,
+            resultsHorizontalInset: FormPickerLayout.horizontalInset,
+            searchTextFieldToResultsSpacing: FormPickerLayout.searchTextFieldToResultsSpacing
         )
+
+        if headerView == nil {
+            title = configuration.title
+        }
         
-        searchViewController.title = title
-        
-        super.init(rootViewController: searchViewController)
-        
-        searchViewController.navigationItem.leftBarButtonItem = .init(
-            barButtonSystemItem: .cancel,
-            target: self,
-            action: #selector(dismissTapped)
-        )
-    }
-    
-    @available(*, unavailable)
-    package required init?(coder aDecoder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-    
-    @objc
-    private func dismissTapped() {
-        self.dismiss(animated: true)
+        separatesResultsIntoSections = true
+        resultsListViewController.sectionSpacing = FormPickerLayout.listItemSpacing
     }
 }
 
-// MARK: FormPickerElement Convenience
+// MARK: - FormPickable Convenience
 
 private extension FormPickable {
-    
-    func toListItem(with selectionHandler: @escaping (Self) -> Void) -> ListItem {
-        .init(
+
+    func toListItem(
+        isSelected: Bool,
+        selectionHandler: @escaping (Self) -> Void
+    ) -> ListItem {
+        ListItem(
             title: title,
             subtitle: subtitle,
             icon: listItemIcon,
             trailingInfo: trailingText.map { .text($0) },
+            titleEmphasis: .primary,
+            horizontalContentInset: FormPickerLayout.listItemHorizontalInset,
             identifier: identifier,
+            isSelected: isSelected,
             selectionHandler: { selectionHandler(self) }
         )
     }
-    
+
     func matches(searchTerm: String) -> Bool {
         if searchTerm.isEmpty {
             return true
@@ -101,7 +127,7 @@ private extension FormPickable {
         
         return subtitle?.range(of: searchTerm, options: .caseInsensitive) != nil
     }
-    
+
     private var listItemIcon: ListItem.Icon? {
         guard let icon else { return nil }
         return .init(location: .local(image: icon))

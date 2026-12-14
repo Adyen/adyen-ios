@@ -7,26 +7,28 @@
 import Adyen
 
 /// Contains the details supplied by the BACS Direct Debit component.
-public struct BACSDirectDebitDetails: PaymentMethodDetails {
+package struct BACSDirectDebitDetails: PaymentMethodDetails, ShopperInformation {
     
-    @_spi(AdyenInternal)
-    public var checkoutAttemptId: String?
-    
+    package var checkoutAttemptId: String?
+
     /// The payment method type.
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
     /// The BACS account's holder name.
-    public let holderName: String
+    package let holderName: String
 
     /// The BACS account's number.
-    public let bankAccountNumber: String
+    package let bankAccountNumber: String
 
     /// The BACS location's ID.
-    public let bankLocationId: String
-    
+    package let bankLocationId: String
+
+    /// The shopper's email address.
+    package let shopperEmail: String?
+
     /// An encoded string containing important SDK-specific data.
     /// It is recommended to pass this field to your server to ensure maximum performance and reliability.
-    public var sdkData: String?
+    package var sdkData: String?
 
     /// Creates and returns a BACS Direct Debit details instance.
     /// - Parameters:
@@ -34,16 +36,25 @@ public struct BACSDirectDebitDetails: PaymentMethodDetails {
     ///   - holderName: The BACS account's holder name.
     ///   - bankAccountNumber: The BACS account's number.
     ///   - bankLocationId: The BACS location's ID.
-    public init(
-        paymentMethod: BACSDirectDebitPaymentMethod,
+    ///   - shopperEmail: The shopper's email address.
+    package init(
+        paymentMethod: BACSDirectDebitPaymentMethodModel,
         holderName: String,
         bankAccountNumber: String,
-        bankLocationId: String
+        bankLocationId: String,
+        shopperEmail: String? = nil
     ) {
         self.type = paymentMethod.type
         self.holderName = holderName
         self.bankAccountNumber = bankAccountNumber
         self.bankLocationId = bankLocationId
+        self.shopperEmail = shopperEmail
+    }
+
+    // MARK: - ShopperInformation
+
+    package var emailAddress: String? {
+        shopperEmail
     }
 
     // MARK: - Private

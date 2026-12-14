@@ -4,18 +4,15 @@
 // This file is open source and available under the MIT license. See the LICENSE file for more info.
 //
 
+import AdyenUI
+@_spi(AdyenInternal) import class AdyenUI.FormTextItemView
 import Foundation
-#if canImport(AdyenUI)
-    import AdyenUI
-    @_spi(AdyenInternal) import class AdyenUI.FormTextItemView
-#endif
 import UIKit
 
 extension FormCardNumberItemView {
     private enum Constants {
         static let height: CGFloat = 44
         static let buttonSpacing: CGFloat = 10
-        static let imageName = "camera.fill"
     }
 
     /// Re-resolves the scan button's background color.
@@ -43,9 +40,11 @@ extension FormCardNumberItemView {
         let scanButton = UIButton(type: .system)
         scanButton.translatesAutoresizingMaskIntoConstraints = false
         scanButton.setTitle(title, for: .normal)
-        scanButton.tintColor = .systemBlue
+        scanButton.tintColor = theme.colors.highlight
         scanButton.backgroundColor = backgroundColor
-        scanButton.setImage(UIImage(systemName: Constants.imageName), for: .normal)
+
+        scanButton.setImage(.adyenCamera, for: .normal)
+        
         scanButton.imageView?.contentMode = .scaleAspectFit
         scanButton.contentHorizontalAlignment = .center
 

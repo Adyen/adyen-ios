@@ -5,35 +5,46 @@
 //
 
 import Adyen
-#if canImport(AdyenActions)
-    import AdyenActions
-#endif
-#if canImport(AdyenSession)
-    import AdyenSession
-#endif
+import AdyenActions
+import AdyenSession
 import Foundation
 
-/// The entry point for setting up an Adyen Checkout flow.
+/// A checkout that creates payment components and handles payment actions.
+///
+/// Use `Checkout.setup` to create a checkout or an `ActionOnlyCheckout`, and `Checkout.setLogLevel(_:)` to set the SDK log level.
 @MainActor
-public enum Checkout {
+public final class Checkout {
+
+    package let core: CheckoutCoreProtocol
+
+    package init(core: CheckoutCoreProtocol) {
+        self.core = core
+    }
+
+    /// Handles an action received from a payment or payment details response.
+    public func handle(action: Action) {
+        core.handle(action: action)
+    }
 
     /// Sets up checkout for the session flow.
     /// - Parameters:
     ///   - sessionResponse: The response from the `/sessions` call.
     ///   - configuration: The checkout configuration.
-    ///   - presentationDelegate: Optional delegate for handling UI presentation.
-    /// - Returns: A session checkout instance exposing session-compatible APIs.
+    ///   - callbacks: The callbacks for this checkout flow.
+    /// - Returns: A checkout instance that can create payment components and Drop-in.
     /// - Throws: ``CheckoutError`` if the checkout session cannot be established.
     ///   Inspect ``CheckoutError/code`` for the specific failure reason.
+    ///   The code is ``CheckoutError/Code/invalidConfiguration`` when a component configuration requires callbacks
+    ///   that `callbacks` doesn't contain, for example `BillingAddressMode.lookup` without `AddressCallbacks`.
     public static func setup(
         with sessionResponse: SessionResponse,
         configuration: CheckoutConfiguration,
-        presentationDelegate: PresentationDelegate? = nil
-    ) async throws -> SessionCheckout {
+        callbacks: CheckoutCallbacks
+    ) async throws -> Checkout {
         try await setup(
             with: sessionResponse,
             configuration: configuration,
-            presentationDelegate: presentationDelegate,
+            callbacks: callbacks,
             provider: CheckoutProvider.default
         )
     }
@@ -42,18 +53,20 @@ public enum Checkout {
     /// - Parameters:
     ///   - paymentMethods: The payment methods from the `/paymentMethods` response.
     ///   - configuration: The checkout configuration.
-    ///   - presentationDelegate: Optional delegate for handling UI presentation.
-    /// - Returns: An advanced checkout instance exposing advanced-flow APIs.
+    ///   - callbacks: The callbacks for this checkout flow.
+    /// - Returns: A checkout instance that can create payment components and Drop-in.
     /// - Throws: ``CheckoutError`` if checkout setup fails. Inspect ``CheckoutError/code`` for the specific failure reason.
-    public static func setup(
-        with paymentMethods: PaymentMethods,
+    ///   The code is ``CheckoutError/Code/invalidConfiguration`` when a component configuration requires callbacks
+    ///   that `callbacks` doesn't contain, for example `BillingAddressMode.lookup` without `AddressCallbacks`.
+    package static func setup(
+        with paymentMethods: PaymentMethodsModel,
         configuration: CheckoutConfiguration,
-        presentationDelegate: PresentationDelegate? = nil
-    ) async throws -> AdvancedCheckout {
+        callbacks: AdvancedCheckoutCallbacks
+    ) async throws -> Checkout {
         try await setup(
             with: paymentMethods,
             configuration: configuration,
-            presentationDelegate: presentationDelegate,
+            callbacks: callbacks,
             provider: CheckoutProvider.default
         )
     }
@@ -61,16 +74,16 @@ public enum Checkout {
     /// Sets up checkout for action handling only.
     /// - Parameters:
     ///   - configuration: The checkout configuration.
-    ///   - presentationDelegate: Optional delegate for handling UI presentation.
+    ///   - callbacks: The callbacks for this checkout flow.
     /// - Returns: An action-only checkout instance exposing action handling APIs.
     /// - Throws: ``CheckoutError`` if checkout setup fails. Inspect ``CheckoutError/code`` for the specific failure reason.
     public static func setup(
         configuration: CheckoutConfiguration,
-        presentationDelegate: PresentationDelegate? = nil
+        callbacks: ActionOnlyCheckoutCallbacks
     ) async throws -> ActionOnlyCheckout {
         try await setup(
             configuration: configuration,
-            presentationDelegate: presentationDelegate,
+            callbacks: callbacks,
             provider: CheckoutProvider.default
         )
     }
@@ -111,6 +124,22 @@ public enum Checkout {
             RedirectComponent.applicationDidOpen(from: url)
         }
     #endif
+
+    /// Sets the minimum level of the SDK logs for the whole app. It can be called at any time, including before `setup`.
+    ///
+    /// The default is ``CheckoutLogLevel/off``, so nothing is logged unless you set a level.
+    /// ``CheckoutLogLevel/verbose`` logs request URLs with the client key, and request and response headers and bodies.
+    /// Only use it during development.
+    ///
+    /// - Parameter level: The minimum level of the SDK logs.
+    public nonisolated static func setLogLevel(_ level: CheckoutLogLevel) {
+        switch level {
+        case .verbose:
+            AdyenLogging.isEnabled = true
+        case .off:
+            AdyenLogging.isEnabled = false
+        }
+    }
 }
 
 internal extension Checkout {
@@ -118,92 +147,40 @@ internal extension Checkout {
     static func setup(
         with sessionResponse: SessionResponse,
         configuration: CheckoutConfiguration,
-        presentationDelegate: PresentationDelegate? = nil,
+        callbacks: CheckoutCallbacks,
         provider: CheckoutProviding
-    ) async throws -> SessionCheckout {
-        let callbackStore = SessionCheckoutCallbackStore()
-        let core = try await setup(
+    ) async throws -> Checkout {
+        let core = try await provider.setup(
             with: sessionResponse,
             configuration: configuration,
-            callbackStore: callbackStore,
-            presentationDelegate: presentationDelegate,
-            provider: provider
+            callbacks: callbacks
         )
-        return SessionCheckout(core: core, callbackStore: callbackStore)
+        return Checkout(core: core)
     }
 
     static func setup(
-        with paymentMethods: PaymentMethods,
+        with paymentMethods: PaymentMethodsModel,
         configuration: CheckoutConfiguration,
-        presentationDelegate: PresentationDelegate? = nil,
+        callbacks: AdvancedCheckoutCallbacks,
         provider: CheckoutProviding
-    ) async throws -> AdvancedCheckout {
-        let callbackStore = AdvancedCheckoutCallbackStore()
-        let core = try await setup(
+    ) async throws -> Checkout {
+        let core = try await provider.setup(
             with: paymentMethods,
             configuration: configuration,
-            callbackStore: callbackStore,
-            presentationDelegate: presentationDelegate,
-            provider: provider
+            callbacks: callbacks
         )
-        return AdvancedCheckout(core: core, callbackStore: callbackStore)
+        return Checkout(core: core)
     }
 
     static func setup(
         configuration: CheckoutConfiguration,
-        presentationDelegate: PresentationDelegate? = nil,
+        callbacks: ActionOnlyCheckoutCallbacks,
         provider: CheckoutProviding
     ) async throws -> ActionOnlyCheckout {
-        let callbackStore = ActionOnlyCheckoutCallbackStore()
-        let core = try await setup(
+        let core = try await provider.setup(
             configuration: configuration,
-            callbackStore: callbackStore,
-            presentationDelegate: presentationDelegate,
-            provider: provider
+            callbacks: callbacks
         )
-        return ActionOnlyCheckout(core: core, callbackStore: callbackStore)
-    }
-
-    static func setup(
-        with sessionResponse: SessionResponse,
-        configuration: CheckoutConfiguration,
-        callbackStore: SessionCheckoutCallbackStore,
-        presentationDelegate: PresentationDelegate? = nil,
-        provider: CheckoutProviding = CheckoutProvider.default
-    ) async throws -> CheckoutCoreProtocol {
-        try await provider.setup(
-            with: sessionResponse,
-            configuration: configuration,
-            callbackStore: callbackStore,
-            presentationDelegate: presentationDelegate
-        )
-    }
-
-    static func setup(
-        with paymentMethods: PaymentMethods,
-        configuration: CheckoutConfiguration,
-        callbackStore: AdvancedCheckoutCallbackStore,
-        presentationDelegate: PresentationDelegate? = nil,
-        provider: CheckoutProviding = CheckoutProvider.default
-    ) async throws -> CheckoutCoreProtocol {
-        try await provider.setup(
-            with: paymentMethods,
-            configuration: configuration,
-            callbackStore: callbackStore,
-            presentationDelegate: presentationDelegate
-        )
-    }
-
-    static func setup(
-        configuration: CheckoutConfiguration,
-        callbackStore: ActionOnlyCheckoutCallbackStore,
-        presentationDelegate: PresentationDelegate? = nil,
-        provider: CheckoutProviding = CheckoutProvider.default
-    ) async throws -> CheckoutCoreProtocol {
-        try await provider.setup(
-            configuration: configuration,
-            callbackStore: callbackStore,
-            presentationDelegate: presentationDelegate
-        )
+        return ActionOnlyCheckout(core: core)
     }
 }

@@ -14,7 +14,7 @@ package enum AddressAnalyticsValidationError: AnalyticsValidationError {
     /// Postal code is partially filled.
     case postalCodePartial
     
-    public var analyticsErrorCode: Int {
+    package var analyticsErrorCode: Int {
         switch self {
         case .postalCodeEmpty:
             return AnalyticsConstants.ValidationErrorCodes.postalCodeEmpty
@@ -23,7 +23,7 @@ package enum AddressAnalyticsValidationError: AnalyticsValidationError {
         }
     }
     
-    public var analyticsErrorMessage: String {
+    package var analyticsErrorMessage: String {
         switch self {
         case .postalCodeEmpty:
             return "Empty postal code field."

@@ -6,18 +6,14 @@
 
 import Adyen
 @_spi(AdyenInternal) import struct Adyen.LocalizationKey
-#if canImport(AdyenUI)
-    import AdyenUI
-    @_spi(AdyenInternal) import class AdyenUI.FormViewController
-#endif
-#if canImport(AdyenEncryption)
-    import AdyenEncryption
-#endif
+import AdyenEncryption
+import AdyenUI
+@_spi(AdyenInternal) import class AdyenUI.FormViewController
 import UIKit
 
 /// A component that provides a form for gift card payments.
 @MainActor
-package final class GiftCardComponent: PresentablePaymentComponent,
+package final class GiftCardComponent: PaymentComponent,
     Localizable,
     LoadingComponent,
     AdyenObserver {
@@ -25,10 +21,10 @@ package final class GiftCardComponent: PresentablePaymentComponent,
     internal let amount: Amount
     
     internal enum PartialPaymentMethodType {
-        case giftCard(GiftCardPaymentMethod)
-        case mealVoucher(MealVoucherPaymentMethod)
+        case giftCard(GiftCardPaymentMethodModel)
+        case mealVoucher(MealVoucherPaymentMethodModel)
         
-        internal var partialPaymentMethod: PartialPaymentMethod {
+        internal var partialPaymentMethod: PartialPaymentMethodModel {
             switch self {
             case let .giftCard(giftCardPaymentMethod):
                 return giftCardPaymentMethod
@@ -44,7 +40,7 @@ package final class GiftCardComponent: PresentablePaymentComponent,
     private let partialPaymentMethodType: PartialPaymentMethodType
 
     /// The gift card payment method.
-    package var paymentMethod: PaymentMethod {
+    package var paymentMethod: PaymentMethodModel {
         partialPaymentMethodType.partialPaymentMethod
     }
 
@@ -53,6 +49,9 @@ package final class GiftCardComponent: PresentablePaymentComponent,
 
     /// A boolean value that determines whether the payment button is displayed. Defaults to `true`.
     internal let showsSubmitButton: Bool
+
+    package let type: PaymentComponentType = .regular
+    package let requiresUserInteraction: Bool = true
 
     /// The delegate of the component.
     package weak var delegate: PaymentComponentDelegate?
@@ -80,7 +79,7 @@ package final class GiftCardComponent: PresentablePaymentComponent,
     ///   Defaults to `true`.
     ///   - showsSecurityCodeField: Indicates whether to show the security code field at all.
     package convenience init(
-        paymentMethod: GiftCardPaymentMethod,
+        paymentMethod: GiftCardPaymentMethodModel,
         context: AdyenContext,
         amount: Amount,
         style: FormComponentStyle = FormComponentStyle(),
@@ -108,7 +107,7 @@ package final class GiftCardComponent: PresentablePaymentComponent,
     ///   Defaults to `true`.
     ///   - showsSecurityCodeField: Indicates whether to show the security code field at all.
     package convenience init(
-        paymentMethod: MealVoucherPaymentMethod,
+        paymentMethod: MealVoucherPaymentMethodModel,
         context: AdyenContext,
         amount: Amount,
         style: FormComponentStyle = FormComponentStyle(),
@@ -210,7 +209,7 @@ package final class GiftCardComponent: PresentablePaymentComponent,
         case .giftCard:
             title = localizedString(.cardPinTitle, localizationParameters)
         case .mealVoucher:
-            title = localizedString(.cardCvcItemTitle, localizationParameters)
+            title = localizedString(.cardSecurityCodeLabel, localizationParameters)
         }
         item.title = title
         item.validator = NumericStringValidator(minimumLength: 3, maximumLength: 10)
@@ -426,13 +425,13 @@ extension GiftCardComponent {
 
     private func createPaymentData(order: PartialPaymentOrder?, cardPublicKey: String) -> Result<PaymentComponentData, Swift.Error> {
         do {
-            let card = Card(
+            let card = CheckoutCard(
                 number: numberItem.value,
                 securityCode: securityCodeItem.value,
                 expiryMonth: expiryDateItem.expiryMonth,
                 expiryYear: expiryDateItem.expiryYear
             )
-            let encryptedCard = try CardEncryptor.encrypt(card: card, with: cardPublicKey)
+            let encryptedCard = try CheckoutEncryptor.encrypt(card: card, publicKey: cardPublicKey)
             
             let details: PartialPaymentMethodDetails
             

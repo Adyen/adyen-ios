@@ -34,7 +34,6 @@ final class BLIKComponentFactoryTests: XCTestCase {
         let configuration = factory.defaultConfiguration()
         
         // Then
-        XCTAssertEqual(configuration.componentType, .payment(.blik))
         XCTAssertTrue(configuration.showsSubmitButton)
     }
     
@@ -56,13 +55,14 @@ final class BLIKComponentFactoryTests: XCTestCase {
     func testCreate_WithValidPaymentMethod_ReturnsComponent() throws {
         // Given
         let paymentMethod = try XCTUnwrap(createBLIKPaymentMethod())
-        let configuration = BLIKComponentConfiguration()
+        let configuration = BasicComponentConfiguration()
         
         // When
         let component = factory.create(
             with: paymentMethod,
             context: context,
-            configuration: configuration
+            configuration: configuration,
+            callbacks: nil
         )
         
         // Then
@@ -73,14 +73,15 @@ final class BLIKComponentFactoryTests: XCTestCase {
     func testCreate_WithCustomConfiguration_UsesProvidedConfiguration() throws {
         // Given
         let paymentMethod = try XCTUnwrap(createBLIKPaymentMethod())
-        var configuration = BLIKComponentConfiguration()
+        var configuration = BasicComponentConfiguration()
         configuration.showsSubmitButton = false
         
         // When
         let component = factory.create(
             with: paymentMethod,
             context: context,
-            configuration: configuration
+            configuration: configuration,
+            callbacks: nil
         )
         
         // Then
@@ -91,13 +92,14 @@ final class BLIKComponentFactoryTests: XCTestCase {
     func testCreate_PreservesPaymentMethodReference() throws {
         // Given
         let paymentMethod = try XCTUnwrap(createBLIKPaymentMethod())
-        let configuration = BLIKComponentConfiguration()
+        let configuration = BasicComponentConfiguration()
         
         // When
         let component = factory.create(
             with: paymentMethod,
             context: context,
-            configuration: configuration
+            configuration: configuration,
+            callbacks: nil
         )
         
         // Then
@@ -112,16 +114,18 @@ final class BLIKComponentFactoryTests: XCTestCase {
             apiContext: Dummy.apiContext,
             amount: customAmount,
             publicKey: Dummy.publicKey,
+            browserInfo: nil,
             analyticsProvider: AnalyticsProviderMock()
         )
         let paymentMethod = try XCTUnwrap(createBLIKPaymentMethod())
-        let configuration = BLIKComponentConfiguration()
+        let configuration = BasicComponentConfiguration()
         
         // When
         let component = factory.create(
             with: paymentMethod,
             context: customContext,
-            configuration: configuration
+            configuration: configuration,
+            callbacks: nil
         )
         
         // Then
@@ -145,12 +149,12 @@ final class BLIKComponentFactoryTests: XCTestCase {
         let component = factory.create(
             with: paymentMethod,
             context: context,
-            configuration: configuration
+            configuration: configuration,
+            callbacks: nil
         )
         
         // Then - Verify types through their properties
         XCTAssertEqual(paymentMethod.type, .blik)
-        XCTAssertEqual(configuration.componentType, .payment(.blik))
         XCTAssertEqual(component.paymentMethod.type, .blik)
     }
     
@@ -160,11 +164,11 @@ final class BLIKComponentFactoryTests: XCTestCase {
         // Given
         let paymentMethod1 = try XCTUnwrap(createBLIKPaymentMethod())
         let paymentMethod2 = try XCTUnwrap(createBLIKPaymentMethod())
-        let configuration = BLIKComponentConfiguration()
+        let configuration = BasicComponentConfiguration()
         
         // When
-        let component1 = factory.create(with: paymentMethod1, context: context, configuration: configuration)
-        let component2 = factory.create(with: paymentMethod2, context: context, configuration: configuration)
+        let component1 = factory.create(with: paymentMethod1, context: context, configuration: configuration, callbacks: nil)
+        let component2 = factory.create(with: paymentMethod2, context: context, configuration: configuration, callbacks: nil)
         
         // Then - Components should be independent instances
         XCTAssertNotIdentical(component1 as AnyObject, component2 as AnyObject)
@@ -172,11 +176,11 @@ final class BLIKComponentFactoryTests: XCTestCase {
     
     // MARK: - Helper Methods
     
-    private func createBLIKPaymentMethod() -> BLIKPaymentMethod? {
+    private func createBLIKPaymentMethod() -> BLIKPaymentMethodModel? {
         let dict: [String: Any] = [
             "type": "blik",
             "name": "BLIK"
         ]
-        return try? AdyenCoder.decode(dict) as BLIKPaymentMethod
+        return try? AdyenCoder.decode(dict) as BLIKPaymentMethodModel
     }
 }

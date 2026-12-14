@@ -10,15 +10,17 @@ import XCTest
 
 class FormItemViewBuilderTests: XCTestCase {
     
-    func testFormPhoneExtensionPickerItemView() {
-        let presenter = UIViewController()
+    /// The phone number field shows the country code next to the number.
+    /// With only one code to choose from, like +31 for the Netherlands, there is nothing to pick,
+    /// so the code cannot be tapped to open a picker.
+    func test_phoneExtensionPicker_withOneCountryCode_shouldNotBeSelectable() {
         let selectableValues: [PhoneExtension] = [.init(value: "+31", countryCode: "NL")]
         let item = FormPhoneExtensionPickerItem(
             preselectedExtension: selectableValues[0],
             selectableExtensions: selectableValues,
             validationFailureMessage: nil,
             style: .init(),
-            presenter: .init(presenter)
+            presenter: PresenterMock(present: { _, _ in }, dismiss: { _ in })
         )
         let view = item.build(with: FormItemViewBuilder())
         
@@ -26,8 +28,9 @@ class FormItemViewBuilderTests: XCTestCase {
         XCTAssertFalse(item.allowsSelection)
     }
     
-    func testPhoneExtensionMultiple() {
-        let presenter = UIViewController()
+    /// With the full list of country codes, the shopper can tap the code in the phone number field
+    /// to open the picker and choose another one.
+    func test_phoneExtensionPicker_withManyCountryCodes_shouldBeSelectable() {
         let query = PhoneExtensionsQuery(paymentMethod: .generic)
         let selectableValues = PhoneExtensionsRepository.get(with: query)
         let item = FormPhoneExtensionPickerItem(
@@ -35,7 +38,7 @@ class FormItemViewBuilderTests: XCTestCase {
             selectableExtensions: selectableValues,
             validationFailureMessage: nil,
             style: .init(),
-            presenter: .init(presenter)
+            presenter: PresenterMock(present: { _, _ in }, dismiss: { _ in })
         )
         let view = item.build(with: FormItemViewBuilder())
         
@@ -65,25 +68,26 @@ class FormItemViewBuilderTests: XCTestCase {
         XCTAssertEqual(view.childItemViews.count, 2)
     }
     
-    func testFormPhoneNumberItemView() {
-        let presenter = UIViewController()
+    /// The payment form shows a phone number field that combines the country code and the number input.
+    func test_phoneNumberItem_shouldBuildPhoneNumberField() {
         let selectableValues: [PhoneExtension] = [.init(value: "+31", countryCode: "NL")]
         let item = FormPhoneNumberItem(
             phoneNumber: nil,
             selectableValues: selectableValues,
             style: .init(),
-            presenter: .init(presenter)
+            presenter: PresenterMock(present: { _, _ in }, dismiss: { _ in })
         )
         let view = item.build(with: FormItemViewBuilder())
         
         XCTAssertNotNil(view as? FormPhoneNumberItemView)
     }
 
-    func testFormSAddressItemViewUS() {
+    /// A shopper in the United States sees the address form in the US layout: it stacks 7 fields.
+    func test_addressItem_forUnitedStates_shouldBuildUSAddressLayout() {
         let item = FormAddressItem(
             initialCountry: "US",
             configuration: .init(),
-            presenter: nil,
+            presenter: PresenterMock(present: { _, _ in }, dismiss: { _ in }),
             addressViewModelBuilder: DefaultAddressViewModelBuilder()
         )
         let view = item.build(with: FormItemViewBuilder())
@@ -92,11 +96,12 @@ class FormItemViewBuilderTests: XCTestCase {
         XCTAssertEqual(view.childItemViews.count, 7)
     }
 
-    func testFormSAddressItemViewNL() {
+    /// A shopper in the Netherlands sees the address form in the Dutch layout: it stacks 9 fields.
+    func test_addressItem_forNetherlands_shouldBuildDutchAddressLayout() {
         let item = FormAddressItem(
             initialCountry: "NL",
             configuration: .init(),
-            presenter: nil,
+            presenter: PresenterMock(present: { _, _ in }, dismiss: { _ in }),
             addressViewModelBuilder: DefaultAddressViewModelBuilder()
         )
         let view = item.build(with: FormItemViewBuilder())
@@ -105,11 +110,12 @@ class FormItemViewBuilderTests: XCTestCase {
         XCTAssertEqual(view.childItemViews.count, 9)
     }
 
-    func testFormSAddressItemViewGB() {
+    /// A shopper in the United Kingdom sees the address form in the UK layout: it stacks 7 fields.
+    func test_addressItem_forUnitedKingdom_shouldBuildUKAddressLayout() {
         let item = FormAddressItem(
             initialCountry: "GB",
             configuration: .init(),
-            presenter: nil,
+            presenter: PresenterMock(present: { _, _ in }, dismiss: { _ in }),
             addressViewModelBuilder: DefaultAddressViewModelBuilder()
         )
         let view = item.build(with: FormItemViewBuilder())

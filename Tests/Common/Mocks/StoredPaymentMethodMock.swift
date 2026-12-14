@@ -6,7 +6,7 @@
 
 @_spi(AdyenInternal) import Adyen
 
-struct StoredPaymentMethodMock: StoredPaymentMethod {
+struct StoredPaymentMethodMock: StoredPaymentMethodModel {
     
     var identifier: String
     

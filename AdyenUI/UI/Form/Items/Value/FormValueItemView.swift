@@ -18,9 +18,9 @@ open class FormValueItemView<ValueType, Style, ItemType: FormValueItem<ValueType
     // MARK: - Title Label
 
     /// The top label view.
-    public lazy var titleLabel: UILabel = {
-        let titleLabel = UILabel()
-        titleLabel.apply(theme.elements.labels.bodyEmphasized)
+    package lazy var titleLabel: AdyenLabel = {
+        let titleLabel = AdyenLabel()
+        titleLabel.apply(theme.elements.labels.label)
         titleLabel.text = item.title
         titleLabel.numberOfLines = 0
         titleLabel.isAccessibilityElement = false
@@ -71,11 +71,8 @@ open class FormValueItemView<ValueType, Style, ItemType: FormValueItem<ValueType
         }
     }
     
-    internal func didChangeEditingStatus() {
-        // TODO: Make Following UI in edit mode
-        // 1. Change textField border color
-        // 2. Show/Hide accessory view
-    }
+    /// Called when `isEditing` changes. Subclasses override this to update their editing UI.
+    internal func didChangeEditingStatus() {}
 
 }
 

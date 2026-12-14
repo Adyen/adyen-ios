@@ -16,19 +16,23 @@ internal final class ApplePayComponentAdvancedFlowExample: InitialDataAdvancedFl
 
     internal weak var presenter: PresenterExampleProtocol?
 
-    private var checkout: AdvancedCheckout?
+    private var checkout: Checkout?
     private var adyenComponent: CheckoutPaymentComponent?
+    private var latestApplePayAmount = ConfigurationConstants.current.amount
 
     internal lazy var apiClient = ApiClientHelper.generateApiClient()
     private lazy var asyncApiClient = ApiClientHelper.generateAsyncApiClient()
 
-    /// comes from demo app protocol, unused on new structure
-    internal var context: AdyenContext?
+    /// Whether the app shows its own Apple Pay button instead of the component's button.
+    private let usesOwnApplePayButton: Bool
 
-    internal init() {}
+    internal init(usesOwnApplePayButton: Bool = false) {
+        self.usesOwnApplePayButton = usesOwnApplePayButton
+    }
 
     internal func start() {
         startLoading()
+        latestApplePayAmount = ConfigurationConstants.current.amount
 
         Task {
             do {
@@ -44,10 +48,9 @@ internal final class ApplePayComponentAdvancedFlowExample: InitialDataAdvancedFl
         }
     }
 
-    private func applePayComponent(from paymentMethods: PaymentMethods) async throws -> CheckoutPaymentComponent {
+    private func applePayComponent(from paymentMethods: PaymentMethodsModel) async throws -> CheckoutPaymentComponent {
         let configuration = try CheckoutConfiguration(
             environment: ConfigurationConstants.componentsEnvironment,
-            amount: ConfigurationConstants.current.amount,
             clientKey: ConfigurationConstants.clientKey,
             analyticsConfiguration: .init(
                 isEnabled: ConfigurationConstants.current.analyticsSettings.isEnabled
@@ -55,6 +58,29 @@ internal final class ApplePayComponentAdvancedFlowExample: InitialDataAdvancedFl
         ) {
             try ConfigurationConstants.current
                 .applePayConfiguration(using: .demoWithShippingFields)
+        }
+        .theme(ConfigurationConstants.current.themeSettings.checkoutTheme)
+
+        let callbacks = AdvancedCheckoutCallbacks(
+            onSubmit: { [weak self] data in
+                guard let self else { return .completion(resultCode: "Error") }
+                return await self.callPayments(with: data)
+            },
+            onAdditionalDetails: { [weak self] data in
+                guard let self else { return .completion(resultCode: "Error") }
+                return await self.callDetails(with: data)
+            },
+            onComplete: { [weak self] result in
+                self?.dismissAndShowAlert(
+                    result.resultCode.isSuccess,
+                    result.resultCode.rawValue
+                )
+            },
+            onFailure: { [weak self] error in
+                self?.dismissAndShowAlert(false, error.localizedDescription)
+            }
+        ) {
+            ApplePayCallbacks()
                 .onAuthorize { payment in
                     if ConfigurationConstants.current.applePaySettings.didAuthorizeSuccessful {
                         return PKPaymentAuthorizationResult(status: .success, errors: nil)
@@ -67,52 +93,49 @@ internal final class ApplePayComponentAdvancedFlowExample: InitialDataAdvancedFl
                     }
                 }
                 .onSelectShippingContact { contact, summaryItems in
-                    var items = summaryItems
-                    if let last = items.last {
-                        items = items.dropLast()
-                        let cityLabel = contact.postalAddress?.city ?? "Somewhere"
-                        items.append(.init(
-                            label: "Shipping \(cityLabel)",
-                            amount: NSDecimalNumber(value: 5.0)
-                        ))
-                        items.append(.init(label: last.label, amount: NSDecimalNumber(value: last.amount.floatValue + 5.0)))
-                    }
+                    let cityLabel = contact.postalAddress?.city ?? "Somewhere"
+                    let items = self.updatedSummaryItems(
+                        from: summaryItems,
+                        appending: [
+                            .init(
+                                label: "Shipping \(cityLabel)",
+                                amount: NSDecimalNumber(value: 5.0)
+                            )
+                        ]
+                    )
+                    self.updateLatestApplePayAmount(using: items)
                     return PKPaymentRequestShippingContactUpdate(paymentSummaryItems: items)
                 }
                 .onSelectShippingMethod { shippingMethod, summaryItems in
-                    var items = summaryItems
-                    if let last = items.last {
-                        items = items.dropLast()
-                        items.append(shippingMethod)
-                        items.append(.init(
-                            label: last.label,
-                            amount: NSDecimalNumber(value: last.amount.floatValue + shippingMethod.amount.floatValue)
-                        ))
-                    }
+                    let items = self.updatedSummaryItems(
+                        from: summaryItems,
+                        appending: [shippingMethod]
+                    )
+                    self.updateLatestApplePayAmount(using: items)
                     return PKPaymentRequestShippingMethodUpdate(paymentSummaryItems: items)
                 }
                 .onChangeCouponCode { _, summaryItems in
-                    var items = summaryItems
-                    if let last = items.last {
-                        items = items.dropLast()
-                        // make sure your backend's amount and apple pay sheet amount are the same
-                        items.append(.init(label: "Coupon", amount: NSDecimalNumber(value: -5.0)))
-                        items.append(.init(label: last.label, amount: NSDecimalNumber(value: last.amount.floatValue - 5.0)))
-                    }
+                    // make sure your backend's amount and apple pay sheet amount are the same
+                    let items = self.updatedSummaryItems(
+                        from: summaryItems,
+                        appending: [.init(label: "Coupon", amount: NSDecimalNumber(value: -5.0))]
+                    )
+                    self.updateLatestApplePayAmount(using: items)
                     return PKPaymentRequestCouponCodeUpdate(paymentSummaryItems: items)
                 }
                 .onSelectPaymentMethod { paymentMethod, summaryItems in
                     // Example: Add a processing fee based on card type
-                    var items = summaryItems
-                    if let last = items.last {
-                        items = items.dropLast()
-                        let cardType = paymentMethod.displayName ?? "Card"
-                        items.append(.init(
-                            label: "Processing Fee (\(cardType))",
-                            amount: NSDecimalNumber(value: 1.0)
-                        ))
-                        items.append(.init(label: last.label, amount: NSDecimalNumber(value: last.amount.floatValue + 1.0)))
-                    }
+                    let cardType = paymentMethod.displayName ?? "Card"
+                    let items = self.updatedSummaryItems(
+                        from: summaryItems,
+                        appending: [
+                            .init(
+                                label: "Processing Fee (\(cardType))",
+                                amount: NSDecimalNumber(value: 1.0)
+                            )
+                        ]
+                    )
+                    self.updateLatestApplePayAmount(using: items)
                     return PKPaymentRequestPaymentMethodUpdate(paymentSummaryItems: items)
                 }
         }
@@ -120,36 +143,28 @@ internal final class ApplePayComponentAdvancedFlowExample: InitialDataAdvancedFl
         let checkout = try await Checkout.setup(
             with: paymentMethods,
             configuration: configuration,
-            presentationDelegate: self
+            callbacks: callbacks
         )
-        .onSubmit { [weak self] data in
-            guard let self else { return .completion(resultCode: "Error") }
-            return await self.callPayments(with: data)
-        }
-        .onAdditionalDetails { [weak self] data in
-            guard let self else { return .completion(resultCode: "Error") }
-            return await self.callDetails(with: data)
-        }
-        .onComplete { [weak self] result in
-            self?.dismissAndShowAlert(
-                result.resultCode.isSuccess,
-                result.resultCode.rawValue
-            )
-        }
-        .onFailure { [weak self] error in
-            self?.dismissAndShowAlert(false, error.localizedDescription)
-        }
 
         self.checkout = checkout
 
-        return try checkout.createPaymentComponent(for: .applePay)
+        guard let paymentMethod = checkout.paymentMethods.regular.first(where: { $0.type == .applePay }) else {
+            throw CheckoutError(code: .paymentMethodFailure, message: "Payment method applepay is not available.")
+        }
+
+        guard checkout.isPaymentMethodAvailable(for: paymentMethod) else {
+            throw CheckoutError(code: .paymentMethodFailure, message: "Apple Pay is not available on this device.")
+        }
+
+        return try checkout.createPaymentComponent(for: paymentMethod)
     }
 
     // MARK: - Backend calls
 
     private func callPayments(with data: PaymentComponentData) async -> SubmitResult {
         do {
-            let request = PaymentsRequest(data: data)
+            // Charge the total the shopper approved on the Apple Pay sheet.
+            let request = PaymentsRequest(data: data, amount: latestApplePayAmount)
             let response = try await asyncApiClient.performAsync(request)
             if let action = response.action {
                 return .action(action)
@@ -189,12 +204,54 @@ internal final class ApplePayComponentAdvancedFlowExample: InitialDataAdvancedFl
     }
 
     private func present(component: CheckoutPaymentComponent) {
-        guard let viewController = component.viewController else {
-            handleError(IntegrationError.paymentMethodNotAvailable(paymentMethod: ApplePayPaymentMethod.self))
+        guard !usesOwnApplePayButton else {
+            // The shopper already tapped the app's own Apple Pay button, so open the sheet directly.
+            component.submit()
             return
         }
-        // Apple Pay's PassKit sheet is presented as-is; no navigation wrapper.
-        presenter?.present(viewController: viewController, completion: nil)
+
+        let componentViewController = component.viewController
+        componentViewController.view.backgroundColor = .systemBackground
+        componentViewController.navigationItem.leftBarButtonItem = .init(
+            barButtonSystemItem: .cancel,
+            target: self,
+            action: #selector(cancelPressed)
+        )
+        let navigation = UINavigationController(rootViewController: componentViewController)
+        presenter?.present(viewController: navigation, completion: nil)
+    }
+
+    @objc private func cancelPressed() {
+        presenter?.dismiss(completion: nil)
+    }
+
+    private func updatedSummaryItems(
+        from summaryItems: [PKPaymentSummaryItem],
+        appending appendedItems: [PKPaymentSummaryItem]
+    ) -> [PKPaymentSummaryItem] {
+        guard let total = summaryItems.last else {
+            return summaryItems
+        }
+
+        let updatedTotal = appendedItems.reduce(total.amount) { $0.adding($1.amount) }
+        return Array(summaryItems.dropLast()) + appendedItems + [PKPaymentSummaryItem(label: total.label, amount: updatedTotal)]
+    }
+
+    private func updateLatestApplePayAmount(using summaryItems: [PKPaymentSummaryItem]) {
+        guard let total = summaryItems.last else {
+            return
+        }
+
+        let currentAmount = ConfigurationConstants.current.amount
+        let updatedValue = AmountFormatter.minorUnitAmount(
+            from: total.amount.decimalValue,
+            currencyCode: currentAmount.currencyCode
+        )
+        latestApplePayAmount = Amount(
+            value: updatedValue,
+            currencyCode: currentAmount.currencyCode,
+            localeIdentifier: currentAmount.localeIdentifier
+        )
     }
 
     private func dismissAndShowAlert(_ success: Bool, _ message: String) {
@@ -203,12 +260,5 @@ internal final class ApplePayComponentAdvancedFlowExample: InitialDataAdvancedFl
             let title = success ? "Success" : "Error"
             self.presenter?.presentAlert(withTitle: title, message: message)
         }
-    }
-}
-
-extension ApplePayComponentAdvancedFlowExample: PresentationDelegate {
-
-    func present(viewController: UIViewController) {
-        presenter?.present(viewController: viewController, completion: nil)
     }
 }

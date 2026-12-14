@@ -6,9 +6,7 @@
 
 import Adyen
 @_spi(AdyenInternal) import class Adyen.Analytics
-#if canImport(AdyenUI)
-    import AdyenUI
-#endif
+import AdyenUI
 import Foundation
 
 /// Handles the 3D Secure 2 fingerprint and challenge in one call using a `fingerprintSubmitter`.
@@ -23,9 +21,9 @@ internal final class ThreeDS2CompactActionHandler: AnyThreeDS2ActionHandler, Com
     
     // MARK: - Internal
     
-    internal weak var presentationDelegate: Adyen.PresentationDelegate? {
+    internal weak var actionPresentationDelegate: ActionPresentationDelegate? {
         didSet {
-            coreActionHandler.presentationDelegate = presentationDelegate
+            coreActionHandler.actionPresentationDelegate = actionPresentationDelegate
         }
     }
 

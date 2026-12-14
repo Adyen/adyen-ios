@@ -6,9 +6,7 @@
 
 import Adyen
 @_spi(AdyenInternal) import enum Adyen.VoucherAction
-#if canImport(AdyenUI)
-    import AdyenUI
-#endif
+import AdyenUI
 import PassKit
 import UIKit
 
@@ -18,10 +16,6 @@ extension VoucherComponent: VoucherViewDelegate, DocumentActionViewDelegate {
     
     private func isCodeShortEnoughToBeRead(action: VoucherAction) -> Bool {
         action.anyAction.reference.count < Self.maximumDisplayedCodeLength
-    }
-    
-    internal func didComplete() {
-        delegate?.didComplete(from: self)
     }
     
     internal func mainButtonTap(sourceView: UIView, action: VoucherAction) {

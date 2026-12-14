@@ -9,9 +9,9 @@ import Foundation
 /// A wrapper around a base instance, to enable scoped system types extensions without conflict with the host app code.
 package struct AdyenScope<Base> {
     
-    public let base: Base
+    package let base: Base
     
-    public init(base: Base) {
+    package init(base: Base) {
         self.base = base
     }
 }

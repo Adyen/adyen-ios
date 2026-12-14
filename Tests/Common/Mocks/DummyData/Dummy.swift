@@ -27,6 +27,7 @@ enum Dummy: Error {
             apiContext: apiContext,
             amount: amount,
             publicKey: publicKey,
+            browserInfo: nil,
             analyticsProvider: AnalyticsProviderMock()
         )
     }
@@ -36,57 +37,57 @@ enum Dummy: Error {
             apiContext: apiContext,
             amount: amount,
             publicKey: publicKey,
+            browserInfo: nil,
             analyticsProvider: AnalyticsProviderMock()
         )
     }
     
-    internal static func context(analyticsProvider: AnyAnalyticsProvider?) -> AdyenContext {
+    internal static func context(
+        analyticsProvider: AnyAnalyticsProvider?,
+        browserInfo: BrowserInfo? = nil
+    ) -> AdyenContext {
         AdyenContext(
             apiContext: apiContext,
             amount: amount,
             publicKey: publicKey,
+            browserInfo: browserInfo,
             analyticsProvider: analyticsProvider
         )
     }
 
-    internal static let visaCard = Card(
+    internal static let visaCard = CheckoutCard(
         number: "4917 6100 0000 0000",
         securityCode: "737",
         expiryMonth: "03",
-        expiryYear: "30",
-        holder: nil
+        expiryYear: "30"
     )
 
-    internal static let amexCard = Card(
+    internal static let amexCard = CheckoutCard(
         number: "3714 4963 5398 431",
         securityCode: "7373",
         expiryMonth: "03",
-        expiryYear: "30",
-        holder: nil
+        expiryYear: "30"
     )
 
-    internal static let bancontactCard = Card(
+    internal static let bancontactCard = CheckoutCard(
         number: "6703 4444 4444 4449",
         securityCode: nil,
         expiryMonth: "03",
-        expiryYear: "30",
-        holder: nil
+        expiryYear: "30"
     )
     
-    internal static let longBancontactCard = Card(
+    internal static let longBancontactCard = CheckoutCard(
         number: "6703 0000 0000 0000 003",
         securityCode: nil,
         expiryMonth: "03",
-        expiryYear: "30",
-        holder: nil
+        expiryYear: "30"
     )
 
-    internal static let kcpCard = Card(
+    internal static let kcpCard = CheckoutCard(
         number: "9490 2200 0661 1406",
         securityCode: "637",
         expiryMonth: "03",
-        expiryYear: "30",
-        holder: nil
+        expiryYear: "30"
     )
 
     internal static func createTestApplePayPaymentRequest() -> PKPaymentRequest {

@@ -67,10 +67,8 @@ class RedirectComponentTests: XCTestCase {
             XCTFail("appLauncher.openUniversalAppUrl() must not to be called")
         }
         
-        let delegateExpectation = expectation(description: "Expect delegate.didOpenExternalApplication() to be called")
-        delegate.onDidOpenExternalApplication = {
-            XCTAssertTrue($0 === sut)
-            delegateExpectation.fulfill()
+        delegate.onDidFail = { _, _ in
+            XCTFail("delegate.didFail() must not to be called")
         }
         
         let action = try RedirectAction(url: XCTUnwrap(URL(string: "bla://")), paymentData: "test_data")
@@ -96,10 +94,6 @@ class RedirectComponentTests: XCTestCase {
         
         appLauncher.onOpenUniversalAppUrl = { url, completion in
             XCTFail("appLauncher.openUniversalAppUrl() must not to be called")
-        }
-        
-        delegate.onDidOpenExternalApplication = { _ in
-            XCTFail("delegate.didOpenExternalApplication() must not to be called")
         }
         
         let testPaymentMethodName = "testRedirectPaymentMethod"
@@ -140,10 +134,8 @@ class RedirectComponentTests: XCTestCase {
             appLauncherExpectation.fulfill()
         }
         
-        let delegateExpectation = expectation(description: "Expect delegate.didOpenExternalApplication() to be called")
-        delegate.onDidOpenExternalApplication = {
-            XCTAssertTrue($0 === sut)
-            delegateExpectation.fulfill()
+        delegate.onDidFail = { _, _ in
+            XCTFail("delegate.didFail() must not to be called")
         }
         
         let action = try RedirectAction(url: XCTUnwrap(URL(string: "https://maps.apple.com")), paymentData: "test_data")
@@ -159,7 +151,7 @@ class RedirectComponentTests: XCTestCase {
         let appLauncher = AppLauncherMock()
         sut.appLauncher = appLauncher
         let presentingViewControllerMock = PresentingViewControllerMock()
-        sut.presentationDelegate = presentingViewControllerMock
+        sut.actionPresentationDelegate = presentingViewControllerMock
         let topViewController = try UIViewController.topPresenter()
         topViewController.present(presentingViewControllerMock, animated: false, completion: nil)
         
@@ -181,10 +173,6 @@ class RedirectComponentTests: XCTestCase {
             appLauncherExpectation.fulfill()
         }
         
-        delegate.onDidOpenExternalApplication = { _ in
-            XCTFail("delegate.didOpenExternalApplication() must not to be called")
-        }
-        
         let action = try RedirectAction(url: XCTUnwrap(URL(string: "https://maps.apple.com")), paymentData: "test_data")
         sut.handle(action)
         
@@ -193,7 +181,7 @@ class RedirectComponentTests: XCTestCase {
 
     func testOpenHttpWebLink() throws {
         let sut = RedirectComponent(context: Dummy.context)
-        sut.presentationDelegate = try UIViewController.topPresenter()
+        sut.actionPresentationDelegate = try UIViewController.topPresenter()
         let delegate = ActionComponentDelegateMock()
         sut.delegate = delegate
         let appLauncher = AppLauncherMock()
@@ -207,10 +195,6 @@ class RedirectComponentTests: XCTestCase {
             completion?(false)
         }
 
-        delegate.onDidOpenExternalApplication = { _ in
-            XCTFail("delegate.didOpenExternalApplication() must not to be called")
-        }
-
         let action = try RedirectAction(url: XCTUnwrap(URL(string: "https://www.adyen.com?returnUrlQueryString=anything")), paymentData: "test_data")
         sut.handle(action)
         
@@ -219,7 +203,7 @@ class RedirectComponentTests: XCTestCase {
 
     func testOpenHttpWebLinkAndDragedDown() throws {
         let sut = RedirectComponent(context: Dummy.context)
-        sut.presentationDelegate = try UIViewController.topPresenter()
+        sut.actionPresentationDelegate = try UIViewController.topPresenter()
         let delegate = ActionComponentDelegateMock()
         sut.delegate = delegate
 
@@ -244,14 +228,14 @@ class RedirectComponentTests: XCTestCase {
     func testRedirectResult() throws {
         // Given
         let sut = RedirectComponent(context: Dummy.context)
-        let presentationDelegate = PresentationDelegateMock()
-        sut.presentationDelegate = presentationDelegate
+        let actionPresentationDelegate = ActionPresentationDelegateMock()
+        sut.actionPresentationDelegate = actionPresentationDelegate
         let delegate = ActionComponentDelegateMock()
         sut.delegate = delegate
         let action = try RedirectAction(url: XCTUnwrap(URL(string: "https://www.adyen.com")), paymentData: "test_data")
 
         let presentExpectation = expectation(description: "Expect in app browser to be presented")
-        presentationDelegate.doPresent = { viewController in
+        actionPresentationDelegate.doPresent = { viewController in
             presentExpectation.fulfill()
         }
 

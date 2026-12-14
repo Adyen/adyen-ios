@@ -5,22 +5,19 @@
 //
 
 import Adyen
-
-#if canImport(AdyenUI)
-    import AdyenUI
-#endif
+import AdyenUI
 import Foundation
 import UIKit
 
 /// A component that handles a Pay by Bank US payment.
 @MainActor
-package final class PayByBankUSComponent: PresentablePaymentComponent {
+package final class PayByBankUSComponent: PaymentComponent {
 
     /// The context object for this component.
     package let context: AdyenContext
 
     /// The payment method object for this component.
-    package let paymentMethod: PaymentMethod
+    package let paymentMethod: PaymentMethodModel
 
     /// The ready to submit payment data.
     package var paymentData: PaymentComponentData {
@@ -41,6 +38,9 @@ package final class PayByBankUSComponent: PresentablePaymentComponent {
     package var viewController: UIViewController {
         confirmationViewController
     }
+
+    package let type: PaymentComponentType = .regular
+    package let requiresUserInteraction: Bool = true
     
     private lazy var confirmationViewController: ConfirmationViewController = {
 
@@ -49,7 +49,7 @@ package final class PayByBankUSComponent: PresentablePaymentComponent {
         return .init(model: .init(
             title: paymentMethod.name,
             headerImageUrl: logoUrlProvider.logoURL(withName: paymentMethod.type.rawValue),
-            supportedBankLogoNames: PayByBankUSPaymentMethod.logoNames,
+            supportedBankLogoNames: PayByBankUSPaymentMethodModel.logoNames,
             style: configuration.style,
             localizationParameters: configuration.localizationParameters,
             logoUrlProvider: logoUrlProvider,
@@ -67,7 +67,7 @@ package final class PayByBankUSComponent: PresentablePaymentComponent {
     /// - Parameter context: The context object for this component.
     /// - Parameter configuration: The configuration for the component.
     package init(
-        paymentMethod: PayByBankUSPaymentMethod,
+        paymentMethod: PayByBankUSPaymentMethodModel,
         context: AdyenContext,
         configuration: Configuration = .init()
     ) {

@@ -8,6 +8,7 @@
 @testable import AdyenActions
 @testable import AdyenDropIn
 @testable import AdyenEncryption
+@_spi(AdyenInternal) @testable import AdyenUI
 import Testing
 import UIKit
 
@@ -32,14 +33,17 @@ struct ComponentContainerViewModelTests {
     @Test
     func didSubmit_shouldCallDropInFlowManagerSubmit() {
         // Given
-        let (sut, cardPaymentMethodMock, paymentComponentMock, dropInFlowManagerMock, _) = makeSUT()
+        let (sut, cardPaymentMethodMock, paymentComponentMock, dropInFlowManagerMock, routerMock) = makeSUT()
 
         // When
         let paymentData = makePaymentComponentData(paymentMethod: cardPaymentMethodMock)
         sut.didSubmit(paymentData, from: paymentComponentMock)
 
         // Then
-        #expect(dropInFlowManagerMock.submitFromActionPresenterCallsCount == 1)
+        #expect(dropInFlowManagerMock.submitCallsCount == 1)
+        #expect(dropInFlowManagerMock.submitReceivedArguments?.component === paymentComponentMock)
+        // The module stays presented while the payment is in flight.
+        #expect(routerMock.dismissCompletionCallsCount == 0)
     }
 
     @Test
@@ -52,11 +56,11 @@ struct ComponentContainerViewModelTests {
         sut.didFail(with: errorMock, from: paymentComponentMock)
 
         // Then
-        #expect(dropInFlowManagerMock.failWithFromCallsCount == 1)
+        #expect(dropInFlowManagerMock.failCallsCount == 1)
     }
 
     @Test
-    func didFail_givenCancellation_shouldCallDropInFlowManagerCancel() {
+    func didFail_givenCancellation_shouldDiscardThePendingSubmission() {
         // Given
         let (sut, _, paymentComponentMock, dropInFlowManagerMock, _) = makeSUT()
 
@@ -65,8 +69,8 @@ struct ComponentContainerViewModelTests {
         sut.didFail(with: cancelledError, from: paymentComponentMock)
 
         // Then
-        #expect(dropInFlowManagerMock.failWithFromCallsCount == 0)
-        #expect(dropInFlowManagerMock.cancelComponentCallsCount == 1)
+        #expect(dropInFlowManagerMock.failCallsCount == 0)
+        #expect(dropInFlowManagerMock.discardPendingSubmissionCallsCount == 1)
     }
 
     @Test
@@ -95,76 +99,33 @@ struct ComponentContainerViewModelTests {
         #expect(routerMock.dismissCompletionCallsCount == 1)
     }
 
-    @Test
-    func presentActionComponent_shouldCallRouterPresentActionComponent() {
+    @Test("Closing the drop in from the container notifies the merchant and dismisses the whole drop in.")
+    func cancelDropIn_shouldCancelAndDismissTheDropIn() {
         // Given
-        let (sut, _, _, _, routerMock) = makeSUT()
-
-        let actionComponentMock = UIViewController()
+        let (sut, _, _, dropInFlowManagerMock, routerMock) = makeSUT()
 
         // When
-        sut.present(actionViewController: actionComponentMock)
+        sut.cancelDropIn()
 
         // Then
-        #expect(routerMock.presentActionComponentOnCancelCallsCount == 1)
-    }
-
-    @Test
-    func presentActionComponent_whenCancelled_shouldStopPaymentComponentLoading() {
-        // Given
-        let (sut, _, paymentComponentMock, _, routerMock) = makeSUT()
-
-        let actionComponentMock = UIViewController()
-
-        routerMock.presentActionComponentOnCancelClosure = { (_: UIViewController, onCancel: (() -> Void)?) in
-            // Then
-            onCancel?()
-            #expect(paymentComponentMock.stopLoadingCallsCount == 1)
-        }
-
-        // When
-        sut.present(actionViewController: actionComponentMock)
-    }
-
-    @Test
-    func didCancel_shouldStopPaymentComponentLoading() {
-        // Given
-        let (sut, _, paymentComponentMock, _, _) = makeSUT()
-
-        let contextMock = AdyenContext(
-            apiContext: Dummy.apiContext,
-            amount: .init(value: 100, currencyCode: "EUR"),
-            publicKey: Dummy.publicKey,
-            analyticsProvider: AnalyticsProviderMock()
-        )
-        let redirectComponent = RedirectComponent(context: contextMock)
-
-        // When
-        sut.didCancel(actionComponent: redirectComponent)
-
-        // Then
-        #expect(paymentComponentMock.stopLoadingCallsCount == 1)
+        #expect(dropInFlowManagerMock.cancelDropInCallsCount == 1)
+        #expect(dropInFlowManagerMock.dismissDropInCallsCount == 1)
+        #expect(dropInFlowManagerMock.discardPendingSubmissionCallsCount == 0)
+        #expect(routerMock.dismissCompletionCallsCount == 0)
     }
 
     // MARK: - Mocks
 
     private class ComponentContainerRoutingMock: ComponentContainerRouting {
-        var presentPaymentComponentCallsCount = 0
-        var presentPaymentComponentReceivedPaymentComponent: PresentablePaymentComponent?
+        var childRouter: Router?
+        var rootViewController: UIViewController = .init()
 
-        func present(paymentComponent: PresentablePaymentComponent) {
+        var presentPaymentComponentCallsCount = 0
+        var presentPaymentComponentReceivedPaymentComponent: PaymentComponent?
+
+        func present(paymentComponent: PaymentComponent) {
             presentPaymentComponentCallsCount += 1
             presentPaymentComponentReceivedPaymentComponent = paymentComponent
-        }
-
-        var presentActionComponentOnCancelCallsCount = 0
-        var presentActionComponentOnCancelReceivedArguments: (actionViewController: UIViewController, onCancel: (() -> Void)?)?
-        var presentActionComponentOnCancelClosure: ((UIViewController, (() -> Void)?) -> Void)?
-
-        func present(actionViewController: UIViewController, onCancel: (() -> Void)?) {
-            presentActionComponentOnCancelCallsCount += 1
-            presentActionComponentOnCancelReceivedArguments = (actionViewController, onCancel)
-            presentActionComponentOnCancelClosure?(actionViewController, onCancel)
         }
 
         var dismissCompletionCallsCount = 0
@@ -202,9 +163,11 @@ struct ComponentContainerViewModelTests {
 
         let sut = ComponentContainerViewModel(
             component: paymentComponentMock,
-            configuration: DropInComponent.Configuration(),
+            theme: CheckoutTheme(),
+            configuration: DropInConfiguration(),
             dropInFlowManager: dropInFlowManagerMock,
-            partialPaymentDelegate: nil
+            partialPaymentDelegate: nil,
+            isDropInRoot: false
         )
 
         let routerMock = ComponentContainerRoutingMock()
@@ -214,10 +177,10 @@ struct ComponentContainerViewModelTests {
     }
 
     private func makePaymentComponentData(
-        paymentMethod: AnyCardPaymentMethod,
+        paymentMethod: AnyCardPaymentMethodModel,
         amountValue: Int = 1000
     ) -> PaymentComponentData {
-        let encryptedCard = EncryptedCard(
+        let encryptedCard = CheckoutEncryptedCard(
             number: "4111111111111111",
             securityCode: "737",
             expiryMonth: "03",

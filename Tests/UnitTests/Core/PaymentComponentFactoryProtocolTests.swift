@@ -20,10 +20,10 @@ final class PaymentComponentFactoryProtocolTests: XCTestCase {
     
     // MARK: - Mock Types for Testing
     
-    struct MockPaymentMethod: PaymentMethod {
+    struct MockPaymentMethod: PaymentMethodModel {
         
         var type: PaymentMethodType {
-            .other("mock")
+            PaymentMethodType(rawValue: "mock")
         }
 
         var name: String {
@@ -40,13 +40,16 @@ final class PaymentComponentFactoryProtocolTests: XCTestCase {
         var showsSubmitButton: Bool = true
     }
     
-    class MockComponent: PresentablePaymentComponent {
+    class MockComponent: PaymentComponent {
 
         // PaymentComponent requirements
         var delegate: PaymentComponentDelegate?
-        let paymentMethod: PaymentMethod
+        let paymentMethod: PaymentMethodModel
 
-        /// PresentablePaymentComponent requirement
+        let type: PaymentComponentType = .regular
+        let requiresUserInteraction: Bool = true
+
+        /// PaymentComponent requirement
         var viewController: UIViewController {
             UIViewController()
         }
@@ -60,7 +63,7 @@ final class PaymentComponentFactoryProtocolTests: XCTestCase {
         /// Custom property to verify configuration
         let configValue: String
 
-        init(paymentMethod: PaymentMethod, context: AdyenContext, configuration: MockConfiguration) {
+        init(paymentMethod: PaymentMethodModel, context: AdyenContext, configuration: MockConfiguration) {
             self.paymentMethod = paymentMethod
             self.context = context
             self.configValue = configuration.value
@@ -87,6 +90,10 @@ final class PaymentComponentFactoryProtocolTests: XCTestCase {
         typealias Method = MockPaymentMethod
         typealias Component = MockComponent
         
+        func isAvailable(for _: MockPaymentMethod, configuration _: MockConfiguration) -> Bool {
+            true
+        }
+        
         func defaultConfiguration() -> MockConfiguration {
             MockConfiguration(value: "factory_default", showsSubmitButton: true)
         }
@@ -94,7 +101,8 @@ final class PaymentComponentFactoryProtocolTests: XCTestCase {
         func create(
             with paymentMethod: MockPaymentMethod,
             context: AdyenContext,
-            configuration: MockConfiguration
+            configuration: MockConfiguration,
+            callbacks _: Never?
         ) -> MockComponent {
             MockComponent(
                 paymentMethod: paymentMethod,
@@ -104,6 +112,37 @@ final class PaymentComponentFactoryProtocolTests: XCTestCase {
         }
     }
     
+    struct MockCallbacks {
+        let value: String
+    }
+
+    struct MockCallbacksFactory: PaymentComponentFactory {
+        typealias Configuration = MockConfiguration
+        typealias Method = MockPaymentMethod
+        typealias Component = MockComponent
+
+        func isAvailable(for _: MockPaymentMethod, configuration _: MockConfiguration) -> Bool {
+            true
+        }
+
+        func defaultConfiguration() -> MockConfiguration {
+            MockConfiguration()
+        }
+
+        func create(
+            with paymentMethod: MockPaymentMethod,
+            context: AdyenContext,
+            configuration: MockConfiguration,
+            callbacks _: MockCallbacks?
+        ) -> MockComponent {
+            MockComponent(
+                paymentMethod: paymentMethod,
+                context: context,
+                configuration: configuration
+            )
+        }
+    }
+
     // MARK: - Protocol Conformance Tests
     
     func testMockFactory_ConformsToProtocol() {
@@ -137,7 +176,8 @@ final class PaymentComponentFactoryProtocolTests: XCTestCase {
         let component = factory.create(
             with: paymentMethod,
             context: context,
-            configuration: configuration
+            configuration: configuration,
+            callbacks: nil
         )
         
         // Then
@@ -156,12 +196,13 @@ final class PaymentComponentFactoryProtocolTests: XCTestCase {
         let component = factory.create(
             with: paymentMethod,
             context: Dummy.context,
-            configuration: config
+            configuration: config,
+            callbacks: nil
         )
         
         // Then - Verify through properties
         XCTAssertEqual(config.value, "factory_default")
-        XCTAssertEqual(paymentMethod.type, .other("mock"))
+        XCTAssertEqual(paymentMethod.type, PaymentMethodType(rawValue: "mock"))
         XCTAssertEqual(component.paymentMethod.type, paymentMethod.type)
         XCTAssertEqual(component.configValue, "factory_default")
     }
@@ -176,7 +217,8 @@ final class PaymentComponentFactoryProtocolTests: XCTestCase {
         let component = factory.create(
             with: paymentMethod,
             context: Dummy.context,
-            configuration: customConfig
+            configuration: customConfig,
+            callbacks: nil
         )
         
         // Then - Component should use the provided configuration
@@ -193,7 +235,8 @@ final class PaymentComponentFactoryProtocolTests: XCTestCase {
         let component = factory.create(
             with: paymentMethod,
             context: Dummy.context,
-            configuration: config
+            configuration: config,
+            callbacks: nil
         )
         
         // Then
@@ -210,6 +253,7 @@ final class PaymentComponentFactoryProtocolTests: XCTestCase {
             apiContext: Dummy.apiContext,
             amount: customAmount,
             publicKey: Dummy.publicKey,
+            browserInfo: nil,
             analyticsProvider: AnalyticsProviderMock()
         )
         let config = factory.defaultConfiguration()
@@ -218,7 +262,8 @@ final class PaymentComponentFactoryProtocolTests: XCTestCase {
         let component = factory.create(
             with: paymentMethod,
             context: customContext,
-            configuration: config
+            configuration: config,
+            callbacks: nil
         )
         
         // Then
@@ -235,8 +280,8 @@ final class PaymentComponentFactoryProtocolTests: XCTestCase {
         let config2 = MockConfiguration(value: "config2", showsSubmitButton: false)
         
         // When
-        let component1 = factory.create(with: paymentMethod1, context: Dummy.context, configuration: config1)
-        let component2 = factory.create(with: paymentMethod2, context: Dummy.context, configuration: config2)
+        let component1 = factory.create(with: paymentMethod1, context: Dummy.context, configuration: config1, callbacks: nil)
+        let component2 = factory.create(with: paymentMethod2, context: Dummy.context, configuration: config2, callbacks: nil)
         
         // Then - Components should be independent
         XCTAssertEqual(component1.configValue, "config1")
@@ -254,7 +299,8 @@ final class PaymentComponentFactoryProtocolTests: XCTestCase {
         let component = factory.create(
             with: paymentMethod,
             context: Dummy.context,
-            configuration: config
+            configuration: config,
+            callbacks: nil
         )
         
         // Then - Verify component conforms to PaymentComponent
@@ -274,5 +320,29 @@ final class PaymentComponentFactoryProtocolTests: XCTestCase {
         // Then - Default configurations should have same values
         XCTAssertEqual(config1.value, config2.value)
         XCTAssertEqual(config1.showsSubmitButton, config2.showsSubmitButton)
+    }
+
+    // MARK: - Callbacks Resolution Tests
+
+    func testCallbacks_WhenFactoryHasNoCallbacks_ReturnsNil() {
+        let store = AdditionalCallbacksStore([MockCallbacks(value: "unused")])
+
+        XCTAssertNil(MockFactory().callbacks(from: store))
+    }
+
+    func testCallbacks_DefaultLookup_ReturnsLastEntryOfCallbacksType() {
+        let store = AdditionalCallbacksStore([
+            MockCallbacks(value: "first"),
+            "unrelated",
+            MockCallbacks(value: "last")
+        ])
+
+        XCTAssertEqual(MockCallbacksFactory().callbacks(from: store)?.value, "last")
+    }
+
+    func testCallbacks_DefaultLookup_WithoutMatchingEntry_ReturnsNil() {
+        let store = AdditionalCallbacksStore(["unrelated"])
+
+        XCTAssertNil(MockCallbacksFactory().callbacks(from: store))
     }
 }

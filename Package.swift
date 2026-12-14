@@ -131,7 +131,9 @@ let package = Package(
             dependencies: [
                 .target(name: "Adyen"),
                 .target(name: "AdyenEncryption"),
-                .target(name: "AdyenUI")
+                .target(name: "AdyenUI"),
+                .target(name: "AdyenComponents"),
+                .target(name: "AdyenCardScanner")
             ],
             path: "AdyenCard",
             exclude: [
@@ -158,8 +160,7 @@ let package = Package(
         .target(
             name: "AdyenSession",
             dependencies: [
-                .target(name: "Adyen"),
-                .target(name: "AdyenActions")
+                .target(name: "Adyen")
             ],
             path: "AdyenSession",
             exclude: ["Info.plist"]
@@ -170,7 +171,8 @@ let package = Package(
                 .target(name: "Adyen"),
                 .target(name: "AdyenCard"),
                 .target(name: "AdyenComponents"),
-                .target(name: "AdyenActions")
+                .target(name: "AdyenActions"),
+                .target(name: "AdyenUI")
             ],
             path: "AdyenDropIn",
             exclude: ["Info.plist"]
@@ -212,7 +214,8 @@ let package = Package(
                 .target(name: "AdyenSession"),
                 .target(name: "AdyenCard"),
                 .target(name: "AdyenComponents"),
-                .target(name: "AdyenActions")
+                .target(name: "AdyenActions"),
+                .target(name: "AdyenTwint")
             ],
             path: "AdyenCheckout",
             exclude: ["Info.plist"]

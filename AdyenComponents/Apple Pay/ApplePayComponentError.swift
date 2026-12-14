@@ -10,10 +10,8 @@ import PassKit
 
 extension ApplePayComponent {
 
-    // TODO: Make package and decide
-    // how to connect with CheckoutError
     /// Describes the errors that can occur during Apple Pay payment.
-    public enum Error: Swift.Error, LocalizedError {
+    package enum Error: Swift.Error, LocalizedError {
         /// Indicates that the user can't make payments on any of the payment request’s supported networks.
         case userCannotMakePayment
 
@@ -41,17 +39,15 @@ extension ApplePayComponent {
         /// Indicates that the token was generated incorrectly.
         case invalidToken
 
-        /// Indicates that calling submit is not supported for Apple Pay.
-        case submitNotSupported
-        
         /// Indicates that no Apple Pay configuration was provided.
         case missingConfiguration
 
-        /// Indicates that the payment authorization view controller could not be created,
+        /// Indicates that the Apple Pay sheet could not be presented for the payment request,
         /// typically because the payment request contains invalid or missing fields.
+        /// Reported when the component is submitted.
         case invalidPaymentRequest
 
-        public var errorDescription: String? {
+        package var errorDescription: String? {
             switch self {
             case .userCannotMakePayment:
                 return String(localized: "The user can't make payments on any of the payment request's supported networks.")
@@ -71,12 +67,10 @@ extension ApplePayComponent {
                 return String(localized: "The currency code is invalid.")
             case .invalidToken:
                 return String(localized: "The Apple Pay token is invalid. Make sure you are using a physical device, not a Simulator.")
-            case .submitNotSupported:
-                return String(localized: "Submit call is not supported.")
             case .missingConfiguration:
                 return String(localized: "No Apple Pay configuration was provided. Supply an ApplePayConfiguration via the CheckoutConfiguration DSL.")
             case .invalidPaymentRequest:
-                return String(localized: "The payment request is invalid or could not be used to create a payment authorization view controller.")
+                return String(localized: "The Apple Pay sheet could not be presented. The payment request is invalid or incomplete.")
             }
         }
     }

@@ -21,8 +21,6 @@ internal final class ActionComponentExample: InitialDataAdvancedFlowProtocol {
 
     internal lazy var apiClient = ApiClientHelper.generateApiClient()
     private lazy var asyncApiClient = ApiClientHelper.generateAsyncApiClient()
-    /// comes from demo app protocol, unused on new structure
-    internal var context: AdyenContext?
 
     private let actionJSON: String
 
@@ -52,24 +50,39 @@ internal final class ActionComponentExample: InitialDataAdvancedFlowProtocol {
     private func createCheckout() async throws -> ActionOnlyCheckout {
         let configuration = try CheckoutConfiguration(
             environment: ConfigurationConstants.componentsEnvironment,
-            amount: ConfigurationConstants.current.amount,
             clientKey: ConfigurationConstants.clientKey,
             analyticsConfiguration: .init(
                 isEnabled: ConfigurationConstants.current.analyticsSettings.isEnabled
             )
         ) {}
+            .theme(ConfigurationConstants.current.themeSettings.checkoutTheme)
+
+        let callbacks = ActionOnlyCheckoutCallbacks(
+            onAdditionalDetails: { [weak self] data in
+                guard let self else { return .completion(resultCode: "Error") }
+                return await self.callDetails(with: data)
+            },
+            onFailure: { [weak self] error in
+                self?.dismissAndShowAlert(false, error.localizedDescription)
+            }
+        )
+        .onAction { [weak self] _, actionViewController in
+            // Wrap in a navigation controller with a cancel button so the action can be dismissed
+            // when testing it in isolation (the standalone Checkout flow adds no navigation chrome).
+            let navigationController = UINavigationController(rootViewController: actionViewController)
+            actionViewController.navigationItem.leftBarButtonItem = UIBarButtonItem(
+                systemItem: .cancel,
+                primaryAction: UIAction { [weak self] _ in
+                    self?.presenter?.dismiss(completion: nil)
+                }
+            )
+            self?.presenter?.present(viewController: navigationController, completion: nil)
+        }
 
         return try await Checkout.setup(
             configuration: configuration,
-            presentationDelegate: self
+            callbacks: callbacks
         )
-        .onAdditionalDetails { [weak self] data in
-            guard let self else { return .completion(resultCode: "Error") }
-            return await self.callDetails(with: data)
-        }
-        .onFailure { [weak self] error in
-            self?.dismissAndShowAlert(false, error.localizedDescription)
-        }
     }
 
     private func callDetails(with data: ActionComponentData) async -> AdditionalDetailsResult {
@@ -105,21 +118,5 @@ internal final class ActionComponentExample: InitialDataAdvancedFlowProtocol {
             let title = success ? "Success" : "Error"
             self.presenter?.presentAlert(withTitle: title, message: message)
         }
-    }
-}
-
-extension ActionComponentExample: PresentationDelegate {
-
-    func present(viewController: UIViewController) {
-        // Wrap in a navigation controller with a cancel button so the action can be dismissed
-        // when testing it in isolation (the standalone Checkout flow adds no navigation chrome).
-        let navigationController = UINavigationController(rootViewController: viewController)
-        viewController.navigationItem.leftBarButtonItem = UIBarButtonItem(
-            systemItem: .cancel,
-            primaryAction: UIAction { [weak self] _ in
-                self?.presenter?.dismiss(completion: nil)
-            }
-        )
-        presenter?.present(viewController: navigationController, completion: nil)
     }
 }

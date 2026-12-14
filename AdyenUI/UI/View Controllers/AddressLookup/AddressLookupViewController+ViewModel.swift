@@ -21,13 +21,15 @@ package extension AddressLookupViewController {
         internal let style: AddressLookupStyle
         internal let theme: CheckoutTheme
         internal let localizationParameters: LocalizationParameters?
-        internal let supportedCountryCodes: [String]?
-        internal let initialCountry: String
+        internal let supportedCountryCodes: Set<String>?
+        internal let initialCountry: String?
         
         internal let lookupProvider: AddressLookupProvider
         private let completionHandler: (PostalAddress?) -> Void
         
         internal let addressType: FormAddressPickerItem.AddressType
+        
+        internal let secondaryScreenPresenter: WeakReferenceViewControllerPresenter
         
         @AdyenObservable(nil)
         internal private(set) var prefillAddress: PostalAddress?
@@ -49,9 +51,10 @@ package extension AddressLookupViewController {
         ///   - style: The form style.
         ///   - localizationParameters: The localization parameters.
         ///   - supportedCountryCodes: Supported country codes. If `nil`, all country codes are listed.
-        ///   - initialCountry: The initially selected country.
+        ///   - initialCountry: The initially selected country, or `nil` to select none.
         ///   - prefillAddress: The address to prefill the form with. If `nil` the search screen is shown on first appearance.
         ///   - lookupProvider: A closure providing addresses based on a search term
+        ///   - secondaryScreenPresenter: Shows the secondary screens opened from the form, like the country picker.
         ///   - completionHandler: A closure that takes an optional address.
         ///    It's the presenters responsibility to dismiss the viewController.
         package init(
@@ -59,10 +62,11 @@ package extension AddressLookupViewController {
             style: AddressLookupStyle = .init(),
             theme: CheckoutTheme = .default,
             localizationParameters: LocalizationParameters?,
-            supportedCountryCodes: [String]?,
-            initialCountry: String,
+            supportedCountryCodes: Set<String>?,
+            initialCountry: String?,
             prefillAddress: PostalAddress? = nil,
             lookupProvider: AddressLookupProvider,
+            secondaryScreenPresenter: ViewControllerPresenter,
             completionHandler: @escaping (PostalAddress?) -> Void
         ) {
             self.addressType = addressType
@@ -71,6 +75,7 @@ package extension AddressLookupViewController {
             self.localizationParameters = localizationParameters
             self.supportedCountryCodes = supportedCountryCodes
             self.lookupProvider = lookupProvider
+            self.secondaryScreenPresenter = .init(secondaryScreenPresenter)
             self.completionHandler = completionHandler
             self.initialCountry = initialCountry
             self.prefillAddress = prefillAddress

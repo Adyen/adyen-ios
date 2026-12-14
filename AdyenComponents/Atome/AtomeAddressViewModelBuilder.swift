@@ -6,10 +6,8 @@
 
 import Adyen
 @_spi(AdyenInternal) import struct Adyen.LocalizationKey
-#if canImport(AdyenUI)
-    import AdyenUI
-    @_spi(AdyenInternal) import protocol AdyenUI.AddressViewModelBuilder
-#endif
+import AdyenUI
+@_spi(AdyenInternal) import protocol AdyenUI.AddressViewModelBuilder
 import Foundation
 
 internal struct AtomeAddressViewModelBuilder: AddressViewModelBuilder {
@@ -23,12 +21,6 @@ internal struct AtomeAddressViewModelBuilder: AddressViewModelBuilder {
                 .apartment: .apartmentSuiteFieldTitle,
                 .houseNumberOrName: .houseNumberFieldTitle,
                 .postalCode: .postalCodeFieldTitle
-            ],
-            placeholder: [
-                .street: .streetFieldPlaceholder,
-                .apartment: .apartmentSuiteFieldPlaceholder,
-                .houseNumberOrName: .houseNumberFieldPlaceholder,
-                .postalCode: .postalCodeFieldPlaceholder
             ],
             optionalFields: [.apartment],
             scheme: [

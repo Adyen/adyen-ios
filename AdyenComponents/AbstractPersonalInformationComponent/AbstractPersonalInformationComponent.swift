@@ -6,17 +6,14 @@
 
 import Adyen
 @_spi(AdyenInternal) import struct Adyen.LocalizationKey
-
-#if canImport(AdyenUI)
-    import AdyenUI
-    @_spi(AdyenInternal) import class AdyenUI.FormViewController
-#endif
+import AdyenUI
+@_spi(AdyenInternal) import class AdyenUI.FormViewController
 import UIKit
 
 /// An abstract class that needs to be subclassed to abstract away any component
 /// who's form consists of a combination of personal information pieces like first name, last name, phone, email, and billing address.
 @MainActor
-package class AbstractPersonalInformationComponent: PresentablePaymentComponent {
+package class AbstractPersonalInformationComponent: SecondaryScreenPresentingComponent {
 
     package typealias Configuration = PersonalInformationConfiguration
 
@@ -25,7 +22,7 @@ package class AbstractPersonalInformationComponent: PresentablePaymentComponent 
     /// The context object for this component.
     package let context: AdyenContext
 
-    package let paymentMethod: PaymentMethod
+    package let paymentMethod: PaymentMethodModel
 
     package weak var delegate: PaymentComponentDelegate?
 
@@ -33,6 +30,13 @@ package class AbstractPersonalInformationComponent: PresentablePaymentComponent 
         child: formViewController,
         style: configuration.style
     )
+
+    package private(set) lazy var presenter = RoutablePresenter(
+        default: ModalSecondaryScreenPresenter { [weak self] in self?.viewController }
+    )
+
+    package let type: PaymentComponentType = .regular
+    package let requiresUserInteraction: Bool = true
 
     package var configuration: Configuration
 
@@ -61,7 +65,7 @@ package class AbstractPersonalInformationComponent: PresentablePaymentComponent 
     /// - Parameter fields: The component's fields.
     /// - Parameter configuration: The Component's configuration.
     package init(
-        paymentMethod: PaymentMethod,
+        paymentMethod: PaymentMethodModel,
         context: AdyenContext,
         fields: [PersonalInformation],
         configuration: Configuration
@@ -169,7 +173,7 @@ package class AbstractPersonalInformationComponent: PresentablePaymentComponent 
             initialCountry: initialCountry,
             identifier: identifier,
             style: configuration.style,
-            presenter: self,
+            presenter: presenter,
             addressViewModelBuilder: addressViewModelBuilder(),
             addressType: .billing
         )
@@ -188,7 +192,7 @@ package class AbstractPersonalInformationComponent: PresentablePaymentComponent 
             initialCountry: initialCountry,
             identifier: identifier,
             style: configuration.style,
-            presenter: self,
+            presenter: presenter,
             addressViewModelBuilder: addressViewModelBuilder(),
             addressType: .delivery
         )
@@ -206,7 +210,7 @@ package class AbstractPersonalInformationComponent: PresentablePaymentComponent 
             identifier: identifier,
             phoneExtensions: phoneExtensions(),
             style: configuration.style.textField,
-            presenter: .init(self)
+            presenter: presenter
         )
         injector.localizationParameters = configuration.localizationParameters
         return injector
@@ -227,23 +231,19 @@ package class AbstractPersonalInformationComponent: PresentablePaymentComponent 
         return item
     }()
 
-    @_spi(AdyenInternal)
-    open func submitButtonTitle() -> String {
+    package func submitButtonTitle() -> String {
         fatalError("This is an abstract class that needs to be subclassed.")
     }
 
-    @_spi(AdyenInternal)
-    open func createPaymentDetails() throws -> PaymentMethodDetails {
+    package func createPaymentDetails() throws -> PaymentMethodDetails {
         fatalError("This is an abstract class that needs to be subclassed.")
     }
 
-    @_spi(AdyenInternal)
-    open func phoneExtensions() -> [PhoneExtension] {
+    package func phoneExtensions() -> [PhoneExtension] {
         fatalError("This is an abstract class that needs to be subclassed.")
     }
     
-    @_spi(AdyenInternal)
-    open func addressViewModelBuilder() -> AddressViewModelBuilder {
+    package func addressViewModelBuilder() -> AddressViewModelBuilder {
         DefaultAddressViewModelBuilder()
     }
 
@@ -254,40 +254,12 @@ package class AbstractPersonalInformationComponent: PresentablePaymentComponent 
     package func showValidation() {
         formViewController.showValidation()
     }
-
-    internal func populateFields() {
-        guard let shopperInformation = configuration.shopperInformation else { return }
-
-        shopperInformation.shopperName.map {
-            firstNameItem?.value = $0.firstName
-            lastNameItem?.value = $0.lastName
-        }
-        shopperInformation.emailAddress.map { emailItem?.value = $0 }
-        shopperInformation.phoneNumber.map { phoneItem?.value = $0.value }
-        shopperInformation.billingAddress.map { addressItem?.value = $0 }
-        shopperInformation.deliveryAddress.map { deliveryAddressItem?.value = $0 }
-    }
-}
-
-extension AbstractPersonalInformationComponent: ViewControllerPresenter {
-    
-    package func presentViewController(_ viewController: UIViewController, animated: Bool) {
-        self.viewController.presentViewController(viewController, animated: animated)
-    }
-    
-    package func dismissViewController(animated: Bool) {
-        self.viewController.dismissViewController(animated: animated)
-    }
 }
 
 extension AbstractPersonalInformationComponent: ViewControllerDelegate {
 
     // MARK: - ViewControllerDelegate
 
-    package func viewWillAppear(viewController: UIViewController) {
-        populateFields()
-    }
-    
     package func viewDidLoad(viewController: UIViewController) {
         sendInitialAnalytics()
         sendDidLoadEvent()

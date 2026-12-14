@@ -6,10 +6,8 @@
 
 import Adyen
 @_spi(AdyenInternal) import struct Adyen.LocalizationKey
-#if canImport(AdyenUI)
-    import AdyenUI
-    @_spi(AdyenInternal) import protocol AdyenUI.SearchResultsEmptyView
-#endif
+import AdyenUI
+@_spi(AdyenInternal) import protocol AdyenUI.SearchResultsEmptyView
 import UIKit
 
 extension IssuerListEmptyView {
@@ -44,7 +42,7 @@ internal class IssuerListEmptyView: UIView, SearchResultsEmptyView {
     private let style: Style
     private let localizationParameters: LocalizationParameters?
     
-    public var searchTerm: String {
+    internal var searchTerm: String {
         didSet { updateLabels() }
     }
     

@@ -8,15 +8,13 @@ import Adyen
 import Foundation
 
 /// `CheckoutConfigurable` represents any type of configuration the SDK may require for its components,
-/// such as `CardComponentConfiguration`,  `DropInConfiguration`, `ActionComponentConfiguration`.
+/// such as `CardConfiguration` and `DropInConfiguration`.
 public protocol CheckoutConfigurable {}
 
 /// Configuration interface for all Checkout Components.
 package protocol CheckoutComponentConfiguration: CheckoutConfigurable {
     
     var componentType: CheckoutComponentType { get }
-    
-    var showsSubmitButton: Bool { get set }
     
     // Internal runtime localization state. Merchant-facing checkout flows configure
     // localization through `CheckoutConfiguration.localizationProvider(...)`.
@@ -25,23 +23,34 @@ package protocol CheckoutComponentConfiguration: CheckoutConfigurable {
 
     var localizationProvider: (any CheckoutLocalizationProvider)? { get set }
 
-    //  var style: FormComponentStyle { get }
-
     var theme: CheckoutTheme { get set }
+    
+    /// Throws when the additional callbacks lack a callback this configuration requires.
+    func validate(_ callbacks: AdditionalCallbacksStore) throws
 }
 
-package extension CheckoutConfigurable {
+extension CheckoutComponentConfiguration {
 
-    // TODO: add descriptions
-    // having this function here instead of re writing it for all configurations
-    // prevents duplication, but the returned value will be seen as CheckoutConfigurable
-    // after calling this function, as opposed to actual type
-    // like BLIKComponentConfiguration before calling this.
-    func showsSubmitButton(_ showsSubmitButton: Bool) -> any CheckoutConfigurable {
-        guard let self = self as? CheckoutComponentConfiguration else { return self }
-        var copy = self
-        copy.showsSubmitButton = showsSubmitButton
-        return copy
+    /// Empty default for components that require no extra callback.
+    package func validate(_: AdditionalCallbacksStore) throws {}
+}
+
+/// Configuration interface for payment components.
+package protocol PaymentComponentConfiguration: CheckoutComponentConfiguration {
+
+    var showsSubmitButton: Bool { get set }
+
+    /// Returns a copy of the configuration with the session-owned settings applied.
+    ///
+    /// Only configurations that need to update from session values override it.
+    func applying(_ session: SessionComponentConfiguration) -> Self
+}
+
+extension PaymentComponentConfiguration {
+
+    /// Returns the configuration unchanged, for components without session-owned settings.
+    package func applying(_: SessionComponentConfiguration) -> Self {
+        self
     }
 }
 

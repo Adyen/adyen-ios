@@ -4,15 +4,19 @@
 // This file is open source and available under the MIT license. See the LICENSE file for more info.
 //
 
-#if canImport(AdyenUI)
-    import AdyenUI
-#endif
+import AdyenUI
 import UIKit
 
 internal final class PaymentMethodSectionView: UIView {
 
     private enum Layout {
         static let headerLabelBottomMargin: CGFloat = 16
+        static let headerMargins = NSDirectionalEdgeInsets(
+            top: 0,
+            leading: PaymentMethodItemView.contentHorizontalInset,
+            bottom: 0,
+            trailing: PaymentMethodItemView.contentHorizontalInset
+        )
     }
 
     // MARK: - UI Elements
@@ -25,8 +29,8 @@ internal final class PaymentMethodSectionView: UIView {
         return stackView
     }()
     
-    private lazy var headerLabel: UILabel = {
-        let label = UILabel()
+    private lazy var headerLabel: AdyenLabel = {
+        let label = AdyenLabel()
         label.translatesAutoresizingMaskIntoConstraints = false
         label.apply(section.theme.elements.labels.subheadlineEmphasized)
         label.numberOfLines = 0
@@ -54,6 +58,10 @@ internal final class PaymentMethodSectionView: UIView {
         stackView.translatesAutoresizingMaskIntoConstraints = false
         stackView.axis = .horizontal
         stackView.alignment = .center
+        // The header is inset like the item content, so that it lines up with the item titles
+        // rather than with the edges the item backgrounds bleed out to.
+        stackView.isLayoutMarginsRelativeArrangement = true
+        stackView.directionalLayoutMargins = Layout.headerMargins
         return stackView
     }()
 

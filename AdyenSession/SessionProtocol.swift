@@ -5,14 +5,10 @@
 //
 
 import Adyen
-#if canImport(AdyenActions)
-    import AdyenActions
-#endif
 import AdyenNetworking
 
 package protocol SessionProtocol: AnyObject {
     var state: Session.State { get }
-    var presentationDelegate: PresentationDelegate? { get set }
     
     var showRemovePaymentMethodButton: Bool { get }
     
@@ -28,7 +24,7 @@ package protocol SessionProtocol: AnyObject {
     
     func cancelOrder(_ order: PartialPaymentOrder) async
     
-    func disable(storedPaymentMethod: StoredPaymentMethod) async throws
+    func disable(storedPaymentMethod: StoredPaymentMethodModel) async throws
     
     func refreshSessionState(with sessionData: String) async throws
 }

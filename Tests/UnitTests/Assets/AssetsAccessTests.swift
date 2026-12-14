@@ -11,11 +11,10 @@ import XCTest
 class AssetsAccessTests: XCTestCase {
 
     func testCoreResourcesAccess() {
-        XCTAssertNotNil(UIImage(named: "verification_false", in: Bundle.coreInternalResources, compatibleWith: nil))
+        XCTAssertNotNil(UIImage(named: "search", in: Bundle.coreInternalResources, compatibleWith: nil))
     }
 
     func testActionResourcesAccess() {
-        XCTAssertNotNil(UIImage(named: "mbway", in: Bundle.actionsInternalResources, compatibleWith: nil))
-        XCTAssertNotNil(UIImage(named: "blik", in: Bundle.actionsInternalResources, compatibleWith: nil))
+        XCTAssertNotNil(UIImage(named: "cross-circle", in: Bundle.actionsInternalResources, compatibleWith: nil))
     }
 }

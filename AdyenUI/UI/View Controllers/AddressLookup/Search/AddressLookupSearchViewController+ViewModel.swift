@@ -15,10 +15,11 @@ extension AddressLookupSearchViewController {
         
         internal let localizationParameters: LocalizationParameters?
         internal let style: AddressLookupSearchStyle
+        internal let theme: CheckoutTheme
         
         private weak var lookupProvider: AddressLookupProvider?
         
-        private let presentationHandler: (UIViewController) -> Void
+        private let alertPresentationHandler: (UIAlertController) -> Void
         private let showFormHandler: (PostalAddress?) -> Void
         private let switchToManualEntryHandler: () -> Void
         private let cancellationHandler: () -> Void
@@ -27,27 +28,30 @@ extension AddressLookupSearchViewController {
         ///
         /// - Parameters:
         ///   - style: The style of the view.
+        ///   - theme: The theme to use for styling.
         ///   - localizationParameters: The localization parameters
         ///   - lookupProvider: The ``AddressLookupProvider`` to be used to lookup the addresses
-        ///   - presentationHandler: A closure that allows presenting a ``UIViewController``
+        ///   - alertPresentationHandler: Presents an alert, like the error shown when a lookup fails
         ///   - showFormHandler: A closure that shows the address form with a provided (optional) ``PostalAddress``
         ///   - switchToManualEntryHandler: A closure that switches to manual entry
         ///   - cancellationHandler: A closure that is triggered when the user taps cancel
         internal init(
             style: AddressLookupSearchStyle,
+            theme: CheckoutTheme,
             localizationParameters: LocalizationParameters?,
             lookupProvider: AddressLookupProvider,
-            presentationHandler: @escaping (UIViewController) -> Void,
+            alertPresentationHandler: @escaping (UIAlertController) -> Void,
             showFormHandler: @escaping (PostalAddress?) -> Void,
             switchToManualEntryHandler: @escaping () -> Void,
             cancellationHandler: @escaping () -> Void
         ) {
             self.localizationParameters = localizationParameters
             self.style = style
+            self.theme = theme
             
             self.lookupProvider = lookupProvider
             
-            self.presentationHandler = presentationHandler
+            self.alertPresentationHandler = alertPresentationHandler
             self.showFormHandler = showFormHandler
             self.switchToManualEntryHandler = switchToManualEntryHandler
             self.cancellationHandler = cancellationHandler
@@ -107,7 +111,7 @@ extension AddressLookupSearchViewController {
                     style: .default
                 )
             )
-            presentationHandler(alert)
+            alertPresentationHandler(alert)
         }
     }
 }
@@ -118,7 +122,7 @@ private extension AddressLookupSearchViewController.ViewModel {
         
         .init(
             title: localizedString(.addressLookupSearchManualEntryItemTitle, localizationParameters),
-            style: style.manualEntryListItem
+            titleEmphasis: .highlighted
         ) {
             self.switchToManualEntryHandler()
         }

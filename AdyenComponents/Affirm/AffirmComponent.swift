@@ -6,9 +6,7 @@
 
 import Adyen
 @_spi(AdyenInternal) import struct Adyen.LocalizationKey
-#if canImport(AdyenUI)
-    @_spi(AdyenInternal) import AdyenUI
-#endif
+@_spi(AdyenInternal) import AdyenUI
 import UIKit
 
 /// A component that provides a form for Affirm payment.
@@ -25,8 +23,6 @@ package final class AffirmComponent: AbstractPersonalInformationComponent {
     
     // MARK: - Items
     
-    private let personalDetailsHeaderItem: FormLabelItem
-    
     internal let deliveryAddressToggleItem: FormToggleItem
 
     // MARK: - Initializers
@@ -37,11 +33,10 @@ package final class AffirmComponent: AbstractPersonalInformationComponent {
     ///   - context: The context object for this component.
     ///   - configuration: The component's configuration.
     package init(
-        paymentMethod: PaymentMethod,
+        paymentMethod: PaymentMethodModel,
         context: AdyenContext,
         configuration: Configuration = .init()
     ) {
-        personalDetailsHeaderItem = FormLabelItem(text: "", style: configuration.style.sectionHeader)
         deliveryAddressToggleItem = FormToggleItem(style: configuration.style.toggle)
         
         let fields: [PersonalInformation] = [
@@ -70,7 +65,6 @@ package final class AffirmComponent: AbstractPersonalInformationComponent {
     // MARK: - Private
     
     private func setupItems() {
-        personalDetailsHeaderItem.text = localizedString(.boletoPersonalDetails, configuration.localizationParameters)
         emailItem?.autocapitalizationType = .none
         
         setupDeliveryAddressItem()

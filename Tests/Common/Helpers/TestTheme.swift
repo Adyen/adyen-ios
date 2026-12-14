@@ -41,6 +41,7 @@ internal enum TestTheme {
         internal static let highlight: UIColor = .blue
         internal static let buttonBackground: UIColor = .red
         internal static let buttonText: UIColor = .white
+        internal static let text: UIColor = .systemTeal
     }
 
     /// Default corner radius for buttons
@@ -57,7 +58,8 @@ internal enum TestTheme {
             container: Colors.container,
             containerOutline: Colors.containerOutline,
             primary: Colors.primary,
-            highlight: Colors.highlight
+            highlight: Colors.highlight,
+            text: Colors.text
         )
         return CheckoutTheme(colors: colors)
             .primaryButton(
@@ -73,11 +75,11 @@ internal enum TestTheme {
     /// Returns the expected text field style for the distinctive theme
     internal static var expectedTextFieldStyle: TextFieldStyle {
         TextFieldStyle(
-            titleColor: Colors.primary,
+            titleColor: Colors.text,
             titleFont: UIFont.systemFont(ofSize: 17, weight: .semibold),
-            textColor: Colors.primary,
+            textColor: Colors.text,
             textFont: UIFont.systemFont(ofSize: 17, weight: .regular),
-            containerColor: Colors.container,
+            containerColor: CheckoutColors.default.background,
             cornerRadius: textFieldCornerRadius
         )
     }
@@ -120,6 +122,12 @@ extension CheckoutTheme {
         return theme(with: newElements)
     }
 
+    private func theme(updatingFootnoteLabel footnoteLabel: AdyenLabelStyle) -> CheckoutTheme {
+        var newElements = elements
+        newElements.labels.footnote = footnoteLabel
+        return theme(with: newElements)
+    }
+
     private func buttonStyle(
         from style: AdyenButtonStyle,
         backgroundColor: UIColor? = nil,
@@ -154,6 +162,21 @@ extension CheckoutTheme {
         newBodyLabel.textAlignment = textAlignment ?? newBodyLabel.textAlignment
 
         return theme(updatingBodyLabel: newBodyLabel)
+    }
+
+    internal func footnoteLabel(
+        font: UIFont? = nil,
+        color: UIColor? = nil,
+        disabledColor: UIColor? = nil,
+        textAlignment: NSTextAlignment? = nil
+    ) -> CheckoutTheme {
+        var newFootnoteLabel = elements.labels.footnote
+        newFootnoteLabel.font = font ?? newFootnoteLabel.font
+        newFootnoteLabel.color = color ?? newFootnoteLabel.color
+        newFootnoteLabel.disabledColor = disabledColor ?? newFootnoteLabel.disabledColor
+        newFootnoteLabel.textAlignment = textAlignment ?? newFootnoteLabel.textAlignment
+
+        return theme(updatingFootnoteLabel: newFootnoteLabel)
     }
 
     internal func primaryButton(

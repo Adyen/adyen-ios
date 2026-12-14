@@ -5,17 +5,13 @@
 //
 
 import Adyen
-#if canImport(AdyenEncryption)
-    import AdyenEncryption
-#endif
+import AdyenEncryption
+import AdyenUI
+@_spi(AdyenInternal) import class AdyenUI.FormViewController
+import UIKit
 #if canImport(AdyenAuthentication)
     import AdyenAuthentication
 #endif
-#if canImport(AdyenUI)
-    import AdyenUI
-    @_spi(AdyenInternal) import class AdyenUI.FormViewController
-#endif
-import UIKit
 
 extension CardComponent {
     
@@ -31,13 +27,13 @@ extension CardComponent {
     private func submitEncryptedCardData(cardPublicKey: String) {
         do {
             let card = cardViewController.card
-            let encryptedCard = try CardEncryptor.encrypt(card: card, with: cardPublicKey)
+            let encryptedCard = try CheckoutEncryptor.encrypt(card: card, publicKey: cardPublicKey)
             let kcpDetails = try cardViewController.kcpDetails?.encrypt(with: cardPublicKey)
 
             let details = CardDetails(
                 paymentMethod: cardPaymentMethod,
                 encryptedCard: encryptedCard,
-                holderName: card.holder,
+                holderName: cardViewController.holderName,
                 selectedBrand: cardViewController.selectedBrand,
                 billingAddress: cardViewController.validAddress,
                 kcpDetails: kcpDetails,
@@ -78,8 +74,8 @@ extension CardComponent: TrackableComponent {
     
     package func sendDidLoadEvent() {
         var infoEvent = AnalyticsEventInfo(component: paymentMethod.type.rawValue, type: .rendered)
-        infoEvent.isStoredPaymentMethod = (paymentMethod is StoredPaymentMethod) ? true : nil
-        infoEvent.brand = (paymentMethod as? StoredCardPaymentMethod)?.brand.rawValue
+        infoEvent.isStoredPaymentMethod = (paymentMethod is StoredPaymentMethodModel) ? true : nil
+        infoEvent.brand = (paymentMethod as? StoredCardPaymentMethodModel)?.brand.rawValue
         infoEvent.configData = CardAnalyticsConfiguration(configuration: configuration)
         context.analyticsProvider?.add(info: infoEvent)
     }
@@ -98,7 +94,7 @@ extension KCPDetails {
     fileprivate func encrypt(with publicKey: String) throws -> KCPDetails {
         try KCPDetails(
             taxNumber: taxNumber,
-            password: CardEncryptor.encrypt(password: password, with: publicKey)
+            password: CheckoutEncryptor.encrypt(field: .kcpPassword, value: password, publicKey: publicKey)
         )
     }
 

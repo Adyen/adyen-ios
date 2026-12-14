@@ -6,9 +6,7 @@
 
 import Adyen
 @_spi(AdyenInternal) import struct Adyen.LocalizationKey
-#if canImport(AdyenUI)
-    import AdyenUI
-#endif
+import AdyenUI
 import Foundation
 import UIKit
 
@@ -18,7 +16,7 @@ package final class MBWayComponent: AbstractPersonalInformationComponent {
     /// Configuration for MB Way Component
     package typealias Configuration = PersonalInformationConfiguration
 
-    private let mbWayPaymentMethod: MBWayPaymentMethod
+    private let mbWayPaymentMethod: MBWayPaymentMethodModel
 
     /// Initializes the MB Way component.
     /// - Parameters:
@@ -26,7 +24,7 @@ package final class MBWayComponent: AbstractPersonalInformationComponent {
     ///   - context: The context object for this component.
     ///   - configuration: The component's configuration.
     package init(
-        paymentMethod: MBWayPaymentMethod,
+        paymentMethod: MBWayPaymentMethodModel,
         context: AdyenContext,
         configuration: Configuration = .init()
     ) {
@@ -39,19 +37,16 @@ package final class MBWayComponent: AbstractPersonalInformationComponent {
         )
     }
 
-    @_spi(AdyenInternal)
-    override public func submitButtonTitle() -> String {
+    override package func submitButtonTitle() -> String {
         localizedString(.continueTo, configuration.localizationParameters, paymentMethod.name)
     }
 
-    @_spi(AdyenInternal)
-    override public func phoneExtensions() -> [PhoneExtension] {
+    override package func phoneExtensions() -> [PhoneExtension] {
         let query = PhoneExtensionsQuery(paymentMethod: PhoneNumberPaymentMethod.mbWay)
         return PhoneExtensionsRepository.get(with: query)
     }
 
-    @_spi(AdyenInternal)
-    override public func createPaymentDetails() throws -> PaymentMethodDetails {
+    override package func createPaymentDetails() throws -> PaymentMethodDetails {
         guard let phoneItem else {
             throw UnknownError(errorDescription: "There seems to be an error in the BasicPersonalInfoFormComponent configuration.")
         }

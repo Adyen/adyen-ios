@@ -10,15 +10,14 @@ import Foundation
 /// A picker form item for picking regions.
 package final class FormRegionPickerItem: FormPickerItem<FormPickerElement> {
     
-    public required init(
+    package required init(
         preselectedRegion: Region?,
         selectableRegions: [Region],
         validationFailureMessage: String?,
-        title: String,
-        placeholder: String,
         style: FormTextItemStyle,
         presenter: ViewControllerPresenter?,
         localizationParameters: LocalizationParameters? = nil,
+        configuration: FormPickerConfiguration,
         identifier: String? = nil
     ) {
         let preselectedValue = preselectedRegion?.toFormPickerElement()
@@ -27,10 +26,9 @@ package final class FormRegionPickerItem: FormPickerItem<FormPickerElement> {
         super.init(
             preselectedValue: preselectedValue,
             selectableValues: selectableValues,
-            title: title,
-            placeholder: placeholder,
             style: style,
             presenter: presenter,
+            configuration: configuration,
             localizationParameters: localizationParameters,
             identifier: identifier
         )
@@ -38,19 +36,19 @@ package final class FormRegionPickerItem: FormPickerItem<FormPickerElement> {
         self.validationFailureMessage = validationFailureMessage
     }
     
-    public func updateValue(with region: Region?) {
+    package func updateValue(with region: Region?) {
         self.value = region?.toFormPickerElement()
     }
     
-    override public func resetValue() {
+    override package func resetValue() {
         value = nil
     }
     
-    override public func updateValidationFailureMessage() {
+    override package func updateValidationFailureMessage() {
         // Nothing to update here
     }
     
-    override public func updateFormattedValue() {
+    override package func updateFormattedValue() {
         formattedValue = value?.title
     }
 }

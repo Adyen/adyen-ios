@@ -43,7 +43,7 @@ package final class FormPhoneExtensionPickerItem: FormPickerItem<PhoneExtension>
         selectableExtensions: [PhoneExtension],
         validationFailureMessage: String?,
         style: FormTextItemStyle,
-        presenter: WeakReferenceViewControllerPresenter,
+        presenter: ViewControllerPresenter,
         identifier: String? = nil
     ) {
         self.init(
@@ -62,7 +62,7 @@ package final class FormPhoneExtensionPickerItem: FormPickerItem<PhoneExtension>
         selectableExtensions: [PhoneExtension],
         validationFailureMessage: String?,
         style: FormTextItemStyle,
-        presenter: WeakReferenceViewControllerPresenter,
+        presenter: ViewControllerPresenter,
         localizationParameters: LocalizationParameters? = nil,
         identifier: String? = nil
     ) {
@@ -70,10 +70,9 @@ package final class FormPhoneExtensionPickerItem: FormPickerItem<PhoneExtension>
         super.init(
             preselectedValue: preselectedExtension,
             selectableValues: selectableExtensions,
-            title: localizedString(.telephonePrefix, localizationParameters),
-            placeholder: "",
             style: style,
             presenter: presenter,
+            configuration: .init(title: localizedString(.telephonePrefix, localizationParameters)),
             localizationParameters: localizationParameters,
             identifier: identifier
         )
@@ -81,19 +80,19 @@ package final class FormPhoneExtensionPickerItem: FormPickerItem<PhoneExtension>
         self.validationFailureMessage = validationFailureMessage
     }
     
-    override public func resetValue() {
+    override package func resetValue() {
         value = nil
     }
     
-    override public func updateValidationFailureMessage() {
+    override package func updateValidationFailureMessage() {
         // Nothing to update here
     }
     
-    override public func updateFormattedValue() {
+    override package func updateFormattedValue() {
         // Not needed in this case
     }
     
-    override public func build(with builder: FormItemViewBuilder) -> AnyFormItemView {
+    override package func build(with builder: FormItemViewBuilder) -> AnyFormItemView {
         builder.build(with: self)
     }
 }

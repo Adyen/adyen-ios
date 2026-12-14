@@ -2,7 +2,7 @@
 
 This guide covers the v6 checkout entry points and the shared concepts used by all payment method docs.
 
-For card-specific configuration and flow guides, see [card.md](card.md), [card-session-flow.md](card-session-flow.md), and [card-advanced-flow.md](card-advanced-flow.md). For theme customization, see [theme.md](theme.md). For migration notes, see [../../MIGRATION.md](../../MIGRATION.md).
+For card-specific configuration and flow guides, see [card.md](card.md) and [card-session-flow.md](card-session-flow.md). For theme customization, see [theme.md](theme.md). For migration notes, see [../../MIGRATION.md](../../MIGRATION.md).
 
 ## Overview
 
@@ -10,8 +10,8 @@ The public integration surface is centered around four concepts:
 
 - `Checkout.setup(...)` is the entry point for checkout flows.
 - `CheckoutConfiguration` is the shared configuration container.
-- Flow callbacks are configured with closures.
-- Payment components are created from `SessionCheckout` or `AdvancedCheckout`.
+- Flow callbacks are supplied in a `CheckoutCallbacks` or `ActionOnlyCheckoutCallbacks` value.
+- Payment components are created from `Checkout`.
 
 ## Installation
 
@@ -26,13 +26,13 @@ import AdyenUI
 import UIKit
 ```
 
-`AdyenCheckout` provides the setup APIs for session, advanced, and action-only flows.
+`AdyenCheckout` provides the setup APIs for session and action-only flows. The advanced flow is not available in this release.
 
 ## CheckoutConfiguration
 
 `CheckoutConfiguration` is the checkout-wide container for:
 
-- environment, amount, and client key
+- environment and client key
 - component-specific configuration objects
 - checkout-wide options such as `showsSubmitButton(_:)`
 - theming and localization configured through `CheckoutConfiguration`
@@ -40,7 +40,6 @@ import UIKit
 ```swift
 let configuration = try CheckoutConfiguration(
     environment: .test,
-    amount: amount,
     clientKey: clientKey
 ) {
     CardConfiguration()
@@ -58,7 +57,6 @@ Use the session flow when your backend starts checkout with `/sessions`.
 ```swift
 let configuration = try CheckoutConfiguration(
     environment: .test,
-    amount: amount,
     clientKey: clientKey
 ) {
     CardConfiguration()
@@ -66,108 +64,85 @@ let configuration = try CheckoutConfiguration(
         .requestorAppURL(URL(string: "https://your-domain.example/adyen")!)
 }
 
-let checkout = try await Checkout.setup(
-    with: sessionResponse,
-    configuration: configuration,
-    presentationDelegate: self
+let callbacks = CheckoutCallbacks(
+    onComplete: { result in
+        print(result.resultCode)
+    },
+    onFailure: { error in
+        print(error.localizedDescription)
+    }
 )
 .onBeforeSubmit { data in
     .proceed(data: data, sessionData: nil)
 }
-.onComplete { result in
-    print(result.resultCode)
-}
-.onFailure { error in
-    print(error.localizedDescription)
-}
-
-let component = try checkout.createPaymentComponent(for: .scheme)
-```
-
-In session flow, the effective `amount` comes from the `/sessions` response. A client-side `amount` on `CheckoutConfiguration` does not override it. For card-specific session-controlled settings such as `showStorePaymentMethod(_:)`, `installmentConfiguration(_:)`, and `showInstallmentAmount`, see [card-session-flow.md](card-session-flow.md).
-
-`SessionCheckout` can:
-
-- create an individual payment component with `createPaymentComponent(for:)`
-- let you inspect or patch shopper data before submit with `onBeforeSubmit(_:)`
-
-## Advanced flow
-
-Use the advanced flow when your backend starts checkout with `/paymentMethods` and handles `/payments` and `/payments/details`.
-
-```swift
-let configuration = try CheckoutConfiguration(
-    environment: .test,
-    amount: amount,
-    clientKey: clientKey
-) {
-    CardConfiguration()
-}
 
 let checkout = try await Checkout.setup(
-    with: paymentMethods,
+    with: sessionResponse,
     configuration: configuration,
-    presentationDelegate: self
+    callbacks: callbacks
 )
-.onSubmit { data in
-    try await callPayments(with: data)
-}
-.onAdditionalDetails { data in
-    try await callDetails(with: data)
-}
-.onComplete { result in
-    print(result.resultCode)
-}
-.onFailure { error in
-    print(error.localizedDescription)
-}
 
 let component = try checkout.createPaymentComponent(for: .scheme)
 ```
 
-`callPayments(with:)` should return `SubmitResult`, and `callDetails(with:)` should return `AdditionalDetailsResult`.
+The callbacks value requires `onComplete` and `onFailure`; `.onBeforeSubmit` and `.onAction` are optional modifiers.
+Modifiers return a copy. Pass the returned value to setup; callbacks cannot be changed on an active checkout.
 
-`AdvancedCheckout` can:
+In session flow, the SDK gets the `amount` from the `/sessions` response.
+For card-specific session-controlled settings such as `showStorePaymentMethod(_:)`, `installmentConfiguration(_:)`, and
+`showInstallmentAmount`, see [card-session-flow.md](card-session-flow.md).
+
+`Checkout` can:
 
 - create an individual payment component with `createPaymentComponent(for:)`
-- expose `onSubmit(_:)` for `/payments`
-- expose `onAdditionalDetails(_:)` for `/payments/details`
+- use `CheckoutCallbacks.onBeforeSubmit(_:)` to inspect or patch shopper data before submit
 
 ## Action-only flow
 
 If your app only needs to handle actions, you can set up checkout without `PaymentMethods` or `SessionResponse`:
 
 ```swift
-let checkout = try await Checkout.setup(
-    configuration: configuration,
-    presentationDelegate: self
+let callbacks = ActionOnlyCheckoutCallbacks(
+    onAdditionalDetails: { data in
+        try await callDetails(with: data)
+    },
+    onFailure: { error in
+        print(error.localizedDescription)
+    }
 )
-.onAdditionalDetails { data in
-    try await callDetails(with: data)
+.onAction { actionData, actionViewController in
+    present(actionViewController, animated: true)
 }
 .onComplete { result in
     print(result.resultCode)
 }
-.onFailure { error in
-    print(error.localizedDescription)
-}
+
+let checkout = try await Checkout.setup(
+    configuration: configuration,
+    callbacks: callbacks
+)
 ```
 
 `callDetails(with:)` should return `AdditionalDetailsResult`.
 
 Call `checkout.handle(action:)` when your backend returns an action.
 
-## PresentationDelegate
+## Presenting actions
 
-Pass a `PresentationDelegate` if you want checkout to present action components from your own UI layer:
+Checkout builds the view controller for an action — a 3D Secure challenge, a voucher, a QR code — and hands it to `onAction(_:)` together with an `ActionData` describing the action. Present it from your own UI layer:
 
 ```swift
-extension CheckoutViewController: PresentationDelegate {
-    func present(viewController: UIViewController) {
-        present(viewController, animated: true)
-    }
+.onAction { actionData, actionViewController in
+    print(actionData.type)
+    present(actionViewController, animated: true)
 }
 ```
+
+`ActionData.type` is an `ActionType`, a `RawRepresentable` struct with the known values `redirect`, `nativeRedirect`, `threeDS2`, `sdk`, `qrCode`, `await` and `voucher`. It is a struct rather than an enum so that new action types do not break exhaustive `switch` statements in your code — always handle unknown values.
+
+`onAction(_:)` is a modifier on both callbacks values, not on the checkout object. When you do not set it, checkout presents the action on the payment component that started the flow. The action-only flow has no such component, so it always needs a handler.
+
+Drop-in presents actions within its own navigation stack, so `onAction(_:)` is not invoked for actions raised inside a Drop-in flow.
 
 ## Presenting a payment component
 
@@ -200,7 +175,7 @@ struct DemoLocalizationProvider: CheckoutLocalizationProvider {
         switch (key, locale.languageCode) {
         case (.cardNumber, "en"):
             return "Custom Card Number"
-        case (.cardSecurityCode, "en"):
+        case (.cardSecurityCodeLabel, "en"):
             return "Custom CVC"
         default:
             return nil
@@ -210,7 +185,6 @@ struct DemoLocalizationProvider: CheckoutLocalizationProvider {
 
 let configuration = try CheckoutConfiguration(
     environment: .test,
-    amount: amount,
     clientKey: clientKey
 ) {
     CardConfiguration()
@@ -225,6 +199,7 @@ Use app-bundle `.strings` or `.xcstrings` files when you want to add a fully new
 Pass incoming URLs to the SDK so active redirect actions can resume after the shopper returns from a browser or external app.
 
 **UIKit - AppDelegate:**
+
 ```swift
 func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
     Checkout.handleReturn(url: url)
@@ -233,6 +208,7 @@ func application(_ app: UIApplication, open url: URL, options: [UIApplication.Op
 ```
 
 **UIKit - SceneDelegate:**
+
 ```swift
 func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) {
     guard let url = contexts.first?.url else { return }
@@ -241,6 +217,7 @@ func scene(_ scene: UIScene, openURLContexts contexts: Set<UIOpenURLContext>) {
 ```
 
 **SwiftUI:**
+
 ```swift
 ContentView()
     .onOpenURL { url in Checkout.handleReturn(url: url) }
@@ -248,10 +225,21 @@ ContentView()
 
 It is safe to pass all incoming URLs; any URL not belonging to an active checkout redirect is ignored.
 
+## Logging
+
+Nothing is logged by default. To enable logging, set a log level, for example, in your `AppDelegate`:
+
+```swift
+Checkout.setLogLevel(.verbose)
+```
+
+`.verbose` logs everything the SDK logs, including networking. `.off`, the default, disables logging. The level applies to the whole app and can be set at any time, also before `Checkout.setup(...)`. It does not affect analytics.
+
+`.verbose` can include sensitive data: it logs request URLs with the client key, and request and response headers and bodies. Only use it during development.
+
 ## Next steps
 
 - [Card component overview](card.md)
 - [Card component: session flow](card-session-flow.md)
-- [Card component: advanced flow](card-advanced-flow.md)
 - [Checkout theme](theme.md)
 - [Migration notes](../../MIGRATION.md)

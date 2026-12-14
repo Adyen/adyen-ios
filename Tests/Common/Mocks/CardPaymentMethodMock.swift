@@ -6,7 +6,7 @@
 
 @_spi(AdyenInternal) import Adyen
 
-struct CardPaymentMethodMock: AnyCardPaymentMethod {
+struct CardPaymentMethodMock: AnyCardPaymentMethodModel {
     var fundingSource: CardFundingSource?
     
     var type: PaymentMethodType

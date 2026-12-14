@@ -12,24 +12,28 @@ internal final class IssuerListComponentAdvancedFlowExample: InitialDataAdvanced
 
     // MARK: - Properties
 
-    internal var issuerListComponent: PresentablePaymentComponent?
+    internal var issuerListComponent: PaymentComponent?
 
     internal weak var presenter: PresenterExampleProtocol?
     
     internal lazy var apiClient = ApiClientHelper.generateApiClient()
     
-    /// comes from demo app protocol, unused on new structure
     internal var context: AdyenContext?
-
+    
     // MARK: - Action Handling
 
     private lazy var actionComponent: CheckoutActionComponent = {
         guard let context else {
             fatalError("AdyenContext not initialized")
         }
-        let handler = CheckoutActionComponent(context: context)
+        let handler = CheckoutActionComponent(
+            context: context,
+            configuration: CheckoutActionComponent.Configuration(
+                theme: ConfigurationConstants.current.themeSettings.checkoutTheme
+            )
+        )
         handler.delegate = self
-        handler.presentationDelegate = self
+        handler.actionPresentationDelegate = self
         return handler
     }()
 
@@ -41,7 +45,7 @@ internal final class IssuerListComponentAdvancedFlowExample: InitialDataAdvanced
         presenter?.showLoadingIndicator()
         Task {
             do {
-                try await initializeExampleAppAdyenContext()
+                context = try await makeExampleAdyenContext()
                 requestPaymentMethods(order: nil) { [weak self] result in
                     guard let self else { return }
 
@@ -64,7 +68,7 @@ internal final class IssuerListComponentAdvancedFlowExample: InitialDataAdvanced
     
     // MARK: - Presentation
     
-    private func presentComponent(with paymentMethods: PaymentMethods) {
+    private func presentComponent(with paymentMethods: PaymentMethodsModel) {
         do {
             let component = try issuerListComponent(from: paymentMethods)
             let componentViewController = viewController(wrapping: component.viewController)
@@ -75,16 +79,22 @@ internal final class IssuerListComponentAdvancedFlowExample: InitialDataAdvanced
         }
     }
     
-    private func issuerListComponent(from paymentMethods: PaymentMethods) throws -> IssuerListComponent {
-        guard let paymentMethod = paymentMethods.paymentMethod(ofType: IssuerListPaymentMethod.self) else {
-            throw IntegrationError.paymentMethodNotAvailable(paymentMethod: IssuerListPaymentMethod.self)
+    private func issuerListComponent(from paymentMethods: PaymentMethodsModel) throws -> IssuerListComponent {
+        guard let paymentMethod = paymentMethods.paymentMethod(ofType: IssuerListPaymentMethodModel.self) else {
+            throw IntegrationError.paymentMethodNotAvailable(paymentMethod: IssuerListPaymentMethodModel.self)
         }
         
         guard let context else {
             fatalError("AdyenContext not initialized")
         }
 
-        let component = IssuerListComponent(paymentMethod: paymentMethod, context: context)
+        let component = IssuerListComponent(
+            paymentMethod: paymentMethod,
+            context: context,
+            configuration: IssuerListConfiguration(
+                theme: ConfigurationConstants.current.themeSettings.checkoutTheme
+            )
+        )
         component.delegate = self
         return component
     }
@@ -105,26 +115,11 @@ internal final class IssuerListComponentAdvancedFlowExample: InitialDataAdvanced
     }
 
     private func finish(with result: PaymentsResponse) {
-        let success = result.isAccepted
-        let message = "\(result.resultCode.rawValue) \(result.amount?.formatted ?? "")"
-        finalize(success, message)
+        dismissAndShowAlert(result.isAccepted, result.resultCode.rawValue)
     }
 
     private func finish(with error: Error) {
-        let message: String
-        if let componentError = (error as? ComponentError), componentError == ComponentError.cancelled {
-            message = "Cancelled"
-        } else {
-            message = error.localizedDescription
-        }
-        finalize(false, message)
-    }
-
-    private func finalize(_ success: Bool, _ message: String) {
-        issuerListComponent?.finalizeIfNeeded(with: success) { [weak self] in
-            guard let self else { return }
-            self.dismissAndShowAlert(success, message)
-        }
+        dismissAndShowAlert(false, error.localizedDescription)
     }
     
     private func presentAlert(with error: Error, retryHandler: (() -> Void)? = nil) {
@@ -162,10 +157,6 @@ extension IssuerListComponentAdvancedFlowExample: ActionComponentDelegate {
         finish(with: error)
     }
 
-    internal func didComplete(from component: ActionComponent) {
-        finish(with: .received)
-    }
-
     internal func didProvide(_ data: ActionComponentData, from component: ActionComponent) {
         let request = PaymentDetailsRequest(
             details: data.details,
@@ -178,9 +169,9 @@ extension IssuerListComponentAdvancedFlowExample: ActionComponentDelegate {
     }
 }
 
-extension IssuerListComponentAdvancedFlowExample: PresentationDelegate {
-    internal func present(viewController: UIViewController) {
-        let wrappedViewController = self.viewController(wrapping: viewController)
+extension IssuerListComponentAdvancedFlowExample: ActionPresentationDelegate {
+    internal func present(actionViewController: UIViewController, actionData: ActionData) {
+        let wrappedViewController = viewController(wrapping: actionViewController)
         presenter?.present(viewController: wrappedViewController, completion: nil)
     }
 }

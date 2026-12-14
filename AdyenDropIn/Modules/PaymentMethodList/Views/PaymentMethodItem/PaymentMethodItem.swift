@@ -5,9 +5,7 @@
 //
 
 @_spi(AdyenInternal) import Adyen
-#if canImport(AdyenUI)
-    import AdyenUI
-#endif
+import AdyenUI
 import Foundation
 import UIKit
 
@@ -65,6 +63,6 @@ internal struct PaymentMethodItem: Identifiable {
     }
 
     internal var subtitleColor: UIColor {
-        subtitleStatus == .warning ? theme.colors.warning : theme.colors.textSecondary
+        subtitleStatus == .warning ? theme.colors.destructive : theme.colors.textSecondary
     }
 }

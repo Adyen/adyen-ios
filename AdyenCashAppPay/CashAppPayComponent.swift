@@ -6,17 +6,15 @@
 
 import Adyen
 @_spi(AdyenInternal) import struct Adyen.LocalizationKey
-#if canImport(AdyenUI)
-    import AdyenUI
-    @_spi(AdyenInternal) import class AdyenUI.FormViewController
-#endif
+import AdyenUI
+@_spi(AdyenInternal) import class AdyenUI.FormViewController
 import PayKit
 import PayKitUI
 import UIKit
 
 /// A component that handles a Cash App Pay payment.
 @MainActor
-package final class CashAppPayComponent: PresentablePaymentComponent,
+package final class CashAppPayComponent: PaymentComponent,
     LoadingComponent {
 
     /// The notification to post when returning back to your application from Cash App.
@@ -37,7 +35,7 @@ package final class CashAppPayComponent: PresentablePaymentComponent,
     package var context: AdyenContext
 
     /// The payment method object for this component.
-    package var paymentMethod: PaymentMethod {
+    package var paymentMethod: PaymentMethodModel {
         cashAppPayPaymentMethod
     }
 
@@ -48,15 +46,22 @@ package final class CashAppPayComponent: PresentablePaymentComponent,
     // TODO(COSDK-1313): Apply session configuration during CashAppPayComponentFactory assembly.
     package var configuration: CashAppPayConfiguration
 
+    package let type: PaymentComponentType = .regular
+
+    package var requiresUserInteraction: Bool {
+        configuration.showsStorePaymentMethodField
+    }
+
     package lazy var viewController: UIViewController = SecuredViewController(
         child: formViewController,
         style: configuration.style
     )
 
-    private let cashAppPayPaymentMethod: CashAppPayPaymentMethod
+    private let cashAppPayPaymentMethod: CashAppPayPaymentMethodModel
 
-    private var storePayment: Bool? {
-        configuration.showsStorePaymentMethodField ? storeDetailsItem.value : nil
+    private var shouldStorePayment: Bool {
+        // Use the visible toggle or hidden configuration value.
+        configuration.showsStorePaymentMethodField ? storeDetailsItem.value : configuration.storePaymentMethod
     }
 
     private lazy var cashAppPay: CashAppPay = {
@@ -74,7 +79,7 @@ package final class CashAppPayComponent: PresentablePaymentComponent,
 
     internal lazy var storeDetailsItem: FormToggleItem = {
         let storeDetailsItem = FormToggleItem(style: configuration.style.toggle)
-        storeDetailsItem.title = localizedString(.cardStoreDetailsButton, configuration.localizationParameters)
+        storeDetailsItem.title = localizedString(.storeDetailsLabel, configuration.localizationParameters)
         storeDetailsItem.identifier = ViewIdentifierBuilder.build(scopeInstance: self, postfix: ViewIdentifier.storeDetailsItem)
     
         return storeDetailsItem
@@ -117,7 +122,7 @@ package final class CashAppPayComponent: PresentablePaymentComponent,
     /// - Parameter context: The context object for this component.
     /// - Parameter configuration: The configuration for the component.
     package init(
-        paymentMethod: CashAppPayPaymentMethod,
+        paymentMethod: CashAppPayPaymentMethodModel,
         context: AdyenContext,
         configuration: CashAppPayConfiguration
     ) {
@@ -169,7 +174,7 @@ package final class CashAppPayComponent: PresentablePaymentComponent,
             actions.append(oneTimeAction)
         }
     
-        if storePayment == true {
+        if shouldStorePayment {
             let onFileAction = PaymentAction.onFilePayment(
                 scopeID: cashAppPayPaymentMethod.scopeId,
                 accountReferenceID: nil
@@ -207,7 +212,7 @@ package final class CashAppPayComponent: PresentablePaymentComponent,
             submit(data: PaymentComponentData(
                 paymentMethodDetails: details,
                 order: order,
-                storePaymentMethod: storePayment
+                storePaymentMethod: shouldStorePayment
             ))
         } catch {
             fail(with: error, message: error.localizedDescription)

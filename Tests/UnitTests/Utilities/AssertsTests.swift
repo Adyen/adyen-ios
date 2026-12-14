@@ -54,8 +54,7 @@ class AssertsTests: XCTestCase {
     }
 
     func testAwaitActionViewControllerPreferredContentSizeAssertion() {
-        let awaitView = AwaitView(viewModel: AwaitComponentViewModel(icon: "", message: "", spinnerTitle: ""))
-        let sut = ActionViewController(view: awaitView)
+        let sut = ActionViewController(view: UIView())
         let expectation = XCTestExpectation(description: "Dummy Expectation")
 
         AdyenAssertion.listener = { message in
@@ -70,15 +69,15 @@ class AssertsTests: XCTestCase {
     }
 
     func testAwaitVComponentPresentationDelegateAssertion() {
-        let sut = AwaitComponent(context: context)
+        let sut = CheckoutActionComponent(context: context)
         let expectation = XCTestExpectation(description: "Dummy Expectation")
 
         AdyenAssertion.listener = { message in
-            XCTAssertEqual(message, "PresentationDelegate is nil. Provide a presentation delegate to AwaitComponent.")
+            XCTAssertEqual(message, "ActionPresentationDelegate is nil. Provide a presentation delegate to AwaitComponent.")
             expectation.fulfill()
         }
 
-        sut.handle(AwaitAction(paymentData: "", paymentMethodType: .blik))
+        sut.handle(.await(AwaitAction(paymentData: "", paymentMethodType: .blik)))
 
         wait(for: [expectation], timeout: 10)
 
@@ -89,7 +88,7 @@ class AssertsTests: XCTestCase {
         let expectation = XCTestExpectation(description: "Dummy Expectation")
 
         AdyenAssertion.listener = { message in
-            XCTAssertEqual(message, "PresentationDelegate is nil. Provide a presentation delegate to VoucherComponent.")
+            XCTAssertEqual(message, "ActionPresentationDelegate is nil. Provide a presentation delegate to VoucherComponent.")
             expectation.fulfill()
         }
 

@@ -5,19 +5,13 @@
 //
 
 import Adyen
-
-#if canImport(AdyenUI)
-    import AdyenUI
-    @_spi(AdyenInternal) import class AdyenUI.FormViewController
-#endif
+import AdyenUI
+@_spi(AdyenInternal) import class AdyenUI.FormViewController
 import UIKit
 
 /// A component that provides PayTo flows for PayTo component.
 @MainActor
-package final class PayToComponent: PresentablePaymentComponent, AdyenObserver, LoadingComponent {
-
-    /// Configuration for PayTo Component.
-    package typealias Configuration = BasicComponentConfiguration
+package final class PayToComponent: SecondaryScreenPresentingComponent, AdyenObserver, LoadingComponent {
 
     /// The context object for this component.
     package var context: AdyenContext
@@ -26,21 +20,24 @@ package final class PayToComponent: PresentablePaymentComponent, AdyenObserver, 
     package weak var delegate: PaymentComponentDelegate?
 
     /// Component's configuration
-    package var configuration: Configuration
+    package var configuration: BasicComponentConfiguration
 
     /// The payment method object for this component.
-    package var paymentMethod: PaymentMethod {
+    package var paymentMethod: PaymentMethodModel {
         payToPaymentMethod
     }
 
-    private let payToPaymentMethod: PayToPaymentMethod
+    package let type: PaymentComponentType = .regular
+    package let requiresUserInteraction: Bool = true
+
+    private let payToPaymentMethod: PayToPaymentMethodModel
 
     internal lazy var itemsProvider: PayToItemsProviding = {
         PayToItemsProvider(
             style: configuration.style,
             localizationParameters: configuration.localizationParameters,
             scope: String(describing: self),
-            presenter: .init(self)
+            presenter: presenter
         )
     }()
 
@@ -48,6 +45,10 @@ package final class PayToComponent: PresentablePaymentComponent, AdyenObserver, 
     package lazy var viewController: UIViewController = SecuredViewController(
         child: formViewController,
         style: configuration.style
+    )
+
+    package private(set) lazy var presenter = RoutablePresenter(
+        default: ModalSecondaryScreenPresenter { [weak self] in self?.viewController }
     )
 
     // MARK: Component specific
@@ -93,9 +94,9 @@ package final class PayToComponent: PresentablePaymentComponent, AdyenObserver, 
     /// - Parameter context: The context object for this component.
     /// - Parameter configuration: The configuration for the component.
     package init(
-        paymentMethod: PayToPaymentMethod,
+        paymentMethod: PayToPaymentMethodModel,
         context: AdyenContext,
-        configuration: Configuration = .init()
+        configuration: BasicComponentConfiguration = .init()
     ) {
         self.payToPaymentMethod = paymentMethod
         self.context = context
@@ -241,17 +242,6 @@ package final class PayToComponent: PresentablePaymentComponent, AdyenObserver, 
 extension PayToComponent: ViewControllerDelegate {}
 
 extension PayToComponent: TrackableComponent {}
-
-extension PayToComponent: ViewControllerPresenter {
-
-    package func presentViewController(_ viewController: UIViewController, animated: Bool) {
-        self.viewController.presentViewController(viewController, animated: animated)
-    }
-
-    package func dismissViewController(animated: Bool) {
-        self.viewController.dismissViewController(animated: animated)
-    }
-}
 
 // MARK: - Event Handling
 

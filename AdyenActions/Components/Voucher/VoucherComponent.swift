@@ -6,9 +6,7 @@
 
 @_spi(AdyenInternal) import Adyen
 import AdyenNetworking
-#if canImport(AdyenUI)
-    @_spi(AdyenInternal) import AdyenUI
-#endif
+@_spi(AdyenInternal) import AdyenUI
 import PassKit
 import UIKit
 
@@ -25,25 +23,24 @@ package final class VoucherComponent: AnyVoucherActionHandler, ShareableComponen
     package let context: AdyenContext
 
     /// Delegates view controller presentation.
-    package weak var presentationDelegate: PresentationDelegate?
+    package weak var actionPresentationDelegate: ActionPresentationDelegate?
 
     package weak var delegate: ActionComponentDelegate?
 
     /// The voucher component configurations.
     package struct Configuration {
 
-        /// The component UI style.
-        package var style: VoucherComponentStyle = .init()
-        
+        /// The theme applied to the component's screens.
+        package var theme: CheckoutTheme
+
         /// The localization parameters, leave it nil to use the default parameters.
         package var localizationParameters: LocalizationParameters?
-        
-        package init(style: VoucherComponentStyle = VoucherComponentStyle()) {
-            self.init(style: style, localizationParameters: nil)
-        }
 
-        package init(style: VoucherComponentStyle = VoucherComponentStyle(), localizationParameters: LocalizationParameters? = nil) {
-            self.style = style
+        package init(
+            theme: CheckoutTheme = .default,
+            localizationParameters: LocalizationParameters? = nil
+        ) {
+            self.theme = theme
             self.localizationParameters = localizationParameters
         }
     }
@@ -93,7 +90,7 @@ package final class VoucherComponent: AnyVoucherActionHandler, ShareableComponen
         self.context = context
         self.configuration = configuration
         self.voucherShareableViewProvider = voucherShareableViewProvider ??
-            VoucherShareableViewProvider(style: configuration.style, environment: context.apiContext.environment)
+            VoucherShareableViewProvider(theme: configuration.theme, environment: context.apiContext.environment)
         self.passProvider = passProvider ?? AppleWalletPassProvider(context: context)
     }
 
@@ -107,6 +104,7 @@ package final class VoucherComponent: AnyVoucherActionHandler, ShareableComponen
         fetchAndCacheAppleWalletPassIfNeeded(with: action.anyAction)
 
         voucherShareableViewProvider.localizationParameters = configuration.localizationParameters
+        voucherShareableViewProvider.theme = configuration.theme
 
         let view = VoucherView(model: viewModel(with: action))
         view.delegate = self
@@ -115,11 +113,11 @@ package final class VoucherComponent: AnyVoucherActionHandler, ShareableComponen
         
         setUpPresenterViewController(parentViewController: viewController)
 
-        if let presentationDelegate {
-            presentationDelegate.present(viewController: viewController)
+        if let actionPresentationDelegate {
+            actionPresentationDelegate.present(actionViewController: viewController, actionData: ActionData(type: .voucher))
         } else {
             AdyenAssertion.assertionFailure(
-                message: "PresentationDelegate is nil. Provide a presentation delegate to VoucherComponent."
+                message: "ActionPresentationDelegate is nil. Provide a presentation delegate to VoucherComponent."
             )
         }
     }
@@ -128,18 +126,6 @@ package final class VoucherComponent: AnyVoucherActionHandler, ShareableComponen
         
     private func viewModel(with action: VoucherAction) -> VoucherView.Model {
         let anyAction = action.anyAction
-        let viewStyle = VoucherView.Model.Style(
-            editButton: configuration.style.editButton,
-            doneButton: configuration.style.doneButton,
-            mainButton: configuration.style.mainButton,
-            secondaryButton: configuration.style.secondaryButton,
-            codeConfirmationColor: configuration.style.codeConfirmationColor,
-            amountLabel: configuration.style.amountLabel,
-            currencyLabel: configuration.style.currencyLabel,
-            logoCornerRounding: .fixed(5),
-            backgroundColor: configuration.style.backgroundColor
-        )
-        
         let comps = anyAction.totalAmount.formattedComponents
         
         return VoucherView.Model(
@@ -156,7 +142,7 @@ package final class VoucherComponent: AnyVoucherActionHandler, ShareableComponen
             secondaryButtonTitle: localizedString(.moreOptions, configuration.localizationParameters),
             codeConfirmationTitle: localizedString(.pixInstructionsCopiedMessage, configuration.localizationParameters),
             mainButtonType: canAddPasses(action: action.anyAction) ? .addToAppleWallet : .save,
-            style: viewStyle,
+            theme: configuration.theme,
             imageLoader: ImageLoaderProvider.imageLoader()
         )
     }

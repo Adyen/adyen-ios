@@ -26,8 +26,18 @@ package class ListItem: FormItem {
 
     package var subitems: [FormItem] = []
 
-    /// The list item style.
-    package let style: ListItemStyle
+    /// The emphasis applied to an item's title.
+    package enum TitleEmphasis {
+        /// Rendered in the theme's primary text color.
+        case standard
+        /// Rendered in the theme's highlight color, for items that act as a link or an action.
+        case highlighted
+        /// Rendered in the theme's primary color, for items picked from a list of options.
+        case primary
+    }
+
+    /// The emphasis applied to the item's title.
+    package let titleEmphasis: TitleEmphasis
 
     /// The title of the item.
     package var title: String
@@ -40,6 +50,14 @@ package class ListItem: FormItem {
 
     /// The trailing text of the item.
     package var trailingInfo: TrailingInfoType?
+
+    /// The distance between the cell's edges and the item's content.
+    /// `nil` aligns the content with the cell's layout margins.
+    package let horizontalContentInset: CGFloat?
+
+    /// Whether the item is currently selected.
+    /// The views displaying the item follow it, so changing it updates them in place.
+    @AdyenObservable(false) package var isSelected: Bool
 
     /// The handler to invoke when the item is selected.
     package var selectionHandler: (() -> Void)?
@@ -64,26 +82,31 @@ package class ListItem: FormItem {
     ///   - title: The title of the item.
     ///   - subtitle: The subtitle of the item.
     ///   - icon: The icon of the item.
-    ///   - trailingText: The trailing text.
-    ///   - style: The list item style.
+    ///   - trailingInfo: The trailing information.
+    ///   - titleEmphasis: The emphasis applied to the title.
+    ///   - horizontalContentInset: The distance between the cell's edges and the item's content.
     ///   - identifier: The `accessibilityIdentifier` to be used on the `ListItem`
-    ///   - selectionHandler: The closure to execute when an item is selected.
     ///   - accessibilityLabel: An optional custom `accessibilityLabel` to use. Defaults to title + subtitle + trailingText joined by a `, `
+    ///   - isSelected: Whether the item is currently selected.
+    ///   - selectionHandler: The closure to execute when an item is selected.
     package init(
         title: String,
         subtitle: String? = nil,
         icon: Icon? = nil,
         trailingInfo: TrailingInfoType? = nil,
-        style: ListItemStyle = ListItemStyle(),
+        titleEmphasis: TitleEmphasis = .standard,
+        horizontalContentInset: CGFloat? = nil,
         identifier: String? = nil,
         accessibilityLabel: String? = nil,
+        isSelected: Bool = false,
         selectionHandler: (() -> Void)? = nil
     ) {
         self.title = title
         self.subtitle = subtitle
         self.icon = icon
         self.trailingInfo = trailingInfo
-        self.style = style
+        self.titleEmphasis = titleEmphasis
+        self.horizontalContentInset = horizontalContentInset
         self.identifier = identifier
         self.accessibilityLabel = accessibilityLabel ?? [
             title,
@@ -91,6 +114,7 @@ package class ListItem: FormItem {
             trailingInfo?.accessibilityLabel
         ].compactMap { $0 }.joined(separator: ", ")
         self.selectionHandler = selectionHandler
+        self.isSelected = isSelected
     }
     
     package func build(with builder: FormItemViewBuilder) -> AnyFormItemView {

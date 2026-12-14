@@ -7,10 +7,6 @@ The Adyen Checkout SDK API Reference.
 The entry points for integrating the SDK.
 
 - ``Checkout``
-- ``BaseCheckout``
-- ``PaymentCheckout``
-- ``SessionCheckout``
-- ``AdvancedCheckout``
 - ``ActionOnlyCheckout``
 - ``CheckoutPaymentComponent``
 
@@ -27,118 +23,82 @@ The entry points for integrating the SDK.
 - ``InstallmentOptions``
 - ``Installments``
 - ``BillingAddressMode``
+- ``CheckoutFieldVisibility``
 
 ## Checkout Results and Callbacks
 
+- ``CheckoutCallbacks``
+- ``ActionOnlyCheckoutCallbacks``
+- ``CheckoutAdditionalCallbacks``
+- ``CheckoutAdditionalCallbacksBuilder``
+- ``CardCallbacks``
+- ``AddressCallbacks``
+- ``ApplePayCallbacks``
 - ``CheckoutResultCode``
 - ``CheckoutError``
 - ``AdvancedCheckoutResult``
-- ``SessionCheckoutResult``
+- ``CheckoutResult``
 - ``SessionResponse``
 - ``BeforeSubmitData``
 - ``BeforeSubmitResult``
-- ``BeforeSubmitHandler``
-- ``SubmitResult``
-- ``SubmitHandler``
 - ``AdditionalDetailsResult``
-- ``AdditionalDetailsHandler``
 - ``DelegatedAuthenticationData``
 
 ## Payment Methods
 
-- ``PaymentMethods``
+- ``PaymentMethodsModel``
 
 ### Abstract payment methods
 
-- ``PaymentMethod``
-- ``StoredPaymentMethod``
-- ``AnyCardPaymentMethod``
-- ``PartialPaymentMethod``
-- ``IssuerListPaymentMethod``
-- ``AwaitPaymentMethod``
-- ``VoucherPaymentMethod``
-- ``QRCodePaymentMethod``
-- ``DocumentPaymentMethod``
-- ``GenericPaymentMethod``
+- ``PaymentMethodModel``
+- ``StoredPaymentMethodModel``
+- ``AnyCardPaymentMethodModel``
+- ``PartialPaymentMethodModel``
+- ``IssuerListPaymentMethodModel``
+- ``GenericPaymentMethodModel``
 
 ### Card payment methods
 
-- ``CardPaymentMethod``
-- ``BCMCPaymentMethod``
-- ``StoredCardPaymentMethod``
-- ``StoredBCMCPaymentMethod``
+- ``CardPaymentMethodModel``
+- ``BCMCPaymentMethodModel``
+- ``StoredCardPaymentMethodModel``
+- ``StoredBCMCPaymentMethodModel``
 
 ### Other payment methods
 
-- ``ACHDirectDebitPaymentMethod``
-- ``AffirmPaymentMethod``
-- ``ApplePayPaymentMethod``
-- ``AtomePaymentMethod``
-- ``BACSDirectDebitPaymentMethod``
-- ``BLIKPaymentMethod``
-- ``BoletoPaymentMethod``
-- ``CashAppPayPaymentMethod``
-- ``DokuPaymentMethod``
-- ``DokuWalletPaymentMethod``
-- ``EContextPaymentMethod``
-- ``GiftCardPaymentMethod``
-- ``MBWayPaymentMethod``
-- ``MealVoucherPaymentMethod``
-- ``OnlineBankingPaymentMethod``
-- ``PayByBankUSPaymentMethod``
-- ``PayToPaymentMethod``
-- ``QiwiWalletPaymentMethod``
-- ``SEPADirectDebitPaymentMethod``
-- ``SevenElevenPaymentMethod``
-- ``TwintPaymentMethod``
-- ``UPIPaymentMethod``
-- ``WeChatPayPaymentMethod``
-- ``AlfamartPaymentMethod``
-- ``IndomaretPaymentMethod``
+- ``ACHDirectDebitPaymentMethodModel``
+- ``AffirmPaymentMethodModel``
+- ``ApplePayPaymentMethodModel``
+- ``AtomePaymentMethodModel``
+- ``BACSDirectDebitPaymentMethodModel``
+- ``BLIKPaymentMethodModel``
+- ``BoletoPaymentMethodModel``
+- ``CashAppPayPaymentMethodModel``
+- ``DokuPaymentMethodModel``
+- ``EContextPaymentMethodModel``
+- ``GiftCardPaymentMethodModel``
+- ``MBWayPaymentMethodModel``
+- ``MealVoucherPaymentMethodModel``
+- ``OnlineBankingPaymentMethodModel``
+- ``PayByBankUSPaymentMethodModel``
+- ``PayToPaymentMethodModel``
+- ``QiwiWalletPaymentMethodModel``
+- ``SEPADirectDebitPaymentMethodModel``
+- ``SevenElevenPaymentMethodModel``
+- ``TwintPaymentMethodModel``
+- ``UPIPaymentMethodModel``
+- ``WeChatPayPaymentMethodModel``
 
 ### Stored payment methods
 
-- ``StoredPayPalPaymentMethod``
-- ``StoredACHDirectDebitPaymentMethod``
-- ``StoredBLIKPaymentMethod``
-- ``StoredCashAppPayPaymentMethod``
-- ``StoredTwintPaymentMethod``
-- ``StoredGenericPaymentMethod``
-- ``StoredPayByBankUSPaymentMethod``
-- ``StoredPayToPaymentMethod``
-
-## Payment Method Details
-
-- ``CardDetails``
-- ``KCPDetails``
-- ``ACHDirectDebitDetails``
-- ``AffirmDetails``
-- ``ApplePayDetails``
-- ``AtomeDetails``
-- ``BACSDirectDebitDetails``
-- ``BasicPersonalInfoFormDetails``
-- ``BLIKDetails``
-- ``BoletoDetails``
-- ``CashAppPayDetails``
-- ``DokuDetails``
-- ``DotpayDetails``
-- ``EPSDetails``
-- ``EntercashDetails``
-- ``GiftCardDetails``
-- ``GenericPaymentDetails``
-- ``IssuerListDetails``
-- ``MBWayDetails``
-- ``MealVoucherDetails``
-- ``MOLPayDetails``
-- ``OnlineBankingDetails``
-- ``OnlineBankingPolandDetails``
-- ``OpenBankingDetails``
-- ``PayToDetails``
-- ``QiwiWalletDetails``
-- ``SEPADirectDebitDetails``
-- ``StoredPaymentDetails``
-- ``TwintDetails``
-- ``UPIComponentDetails``
+- ``StoredPayPalPaymentMethodModel``
+- ``StoredACHDirectDebitPaymentMethodModel``
+- ``StoredBLIKPaymentMethodModel``
+- ``StoredCashAppPayPaymentMethodModel``
+- ``StoredTwintPaymentMethodModel``
+- ``StoredGenericPaymentMethodModel``
+- ``StoredPayByBankUSPaymentMethodModel``
+- ``StoredPayToPaymentMethodModel``
 
 ## Actions
 
@@ -153,8 +113,6 @@ The entry points for integrating the SDK.
 - ``TwintSDKData``
 - ``WeChatPaySDKAction``
 - ``WeChatPaySDKData``
-- ``AwaitActionDetails``
-- ``RedirectDetails``
 
 ### Voucher actions
 
@@ -190,18 +148,15 @@ The entry points for integrating the SDK.
 
 ## Encryption
 
-- ``CardEncryptor``
-- ``BankDetailsEncryptor``
-- ``Card``
-- ``EncryptedCard``
+- ``CheckoutEncryptor``
+- ``CheckoutCard``
+- ``CheckoutEncryptedCard``
 
 ## Theming and UI
 
 - ``CheckoutTheme``
 - ``CheckoutColors``
 - ``CheckoutConfigurable``
-- ``AdyenFonts``
-- ``FontSize``
 - ``ViewStyle``
 - ``TintableStyle``
 - ``ContainerView``
@@ -210,39 +165,27 @@ The entry points for integrating the SDK.
 ## Public Protocols
 
 - ``Component``
-- ``FinalizableComponent``
-- ``Details``
 - ``AdditionalDetails``
-- ``PaymentMethodDetails``
-- ``PartialPaymentMethodDetails``
-- ``OpaqueEncodable``
-- ``AdyenContextAware``
 - ``PresentationDelegate``
 
 ## Models
 
-- ``AdyenContext``
 - ``Amount``
 - ``Environment``
-- ``PartialPayment``
-- ``PartialPaymentOrder``
-- ``PaymentComponentData``
 - ``ActionComponentData``
 - ``PostalAddress``
 - ``AddressLookupResult``
 - ``ShopperName``
 - ``ShopperInteraction``
 - ``PrefilledShopperInformation``
-- ``BrowserInfo``
 - ``Issuer``
 - ``PhoneNumber``
 - ``PhoneExtension``
 - ``PaymentMethodType``
-- ``AnyEncodable``
 
 ## Utilities
 
-- ``AdyenLogging``
+- ``CheckoutLogLevel``
 - ``LogoURLProvider``
 - ``AmountFormatter``
 - ``NumericFormatter``

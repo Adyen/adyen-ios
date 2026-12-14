@@ -31,7 +31,7 @@ class SelfRetainingAPIClientTests: XCTestCase {
 //        let expectedResponse = SessionSetupResponse(
 //            countryCode: "US",
 //            shopperLocale: "EG",
-//            paymentMethods: PaymentMethods(regular: [], stored: []),
+//            paymentMethods: PaymentMethodsModel(regular: [], stored: []),
 //            amount: .init(value: 2, currencyCode: "USD", localeIdentifier: nil),
 //            sessionData: "data",
 //            configuration: .init(installmentOptions: nil, enableStoreDetails: true)
@@ -74,7 +74,7 @@ class SelfRetainingAPIClientTests: XCTestCase {
 //        let expectedResponse = SessionSetupResponse(
 //            countryCode: "US",
 //            shopperLocale: "EG",
-//            paymentMethods: PaymentMethods(regular: [], stored: []),
+//            paymentMethods: PaymentMethodsModel(regular: [], stored: []),
 //            amount: .init(value: 2, currencyCode: "USD", localeIdentifier: nil),
 //            sessionData: "data",
 //            configuration: .init(installmentOptions: nil, enableStoreDetails: true)

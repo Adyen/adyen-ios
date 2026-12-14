@@ -7,9 +7,7 @@
 import Adyen
 @_spi(AdyenInternal) import struct Adyen.LocalizationKey
 import AdyenNetworking
-#if canImport(AdyenUI)
-    import AdyenUI
-#endif
+import AdyenUI
 import UIKit
 
 /// A component that handles document actions.
@@ -22,23 +20,22 @@ package final class DocumentComponent: ActionComponent, ShareableComponent {
     package weak var delegate: ActionComponentDelegate?
 
     /// Delegates view controller presentation.
-    package weak var presentationDelegate: PresentationDelegate?
+    package weak var actionPresentationDelegate: ActionPresentationDelegate?
 
     /// The document component configurations.
     package struct Configuration {
-        
-        /// The component UI style.
-        package var style: DocumentComponentStyle
-        
+
+        /// The theme applied to the component's screens.
+        package var theme: CheckoutTheme
+
         /// The localization parameters, leave it nil to use the default parameters.
         package var localizationParameters: LocalizationParameters?
-        
-        package init(style: DocumentComponentStyle = DocumentComponentStyle()) {
-            self.init(style: style, localizationParameters: nil)
-        }
 
-        package init(style: DocumentComponentStyle = DocumentComponentStyle(), localizationParameters: LocalizationParameters? = nil) {
-            self.style = style
+        package init(
+            theme: CheckoutTheme = .default,
+            localizationParameters: LocalizationParameters? = nil
+        ) {
+            self.theme = theme
             self.localizationParameters = localizationParameters
         }
     }
@@ -79,27 +76,23 @@ package final class DocumentComponent: ActionComponent, ShareableComponent {
             logoURL: imageURL,
             buttonTitle: localizedString(.boletoDownloadPdf, configuration.localizationParameters)
         )
-        let view = DocumentActionView(viewModel: viewModel, style: configuration.style)
+        let view = DocumentActionView(viewModel: viewModel, theme: configuration.theme)
         view.delegate = self
         let viewController = ActionViewController(view: view)
         
         setUpPresenterViewController(parentViewController: viewController)
 
-        if let presentationDelegate {
-            presentationDelegate.present(viewController: viewController)
+        if let actionPresentationDelegate {
+            actionPresentationDelegate.present(actionViewController: viewController, actionData: ActionData(type: .voucher))
         } else {
             AdyenAssertion.assertionFailure(
-                message: "PresentationDelegate is nil. Provide a presentation delegate to DocumentComponent."
+                message: "ActionPresentationDelegate is nil. Provide a presentation delegate to DocumentComponent."
             )
         }
     }
 }
 
 extension DocumentComponent: DocumentActionViewDelegate {
-    
-    internal func didComplete() {
-        delegate?.didComplete(from: self)
-    }
     
     internal func mainButtonTap(sourceView: UIView, downloadable: Downloadable) {
         presentSharePopover(with: downloadable.downloadUrl, sourceView: sourceView)

@@ -13,14 +13,30 @@ package final class ListViewController: UITableViewController {
     /// Indicates the list view controller UI style.
     package let style: ViewStyle
 
+    /// The theme to use for styling.
+    package let theme: CheckoutTheme
+
     /// Delegate to handle different viewController events.
     package weak var delegate: ViewControllerDelegate?
+
+    private enum Layout {
+        static let footerHeight: CGFloat = 55
+    }
+
+    /// Vertical spacing below each section that has no footer.
+    package var sectionSpacing: CGFloat = 0
+
+    /// The horizontal distance between each row, including its background, and the table view edges.
+    /// Configure before loading the view.
+    package var rowHorizontalInset: CGFloat = 0
 
     /// Initializes the list view controller.
     ///
     /// - Parameter style: The UI style.
-    package init(style: ViewStyle) {
+    /// - Parameter theme: The theme to use for styling. Defaults to `.default`.
+    package init(style: ViewStyle, theme: CheckoutTheme = .default) {
         self.style = style
+        self.theme = theme
         super.init(style: .grouped)
     }
 
@@ -36,9 +52,12 @@ package final class ListViewController: UITableViewController {
     }
 
     private lazy var dataSource: ListViewControllerDataSource = {
-        DiffableListDataSource(tableView: tableView, cellProvider: { [weak self] tableView, indexPath, _ in
+        let dataSource = DiffableListDataSource(tableView: tableView, cellProvider: { [weak self] tableView, indexPath, _ in
             self?.dataSource.cell(for: tableView, at: indexPath)
         })
+        dataSource.theme = theme
+        dataSource.rowHorizontalInset = rowHorizontalInset
+        return dataSource
     }()
 
     package func reload(newSections: [ListSection], animated: Bool = false) {
@@ -70,12 +89,13 @@ package final class ListViewController: UITableViewController {
     override package func viewDidLoad() {
         super.viewDidLoad()
 
-        view.backgroundColor = style.backgroundColor
-        tableView.backgroundColor = style.backgroundColor
-        tableView.backgroundView?.backgroundColor = style.backgroundColor
+        view.backgroundColor = theme.colors.background
+        tableView.backgroundColor = theme.colors.background
+        tableView.backgroundView?.backgroundColor = theme.colors.background
         tableView.isOpaque = false
 
         tableView.separatorColor = .clear
+        tableView.separatorStyle = .none
         tableView.sectionHeaderHeight = UITableView.automaticDimension
         tableView.sectionFooterHeight = 0.0
         tableView.estimatedRowHeight = 56.0
@@ -112,6 +132,7 @@ package final class ListViewController: UITableViewController {
             headerView = ListHeaderView(reuseIdentifier: reuseIdentifier)
         }
 
+        headerView.theme = theme
         headerView.headerItem = headerItem
 
         headerView.accessibilityIdentifier = ViewIdentifierBuilder.build(
@@ -136,7 +157,7 @@ package final class ListViewController: UITableViewController {
         guard let footer = sections[section].footer else {
             return nil
         }
-        let footerView = ListFooterView(title: footer.title, style: footer.style)
+        let footerView = ListFooterView(title: footer.title, style: footer.style, theme: theme)
         footerView.accessibilityIdentifier = ViewIdentifierBuilder.build(
             scopeInstance: "Adyen.ListViewController",
             postfix: "footerView.\(section)"
@@ -145,7 +166,7 @@ package final class ListViewController: UITableViewController {
     }
 
     override package func tableView(_ tableView: UITableView, heightForFooterInSection section: Int) -> CGFloat {
-        sections[section].footer == nil ? 0 : 55
+        sections[section].footer == nil ? sectionSpacing : Layout.footerHeight
     }
 
     override package func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
@@ -153,7 +174,7 @@ package final class ListViewController: UITableViewController {
     }
 
     override package func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        tableView.deselectRow(at: indexPath, animated: true)
+        tableView.deselectRow(at: indexPath, animated: false)
 
         let item = sections[indexPath.section].items[indexPath.item]
         item.selectionHandler?()

@@ -10,7 +10,7 @@ import Foundation
 
 internal enum IntegrationError: LocalizedError {
 
-    case paymentMethodNotAvailable(paymentMethod: PaymentMethod.Type)
+    case paymentMethodNotAvailable(paymentMethod: PaymentMethodModel.Type)
     
     internal var errorDescription: String? {
         switch self {

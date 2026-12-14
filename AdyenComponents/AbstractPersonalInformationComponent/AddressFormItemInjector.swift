@@ -5,10 +5,8 @@
 //
 
 import Adyen
-#if canImport(AdyenUI)
-    import AdyenUI
-    @_spi(AdyenInternal) import class AdyenUI.FormViewController
-#endif
+import AdyenUI
+@_spi(AdyenInternal) import class AdyenUI.FormViewController
 import UIKit
 
 internal final class AddressFormItemInjector: FormItemInjector, Localizable {
@@ -49,7 +47,7 @@ internal final class AddressFormItemInjector: FormItemInjector, Localizable {
         initialCountry: String,
         identifier: String,
         style: FormComponentStyle,
-        presenter: ViewControllerPresenter?,
+        presenter: ViewControllerPresenter,
         addressViewModelBuilder: AddressViewModelBuilder,
         addressType: FormAddressPickerItem.AddressType
     ) {
@@ -78,7 +76,7 @@ extension AddressFormItemInjector: ViewControllerPresenter {
         presenter?.presentViewController(viewController, animated: animated)
     }
     
-    internal func dismissViewController(animated: Bool) {
-        presenter?.dismissViewController(animated: animated)
+    internal func dismissViewController(_ viewController: UIViewController, animated: Bool) {
+        presenter?.dismissViewController(viewController, animated: animated)
     }
 }

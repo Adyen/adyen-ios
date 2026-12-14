@@ -22,9 +22,9 @@ package final class AuthenticationComponent: ActionComponent {
     package weak var delegate: ActionComponentDelegate?
 
     /// Delegates view controller presentation.  This property must be set if you wish to use delegated authentication.
-    package weak var presentationDelegate: PresentationDelegate? {
+    package weak var actionPresentationDelegate: ActionPresentationDelegate? {
         didSet {
-            threeDS2CompactFlowHandler.presentationDelegate = presentationDelegate
+            threeDS2CompactFlowHandler.actionPresentationDelegate = actionPresentationDelegate
         }
     }
     
@@ -104,7 +104,7 @@ package final class AuthenticationComponent: ActionComponent {
     }
 
     private func didReceive(_ action: Action) {
-        switch action {
+        switch action.kind {
         case let .redirect(redirectAction):
             redirectComponent.handle(redirectAction)
         case let .threeDS2(threeDS2Action):
@@ -129,7 +129,7 @@ package final class AuthenticationComponent: ActionComponent {
             theme: configuration.theme,
             delegatedAuthenticationConfiguration: configuration.delegatedAuthentication
         )
-        handler.presentationDelegate = presentationDelegate
+        handler.actionPresentationDelegate = actionPresentationDelegate
         handler._isDropIn = _isDropIn
         handler.threeDSRequestorAppURL = configuration.requestorAppURL
 
@@ -142,7 +142,7 @@ package final class AuthenticationComponent: ActionComponent {
 
         component.delegate = self
         component._isDropIn = _isDropIn
-        component.presentationDelegate = presentationDelegate
+        component.actionPresentationDelegate = actionPresentationDelegate
 
         return component
     }()
@@ -151,16 +151,8 @@ package final class AuthenticationComponent: ActionComponent {
 /// This is for the RedirectComponent inside the AuthenticationComponent
 extension AuthenticationComponent: ActionComponentDelegate {
 
-    package func didOpenExternalApplication(component: ActionComponent) {
-        delegate?.didOpenExternalApplication(component: self)
-    }
-
     package func didProvide(_ data: ActionComponentData, from component: ActionComponent) {
         delegate?.didProvide(data, from: self)
-    }
-
-    package func didComplete(from component: ActionComponent) {
-        delegate?.didComplete(from: self)
     }
 
     package func didFail(with error: Swift.Error, from component: ActionComponent) {
@@ -172,7 +164,6 @@ extension AuthenticationComponent: ActionComponentDelegate {
 extension AuthenticationComponent {
 
     /// An error that occurred during the use of the 3D Secure 2 component.
-    // TODO: Robert: AuthenticationComponent: This should not be public, instead made as part of the Checkout objects error handling.
     package enum Error: Swift.Error {
 
         /// Indicates that the challenge action was provided while no 3D Secure transaction was active.

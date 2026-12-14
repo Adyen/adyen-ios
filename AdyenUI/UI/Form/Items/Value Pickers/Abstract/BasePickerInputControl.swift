@@ -35,7 +35,11 @@ internal class BasePickerInputControl: UIControl, PickerTextInputControl {
 
     internal var childItemViews: [AnyFormItemView] = []
 
-    internal lazy var chevronView = UIImageView(image: accessoryImage)
+    internal lazy var chevronView: UIImageView = {
+        let imageView = UIImageView(image: accessoryImage)
+        imageView.tintColor = style.color
+        return imageView
+    }()
 
     internal var onDidResignFirstResponder: (() -> Void)?
 
@@ -56,11 +60,7 @@ internal class BasePickerInputControl: UIControl, PickerTextInputControl {
     }
 
     internal var accessoryImage: UIImage? {
-        .init(
-            named: "chevron_down",
-            in: Bundle.coreInternalResources,
-            compatibleWith: nil
-        )
+        .adyenChevronDown
     }
 
     internal var customInputView: UIView
@@ -125,7 +125,7 @@ internal class BasePickerInputControl: UIControl, PickerTextInputControl {
     // MARK: - Private
 
     /// The stack view.
-    open func setupView() {
+    internal func setupView() {
         chevronView.setContentHuggingPriority(.defaultHigh, for: .horizontal)
 
         let stackView = UIStackView(arrangedSubviews: [valueLabel, chevronView])

@@ -6,23 +6,16 @@
 
 import Adyen
 
-// TODO: Since stored card component may be changed, maybe we won't need this generic option
 /// Factory for creating card payment components.
-///
-/// This factory is generic over any payment method that conforms to `AnyCardPaymentMethod`,
-/// allowing it to handle regular cards, stored cards, and BCMC payments.
 @MainActor
-package struct CardComponentFactory<CardMethod: AnyCardPaymentMethod>: PaymentComponentFactory {
+package struct CardComponentFactory: PaymentComponentFactory {
     
-    package typealias Method = CardMethod
+    package typealias Method = CardPaymentMethodModel
     package typealias Configuration = CardConfiguration
     package typealias Component = CardComponent
+    package typealias Callbacks = CardCallbacks
 
-    private let sessionConfiguration: SessionComponentConfiguration?
-
-    package init(sessionConfiguration: SessionComponentConfiguration? = nil) {
-        self.sessionConfiguration = sessionConfiguration
-    }
+    package init() {}
 
     /// Creates a card payment component.
     ///
@@ -30,29 +23,39 @@ package struct CardComponentFactory<CardMethod: AnyCardPaymentMethod>: PaymentCo
     ///   - paymentMethod: The payment method for the component.
     ///   - context: The context object.
     ///   - configuration: The configuration for the component.
+    ///   - callbacks: The card callbacks, including any address callbacks.
     /// - Returns: A configured card component.
     package func create(
-        with paymentMethod: CardMethod,
+        with paymentMethod: CardPaymentMethodModel,
         context: AdyenContext,
-        configuration: CardConfiguration
+        configuration: CardConfiguration,
+        callbacks: CardCallbacks?
     ) -> CardComponent {
-
-        var configuration = configuration
-
-        if let sessionConfiguration {
-            configuration = configuration
-                .showStorePaymentMethod(sessionConfiguration.showStorePaymentMethod)
-                .installmentConfiguration(sessionConfiguration.installmentConfiguration)
-        }
-
-        return CardComponent(
+        CardComponent(
             paymentMethod: paymentMethod,
             context: context,
-            configuration: configuration
+            configuration: configuration.applying(paymentMethod),
+            callbacks: callbacks ?? .init()
         )
+    }
+
+    /// Combines the card callbacks with the separately supplied address callbacks.
+    ///
+    /// Returns card callbacks even when the merchant supplied only address callbacks.
+    package func callbacks(from store: AdditionalCallbacksStore) -> CardCallbacks? {
+        var callbacks = store.callbacks(of: CardCallbacks.self) ?? .init()
+        callbacks.addressCallbacks = store.callbacks(of: AddressCallbacks.self)
+        return callbacks
     }
     
     package func defaultConfiguration() -> CardConfiguration {
         CardConfiguration()
+    }
+
+    package func isAvailable(
+        for _: Method,
+        configuration _: Configuration
+    ) -> Bool {
+        true
     }
 }

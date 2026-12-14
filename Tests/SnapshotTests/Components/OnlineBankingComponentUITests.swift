@@ -13,14 +13,14 @@ import XCTest
 @MainActor
 class OnlineBankingComponentUITests: XCTestCase {
 
-    private var paymentMethod: OnlineBankingPaymentMethod!
+    private var paymentMethod: OnlineBankingPaymentMethodModel!
     private var context: AdyenContext!
     private var style: FormComponentStyle!
 
     override func setUpWithError() throws {
         try super.setUpWithError()
-        paymentMethod = try! AdyenCoder.decode(onlineBankingDictionary) as OnlineBankingPaymentMethod
-        context = AdyenContext(apiContext: Dummy.apiContext, amount: Dummy.amount, publicKey: Dummy.publicKey, analyticsProvider: AnalyticsProviderMock())
+        paymentMethod = try! AdyenCoder.decode(onlineBankingDictionary) as OnlineBankingPaymentMethodModel
+        context = AdyenContext(apiContext: Dummy.apiContext, amount: Dummy.amount, publicKey: Dummy.publicKey, browserInfo: nil, analyticsProvider: AnalyticsProviderMock())
         style = FormComponentStyle()
     }
 
@@ -58,7 +58,7 @@ class OnlineBankingComponentUITests: XCTestCase {
         style.textField.title.textAlignment = .left
         style.textField.backgroundColor = .blue
 
-        let config = OnlineBankingComponent.Configuration(style: style)
+        let config = BasicComponentConfiguration(style: style)
         let sut = OnlineBankingComponent(
             paymentMethod: paymentMethod,
             context: context,
@@ -68,9 +68,9 @@ class OnlineBankingComponentUITests: XCTestCase {
         assertViewControllerImage(matching: sut.viewController, named: "UI_configuration")
     }
 
-    func testPressContinueButton() {
+    func testPressContinueButton() throws {
         // Given
-        let config = OnlineBankingComponent.Configuration(style: style)
+        let config = BasicComponentConfiguration(style: style)
         let sut = OnlineBankingComponent(
             paymentMethod: paymentMethod,
             context: context,
@@ -82,28 +82,22 @@ class OnlineBankingComponentUITests: XCTestCase {
         // Then
         let button: FormButton! = sut.viewController.view.findView(with: "AdyenComponents.OnlineBankingComponent.continueButton.button")
 
-        let didContinueExpectation = XCTestExpectation(description: "Dummy Expectation")
-
-        delegate.onDidSubmit = { data, component in
-            // Assert
-            XCTAssertTrue(component === sut)
-            let details = data.paymentMethod as! OnlineBankingDetails
-            XCTAssertEqual(details.type, .onlineBankingCZ)
-            XCTAssertEqual(details.issuer, "jp")
-            sut.stopLoading()
-            
-            self.verifyViewControllerImage(matching: sut.viewController, named: "online_banking_flow")
-            didContinueExpectation.fulfill()
-        }
-        
         button.sendActions(for: .touchUpInside)
         
-        wait(for: [didContinueExpectation], timeout: 5)
+        let submitted = try XCTUnwrap(delegate.didSubmitReceivedArguments)
+        XCTAssertEqual(delegate.didSubmitCallsCount, 1)
+        XCTAssertTrue(submitted.component === sut)
+        let details = try XCTUnwrap(submitted.data.paymentMethod as? OnlineBankingDetails)
+        XCTAssertEqual(details.type, .onlineBankingCZ)
+        XCTAssertEqual(details.issuer, "jp")
+        sut.stopLoading()
+
+        verifyViewControllerImage(matching: sut.viewController, named: "online_banking_flow")
     }
 
     func testContinueButtonLoading() throws {
         // Given
-        let config = OnlineBankingComponent.Configuration(style: style)
+        let config = BasicComponentConfiguration(style: style)
         let sut = OnlineBankingComponent(
             paymentMethod: paymentMethod,
             context: context,

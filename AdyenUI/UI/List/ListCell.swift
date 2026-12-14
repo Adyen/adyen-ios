@@ -8,7 +8,7 @@ import Adyen
 import UIKit
 
 /// A cell in a ListViewController.
-package final class ListCell: UITableViewCell {
+package final class ListCell: UITableViewCell, AdyenObserver {
 
     override package init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
@@ -24,16 +24,48 @@ package final class ListCell: UITableViewCell {
         fatalError("init(coder:) has not been implemented")
     }
     
-    override package func setHighlighted(_ highlighted: Bool, animated: Bool) {
-        super.setHighlighted(highlighted, animated: animated)
-            
-        guard let highlightedBackgroundColor = item?.style.highlightedBackgroundColor else {
-            return
+    // MARK: - Theme
+
+    /// The theme to use for styling.
+    ///
+    /// Settable rather than init-only because cells are created by `dequeueReusableCell`.
+    package var theme: CheckoutTheme = .default {
+        didSet {
+            itemView.theme = theme
+            applyTheme()
         }
-        
-        contentView.backgroundColor = highlighted ? highlightedBackgroundColor : item?.style.backgroundColor
     }
-    
+
+    private func applyTheme() {
+        contentView.backgroundColor = .clear
+        setNeedsUpdateConfiguration()
+    }
+
+    override package func updateConfiguration(using state: UICellConfigurationState) {
+        var background = UIBackgroundConfiguration.listGroupedCell().updated(for: state)
+        let showsSelection = state.isHighlighted || item?.isSelected == true
+        background.backgroundColor = showsSelection ? theme.colors.container : theme.colors.background
+        background.cornerRadius = AdyenUIConstants.defaultCornerRadius
+        background.backgroundInsets = NSDirectionalEdgeInsets(
+            top: 0,
+            leading: rowHorizontalInset,
+            bottom: 0,
+            trailing: rowHorizontalInset
+        )
+        backgroundConfiguration = background
+    }
+
+    // MARK: - Row Inset
+
+    /// The horizontal distance between the row, including its background, and the cell edges.
+    package var rowHorizontalInset: CGFloat = 0 {
+        didSet {
+            itemViewLeadingConstraint.constant = rowHorizontalInset
+            itemViewTrailingConstraint.constant = -rowHorizontalInset
+            setNeedsUpdateConfiguration()
+        }
+    }
+
     // MARK: - Item
     
     /// The item displayed in the cell cell.
@@ -41,11 +73,34 @@ package final class ListCell: UITableViewCell {
         didSet {
             itemView.item = item
             itemView.accessibilityIdentifier = item?.identifier.map { ViewIdentifierBuilder.build(scopeInstance: $0, postfix: "itemView") }
-            backgroundColor = item?.style.backgroundColor
+            applyTheme()
+            updateHorizontalInsets()
+
             resetAccessoryView()
             
             accessibilityLabel = item?.accessibilityLabel
             isAccessibilityElement = item != nil
+            updateSelectedState()
+            observeSelection()
+        }
+    }
+
+    private func updateSelectedState() {
+        accessibilityMarkAsSelected(item?.isSelected == true)
+    }
+
+    private var selectionObservation: Observation?
+
+    /// Follows the selection of the item, which can change while the item is displayed.
+    private func observeSelection() {
+        if let selectionObservation {
+            remove(selectionObservation)
+        }
+        selectionObservation = item.map { item in
+            observe(item.$isSelected) { [weak self] _ in
+                self?.updateSelectedState()
+                self?.setNeedsUpdateConfiguration()
+            }
         }
     }
     
@@ -118,30 +173,42 @@ package final class ListCell: UITableViewCell {
     // MARK: - Item View
     
     private lazy var itemView: ListItemView = {
-        let itemView = ListItemView()
+        let itemView = ListItemView(theme: theme)
         itemView.translatesAutoresizingMaskIntoConstraints = false
-        itemView.preservesSuperviewLayoutMargins = false
-        itemView.layoutMargins = .zero
         
         return itemView
     }()
+
+    private lazy var itemViewLeadingConstraint = itemView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor)
+
+    private lazy var itemViewTrailingConstraint = itemView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor)
     
     // MARK: - Layout
     
-    private func configureConstraints() {
-        let layoutGuide = contentView.layoutMarginsGuide
+    private func updateHorizontalInsets() {
+        guard let inset = item?.horizontalContentInset else {
+            itemView.preservesSuperviewLayoutMargins = true
+            itemView.layoutMargins = .zero
+            return
+        }
         
+        itemView.preservesSuperviewLayoutMargins = false
+        itemView.layoutMargins = UIEdgeInsets(top: 0, left: inset, bottom: 0, right: inset)
+    }
+    
+    private func configureConstraints() {
         let constraints = [
-            itemView.topAnchor.constraint(equalTo: topAnchor),
-            itemView.leadingAnchor.constraint(equalTo: layoutGuide.leadingAnchor),
-            itemView.trailingAnchor.constraint(equalTo: layoutGuide.trailingAnchor),
-            itemView.bottomAnchor.constraint(equalTo: bottomAnchor),
+            itemView.topAnchor.constraint(equalTo: contentView.topAnchor),
+            itemViewLeadingConstraint,
+            itemViewTrailingConstraint,
+            itemView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
             contentView.heightAnchor
                 .constraint(greaterThanOrEqualToConstant: 48.0)
                 .adyen.with(priority: .defaultHigh)
         ]
         
         NSLayoutConstraint.activate(constraints)
+        updateHorizontalInsets()
     }
     
 }

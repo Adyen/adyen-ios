@@ -11,14 +11,14 @@ import XCTest
 
 class BoletoVoucherShareableVoucherViewProviderTests: XCTestCase {
 
-    func testBoletoBancairoVoucher() throws {
+    func test_shareableView_withBoletoBancarioAction_shouldShowVoucherDetails() throws {
         let viewProvider = VoucherShareableViewProvider(
-            style: VoucherComponentStyle(),
+            theme: .default,
             environment: Dummy.apiContext.environment
         )
 
         let boletoDecoded = try AdyenCoder.decode(boletoAction) as BoletoVoucherAction
-        let action: VoucherAction = .boletoBancairoSantander(boletoDecoded)
+        let action: VoucherAction = .boletoBancarioSantander(boletoDecoded)
 
         let sut = viewProvider.provideView(with: action, logo: nil)
 

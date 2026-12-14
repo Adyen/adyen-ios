@@ -5,44 +5,50 @@
 //
 
 @_spi(AdyenInternal) import Adyen
-#if canImport(AdyenUI)
-    @_spi(AdyenInternal) import AdyenUI
-#endif
+@_spi(AdyenInternal) import AdyenUI
 import UIKit
 
 internal final class PaymentMethodItemView: UIView {
 
+    /// How far the item content is inset horizontally from the item edges, so that the press
+    /// highlight bleeds around it. Section headers use the same inset to line up with the item titles.
+    internal static let contentHorizontalInset: CGFloat = 6
+
     private enum Layout {
         static let itemHeight: CGFloat = 52.0
-        static let sideMargin: CGFloat = 12.0
+        static let contentMargins = NSDirectionalEdgeInsets(
+            top: 12,
+            leading: PaymentMethodItemView.contentHorizontalInset,
+            bottom: 12,
+            trailing: PaymentMethodItemView.contentHorizontalInset
+        )
         static let iconImageSize: CGSize = .init(width: 40, height: 26)
-        static let chevronSize: CGSize = .init(width: 20, height: 14)
+        static let chevronSize: CGSize = .init(width: 16, height: 16)
     }
 
-    private enum Images {
-        static let chevron = "chevron.forward"
+    private enum Highlight {
+        /// A tap is shorter than the time the highlight needs to be noticed,
+        /// so it is held on screen for at least this long.
+        static let minimumVisibleDuration: TimeInterval = 0.2
+        static let fadeOutDuration: TimeInterval = 0.25
     }
 
     // MARK: - UI Elements
 
-    private lazy var iconImageView: UIImageView = {
-        let imageView = UIImageView()
-        imageView.translatesAutoresizingMaskIntoConstraints = false
-        imageView.contentMode = .scaleAspectFit
-        imageView.layer.cornerRadius = AdyenUIConstants.imageCornerRadius
-        imageView.layer.borderWidth = 1.0 / UIScreen.main.nativeScale
-        imageView.clipsToBounds = true
-        return imageView
-    }()
+    private lazy var logoView = PaymentLogoView(
+        size: Layout.iconImageSize,
+        imageLoader: imageLoader
+    )
 
-    private lazy var titleLabel: UILabel = {
-        let label = UILabel()
+    private lazy var titleLabel: AdyenLabel = {
+        let label = AdyenLabel()
         label.translatesAutoresizingMaskIntoConstraints = false
+        label.numberOfLines = 0
         return label
     }()
 
-    private lazy var subtitleLabel: UILabel = {
-        let label = UILabel()
+    private lazy var subtitleLabel: AdyenLabel = {
+        let label = AdyenLabel()
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
@@ -59,16 +65,18 @@ internal final class PaymentMethodItemView: UIView {
         guard let trailingInfoData = item.trailingInfoData else { return nil }
         let logosView = SupportedPaymentMethodLogosView(
             imageUrls: trailingInfoData.logoUrls,
-            trailingText: trailingInfoData.text
+            trailingText: trailingInfoData.text,
+            style: logosStyle
         )
         logosView.translatesAutoresizingMaskIntoConstraints = false
+        logosView.setContentCompressionResistancePriority(.required, for: .horizontal)
         return logosView
     }()
 
     private lazy var chevronImageView: UIImageView = {
         let imageView = UIImageView()
         imageView.translatesAutoresizingMaskIntoConstraints = false
-        imageView.image = UIImage(systemName: Images.chevron)
+        imageView.image = .adyenChevronRight
         imageView.contentMode = .scaleAspectFit
         imageView.setContentHuggingPriority(.required, for: .horizontal)
         imageView.setContentCompressionResistancePriority(.required, for: .horizontal)
@@ -77,7 +85,7 @@ internal final class PaymentMethodItemView: UIView {
 
     private lazy var contentStackView: UIStackView = {
         let subviews = [
-            iconImageView,
+            logoView,
             textStackView,
             trailingInfoView,
             chevronImageView
@@ -99,16 +107,15 @@ internal final class PaymentMethodItemView: UIView {
 
     // MARK: - Properties
 
-    private var imageLoadingTask: AdyenCancellable? {
-        willSet { imageLoadingTask?.cancel() }
-    }
-
     private var item: PaymentMethodItem
-    private let imageLoader: ImageLoader
+    private let imageLoader: ImageLoading
+
+    /// The moment the highlight became visible, used to keep it on screen long enough to be seen.
+    private var highlightedAt: TimeInterval?
 
     // MARK: - Initializers
 
-    internal init(item: PaymentMethodItem, imageLoader: ImageLoader = ImageLoader()) {
+    internal init(item: PaymentMethodItem, imageLoader: ImageLoading = ImageLoaderProvider.imageLoader()) {
         self.item = item
         self.imageLoader = imageLoader
         super.init(frame: .zero)
@@ -124,24 +131,18 @@ internal final class PaymentMethodItemView: UIView {
     // MARK: - Private
 
     private func setupView() {
+        directionalLayoutMargins = Layout.contentMargins
+
         addSubview(highlightView)
         addSubview(contentStackView)
 
+        // The highlight spans the whole item, while its content sits inside the margins.
+        highlightView.adyen.anchor(inside: self)
+        contentStackView.adyen.anchor(inside: layoutMarginsGuide)
+
         NSLayoutConstraint.activate([
-            highlightView.topAnchor.constraint(equalTo: topAnchor),
-            highlightView.leadingAnchor.constraint(equalTo: leadingAnchor),
-            highlightView.trailingAnchor.constraint(equalTo: trailingAnchor),
-            highlightView.bottomAnchor.constraint(equalTo: bottomAnchor),
-
-            iconImageView.widthAnchor.constraint(equalToConstant: Layout.iconImageSize.width),
-            iconImageView.heightAnchor.constraint(equalToConstant: Layout.iconImageSize.height),
-
             chevronImageView.widthAnchor.constraint(equalToConstant: Layout.chevronSize.width),
             chevronImageView.heightAnchor.constraint(equalToConstant: Layout.chevronSize.height),
-            contentStackView.topAnchor.constraint(equalTo: topAnchor, constant: Layout.sideMargin),
-            contentStackView.leadingAnchor.constraint(equalTo: leadingAnchor),
-            contentStackView.trailingAnchor.constraint(equalTo: trailingAnchor),
-            contentStackView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -Layout.sideMargin),
 
             heightAnchor.constraint(greaterThanOrEqualToConstant: Layout.itemHeight)
         ])
@@ -169,8 +170,8 @@ internal final class PaymentMethodItemView: UIView {
         layer.cornerRadius = item.theme.attributes.cornerRadius
         layer.masksToBounds = true
 
-        // Icon ImageView
-        iconImageView.layer.borderColor = item.theme.colors.separator.cgColor
+        // Logo
+        logoView.shadowColor = item.theme.colors.supportShadow
 
         // Title Label
         titleLabel.apply(item.theme.elements.labels.bodyEmphasized)
@@ -180,21 +181,25 @@ internal final class PaymentMethodItemView: UIView {
         subtitleLabel.textColor = item.subtitleColor
 
         // Chevron ImageView
-        chevronImageView.tintColor = item.theme.colors.textSecondary
+        chevronImageView.tintColor = item.theme.colors.textOnDisabled
 
         // Highlight view
         highlightView.backgroundColor = item.theme.colors.disabled
     }
 
+    private var logosStyle: SupportedPaymentMethodLogosView.Style {
+        var style = SupportedPaymentMethodLogosView.Style()
+        style.images.borderWidth = 0
+        style.logoShadowColor = item.theme.colors.supportShadow
+        style.trailingText = TextStyle(
+            font: item.theme.elements.labels.subheadline.font,
+            color: item.theme.colors.textOnDisabled
+        )
+        return style
+    }
+
     private func loadIcon(from url: URL?) {
-        iconImageView.image = nil
-        imageLoadingTask = nil
-
-        guard let url else { return }
-
-        imageLoadingTask = imageLoader.load(url: url) { [weak self] image in
-            self?.iconImageView.image = image
-        }
+        logoView.load(url: url)
     }
 
     @objc private func handleTap() {
@@ -219,8 +224,24 @@ internal final class PaymentMethodItemView: UIView {
     }
 
     private func setHighlighted(_ highlighted: Bool) {
-        UIView.animate(withDuration: highlighted ? 0.05 : 0.3) {
-            self.highlightView.alpha = highlighted ? 1 : 0
+        guard !highlighted else {
+            highlightedAt = CACurrentMediaTime()
+            highlightView.layer.removeAllAnimations()
+            highlightView.alpha = 1
+            return
+        }
+
+        // A tap can be shorter than the time the highlight needs to be noticed,
+        // so the remainder of the minimum duration is waited out before fading it back out.
+        let elapsed = highlightedAt.map { CACurrentMediaTime() - $0 } ?? Highlight.minimumVisibleDuration
+        highlightedAt = nil
+
+        UIView.animate(
+            withDuration: Highlight.fadeOutDuration,
+            delay: max(0, Highlight.minimumVisibleDuration - elapsed),
+            options: [.beginFromCurrentState, .allowUserInteraction]
+        ) {
+            self.highlightView.alpha = 0
         }
     }
 }

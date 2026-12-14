@@ -13,14 +13,10 @@ import Adyen
 @MainActor
 package struct ACHDirectDebitComponentFactory: PaymentComponentFactory {
     package typealias Configuration = ACHDirectDebitConfiguration
-    package typealias Method = ACHDirectDebitPaymentMethod
+    package typealias Method = ACHDirectDebitPaymentMethodModel
     package typealias Component = ACHDirectDebitComponent
 
-    private let sessionConfiguration: SessionComponentConfiguration?
-
-    package init(sessionConfiguration: SessionComponentConfiguration? = nil) {
-        self.sessionConfiguration = sessionConfiguration
-    }
+    package init() {}
 
     /// Creates an ACH Direct Debit payment component.
     ///
@@ -30,18 +26,12 @@ package struct ACHDirectDebitComponentFactory: PaymentComponentFactory {
     ///   - configuration: The configuration for the component.
     /// - Returns: A configured ACH Direct Debit component.
     package func create(
-        with paymentMethod: ACHDirectDebitPaymentMethod,
+        with paymentMethod: ACHDirectDebitPaymentMethodModel,
         context: AdyenContext,
-        configuration: ACHDirectDebitConfiguration
+        configuration: ACHDirectDebitConfiguration,
+        callbacks _: Never?
     ) -> ACHDirectDebitComponent {
-
-        var configuration = configuration
-
-        if let sessionConfiguration {
-            configuration = configuration.showStorePaymentMethod(sessionConfiguration.showStorePaymentMethod)
-        }
-
-        return ACHDirectDebitComponent(
+        ACHDirectDebitComponent(
             paymentMethod: paymentMethod,
             context: context,
             configuration: configuration
@@ -50,5 +40,12 @@ package struct ACHDirectDebitComponentFactory: PaymentComponentFactory {
 
     package func defaultConfiguration() -> ACHDirectDebitConfiguration {
         ACHDirectDebitConfiguration()
+    }
+
+    package func isAvailable(
+        for _: Method,
+        configuration _: Configuration
+    ) -> Bool {
+        true
     }
 }

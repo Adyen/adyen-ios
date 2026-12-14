@@ -18,7 +18,7 @@ class CardComponentValidationTests: XCTestCase {
         Dummy.context
     }
 
-    var method: CardPaymentMethod {
+    var method: CardPaymentMethodModel {
         .init(
             type: .bcmc,
             name: "Test name",

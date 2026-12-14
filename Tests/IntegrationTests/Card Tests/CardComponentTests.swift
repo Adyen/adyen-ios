@@ -18,27 +18,12 @@ class CardComponentTests: XCTestCase {
         Dummy.context
     }
 
-    var method: CardPaymentMethod {
+    var method: CardPaymentMethodModel {
         .init(
             type: .bcmc,
             name: "Test name",
             fundingSource: .credit,
             brands: [.visa, .americanExpress, .masterCard]
-        )
-    }
-    
-    var storedMethod: StoredCardPaymentMethod {
-        .init(
-            type: .card,
-            name: "Test name",
-            identifier: "id",
-            fundingSource: .credit,
-            supportedShopperInteractions: [.shopperPresent],
-            brand: .visa,
-            lastFour: "1234",
-            expiryMonth: "12",
-            expiryYear: "22",
-            holderName: "holderName"
         )
     }
     
@@ -50,6 +35,132 @@ class CardComponentTests: XCTestCase {
         }
     }
     
+    func test_supportedCardBrands_whenPaymentMethodBrandsIncludeUSDebitBrands_shouldIncludeUSDebitBrands() {
+        let brands: [CardBrand] = [.visa, .masterCard, .accel, .pulse, .star, .nyce]
+        let paymentMethod = CardPaymentMethodModel(
+            type: .bcmc,
+            name: "Test name",
+            fundingSource: .credit,
+            brands: brands
+        )
+
+        let sut = CardComponent(
+            paymentMethod: paymentMethod,
+            context: context,
+            configuration: CardConfiguration()
+        )
+
+        XCTAssertEqual(sut.supportedCardBrands, brands)
+    }
+
+    func test_supportedCardBrands_whenConfiguredBrandsIncludeUSDebitBrands_shouldIncludeUSDebitBrands() {
+        let brands: [CardBrand] = [.visa, .masterCard, .accel, .pulse, .star, .nyce]
+        var configuration = CardConfiguration()
+        configuration.supportedCardBrands = brands
+
+        let sut = CardComponent(
+            paymentMethod: method,
+            context: context,
+            configuration: configuration
+        )
+
+        XCTAssertEqual(sut.supportedCardBrands, brands)
+    }
+
+    func test_cardBrandLogos_whenSupportedBrandsIncludeUSDebitBrands_shouldExcludeUSDebitLogos() {
+        let visibleBrands: [CardBrand] = [.visa, .masterCard]
+        var configuration = CardConfiguration()
+        configuration.supportedCardBrands = visibleBrands + [.accel, .pulse, .star, .nyce]
+
+        let sut = CardComponent(
+            paymentMethod: method,
+            context: context,
+            configuration: configuration
+        )
+
+        let numberContainerItem = sut.cardViewController.items.numberContainerItem
+        XCTAssertEqual(numberContainerItem.cardBrandLogos.map(\.brand), visibleBrands)
+        XCTAssertEqual(numberContainerItem.numberItem.cardBrandLogos.map(\.brand), visibleBrands)
+    }
+
+    func test_binLookup_whenSupportedBrandsIncludeUSDebitBrands_shouldSendUSDebitBrandsAsSupported() {
+        let brands: [CardBrand] = [.visa, .masterCard, .accel, .pulse, .star, .nyce]
+        var configuration = CardConfiguration()
+        configuration.supportedCardBrands = brands
+        let binInfoProviderMock = BinInfoProviderMock()
+        let fetchExpectation = expectation(description: "Bin lookup requested")
+        binInfoProviderMock.onFetch = { _ in fetchExpectation.fulfill() }
+
+        let sut = CardComponent(
+            paymentMethod: method,
+            context: context,
+            configuration: configuration,
+            binProvider: binInfoProviderMock
+        )
+        sut.didChange(pan: "41111111111")
+
+        wait(for: [fetchExpectation], timeout: 2)
+        XCTAssertEqual(binInfoProviderMock.receivedSupportedTypes, brands)
+    }
+
+    func test_didChange_whenPanShorterThanBinLookupThreshold_shouldRequestBrandImmediately() {
+        let binInfoProviderMock = BinInfoProviderMock()
+        var fetchCount = 0
+        binInfoProviderMock.onFetch = { _ in fetchCount += 1 }
+        let sut = CardComponent(
+            paymentMethod: method,
+            context: context,
+            configuration: CardConfiguration(),
+            binProvider: binInfoProviderMock
+        )
+
+        sut.didChange(pan: "4")
+        sut.didChange(pan: "41")
+        sut.didChange(pan: "411")
+
+        XCTAssertEqual(fetchCount, 3)
+    }
+
+    func test_selectedBrand_whenBinLookupReturnsVisaAndStar_shouldBeNil() {
+        var configuration = CardConfiguration()
+        configuration.supportedCardBrands = [.visa, .masterCard, .star]
+
+        let sut = CardComponent(
+            paymentMethod: method,
+            context: context,
+            configuration: configuration
+        )
+        sut.viewController.loadViewIfNeeded()
+
+        let response = BinLookupResponse(
+            brands: [DetectedCardBrand(brand: .visa), DetectedCardBrand(brand: .star)],
+            issuingCountryCode: "US",
+            isCreatedLocally: false
+        )
+        sut.cardViewController.handleBinLookupResponse(response)
+
+        XCTAssertEqual(sut.cardViewController.items.numberContainerItem.numberItem.brandDisplayMode, .dualUnselectable)
+        XCTAssertNil(sut.cardViewController.selectedBrand)
+    }
+
+    func test_selectedBrand_whenBinLookupReturnsSingleBrand_shouldBeDetectedBrand() {
+        let sut = CardComponent(
+            paymentMethod: method,
+            context: context,
+            configuration: CardConfiguration()
+        )
+        sut.viewController.loadViewIfNeeded()
+
+        let response = BinLookupResponse(
+            brands: [DetectedCardBrand(brand: .visa)],
+            issuingCountryCode: "US",
+            isCreatedLocally: false
+        )
+        sut.cardViewController.handleBinLookupResponse(response)
+
+        XCTAssertEqual(sut.cardViewController.selectedBrand, CardBrand.visa.rawValue)
+    }
+
     func test_cardViewController_shouldRequireKeyboardInput() throws {
         // Given
         let sut = CardComponent(
@@ -67,6 +178,18 @@ class CardComponentTests: XCTestCase {
         XCTAssertTrue(cardViewController.requiresKeyboardInput)
     }
 
+    func test_requiresUserInteraction_shouldBeTrue() {
+        // Given
+        let sut = CardComponent(
+            paymentMethod: method,
+            context: context,
+            configuration: CardConfiguration()
+        )
+
+        // Then
+        XCTAssertTrue(sut.requiresUserInteraction)
+    }
+
     func test_formItems_withCustomTableName_shouldUseLocalizedStrings() {
 
         var configuration = CardConfiguration()
@@ -80,20 +203,20 @@ class CardComponentTests: XCTestCase {
         let items = sut.cardViewController.items
 
         XCTAssertEqual(items.expiryDateItem.title, localizedString(.cardExpiryItemTitle, nil))
-        XCTAssertEqual(items.expiryDateItem.placeholder, localizedString(.cardExpiryItemPlaceholder, sut.configuration.localizationParameters))
+        XCTAssertEqual(items.expiryDateItem.placeholder, localizedString(.cardExpiryDateHint, sut.configuration.localizationParameters))
         XCTAssertEqual(items.expiryDateItem.validationFailureMessage, localizedString(.cardExpiryItemInvalid, sut.configuration.localizationParameters))
 
-        XCTAssertEqual(items.securityCodeItem.title, localizedString(.cardCvcItemTitle, sut.configuration.localizationParameters))
-        XCTAssertNil(items.securityCodeItem.placeholder)
-        XCTAssertEqual(items.securityCodeItem.validationFailureMessage, localizedString(.cardCvcItemInvalid, sut.configuration.localizationParameters))
+        XCTAssertEqual(items.securityCodeItem.title, localizedString(.cardSecurityCodeLabel, sut.configuration.localizationParameters))
+        XCTAssertEqual(items.securityCodeItem.placeholder, localizedString(.cardSecurityCodeHintThreeDigits, sut.configuration.localizationParameters))
+        XCTAssertEqual(items.securityCodeItem.validationFailureMessage, localizedString(.cardSecurityCodeErrorEmptyThreeDigits, sut.configuration.localizationParameters))
 
         XCTAssertEqual(items.holderNameItem.title, localizedString(.cardNameItemTitle, sut.configuration.localizationParameters))
         XCTAssertEqual(items.holderNameItem.placeholder, localizedString(.cardNameItemPlaceholder, sut.configuration.localizationParameters))
         XCTAssertEqual(items.holderNameItem.validationFailureMessage, localizedString(.cardNameItemInvalid, sut.configuration.localizationParameters))
 
-        XCTAssertEqual(items.storeDetailsItem.title, localizedString(.cardStoreDetailsButton, sut.configuration.localizationParameters))
+        XCTAssertEqual(items.storeDetailsItem.title, localizedString(.cardStoreDetailsLabel, sut.configuration.localizationParameters))
 
-        XCTAssertEqual(items.button.title, localizedSubmitButtonTitle(with: context.amount, style: .immediate, sut.configuration.localizationParameters))
+        XCTAssertEqual(items.button.title, AmountAwarePaymentStringsPolicy.payButtonTitle(with: context.amount, localizationParameters: sut.configuration.localizationParameters))
     }
 
     func test_formItems_withCustomKeySeparator_shouldUseLocalizedStrings() {
@@ -109,20 +232,20 @@ class CardComponentTests: XCTestCase {
 
         let items = sut.cardViewController.items
         XCTAssertEqual(items.expiryDateItem.title, localizedString(.cardExpiryItemTitle, nil))
-        XCTAssertEqual(items.expiryDateItem.placeholder, localizedString(LocalizationKey(key: "adyen_card_expiryItem_placeholder"), sut.configuration.localizationParameters))
+        XCTAssertEqual(items.expiryDateItem.placeholder, localizedString(LocalizationKey(key: "adyen_checkout_card_expiry_date_hint"), sut.configuration.localizationParameters))
         XCTAssertEqual(items.expiryDateItem.validationFailureMessage, localizedString(LocalizationKey(key: "adyen_card_expiryItem_invalid"), sut.configuration.localizationParameters))
 
-        XCTAssertEqual(items.securityCodeItem.title, localizedString(LocalizationKey(key: "adyen_card_cvcItem_title"), sut.configuration.localizationParameters))
-        XCTAssertNil(items.securityCodeItem.placeholder)
-        XCTAssertEqual(items.securityCodeItem.validationFailureMessage, localizedString(LocalizationKey(key: "adyen_card_cvcItem_invalid"), sut.configuration.localizationParameters))
+        XCTAssertEqual(items.securityCodeItem.title, localizedString(LocalizationKey(key: "adyen_checkout_card_security_code_label"), sut.configuration.localizationParameters))
+        XCTAssertEqual(items.securityCodeItem.placeholder, localizedString(LocalizationKey(key: "adyen_checkout_card_security_code_hint_three_digits"), sut.configuration.localizationParameters))
+        XCTAssertEqual(items.securityCodeItem.validationFailureMessage, localizedString(LocalizationKey(key: "adyen_checkout_card_security_code_error_empty_three_digits"), sut.configuration.localizationParameters))
 
         XCTAssertEqual(items.holderNameItem.title, localizedString(LocalizationKey(key: "adyen_card_nameItem_title"), sut.configuration.localizationParameters))
         XCTAssertEqual(items.holderNameItem.placeholder, localizedString(LocalizationKey(key: "adyen_card_nameItem_placeholder"), sut.configuration.localizationParameters))
         XCTAssertEqual(items.holderNameItem.validationFailureMessage, localizedString(LocalizationKey(key: "adyen_card_nameItem_invalid"), sut.configuration.localizationParameters))
 
-        XCTAssertEqual(items.storeDetailsItem.title, localizedString(LocalizationKey(key: "adyen_card_storeDetailsButton"), sut.configuration.localizationParameters))
+        XCTAssertEqual(items.storeDetailsItem.title, localizedString(LocalizationKey(key: "adyen_checkout_card_store_details_label"), sut.configuration.localizationParameters))
 
-        XCTAssertEqual(items.button.title, localizedSubmitButtonTitle(with: context.amount, style: .immediate, sut.configuration.localizationParameters))
+        XCTAssertEqual(items.button.title, AmountAwarePaymentStringsPolicy.payButtonTitle(with: context.amount, localizationParameters: sut.configuration.localizationParameters))
     }
 
     func test_cardComponent_withLegacyLocalizationParameters_shouldRenderLocalizedTitles() {
@@ -137,8 +260,8 @@ class CardComponentTests: XCTestCase {
         )
         let items = sut.cardViewController.items
 
-        XCTAssertEqual(items.expiryDateItem.placeholder, localizedString(.cardExpiryItemPlaceholder, configuration.localizationParameters))
-        XCTAssertEqual(items.securityCodeItem.title, localizedString(.cardCvcItemTitle, configuration.localizationParameters))
+        XCTAssertEqual(items.expiryDateItem.placeholder, localizedString(.cardExpiryDateHint, configuration.localizationParameters))
+        XCTAssertEqual(items.securityCodeItem.title, localizedString(.cardSecurityCodeLabel, configuration.localizationParameters))
         XCTAssertEqual(items.holderNameItem.title, localizedString(.cardNameItemTitle, configuration.localizationParameters))
     }
 
@@ -157,12 +280,13 @@ class CardComponentTests: XCTestCase {
 
     func test_component_withCustomTheme_shouldApplyThemeStyles() {
         // Given - custom theme with distinctive colors and button styling
-        let colorToTest = UIColor.blue
+        let textColor = UIColor.systemTeal
         let customColors = CheckoutColors(
             container: .yellow,
             containerOutline: .purple,
-            primary: colorToTest,
-            highlight: .blue
+            primary: .blue,
+            highlight: .blue,
+            text: textColor
         )
         
         var configuration = CardConfiguration()
@@ -181,31 +305,31 @@ class CardComponentTests: XCTestCase {
         setupRootViewController(sut.viewController)
         wait(for: .milliseconds(300))
 
-        // MARK: - Test 1: Semantic Primary Color Applied to All Text Fields
+        // MARK: - Test 1: Semantic Text Color Applied to All Text Fields
         
         // Card number field
         let cardNumberItemTitleLabel: UILabel? = sut.viewController.view.findView(with: "AdyenCard.FormCardNumberContainerItem.numberItem.titleLabel")
         let cardNumberItemTextField: UITextField? = sut.viewController.view.findView(with: "AdyenCard.FormCardNumberContainerItem.numberItem.textField")
         let cardNumberItemContainer: UIView? = sut.viewController.view.findView(with: "AdyenCard.FormCardNumberContainerItem.numberItem")
         
-        XCTAssertEqual(cardNumberItemTitleLabel?.textColor, colorToTest, "Card number title should use theme primary color")
-        XCTAssertEqual(cardNumberItemTextField?.textColor, colorToTest, "Card number text should use theme primary color")
+        XCTAssertEqual(cardNumberItemTitleLabel?.textColor, textColor, "Card number title should use theme text color")
+        XCTAssertEqual(cardNumberItemTextField?.textColor, textColor, "Card number text should use theme text color")
         
         // Holder name field
         let holderNameItemTitleLabel: UILabel? = sut.viewController.view.findView(with: "AdyenCard.CardComponent.holderNameItem.titleLabel")
         let holderNameItemTextField: UITextField? = sut.viewController.view.findView(with: "AdyenCard.CardComponent.holderNameItem.textField")
         let holderNameItemContainer: UIView? = sut.viewController.view.findView(with: "AdyenCard.CardComponent.holderNameItem")
         
-        XCTAssertEqual(holderNameItemTitleLabel?.textColor, colorToTest, "Holder name title should use theme primary color")
-        XCTAssertEqual(holderNameItemTextField?.textColor, colorToTest, "Holder name text should use theme primary color")
+        XCTAssertEqual(holderNameItemTitleLabel?.textColor, textColor, "Holder name title should use theme text color")
+        XCTAssertEqual(holderNameItemTextField?.textColor, textColor, "Holder name text should use theme text color")
         
         // Expiry date field
         let expiryDateItemTitleLabel: UILabel? = sut.viewController.view.findView(with: "AdyenCard.CardComponent.expiryDateItem.titleLabel")
         let expiryDateItemTextField: UITextField? = sut.viewController.view.findView(with: "AdyenCard.CardComponent.expiryDateItem.textField")
         let expiryDateItemContainer: UIView? = sut.viewController.view.findView(with: "AdyenCard.CardComponent.expiryDateItem")
         
-        XCTAssertEqual(expiryDateItemTitleLabel?.textColor, colorToTest, "Expiry date title should use theme primary color")
-        XCTAssertEqual(expiryDateItemTextField?.textColor, colorToTest, "Expiry date text should use theme primary color")
+        XCTAssertEqual(expiryDateItemTitleLabel?.textColor, textColor, "Expiry date title should use theme text color")
+        XCTAssertEqual(expiryDateItemTextField?.textColor, textColor, "Expiry date text should use theme text color")
         
         // Security code field
         let securityCodeItemTitleLabel: UILabel? = sut.viewController.view.findView(with: "AdyenCard.CardComponent.securityCodeItem.titleLabel")
@@ -213,8 +337,8 @@ class CardComponentTests: XCTestCase {
         let securityCodeItemContainer: UIView? = sut.viewController.view.findView(with: "AdyenCard.CardComponent.securityCodeItem")
         let securityCodeCvvHint: UIView? = sut.viewController.view.findView(with: "AdyenCard.CardComponent.securityCodeItem.cvvHintIcon")
         
-        XCTAssertEqual(securityCodeItemTitleLabel?.textColor, colorToTest, "Security code title should use theme primary color")
-        XCTAssertEqual(securityCodeItemTextField?.textColor, colorToTest, "Security code text should use theme primary color")
+        XCTAssertEqual(securityCodeItemTitleLabel?.textColor, textColor, "Security code title should use theme text color")
+        XCTAssertEqual(securityCodeItemTextField?.textColor, textColor, "Security code text should use theme text color")
         XCTAssertNotNil(securityCodeCvvHint, "CVV hint should be present")
         
         // MARK: - Test 2: Containers Exist and Are Styled
@@ -289,14 +413,17 @@ class CardComponentTests: XCTestCase {
         let expectedBorderColor = dynamicColor(light: .systemGreen, dark: .systemBlue)
 
         var configuration = CardConfiguration()
-        configuration.billingAddressMode = .lookup(hideForCardBrands: [], onAddressLookup: { _ in [] }, onAddressSelected: nil)
+        configuration.billingAddressMode = .lookup()
         configuration.theme = CheckoutTheme(
             colors: CheckoutColors(
                 containerOutline: expectedBorderColor
             )
         )
 
-        let sut = makeSUT(configuration: configuration)
+        let sut = makeSUT(
+            configuration: configuration,
+            addressCallbacks: AddressCallbacks(onAddressLookup: { _ in [] })
+        )
 
         setupRootViewController(sut.cardViewController)
 
@@ -373,11 +500,11 @@ class CardComponentTests: XCTestCase {
 
         XCTAssertNotNil(securityCodeCvvHint)
         XCTAssertFalse(try XCTUnwrap(securityCodeCvvHint?.showFront))
-        XCTAssertEqual(securityCodeItemView?.footerLabel.text, "3 digits")
+        XCTAssertEqual(securityCodeItemView?.footerLabel.text, "3 digits on back of card")
 
         try self.populate(textItemView: XCTUnwrap(cardNumberItemView), with: "370000")
         XCTAssertTrue(try XCTUnwrap(securityCodeCvvHint?.showFront))
-        XCTAssertEqual(securityCodeItemView?.footerLabel.text, "4 digits")
+        XCTAssertEqual(securityCodeItemView?.footerLabel.text, "4 digits on front of card")
 
     }
 
@@ -387,19 +514,10 @@ class CardComponentTests: XCTestCase {
             $0(BinLookupResponse(brands: [DetectedCardBrand(brand: .americanExpress)], isCreatedLocally: false))
         }
 
-        let sut = CardComponent(
-            paymentMethod: method,
-            context: context,
-            configuration: CardConfiguration(),
-            binProvider: cardBrandProviderMock
-        )
-
-        setupRootViewController(sut.viewController)
-
         let expectationBin = XCTestExpectation(description: "Bin Expectation")
         let expectationCardBrand = XCTestExpectation(description: "CardBrand Expectation")
         
-        sut.configuration = sut.configuration
+        let callbacks = CardCallbacks()
             .onBinChange { value in
                 XCTAssertEqual(value, "371449")
                 expectationBin.fulfill()
@@ -412,6 +530,16 @@ class CardComponentTests: XCTestCase {
                 XCTAssertEqual(value, expected)
                 expectationCardBrand.fulfill()
             }
+
+        let sut = CardComponent(
+            paymentMethod: method,
+            context: context,
+            configuration: CardConfiguration(),
+            binProvider: cardBrandProviderMock,
+            callbacks: callbacks
+        )
+
+        setupRootViewController(sut.viewController)
         
         self.fillCard(on: sut.viewController.view, with: Dummy.amexCard)
         self.tapSubmitButton(on: sut.viewController.view)
@@ -419,6 +547,26 @@ class CardComponentTests: XCTestCase {
         wait(for: [expectationBin, expectationCardBrand], timeout: 10)
     }
     
+    func test_securityCodeAccessory_givenValidThreeDigitCode_whenAmexNumberEntered_shouldShowHint() throws {
+        let sut = CardComponent(paymentMethod: method, context: context, configuration: CardConfiguration())
+        setupRootViewController(sut.viewController)
+        let securityCodeItemView: FormCardSecurityCodeItemView? = sut.viewController.view.findView(
+            with: "AdyenCard.CardComponent.securityCodeItem"
+        )
+        let cardNumberItemView: FormTextItemView<FormCardNumberItem>? = sut.viewController.view.findView(
+            with: "AdyenCard.FormCardNumberContainerItem.numberItem"
+        )
+
+        try populate(textItemView: XCTUnwrap(securityCodeItemView), with: "123")
+        XCTAssertEqual(securityCodeItemView?.accessory, .valid, "Precondition: checkmark should be shown for a valid code")
+
+        try populate(textItemView: XCTUnwrap(cardNumberItemView), with: "371449")
+
+        let securityCodeView = try XCTUnwrap(securityCodeItemView)
+        XCTAssertFalse(securityCodeView.isValid)
+        XCTAssertEqual(securityCodeView.accessory, .customView(securityCodeView.cardHintView))
+    }
+
     func test_securityCodeFormatter_whenCardBrandChanges_shouldUpdateMaxLength() throws {
         
         let sut = CardComponent(
@@ -454,8 +602,9 @@ class CardComponentTests: XCTestCase {
         var configuration = CardConfiguration()
 
         let tintColor = UIColor.black
+        let textColor = UIColor.systemTeal
         
-        configuration.theme = CheckoutTheme(colors: CheckoutColors(primary: tintColor))
+        configuration.theme = CheckoutTheme(colors: CheckoutColors(primary: tintColor, text: textColor))
 
         let component = CardComponent(
             paymentMethod: method,
@@ -470,129 +619,44 @@ class CardComponentTests: XCTestCase {
         let securityCodeItemView: FormTextItemView<FormCardSecurityCodeItem> = try XCTUnwrap(component.viewController.view.findView(with: "AdyenCard.CardComponent.securityCodeItem"))
 
         XCTAssertEqual(switchView.onTintColor?.cgColor, tintColor.cgColor)
-        XCTAssertEqual(securityCodeItemView.titleLabel.textColor.cgColor, tintColor.cgColor)
+        XCTAssertEqual(securityCodeItemView.titleLabel.textColor?.cgColor, textColor.cgColor)
 
         try withoutAnimation {
             focus(textItemView: securityCodeItemView)
         }
 
-        XCTAssertEqual(securityCodeItemView.titleLabel.textColor.cgColor, tintColor.cgColor)
+        XCTAssertEqual(securityCodeItemView.titleLabel.textColor?.cgColor, textColor.cgColor)
     }
 
-    // TODO: Fix Later
-//    func testSuccessTintColorCustomization() throws {
-//        // Given
-//        var style = FormComponentStyle(tintColor: .systemYellow)
-//        style.textField.title.color = .gray
-//        var configuration = CardComponentConfiguration()
-//        configuration.style = style
-//        let sut = CardComponent(
-//            paymentMethod: method,
-//            context: context,
-//            configuration: configuration
-//        )
-//
-//        // When
-//        setupRootViewController(sut.viewController)
-//
-//        // Then
-//        let view: UIView = sut.viewController.view
-//
-//        let securityCodeItemView: FormCardSecurityCodeItemView = try XCTUnwrap(view.findView(with: "AdyenCard.CardComponent.securityCodeItem"))
-//
-//       XCTAssertEqual(securityCodeItemView.titleLabel.textColor, .gray)
-//
-//        populate(textItemView: securityCodeItemView, with: "123")
-//
-//        wait(until: securityCodeItemView, at: \.cardHintView.tintColor, is: .systemYellow)
-//    }
+    func test_formFields_withCustomTheme_shouldTintCardHintView() throws {
+        let tintColor = UIColor.systemYellow
+        let textColor = UIColor.gray
 
-    func test_storedCard_createsStoredCardInputViewController() {
+        var configuration = CardConfiguration()
+        configuration.theme = CheckoutTheme(colors: CheckoutColors(primary: tintColor, text: textColor))
+
         let sut = CardComponent(
-            paymentMethod: storedMethod,
-            context: context
+            paymentMethod: method,
+            context: context,
+            configuration: configuration
         )
 
-        XCTAssertNotNil(sut.storedCardComponent)
-        XCTAssertNotNil(sut.storedCardComponent as? StoredCardComponent)
-        XCTAssertTrue(sut.storedCardComponent?.viewController is StoredCardInputViewController)
+        presentOnRoot(sut.viewController)
+
+        let securityCodeItemView: FormCardSecurityCodeItemView = try XCTUnwrap(
+            sut.viewController.view.findView(with: "AdyenCard.CardComponent.securityCodeItem")
+        )
+
+        XCTAssertEqual(securityCodeItemView.titleLabel.textColor?.cgColor, textColor.cgColor)
+
+        try populate(textItemView: securityCodeItemView, with: "123")
+
+        wait(until: securityCodeItemView, at: \.cardHintView.tintColor, is: tintColor, timeout: 10)
     }
-
-    // TODO: FIX ME
-//    func testStoredCardPaymentLocalizationWithNoCVV() throws {
-//        var configuration = CardComponentConfiguration()
-//        configuration.showSecurityCodeForStoredCard = false
-//        configuration.localizationParameters = LocalizationParameters(tableName: "AdyenUIHostCustomSeparator", keySeparator: "_")
-//        let sut = CardComponent(
-//            paymentMethod: storedMethod,
-//            context: context,
-//            configuration: configuration
-//        )
-//
-//        XCTAssertNotNil(sut.storedCardComponent)
-//        XCTAssertNotNil(sut.storedCardComponent as? StoredPaymentMethodComponent)
-//        XCTAssertTrue(sut.storedCardComponent?.viewController is UIAlertController)
-//        let vc = sut.viewController as? UIAlertController
-//        XCTAssertEqual(vc?.message, "•••• 1234")
-//        XCTAssertEqual(vc?.title, "Test-Confirm Test name payment")
-//        XCTAssertEqual(vc?.actions[0].title, "Test-Cancel")
-//        XCTAssertEqual(vc?.actions[1].title, "Test-Pay €1.00")
-//    }
-
-//    func testStoredCardPaymentWithNoCVV() throws {
-//        var configuration = CardComponentConfiguration()
-//        configuration.showSecurityCodeForStoredCard = false
-//        let sut = CardComponent(
-//            paymentMethod: storedMethod,
-//            context: context,
-//            configuration: configuration
-//        )
-//
-//        XCTAssertNotNil(sut.storedCardComponent)
-//        XCTAssertNotNil(sut.storedCardComponent as? StoredPaymentMethodComponent)
-//        XCTAssertTrue(sut.storedCardComponent?.viewController is UIAlertController)
-//        let vc = sut.viewController as? UIAlertController
-//        XCTAssertEqual(vc?.message, "•••• 1234")
-//        XCTAssertEqual(vc?.title, "Confirm Test name payment")
-//        XCTAssertEqual(vc?.actions[0].title, "Cancel")
-//        XCTAssertEqual(vc?.actions[1].title, "Pay €1.00")
-//    }
-
-//    func testStoredCardPaymentWithNoCVVAndNoPayment() {
-//        var configuration = CardComponentConfiguration()
-//        configuration.showSecurityCodeForStoredCard = false
-//        let context = Dummy.context(with: nil)
-//        let sut = CardComponent(
-//            paymentMethod: storedMethod,
-//            context: context,
-//            configuration: configuration
-//        )
-//        XCTAssertNotNil(sut.storedCardComponent)
-//        XCTAssertNotNil(sut.storedCardComponent as? StoredPaymentMethodComponent)
-//        XCTAssertTrue(sut.storedCardComponent?.viewController is UIAlertController)
-//        let vc = sut.viewController as? UIAlertController
-//        XCTAssertEqual(vc?.message, "•••• 1234")
-//        XCTAssertEqual(vc?.title, "Confirm Test name payment")
-//        XCTAssertEqual(vc?.actions[0].title, "Cancel")
-//        XCTAssertEqual(vc?.actions[1].title, "Pay")
-//    }
-//
-//    func testOneClickPayment() {
-//        var configuration = CardComponentConfiguration()
-//        configuration.showSecurityCodeForStoredCard = false
-//        let sut = CardComponent(
-//            paymentMethod: storedMethod,
-//            context: context,
-//            configuration: configuration
-//        )
-//        XCTAssertNotNil(sut.viewController as? UIAlertController)
-//        XCTAssertNotNil(sut.storedCardComponent)
-//        XCTAssertNotNil(sut.storedCardComponent as? StoredPaymentMethodComponent)
-//    }
 
     func test_cardLogos_onInit_shouldShowUpTo4CardBrands() throws {
         // Given
-        let method = CardPaymentMethod(type: .bcmc, name: "Test name", fundingSource: .credit, brands: [.visa, .americanExpress, .masterCard, .maestro, .jcb, .chinaUnionPay])
+        let method = CardPaymentMethodModel(type: .bcmc, name: "Test name", fundingSource: .credit, brands: [.visa, .americanExpress, .masterCard, .maestro, .jcb, .chinaUnionPay])
         let sut = CardComponent(
             paymentMethod: method,
             context: context
@@ -634,6 +698,67 @@ class CardComponentTests: XCTestCase {
         wait(until: cardLogoView, at: \.secondaryLogoView.isHidden, is: true)
     }
 
+    func test_zeroAmount_whenRenderingPayButton_thenShowsSaveDetails() {
+        let sut = makeSUT(
+            configuration: CardConfiguration(),
+            amount: Amount(value: 0, currencyCode: "EUR")
+        )
+
+        XCTAssertEqual(sut.cardViewController.items.button.title, "Save details")
+    }
+
+    func test_zeroAmount_whenConsentFieldIsConfiguredToShow_thenShowsFieldAndSubmitsShopperChoice() throws {
+        // Zero-amount payments follow the configuration, like positive payments.
+        try assertCardSubmission(
+            amount: Amount(value: 0, currencyCode: "EUR"),
+            showsStorePaymentMethod: true,
+            expectsConsentField: true,
+            expectedStorePaymentMethod: false
+        )
+    }
+
+    func test_zeroAmount_whenConsentFieldIsConfiguredToHide_thenKeepsFieldHiddenAndSubmitsNoStorePaymentMethodValue() throws {
+        // Hidden consent configuration omits storage choice, also for zero-amount payments.
+        try assertCardSubmission(
+            amount: Amount(value: 0, currencyCode: "EUR"),
+            showsStorePaymentMethod: false,
+            expectsConsentField: false,
+            expectedStorePaymentMethod: nil
+        )
+    }
+
+    func test_positiveAmount_whenConsentFieldIsVisibleAndNotSelected_thenSubmitsStorePaymentMethodFalse() throws {
+        // Positive payments preserve shopper choice when consent is requested.
+        try assertCardSubmission(
+            amount: Amount(value: 1000, currencyCode: "EUR"),
+            showsStorePaymentMethod: true,
+            expectsConsentField: true,
+            shopperSelectsStorePaymentMethod: false,
+            expectedStorePaymentMethod: false
+        )
+    }
+
+    func test_positiveAmount_whenConsentFieldIsVisibleAndSelected_thenSubmitsStorePaymentMethodTrue() throws {
+        // Positive payments store credentials when shopper selects the consent field.
+        try assertCardSubmission(
+            amount: Amount(value: 1000, currencyCode: "EUR"),
+            showsStorePaymentMethod: true,
+            expectsConsentField: true,
+            shopperSelectsStorePaymentMethod: true,
+            expectedStorePaymentMethod: true
+        )
+    }
+
+    func test_positiveAmount_whenConsentFieldIsConfiguredToHide_thenSubmitsNoStorePaymentMethodValue() throws {
+        // Hidden consent configuration omits storage choice for positive payments.
+        try assertCardSubmission(
+            amount: Amount(value: 1000, currencyCode: "EUR"),
+            showsStorePaymentMethod: false,
+            expectsConsentField: false,
+            expectedStorePaymentMethod: nil
+        )
+    }
+
     func test_submit_withValidData_shouldCallDelegateWithPaymentData() throws {
         // Given
         var configuration = CardConfiguration()
@@ -651,29 +776,6 @@ class CardComponentTests: XCTestCase {
 
         let expectedVerificationAddress = PostalAddressMocks.newYorkPostalAddress
 
-        let delegateExpectation = expectation(description: "PaymentComponentDelegate must be called when submit button is clicked.")
-        let finalizationExpectation = expectation(description: "Component should finalize.")
-        delegate.onDidSubmit = { data, component in
-            XCTAssertTrue(component === sut)
-            XCTAssertTrue(data.paymentMethod is CardDetails)
-            let details = data.paymentMethod as! CardDetails
-
-            XCTAssertNotEqual(details.encryptedCardNumber, "4917 6100 0000 0000")
-            XCTAssertNotEqual(details.encryptedExpiryYear, "30")
-            XCTAssertNotEqual(details.encryptedExpiryMonth, "03")
-            XCTAssertNotEqual(details.encryptedSecurityCode, "737")
-            XCTAssertEqual(data.storePaymentMethod, true)
-            XCTAssertEqual(data.billingAddress, expectedVerificationAddress)
-
-            sut.finalizeIfNeeded(with: true, completion: {
-                finalizationExpectation.fulfill()
-            })
-            delegateExpectation.fulfill()
-
-            XCTAssertEqual(sut.cardViewController.view.isUserInteractionEnabled, true)
-            XCTAssertEqual(sut.cardViewController.items.button.showsActivityIndicator, false)
-        }
-
         let view: UIView = sut.viewController.view
 
         fillCard(on: view, with: Dummy.visaCard)
@@ -685,6 +787,28 @@ class CardComponentTests: XCTestCase {
         billingAddressView.item.value = expectedVerificationAddress
 
         tapSubmitButton(on: view)
+
+        XCTAssertEqual(delegate.didSubmitCallsCount, 1)
+        let arguments = try XCTUnwrap(delegate.didSubmitReceivedArguments)
+        let data = arguments.data
+        XCTAssertTrue(arguments.component === sut)
+        XCTAssertTrue(data.paymentMethod is CardDetails)
+        let details = try XCTUnwrap(data.paymentMethod as? CardDetails)
+
+        XCTAssertNotEqual(details.encryptedCardNumber, "4917 6100 0000 0000")
+        XCTAssertNotEqual(details.encryptedExpiryYear, "30")
+        XCTAssertNotEqual(details.encryptedExpiryMonth, "03")
+        XCTAssertNotEqual(details.encryptedSecurityCode, "737")
+        XCTAssertEqual(data.storePaymentMethod, true)
+        XCTAssertEqual(data.billingAddress, expectedVerificationAddress)
+
+        let finalizationExpectation = expectation(description: "Component should finalize.")
+        Task {
+            await sut.finalizeIfNeeded(success: true)
+            XCTAssertEqual(sut.cardViewController.view.isUserInteractionEnabled, true)
+            XCTAssertEqual(sut.cardViewController.items.button.showsActivityIndicator, false)
+            finalizationExpectation.fulfill()
+        }
 
         waitForExpectations(timeout: 10, handler: nil)
     }
@@ -706,7 +830,7 @@ class CardComponentTests: XCTestCase {
         // no focus change without panglength till max (19)
         
         var newResponse = BinLookupResponse(brands: [DetectedCardBrand(brand: .americanExpress)])
-        sut.cardViewController.update(binInfo: newResponse)
+        sut.cardViewController.handleBinLookupResponse(newResponse)
         cardNumberItemView.becomeFirstResponder()
         
         XCTAssertTrue(cardNumberItemView.isFirstResponder)
@@ -718,7 +842,7 @@ class CardComponentTests: XCTestCase {
         
         // focus should change with pan length set
         newResponse = BinLookupResponse(brands: [DetectedCardBrand(brand: .americanExpress, panLength: 15)])
-        sut.cardViewController.update(binInfo: newResponse)
+        sut.cardViewController.handleBinLookupResponse(newResponse)
         cardNumberItemView.becomeFirstResponder()
         
         wait(until: cardNumberItemView, at: \.isFirstResponder, is: true)
@@ -730,7 +854,7 @@ class CardComponentTests: XCTestCase {
 
         // focus should also change when reaching default max length 19
         newResponse = BinLookupResponse(brands: [DetectedCardBrand(brand: .maestro)])
-        sut.cardViewController.update(binInfo: newResponse)
+        sut.cardViewController.handleBinLookupResponse(newResponse)
         cardNumberItemView.becomeFirstResponder()
         
         wait(until: cardNumberItemView, at: \.isFirstResponder, is: true)
@@ -794,20 +918,7 @@ class CardComponentTests: XCTestCase {
         let delegate = PaymentComponentDelegateMock()
         sut.delegate = delegate
 
-        let delegateExpectation = expectation(description: "PaymentComponentDelegate must be called when submit button is clicked.")
         delegate.onDidFail = { error, component in XCTFail("should not fail") }
-        delegate.onDidSubmit = { data, component in
-            XCTAssertTrue(component === sut)
-            let paymentDetails = data.paymentMethod as? CardDetails
-            XCTAssertNotNil(paymentDetails)
-
-            XCTAssertNotEqual(paymentDetails?.password, "12")
-            XCTAssertTrue(paymentDetails!.password!.starts(with: "eyJhbGciOiJSU0EtT0FFUC0yNTYiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIiwidmVyc2lvbiI6IjEifQ"))
-            XCTAssertEqual(paymentDetails?.taxNumber, "121212")
-
-            sut.stopLoading()
-            delegateExpectation.fulfill()
-        }
         
         let taxNumberItemView: FormTextInputItemView = try XCTUnwrap(sut.viewController.view.findView(with: "AdyenCard.CardComponent.additionalAuthCodeItem"))
         let passwordItemView: FormTextInputItemView = try XCTUnwrap(sut.viewController.view.findView(with: "AdyenCard.CardComponent.additionalAuthPasswordItem"))
@@ -827,8 +938,18 @@ class CardComponentTests: XCTestCase {
         self.populate(textItemView: passwordItemView, with: "12")
 
         self.tapSubmitButton(on: sut.viewController.view)
-        
-        waitForExpectations(timeout: 10)
+
+        XCTAssertEqual(delegate.didSubmitCallsCount, 1)
+        let arguments = try XCTUnwrap(delegate.didSubmitReceivedArguments)
+        XCTAssertTrue(arguments.component === sut)
+        let paymentDetails = arguments.data.paymentMethod as? CardDetails
+        XCTAssertNotNil(paymentDetails)
+
+        XCTAssertNotEqual(paymentDetails?.password, "12")
+        XCTAssertTrue(try XCTUnwrap(paymentDetails?.password?.starts(with: "eyJhbGciOiJSU0EtT0FFUC0yNTYiLCJlbmMiOiJBMjU2Q0JDLUhTNTEyIiwidmVyc2lvbiI6IjEifQ")))
+        XCTAssertEqual(paymentDetails?.taxNumber, "121212")
+
+        sut.stopLoading()
     }
 
     func test_brazilSSNField_withAutoMode_shouldShowBasedOnBinResponse() throws {
@@ -854,17 +975,7 @@ class CardComponentTests: XCTestCase {
         let delegate = PaymentComponentDelegateMock()
         sut.delegate = delegate
 
-        let delegateExpectation = expectation(description: "PaymentComponentDelegate must be called when submit button is clicked.")
         delegate.onDidFail = { error, component in XCTFail("should not fail") }
-        delegate.onDidSubmit = { data, component in
-            XCTAssertTrue(component === sut)
-            let paymentDetails = data.paymentMethod as? CardDetails
-            XCTAssertNotNil(paymentDetails)
-            XCTAssertEqual(paymentDetails?.socialSecurityNumber, "12312312312")
-
-            sut.stopLoading()
-            delegateExpectation.fulfill()
-        }
 
         let brazilSSNItemView: FormTextInputItemView = try XCTUnwrap(sut.viewController.view.findView(with: "AdyenCard.CardComponent.socialSecurityNumberItem"))
         XCTAssertTrue(brazilSSNItemView.isHidden)
@@ -877,13 +988,20 @@ class CardComponentTests: XCTestCase {
         populate(textItemView: brazilSSNItemView, with: "123.123.123-12")
 
         tapSubmitButton(on: sut.viewController.view)
+
+        XCTAssertEqual(delegate.didSubmitCallsCount, 1)
+        let arguments = try XCTUnwrap(delegate.didSubmitReceivedArguments)
+        XCTAssertTrue(arguments.component === sut)
+        let paymentDetails = arguments.data.paymentMethod as? CardDetails
+        XCTAssertNotNil(paymentDetails)
+        XCTAssertEqual(paymentDetails?.socialSecurityNumber, "12312312312")
+
+        sut.stopLoading()
         
         let newResponse = BinLookupResponse(brands: [DetectedCardBrand(brand: .elo, showSocialSecurityNumber: false)])
-        sut.cardViewController.update(binInfo: newResponse)
+        sut.cardViewController.handleBinLookupResponse(newResponse)
 
         wait(until: brazilSSNItemView, at: \.isHidden, is: true)
-
-        waitForExpectations(timeout: 20, handler: nil)
     }
     
     func test_brazilSSNField_withHideMode_shouldNotBeVisible() {
@@ -901,13 +1019,13 @@ class CardComponentTests: XCTestCase {
         
         // config is always hide, so item is not added to view
         let newResponse = BinLookupResponse(brands: [DetectedCardBrand(brand: .elo, showSocialSecurityNumber: true)])
-        sut.cardViewController.update(binInfo: newResponse)
+        sut.cardViewController.handleBinLookupResponse(newResponse)
         
         XCTAssertNil(brazilSSNItemView)
     }
     
     func test_brazilSSNField_withShowMode_shouldAlwaysBeVisible() throws {
-        let method = CardPaymentMethod(type: .bcmc, name: "Test name", fundingSource: .credit, brands: [.visa, .americanExpress, .masterCard, .elo])
+        let method = CardPaymentMethodModel(type: .bcmc, name: "Test name", fundingSource: .credit, brands: [.visa, .americanExpress, .masterCard, .elo])
 
         var configuration = CardConfiguration()
         configuration.socialSecurityNumberVisibility = .show
@@ -923,12 +1041,12 @@ class CardComponentTests: XCTestCase {
         
         // config is always show, so bin response is ignored
         let newResponse = BinLookupResponse(brands: [DetectedCardBrand(brand: .elo, showSocialSecurityNumber: false)])
-        sut.cardViewController.update(binInfo: newResponse)
+        sut.cardViewController.handleBinLookupResponse(newResponse)
         
         XCTAssertFalse(try XCTUnwrap(brazilSSNItemView?.isHidden))
     }
 
-    func test_cardNumberValidation_withLuhnCheckEnabled_shouldValidateChecksum() throws {
+    func test_cardNumberValidation_withLuhnCheckEnabled_shouldValidateChecksum() {
         let sut = CardComponent(
             paymentMethod: method,
             context: context,
@@ -947,7 +1065,7 @@ class CardComponentTests: XCTestCase {
         cardNumberItem.value = "4111 1111 1111 1111"
         XCTAssertTrue(cardNumberItem.isValid())
 
-        try cardNumberItem.selectBrand(cardBrand: XCTUnwrap(brands.last))
+        cardNumberItem.selectBrand(from: .secondary)
         XCTAssertTrue(cardNumberItem.isValid())
         cardNumberItem.value = "4111 1111 1111"
         XCTAssertTrue(cardNumberItem.isValid())
@@ -975,9 +1093,36 @@ class CardComponentTests: XCTestCase {
         fillCard(on: sut.viewController.view, with: Dummy.visaCard)
         
         let binResponse = BinLookupResponse(brands: [DetectedCardBrand(brand: .visa, isSupported: true)])
-        sut.cardViewController.update(binInfo: binResponse)
+        sut.cardViewController.handleBinLookupResponse(binResponse)
 
         wait(until: supportedCardLogosItem, at: \.isHidden, is: true)
+    }
+
+    func test_cardLogos_emptyBinLookupWithValidNumber_keepsSupportedLogosVisible() throws {
+        let sut = CardComponent(
+            paymentMethod: method,
+            context: context,
+            configuration: CardConfiguration()
+        )
+
+        setupRootViewController(sut.viewController)
+
+        let cardNumberItemView: FormCardNumberItemView = try XCTUnwrap(sut.viewController.view.findView(with: "AdyenCard.FormCardNumberContainerItem.numberItem"))
+        let supportedCardLogosItem: FormCardLogosItemView = try XCTUnwrap(sut.viewController.view.findView(with: "AdyenCard.CardComponent.numberContainerItem.supportedCardLogosItem"))
+
+        populate(textItemView: cardNumberItemView, with: "36070500001020")
+        sut.cardViewController.handleBinLookupResponse(BinLookupResponse(brands: [], isCreatedLocally: false))
+
+        XCTAssertTrue(sut.cardViewController.items.numberContainerItem.numberItem.isValid())
+        wait(until: supportedCardLogosItem, at: \.isHidden, is: false)
+
+        sut.cardViewController.handleBinLookupResponse(
+            BinLookupResponse(brands: [DetectedCardBrand(brand: .diners, isSupported: true)], isCreatedLocally: false)
+        )
+        wait(until: supportedCardLogosItem, at: \.isHidden, is: true)
+
+        sut.cardViewController.handleBinLookupResponse(BinLookupResponse(brands: [], isCreatedLocally: false))
+        wait(until: supportedCardLogosItem, at: \.isHidden, is: false)
     }
 
     func test_securityCodeField_withDifferentCVCPolicies_shouldUpdateDisplayMode() {
@@ -987,8 +1132,8 @@ class CardComponentTests: XCTestCase {
             DetectedCardBrand(brand: .masterCard, cvcPolicy: .hidden)
         ]
 
-        let method = CardPaymentMethod(
-            type: .card,
+        let method = CardPaymentMethodModel(
+            type: .scheme,
             name: "Test name",
             fundingSource: .credit,
             brands: [.visa, .americanExpress, .masterCard]
@@ -1027,6 +1172,33 @@ class CardComponentTests: XCTestCase {
         cvcItem.value = "123"
         cvcItem.displayMode = .hidden
         XCTAssertEqual(cvcItem.value, "")
+    }
+
+    func test_securityCodeField_withHiddenCVCPolicy_shouldCollapseField() throws {
+        let sut = CardComponent(
+            paymentMethod: method,
+            context: context,
+            configuration: CardConfiguration()
+        )
+        setupRootViewController(sut.viewController)
+
+        let securityCodeItem = sut.cardViewController.items.securityCodeItem
+        let securityCodeView: FormCardSecurityCodeItemView = try XCTUnwrap(
+            sut.viewController.view.findView(with: "AdyenCard.CardComponent.securityCodeItem")
+        )
+        XCTAssertFalse(securityCodeView.isHidden)
+
+        sut.cardViewController.handleBinLookupResponse(
+            BinLookupResponse(brands: [DetectedCardBrand(brand: .bcmc, cvcPolicy: .hidden)], isCreatedLocally: false)
+        )
+        wait(until: securityCodeView, at: \.isHidden, is: true)
+        XCTAssertTrue(securityCodeItem.isHidden.wrappedValue)
+
+        sut.cardViewController.handleBinLookupResponse(
+            BinLookupResponse(brands: [DetectedCardBrand(brand: .visa, cvcPolicy: .required)], isCreatedLocally: false)
+        )
+        wait(until: securityCodeView, at: \.isHidden, is: false)
+        XCTAssertFalse(securityCodeItem.isHidden.wrappedValue)
     }
 
     func test_expiryDateField_withDifferentPolicies_shouldUpdateOptionality() {
@@ -1083,14 +1255,14 @@ class CardComponentTests: XCTestCase {
     func test_installmentsField_withDefaultAndCardBasedOptions_shouldShowCorrectOptions() throws {
         let cardBasedInstallmentOptions: [CardBrand: InstallmentOptions] = [
             .visa:
-                InstallmentOptions(maxInstallmentMonth: 8, includesRevolving: true)
+                InstallmentOptions(maxInstallments: 8, plans: [.regular, .revolving])
         ]
-        let defaultInstallmentOptions = InstallmentOptions(monthValues: [3, 6, 9, 12], includesRevolving: false)
+        let defaultInstallmentOptions = InstallmentOptions(values: [3, 6, 9, 12])
 
         var configuration = CardConfiguration()
         configuration.installmentConfiguration = InstallmentConfiguration(
-            cardBasedOptions: cardBasedInstallmentOptions,
-            defaultOptions: defaultInstallmentOptions
+            defaultOptions: defaultInstallmentOptions,
+            cardBasedOptions: cardBasedInstallmentOptions
         )
         let cardBrandProviderMock = BinInfoProviderMock()
 
@@ -1101,37 +1273,296 @@ class CardComponentTests: XCTestCase {
             binProvider: cardBrandProviderMock
         )
         setupRootViewController(sut.viewController)
-        
-        let installmentItemView: BaseFormPickerItemView<InstallmentElement>? = sut.cardViewController.view.findView(with: "AdyenCard.CardComponent.installmentsItem")
-        XCTAssertEqual(installmentItemView?.titleLabel.text, "Number of installments")
-        XCTAssertEqual(installmentItemView?.inputControl.label, "One time payment")
-        XCTAssertFalse(try XCTUnwrap(installmentItemView?.isHidden))
-        
-        sut.cardViewController.items.installmentsItem?.update(cardBrand: .visa)
-        XCTAssertEqual(sut.cardViewController.items.installmentsItem?.selectableValues.count, 9)
-        try installmentItemView?.select(value: XCTUnwrap(sut.cardViewController.items.installmentsItem?.selectableValues[2]))
-        XCTAssertEqual(installmentItemView?.inputControl.label, "2 months")
+
+        let installmentsItem = try XCTUnwrap(sut.cardViewController.items.installmentsItem)
+        XCTAssertEqual(installmentsItem.title, localizedString(.cardInstallmentsPickerTitle, nil))
+        XCTAssertEqual(installmentsItem.placeholder, localizedString(.cardInstallmentsOneTimeDescription, nil))
+        XCTAssertEqual(installmentsItem.configuration.title, localizedString(.cardInstallmentsPickerTitle, nil))
+        XCTAssertEqual(installmentsItem.configuration.subtitle, localizedString(.cardInstallmentsPickerDescription, nil))
+        XCTAssertFalse(installmentsItem.configuration.isSearchEnabled)
+        XCTAssertEqual(installmentsItem.formattedValue, "One time payment")
+        XCTAssertFalse(installmentsItem.isHidden.wrappedValue)
+
+        installmentsItem.update(cardBrand: .visa)
+        XCTAssertEqual(installmentsItem.selectableValues.count, 9)
+        XCTAssertEqual(installmentsItem.selectableValues[0].subtitle, "Pay the full amount today")
+        XCTAssertEqual(installmentsItem.selectableValues[1].subtitle, "Predetermined amount each month")
+        XCTAssertEqual(installmentsItem.selectableValues[2].title, "2 Installments")
+        XCTAssertEqual(installmentsItem.selectableValues[2].subtitle, "2 monthly payments")
+        installmentsItem.value = installmentsItem.selectableValues[2]
+        XCTAssertEqual(installmentsItem.formattedValue, "2 Installments")
         XCTAssertNotNil(sut.cardViewController.installments)
-        
-        sut.cardViewController.items.installmentsItem?.update(cardBrand: .americanExpress)
-        XCTAssertEqual(sut.cardViewController.items.installmentsItem?.selectableValues.count, 5)
-        XCTAssertFalse(try XCTUnwrap(installmentItemView?.isHidden))
+
+        installmentsItem.update(cardBrand: .americanExpress)
+        XCTAssertEqual(installmentsItem.selectableValues.count, 5)
+        XCTAssertFalse(installmentsItem.isHidden.wrappedValue)
         XCTAssertNil(sut.cardViewController.installments)
-        XCTAssertEqual(installmentItemView?.inputControl.label, "One time payment")
-        try installmentItemView?.select(value: XCTUnwrap(sut.cardViewController.items.installmentsItem?.selectableValues[2]))
-        XCTAssertEqual(installmentItemView?.inputControl.label, "6 months")
+        XCTAssertEqual(installmentsItem.formattedValue, "One time payment")
+        installmentsItem.value = installmentsItem.selectableValues[2]
+        XCTAssertEqual(installmentsItem.formattedValue, "6 Installments")
         XCTAssertNotNil(sut.cardViewController.installments)
-        
+
         // nil card type refers to default options if exists
-        sut.cardViewController.items.installmentsItem?.update(cardBrand: nil)
-        XCTAssertEqual(sut.cardViewController.items.installmentsItem?.selectableValues.count, 5)
-        XCTAssertFalse(try XCTUnwrap(installmentItemView?.isHidden))
-        XCTAssertEqual(installmentItemView?.inputControl.label, "6 months")
-        XCTAssertNotNil(sut.cardViewController.installments)
+        installmentsItem.update(cardBrand: nil)
+        XCTAssertEqual(installmentsItem.selectableValues.count, 5)
+        XCTAssertFalse(installmentsItem.isHidden.wrappedValue)
+        XCTAssertEqual(installmentsItem.formattedValue, "One time payment")
+        XCTAssertNil(sut.cardViewController.installments)
+    }
+
+    func test_installmentsField_whenSelectionChanges_shouldUpdateFooterWithSelectedSubtitle() throws {
+        var configuration = CardConfiguration()
+        configuration.installmentConfiguration = InstallmentConfiguration(
+            defaultOptions: InstallmentOptions(values: [2], plans: [.regular, .revolving])
+        )
+
+        let sut = CardComponent(
+            paymentMethod: method,
+            context: context,
+            configuration: configuration
+        )
+        setupRootViewController(sut.viewController)
+
+        let installmentsItem = try XCTUnwrap(sut.cardViewController.items.installmentsItem)
+        let identifier = try XCTUnwrap(installmentsItem.identifier)
+        let installmentsItemView: FormPickerItemView<InstallmentElement> = try XCTUnwrap(
+            sut.cardViewController.view.findView(with: identifier)
+        )
+
+        XCTAssertEqual(installmentsItemView.footerLabel.text, "Pay the full amount today")
+        XCTAssertFalse(installmentsItemView.footerLabel.isHidden)
+
+        installmentsItem.value = installmentsItem.selectableValues[1]
+        XCTAssertEqual(installmentsItemView.footerLabel.text, "Predetermined amount each month")
+
+        installmentsItem.value = installmentsItem.selectableValues[2]
+        XCTAssertEqual(installmentsItemView.footerLabel.text, "2 monthly payments")
+
+        installmentsItem.resetValue()
+        XCTAssertEqual(installmentsItemView.footerLabel.text, "Pay the full amount today")
+    }
+
+    func test_installmentElement_withInvalidMonthValue_shouldUseDescriptionWithoutAmount() {
+        let sut = InstallmentElement(
+            kind: .month(.init(
+                monthValue: 0,
+                amount: Amount(value: 100, currencyCode: "EUR"),
+                showAmount: true
+            )),
+            localizationParameters: nil
+        )
+
+        XCTAssertEqual(sut.subtitle, "0 monthly payments")
+    }
+
+    func test_installmentElement_withAmountDisplayEnabledAndMissingAmount_shouldUseDescriptionWithoutAmount() {
+        let sut = InstallmentElement(
+            kind: .month(.init(
+                monthValue: 2,
+                amount: nil,
+                showAmount: true
+            )),
+            localizationParameters: nil
+        )
+
+        XCTAssertEqual(sut.title, "2 Installments")
+        XCTAssertEqual(sut.subtitle, "2 monthly payments")
+    }
+
+    func test_installmentsSection_withDecodedInvalidMonths_shouldHideEntireSection() throws {
+        let json = """
+        {
+            "card": {
+                "plans": ["regular"],
+                "values": [0, 1]
+            }
+        }
+        """
+        var configuration = CardConfiguration()
+        configuration.installmentConfiguration = try JSONDecoder().decode(
+            InstallmentConfiguration.self,
+            from: XCTUnwrap(json.data(using: .utf8))
+        )
+
+        let sut = CardComponent(
+            paymentMethod: method,
+            context: context,
+            configuration: configuration
+        )
+        setupRootViewController(sut.viewController)
+
+        let installmentsItem = try XCTUnwrap(sut.cardViewController.items.installmentsItem)
+        let headerTitle = localizedString(.cardInstallmentsTitle, sut.configuration.localizationParameters)
+        let sectionView = try XCTUnwrap(
+            sectionHeaderView(containing: headerTitle, in: sut.cardViewController.view)
+        )
+
+        XCTAssertTrue(sectionView.isHidden)
+        XCTAssertEqual(installmentsItem.selectableValues.count, 1)
+        XCTAssertEqual(installmentsItem.formattedValue, "One time payment")
+        XCTAssertNil(sut.cardViewController.installments)
+    }
+
+    func test_installmentsSection_withDecodedRevolvingOnlyOptions_shouldAllowRevolvingPayment() throws {
+        let json = """
+        {
+            "card": {
+                "plans": ["revolving"],
+                "values": []
+            }
+        }
+        """
+        var configuration = CardConfiguration()
+        configuration.installmentConfiguration = try JSONDecoder().decode(
+            InstallmentConfiguration.self,
+            from: XCTUnwrap(json.data(using: .utf8))
+        )
+
+        let sut = CardComponent(
+            paymentMethod: method,
+            context: context,
+            configuration: configuration
+        )
+        setupRootViewController(sut.viewController)
+
+        let installmentsItem = try XCTUnwrap(sut.cardViewController.items.installmentsItem)
+        let headerTitle = localizedString(.cardInstallmentsTitle, sut.configuration.localizationParameters)
+        let sectionView = try XCTUnwrap(
+            sectionHeaderView(containing: headerTitle, in: sut.cardViewController.view)
+        )
+
+        XCTAssertFalse(sectionView.isHidden)
+        XCTAssertEqual(installmentsItem.selectableValues.count, 2)
+        XCTAssertEqual(installmentsItem.formattedValue, "One time payment")
+        XCTAssertNil(sut.cardViewController.installments)
+
+        let revolvingOption = try XCTUnwrap(
+            installmentsItem.selectableValues.first { $0.identifier == Installments.Plan.revolving.rawValue }
+        )
+        installmentsItem.value = revolvingOption
+
+        XCTAssertEqual(installmentsItem.formattedValue, "Revolving payment")
+        XCTAssertEqual(installmentsItem.value?.subtitle, "Predetermined amount each month")
+        XCTAssertEqual(
+            sut.cardViewController.installments,
+            Installments(totalMonths: 1, plan: .revolving)
+        )
+    }
+
+    func test_installmentsField_withLocalizationProvider_shouldRenderAndroidAlignedOverrides() throws {
+        let sectionTitle = "Choose a payment plan"
+        let oneTimeTitle = "Pay once"
+        let revolvingTitle = "Pay flexibly"
+        let regularTitle = "%@ parts"
+        let pickerTitle = "Payment schedule"
+        let pickerDescription = "Choose how to split this payment."
+        let oneTimeDescription = "Pay everything now."
+        let revolvingDescription = "Choose the amount paid each month."
+        let regularDescription = "%@ scheduled payments"
+        let regularDescriptionWithPrice = "%@ scheduled payments of %@"
+        let provider = CardLocalizationProviderMock(values: [
+            .cardInstallmentsTitle: sectionTitle,
+            .cardInstallmentsOneTimeLabel: oneTimeTitle,
+            .cardInstallmentsRevolvingLabel: revolvingTitle,
+            .cardInstallmentsRegularLabel: regularTitle,
+            .cardInstallmentsPickerTitle: pickerTitle,
+            .cardInstallmentsPickerDescription: pickerDescription,
+            .cardInstallmentsOneTimeDescription: oneTimeDescription,
+            .cardInstallmentsRevolvingDescription: revolvingDescription,
+            .cardInstallmentsRegularDescription: regularDescription,
+            .cardInstallmentsRegularDescriptionWithPrice: regularDescriptionWithPrice
+        ])
+        var configuration = CardConfiguration()
+        configuration.localizationProvider = provider
+        configuration.installmentConfiguration = InstallmentConfiguration(
+            defaultOptions: InstallmentOptions(values: [2], plans: [.regular, .revolving]),
+            showInstallmentAmount: true
+        )
+
+        let sut = CardComponent(
+            paymentMethod: method,
+            context: context,
+            configuration: configuration
+        )
+        setupRootViewController(sut.viewController)
+
+        let installmentsItem = try XCTUnwrap(sut.cardViewController.items.installmentsItem)
+        XCTAssertEqual(installmentsItem.title, pickerTitle)
+        XCTAssertEqual(installmentsItem.configuration.title, pickerTitle)
+        XCTAssertEqual(installmentsItem.configuration.subtitle, pickerDescription)
+        XCTAssertEqual(installmentsItem.formattedValue, oneTimeTitle)
+        XCTAssertEqual(installmentsItem.selectableValues[0].subtitle, oneTimeDescription)
+        XCTAssertEqual(installmentsItem.selectableValues[1].title, revolvingTitle)
+        XCTAssertEqual(installmentsItem.selectableValues[1].subtitle, revolvingDescription)
+        XCTAssertEqual(installmentsItem.selectableValues[2].title, "2 parts")
+        XCTAssertEqual(installmentsItem.selectableValues[2].subtitle, "2 scheduled payments of €0.50")
+
+        let regularInstallmentWithoutPrice = InstallmentElement(
+            kind: .month(.init(monthValue: 2, amount: nil, showAmount: false)),
+            localizationParameters: installmentsItem.localizationParameters
+        )
+        XCTAssertEqual(regularInstallmentWithoutPrice.subtitle, "2 scheduled payments")
+        XCTAssertNotNil(sectionHeaderView(containing: sectionTitle, in: sut.cardViewController.view))
     }
     
+    func test_installmentsSection_whenBrandOptionsChange_shouldToggleEntireSectionVisibility() throws {
+        // Given a configuration where one brand has installment options and another brand has none.
+        let cardBasedInstallmentOptions: [CardBrand: InstallmentOptions] = [
+            .visa: InstallmentOptions(values: [2, 3])
+        ]
+        var configuration = CardConfiguration()
+        configuration.installmentConfiguration = InstallmentConfiguration(cardBasedOptions: cardBasedInstallmentOptions)
+
+        let sut = CardComponent(
+            paymentMethod: method,
+            context: context,
+            configuration: configuration
+        )
+        setupRootViewController(sut.viewController)
+
+        let headerTitle = localizedString(.cardInstallmentsTitle, sut.configuration.localizationParameters)
+        let sectionView = try XCTUnwrap(
+            sectionHeaderView(containing: headerTitle, in: sut.cardViewController.view)
+        )
+
+        // When the selected brand has installment options, the section renders with its header.
+        sut.cardViewController.items.installmentsItem?.update(cardBrand: .visa)
+        wait(until: { sectionView.isHidden == false }, timeout: 5)
+        XCTAssertFalse(try XCTUnwrap(sut.cardViewController.items.installmentsItem?.isHidden.wrappedValue))
+        XCTAssertTrue(containsLabel(withText: headerTitle, in: sectionView))
+
+        // When switching to a brand without options, the entire section (header + field) hides.
+        sut.cardViewController.items.installmentsItem?.update(cardBrand: .masterCard)
+        wait(until: { sectionView.isHidden == true }, timeout: 5)
+        XCTAssertTrue(try XCTUnwrap(sut.cardViewController.items.installmentsItem?.isHidden.wrappedValue))
+
+        // When switching back to a brand with options, the section becomes visible again.
+        sut.cardViewController.items.installmentsItem?.update(cardBrand: .visa)
+        wait(until: { sectionView.isHidden == false }, timeout: 5)
+        XCTAssertFalse(try XCTUnwrap(sut.cardViewController.items.installmentsItem?.isHidden.wrappedValue))
+    }
+
+    private func sectionHeaderView(containing text: String, in view: UIView) -> FormSectionHeaderItemView? {
+        if let sectionView = view as? FormSectionHeaderItemView, containsLabel(withText: text, in: sectionView) {
+            return sectionView
+        }
+        for subview in view.subviews {
+            if let found = sectionHeaderView(containing: text, in: subview) {
+                return found
+            }
+        }
+        return nil
+    }
+
+    private func containsLabel(withText text: String, in view: UIView) -> Bool {
+        if let label = view as? UILabel, label.text == text {
+            return true
+        }
+        return view.subviews.contains { containsLabel(withText: text, in: $0) }
+    }
+
     func test_installmentsField_withDefaultOptions_shouldShowDefaultOptions() throws {
-        let defaultInstallmentOptions = InstallmentOptions(monthValues: [3, 6, 9, 12], includesRevolving: false)
+        let defaultInstallmentOptions = InstallmentOptions(values: [3, 6, 9, 12])
         var configuration = CardConfiguration()
         configuration.installmentConfiguration = InstallmentConfiguration(defaultOptions: defaultInstallmentOptions)
         let cardBrandProviderMock = BinInfoProviderMock()
@@ -1143,32 +1574,33 @@ class CardComponentTests: XCTestCase {
             binProvider: cardBrandProviderMock
         )
         setupRootViewController(sut.viewController)
-        
-        let installmentItemView: BaseFormPickerItemView<InstallmentElement>? = sut.cardViewController.view.findView(with: "AdyenCard.CardComponent.installmentsItem")
-        XCTAssertEqual(installmentItemView?.titleLabel.text, "Number of installments")
-        XCTAssertEqual(installmentItemView?.inputControl.label, "One time payment")
-        XCTAssertFalse(try XCTUnwrap(installmentItemView?.isHidden))
-        
-        sut.cardViewController.items.installmentsItem?.update(cardBrand: .americanExpress)
-        XCTAssertEqual(sut.cardViewController.items.installmentsItem?.selectableValues.count, 5)
-        XCTAssertFalse(try XCTUnwrap(installmentItemView?.isHidden))
+
+        let installmentsItem = try XCTUnwrap(sut.cardViewController.items.installmentsItem)
+        XCTAssertEqual(installmentsItem.title, localizedString(.cardInstallmentsPickerTitle, nil))
+        XCTAssertEqual(installmentsItem.placeholder, localizedString(.cardInstallmentsOneTimeDescription, nil))
+        XCTAssertEqual(installmentsItem.formattedValue, "One time payment")
+        XCTAssertFalse(installmentsItem.isHidden.wrappedValue)
+
+        installmentsItem.update(cardBrand: .americanExpress)
+        XCTAssertEqual(installmentsItem.selectableValues.count, 5)
+        XCTAssertFalse(installmentsItem.isHidden.wrappedValue)
         XCTAssertNil(sut.cardViewController.installments)
-        XCTAssertEqual(installmentItemView?.inputControl.label, "One time payment")
-        
-        try installmentItemView?.select(value: XCTUnwrap(sut.cardViewController.items.installmentsItem?.selectableValues[2]))
-        XCTAssertEqual(installmentItemView?.inputControl.label, "6 months")
+        XCTAssertEqual(installmentsItem.formattedValue, "One time payment")
+
+        installmentsItem.value = installmentsItem.selectableValues[2]
+        XCTAssertEqual(installmentsItem.formattedValue, "6 Installments")
         XCTAssertNotNil(sut.cardViewController.installments)
-        
-        sut.cardViewController.items.installmentsItem?.update(cardBrand: .visa)
-        XCTAssertEqual(sut.cardViewController.items.installmentsItem?.selectableValues.count, 5)
-        XCTAssertEqual(installmentItemView?.inputControl.label, "6 months")
-        XCTAssertNotNil(sut.cardViewController.installments)
+
+        installmentsItem.update(cardBrand: .visa)
+        XCTAssertEqual(installmentsItem.selectableValues.count, 5)
+        XCTAssertEqual(installmentsItem.formattedValue, "One time payment")
+        XCTAssertNil(sut.cardViewController.installments)
     }
 
     func test_installmentsField_withCardBasedOptions_shouldShowCardSpecificOptions() throws {
         let cardBasedInstallmentOptions: [CardBrand: InstallmentOptions] = [
             .visa:
-                InstallmentOptions(maxInstallmentMonth: 8, includesRevolving: true)
+                InstallmentOptions(maxInstallments: 8, plans: [.regular, .revolving])
         ]
         var configuration = CardConfiguration()
         configuration.installmentConfiguration = InstallmentConfiguration(cardBasedOptions: cardBasedInstallmentOptions)
@@ -1181,44 +1613,45 @@ class CardComponentTests: XCTestCase {
             binProvider: cardBrandProviderMock
         )
         setupRootViewController(sut.viewController)
-        
-        let installmentItemView: BaseFormPickerItemView<InstallmentElement>? = sut.cardViewController.view.findView(with: "AdyenCard.CardComponent.installmentsItem")
-        XCTAssertEqual(installmentItemView?.titleLabel.text, "Number of installments")
-        XCTAssertEqual(installmentItemView?.inputControl.label, "One time payment")
-        XCTAssertTrue(try XCTUnwrap(installmentItemView?.isHidden))
-        
-        sut.cardViewController.items.installmentsItem?.update(cardBrand: .americanExpress)
-        XCTAssertEqual(sut.cardViewController.items.installmentsItem?.selectableValues.count, 1)
-        XCTAssertTrue(try XCTUnwrap(installmentItemView?.isHidden))
+
+        let installmentsItem = try XCTUnwrap(sut.cardViewController.items.installmentsItem)
+        XCTAssertEqual(installmentsItem.title, localizedString(.cardInstallmentsPickerTitle, nil))
+        XCTAssertEqual(installmentsItem.placeholder, localizedString(.cardInstallmentsOneTimeDescription, nil))
+        XCTAssertEqual(installmentsItem.formattedValue, "One time payment")
+        XCTAssertTrue(installmentsItem.isHidden.wrappedValue)
+
+        installmentsItem.update(cardBrand: .americanExpress)
+        XCTAssertEqual(installmentsItem.selectableValues.count, 1)
+        XCTAssertTrue(installmentsItem.isHidden.wrappedValue)
         XCTAssertNil(sut.cardViewController.installments)
-        XCTAssertEqual(installmentItemView?.inputControl.label, "One time payment")
-        
+        XCTAssertEqual(installmentsItem.formattedValue, "One time payment")
+
         // set card type one that has installment options
-        sut.cardViewController.items.installmentsItem?.update(cardBrand: .visa)
-        XCTAssertEqual(sut.cardViewController.items.installmentsItem?.selectableValues.count, 9)
-        XCTAssertFalse(try XCTUnwrap(installmentItemView?.isHidden))
-        XCTAssertEqual(installmentItemView?.inputControl.label, "One time payment")
+        installmentsItem.update(cardBrand: .visa)
+        XCTAssertEqual(installmentsItem.selectableValues.count, 9)
+        XCTAssertFalse(installmentsItem.isHidden.wrappedValue)
+        XCTAssertEqual(installmentsItem.formattedValue, "One time payment")
         XCTAssertNil(sut.cardViewController.installments)
-        
-        try installmentItemView?.select(value: XCTUnwrap(sut.cardViewController.items.installmentsItem?.selectableValues[2]))
-        XCTAssertEqual(installmentItemView?.inputControl.label, "2 months")
+
+        installmentsItem.value = installmentsItem.selectableValues[2]
+        XCTAssertEqual(installmentsItem.formattedValue, "2 Installments")
         XCTAssertNotNil(sut.cardViewController.installments)
-        
-        try installmentItemView?.select(value: XCTUnwrap(sut.cardViewController.items.installmentsItem?.selectableValues[1]))
-        XCTAssertEqual(installmentItemView?.inputControl.label, "Revolving payment")
+
+        installmentsItem.value = installmentsItem.selectableValues[1]
+        XCTAssertEqual(installmentsItem.formattedValue, "Revolving payment")
         XCTAssertNotNil(sut.cardViewController.installments)
-        
+
         // nil card type means no options since there is no default option
-        sut.cardViewController.items.installmentsItem?.update(cardBrand: nil)
-        XCTAssertEqual(sut.cardViewController.items.installmentsItem?.selectableValues.count, 1)
-        XCTAssertFalse(try XCTUnwrap(installmentItemView?.isHidden))
-        XCTAssertEqual(installmentItemView?.inputControl.label, "One time payment")
+        installmentsItem.update(cardBrand: nil)
+        XCTAssertEqual(installmentsItem.selectableValues.count, 1)
+        XCTAssertTrue(installmentsItem.isHidden.wrappedValue)
+        XCTAssertEqual(installmentsItem.formattedValue, "One time payment")
     }
-    
+
     func test_installmentsField_withAmountShown_shouldDisplayInstallmentAmounts() throws {
         let cardBasedInstallmentOptions: [CardBrand: InstallmentOptions] = [
             .visa:
-                InstallmentOptions(maxInstallmentMonth: 8, includesRevolving: true)
+                InstallmentOptions(maxInstallments: 8, plans: [.regular, .revolving])
         ]
 
         var configuration = CardConfiguration()
@@ -1232,44 +1665,279 @@ class CardComponentTests: XCTestCase {
             binProvider: cardBrandProviderMock
         )
         setupRootViewController(sut.viewController)
-        
-        let installmentItemView: BaseFormPickerItemView<InstallmentElement>? = sut.cardViewController.view.findView(with: "AdyenCard.CardComponent.installmentsItem")
-        XCTAssertEqual(installmentItemView?.titleLabel.text, "Number of installments")
-        XCTAssertEqual(installmentItemView?.inputControl.label, "One time payment")
-        XCTAssertTrue(try XCTUnwrap(installmentItemView?.isHidden))
-        
-        sut.cardViewController.items.installmentsItem?.update(cardBrand: .americanExpress)
-        XCTAssertEqual(sut.cardViewController.items.installmentsItem?.selectableValues.count, 1)
-        XCTAssertTrue(try XCTUnwrap(installmentItemView?.isHidden))
+
+        let installmentsItem = try XCTUnwrap(sut.cardViewController.items.installmentsItem)
+        XCTAssertEqual(installmentsItem.title, localizedString(.cardInstallmentsPickerTitle, nil))
+        XCTAssertEqual(installmentsItem.placeholder, localizedString(.cardInstallmentsOneTimeDescription, nil))
+        XCTAssertEqual(installmentsItem.formattedValue, "One time payment")
+        XCTAssertTrue(installmentsItem.isHidden.wrappedValue)
+
+        installmentsItem.update(cardBrand: .americanExpress)
+        XCTAssertEqual(installmentsItem.selectableValues.count, 1)
+        XCTAssertTrue(installmentsItem.isHidden.wrappedValue)
         XCTAssertNil(sut.cardViewController.installments)
-        XCTAssertEqual(installmentItemView?.inputControl.label, "One time payment")
-        
+        XCTAssertEqual(installmentsItem.formattedValue, "One time payment")
+
         // set card type one that has installment options
-        sut.cardViewController.items.installmentsItem?.update(cardBrand: .visa)
-        XCTAssertEqual(sut.cardViewController.items.installmentsItem?.selectableValues.count, 9)
-        XCTAssertFalse(try XCTUnwrap(installmentItemView?.isHidden))
-        XCTAssertEqual(installmentItemView?.inputControl.label, "One time payment")
+        installmentsItem.update(cardBrand: .visa)
+        XCTAssertEqual(installmentsItem.selectableValues.count, 9)
+        XCTAssertFalse(installmentsItem.isHidden.wrappedValue)
+        XCTAssertEqual(installmentsItem.formattedValue, "One time payment")
         XCTAssertNil(sut.cardViewController.installments)
-        
-        try installmentItemView?.select(value: XCTUnwrap(sut.cardViewController.items.installmentsItem?.selectableValues[2]))
-        XCTAssertEqual(installmentItemView?.inputControl.label, "2x €0.50")
+
+        installmentsItem.value = installmentsItem.selectableValues[2]
+        XCTAssertEqual(installmentsItem.formattedValue, "2 Installments")
+        XCTAssertEqual(installmentsItem.value?.subtitle, "2 monthly payments of €0.50")
         XCTAssertNotNil(sut.cardViewController.installments)
-        
-        try installmentItemView?.select(value: XCTUnwrap(sut.cardViewController.items.installmentsItem?.selectableValues[3]))
-        XCTAssertEqual(installmentItemView?.inputControl.label, "3x €0.33")
+
+        installmentsItem.value = installmentsItem.selectableValues[3]
+        XCTAssertEqual(installmentsItem.formattedValue, "3 Installments")
+        XCTAssertEqual(installmentsItem.value?.subtitle, "3 monthly payments of €0.33")
         XCTAssertNotNil(sut.cardViewController.installments)
-        
-        try installmentItemView?.select(value: XCTUnwrap(sut.cardViewController.items.installmentsItem?.selectableValues[4]))
-        XCTAssertEqual(installmentItemView?.inputControl.label, "4x €0.25")
+
+        installmentsItem.value = installmentsItem.selectableValues[4]
+        XCTAssertEqual(installmentsItem.formattedValue, "4 Installments")
+        XCTAssertEqual(installmentsItem.value?.subtitle, "4 monthly payments of €0.25")
         XCTAssertNotNil(sut.cardViewController.installments)
-        
+
         // nil card type means no options since there is no default option
-        sut.cardViewController.items.installmentsItem?.update(cardBrand: nil)
-        XCTAssertEqual(sut.cardViewController.items.installmentsItem?.selectableValues.count, 1)
-        XCTAssertFalse(try XCTUnwrap(installmentItemView?.isHidden))
-        XCTAssertEqual(installmentItemView?.inputControl.label, "One time payment")
+        installmentsItem.update(cardBrand: nil)
+        XCTAssertEqual(installmentsItem.selectableValues.count, 1)
+        XCTAssertTrue(installmentsItem.isHidden.wrappedValue)
+        XCTAssertEqual(installmentsItem.formattedValue, "One time payment")
     }
-    
+
+    func test_installmentsField_whenCardBrandChanges_shouldResetSelectionToOneTime() throws {
+        let cardBasedInstallmentOptions: [CardBrand: InstallmentOptions] = [
+            .visa: InstallmentOptions(maxInstallments: 8, plans: [.regular, .revolving]),
+            .americanExpress: InstallmentOptions(maxInstallments: 3)
+        ]
+        var configuration = CardConfiguration()
+        configuration.installmentConfiguration = InstallmentConfiguration(cardBasedOptions: cardBasedInstallmentOptions)
+        let sut = CardComponent(
+            paymentMethod: method,
+            context: context,
+            configuration: configuration,
+            binProvider: BinInfoProviderMock()
+        )
+        setupRootViewController(sut.viewController)
+
+        let installmentsItem = try XCTUnwrap(sut.cardViewController.items.installmentsItem)
+
+        // Pick a non-default option for the first brand
+        installmentsItem.update(cardBrand: .visa)
+        installmentsItem.value = installmentsItem.selectableValues[2]
+        XCTAssertEqual(installmentsItem.formattedValue, "2 Installments")
+        XCTAssertNotNil(sut.cardViewController.installments)
+
+        // Switching to another brand that still has options resets the selection to one-time
+        installmentsItem.update(cardBrand: .americanExpress)
+        XCTAssertFalse(installmentsItem.isHidden.wrappedValue)
+        XCTAssertEqual(installmentsItem.selectableValues.count, 3)
+        XCTAssertEqual(installmentsItem.formattedValue, "One time payment")
+        XCTAssertNil(sut.cardViewController.installments)
+    }
+
+    func test_installmentsField_whenSameCardBrandReassigned_shouldKeepSelection() throws {
+        let cardBasedInstallmentOptions: [CardBrand: InstallmentOptions] = [
+            .visa: InstallmentOptions(maxInstallments: 8, plans: [.regular, .revolving])
+        ]
+        var configuration = CardConfiguration()
+        configuration.installmentConfiguration = InstallmentConfiguration(cardBasedOptions: cardBasedInstallmentOptions)
+        let sut = CardComponent(
+            paymentMethod: method,
+            context: context,
+            configuration: configuration,
+            binProvider: BinInfoProviderMock()
+        )
+        setupRootViewController(sut.viewController)
+
+        let installmentsItem = try XCTUnwrap(sut.cardViewController.items.installmentsItem)
+
+        installmentsItem.update(cardBrand: .visa)
+        installmentsItem.value = installmentsItem.selectableValues[2]
+        XCTAssertEqual(installmentsItem.formattedValue, "2 Installments")
+        XCTAssertNotNil(sut.cardViewController.installments)
+
+        // Re-assigning the same brand (e.g. repeated BIN lookups) must not discard the selection
+        installmentsItem.update(cardBrand: .visa)
+        XCTAssertEqual(installmentsItem.formattedValue, "2 Installments")
+        XCTAssertEqual(installmentsItem.selectableValues.count, 9)
+        XCTAssertNotNil(sut.cardViewController.installments)
+    }
+
+    func test_installmentsField_withPreselectedValue_shouldPreselectMatchingOption() throws {
+        var configuration = CardConfiguration()
+        configuration.installmentConfiguration = InstallmentConfiguration(
+            defaultOptions: InstallmentOptions(values: [2, 3], preselectedValue: 3)
+        )
+
+        let sut = CardComponent(
+            paymentMethod: method,
+            context: context,
+            configuration: configuration
+        )
+        setupRootViewController(sut.viewController)
+
+        let installmentsItem = try XCTUnwrap(sut.cardViewController.items.installmentsItem)
+        XCTAssertFalse(installmentsItem.isHidden.wrappedValue)
+        XCTAssertEqual(installmentsItem.formattedValue, "3 Installments")
+        XCTAssertEqual(sut.cardViewController.installments, Installments(totalMonths: 3, plan: .regular))
+    }
+
+    func test_installmentsField_withUnavailablePreselectedValue_shouldFallBackToOneTime() throws {
+        var configuration = CardConfiguration()
+        configuration.installmentConfiguration = InstallmentConfiguration(
+            defaultOptions: InstallmentOptions(values: [2, 3], preselectedValue: 5)
+        )
+
+        let sut = CardComponent(
+            paymentMethod: method,
+            context: context,
+            configuration: configuration
+        )
+        setupRootViewController(sut.viewController)
+
+        let installmentsItem = try XCTUnwrap(sut.cardViewController.items.installmentsItem)
+        XCTAssertFalse(installmentsItem.isHidden.wrappedValue)
+        XCTAssertEqual(installmentsItem.formattedValue, "One time payment")
+        XCTAssertNil(sut.cardViewController.installments)
+    }
+
+    func test_installmentsField_withMaxInstallmentsOfTwo_shouldOfferOneTimeAndTwoInstallments() throws {
+        let options = InstallmentOptions(maxInstallments: 2)
+        XCTAssertEqual(options.values, [2])
+
+        let sut = makeSUT(installmentConfiguration: InstallmentConfiguration(defaultOptions: options))
+        setupRootViewController(sut.viewController)
+
+        let installmentsItem = try XCTUnwrap(sut.cardViewController.items.installmentsItem)
+        XCTAssertFalse(installmentsItem.isHidden.wrappedValue)
+        XCTAssertEqual(
+            installmentsItem.selectableValues.map(\.installmentValue),
+            [nil, Installments(totalMonths: 2, plan: .regular)]
+        )
+    }
+
+    func test_installmentsField_whenCardBrandChanges_shouldPreselectBrandPreselectedValue() throws {
+        let cardBasedInstallmentOptions: [CardBrand: InstallmentOptions] = [
+            .visa: InstallmentOptions(values: [2, 3], preselectedValue: 2),
+            .americanExpress: InstallmentOptions(values: [2, 3])
+        ]
+        var configuration = CardConfiguration()
+        configuration.installmentConfiguration = InstallmentConfiguration(cardBasedOptions: cardBasedInstallmentOptions)
+        let sut = CardComponent(
+            paymentMethod: method,
+            context: context,
+            configuration: configuration,
+            binProvider: BinInfoProviderMock()
+        )
+        setupRootViewController(sut.viewController)
+
+        let installmentsItem = try XCTUnwrap(sut.cardViewController.items.installmentsItem)
+
+        // The preselected value of the detected brand is selected
+        installmentsItem.update(cardBrand: .visa)
+        XCTAssertEqual(installmentsItem.formattedValue, "2 Installments")
+        XCTAssertEqual(sut.cardViewController.installments, Installments(totalMonths: 2, plan: .regular))
+
+        // Switching to a brand without a preselected value resets the selection to one-time
+        installmentsItem.update(cardBrand: .americanExpress)
+        XCTAssertEqual(installmentsItem.selectableValues.count, 3)
+        XCTAssertEqual(installmentsItem.formattedValue, "One time payment")
+        XCTAssertNil(sut.cardViewController.installments)
+    }
+
+    func test_installmentsField_withLocallyDetectedBrand_shouldNotShowCardBasedOptions() throws {
+        let sut = makeSUT(installmentConfiguration: InstallmentConfiguration(
+            cardBasedOptions: [.visa: InstallmentOptions(values: [2, 3])]
+        ))
+        setupRootViewController(sut.viewController)
+        let installmentsItem = try XCTUnwrap(sut.cardViewController.items.installmentsItem)
+
+        sut.cardViewController.handleBinLookupResponse(BinLookupResponse(brands: [DetectedCardBrand(brand: .visa, isReliable: false)]))
+
+        XCTAssertTrue(installmentsItem.isHidden.wrappedValue)
+        XCTAssertNil(sut.cardViewController.installments)
+    }
+
+    func test_installmentsField_whenBinLookupConfirmsLocallyDetectedBrand_shouldShowCardBasedOptions() throws {
+        let sut = makeSUT(installmentConfiguration: InstallmentConfiguration(
+            cardBasedOptions: [.visa: InstallmentOptions(values: [2, 3])]
+        ))
+        setupRootViewController(sut.viewController)
+        let installmentsItem = try XCTUnwrap(sut.cardViewController.items.installmentsItem)
+
+        sut.cardViewController.handleBinLookupResponse(BinLookupResponse(brands: [DetectedCardBrand(brand: .visa, isReliable: false)]))
+        XCTAssertTrue(installmentsItem.isHidden.wrappedValue)
+
+        // Same brand with otherwise identical properties, now confirmed by `/binLookup`
+        sut.cardViewController.handleBinLookupResponse(BinLookupResponse(brands: [DetectedCardBrand(brand: .visa)], isCreatedLocally: false))
+        XCTAssertFalse(installmentsItem.isHidden.wrappedValue)
+        XCTAssertEqual(installmentsItem.selectableValues.count, 3)
+    }
+
+    func test_installmentsField_whenBrandFallsBackToLocalDetection_shouldShowDefaultOptions() throws {
+        let sut = makeSUT(installmentConfiguration: InstallmentConfiguration(
+            defaultOptions: InstallmentOptions(values: [2]),
+            cardBasedOptions: [.visa: InstallmentOptions(values: [2, 3, 6])]
+        ))
+        setupRootViewController(sut.viewController)
+        let installmentsItem = try XCTUnwrap(sut.cardViewController.items.installmentsItem)
+
+        sut.cardViewController.handleBinLookupResponse(BinLookupResponse(brands: [DetectedCardBrand(brand: .visa)], isCreatedLocally: false))
+        XCTAssertEqual(installmentsItem.selectableValues.count, 4)
+
+        sut.cardViewController.handleBinLookupResponse(BinLookupResponse(brands: [DetectedCardBrand(brand: .visa, isReliable: false)]))
+        XCTAssertFalse(installmentsItem.isHidden.wrappedValue)
+        XCTAssertEqual(installmentsItem.selectableValues.count, 2)
+    }
+
+    func test_installmentsField_whenDualBrandSelectionChanges_shouldUpdateOptions() throws {
+        let sut = makeSUT(installmentConfiguration: InstallmentConfiguration(
+            cardBasedOptions: [.visa: InstallmentOptions(values: [2, 3], preselectedValue: 3)]
+        ))
+        setupRootViewController(sut.viewController)
+        let installmentsItem = try XCTUnwrap(sut.cardViewController.items.installmentsItem)
+        let numberItem = sut.cardViewController.items.numberContainerItem.numberItem
+        let visa = DetectedCardBrand(brand: .visa)
+        let carteBancaire = DetectedCardBrand(brand: .carteBancaire)
+        let preselectedInstallments = Installments(totalMonths: 3, plan: .regular)
+
+        sut.cardViewController.handleBinLookupResponse(
+            BinLookupResponse(brands: [visa, carteBancaire], issuingCountryCode: "FR", isCreatedLocally: false)
+        )
+        XCTAssertFalse(installmentsItem.isHidden.wrappedValue)
+        XCTAssertEqual(sut.cardViewController.installments, preselectedInstallments)
+
+        numberItem.selectBrand(from: .secondary)
+        XCTAssertTrue(installmentsItem.isHidden.wrappedValue)
+        XCTAssertNil(sut.cardViewController.installments)
+
+        numberItem.selectBrand(from: .primary)
+        XCTAssertFalse(installmentsItem.isHidden.wrappedValue)
+        XCTAssertEqual(installmentsItem.selectableValues.count, 3)
+        XCTAssertEqual(sut.cardViewController.installments, preselectedInstallments)
+    }
+
+    func test_submit_withPreselectedInstallment_shouldIncludeInstallmentsInPaymentData() throws {
+        let preselectedInstallments = Installments(totalMonths: 3, plan: .regular)
+        let sut = makeSUT(installmentConfiguration: InstallmentConfiguration(
+            defaultOptions: InstallmentOptions(values: [2, 3, 6], preselectedValue: preselectedInstallments.totalMonths)
+        ))
+        let delegate = PaymentComponentDelegateMock()
+        sut.delegate = delegate
+        setupRootViewController(sut.viewController)
+
+        let view = try XCTUnwrap(sut.viewController.view)
+        fillCard(on: view, with: Dummy.visaCard)
+        tapSubmitButton(on: view)
+
+        XCTAssertEqual(delegate.didSubmitCallsCount, 1)
+        let data = try XCTUnwrap(delegate.didSubmitReceivedArguments?.data)
+        XCTAssertEqual(data.installments, preselectedInstallments)
+    }
+
     func test_supportedCardLogos_whenFieldActiveOrInactive_shouldUpdateVisibility() throws {
 
         let sut = CardComponent(
@@ -1307,9 +1975,7 @@ class CardComponentTests: XCTestCase {
         XCTAssertFalse(logoItemView.isHidden)
     }
 
-    func test_coBadgedCardsUI_forEUCard_shouldBeVisible() throws {
-        // Given
-
+    func test_brandDisplayMode_withSelectableCoBadgedBrands_shouldBeDualSelectable() {
         let sut = CardComponent(
             paymentMethod: method,
             context: context,
@@ -1318,80 +1984,70 @@ class CardComponentTests: XCTestCase {
 
         sut.viewController.loadViewIfNeeded()
 
-        let newResponse = BinLookupResponse(brands: [DetectedCardBrand(brand: .visa), DetectedCardBrand(brand: .carteBancaire)], issuingCountryCode: "FR", isCreatedLocally: false)
-
-        try sut.cardViewController.showCoBadgedCardsUI(for: XCTUnwrap(newResponse.brands))
-
-        wait(for: .aMoment)
-
-        // Then
-        XCTAssertFalse(sut.cardViewController.items.coBadgedCardItem.isHidden.wrappedValue)
-    }
-
-    func test_coBadgedCardsUI_forAUCard_shouldBeHidden() throws {
-        // Given
-
-        let sut = CardComponent(
-            paymentMethod: method,
-            context: context,
-            configuration: CardConfiguration()
-        )
-
-        sut.viewController.loadViewIfNeeded()
-
-        let newResponse = BinLookupResponse(brands: [DetectedCardBrand(brand: .masterCard), DetectedCardBrand(brand: .other(named: "eftpos_australia"))], issuingCountryCode: "AU", isCreatedLocally: false)
-
-        try sut.cardViewController.showCoBadgedCardsUI(for: XCTUnwrap(newResponse.brands))
-
-        wait(for: .aMoment)
-
-        // Then
-        XCTAssertTrue(sut.cardViewController.items.coBadgedCardItem.isHidden.wrappedValue)
-    }
-
-    func test_coBadgedCardsUI_shouldShowCorrectBrandNames() {
-        // Given
-
-        let sut = CardComponent(
-            paymentMethod: method,
-            context: context,
-            configuration: CardConfiguration()
-        )
-
-        sut.viewController.loadViewIfNeeded()
-
-        let newResponse = BinLookupResponse(
-            brands: [
-                DetectedCardBrand(
-                    brand: .bcmc,
-                    localeBrand: "Bancontact card"
-                ),
-                DetectedCardBrand(
-                    brand: .maestro,
-                    localeBrand: nil
-                )
-            ],
-            issuingCountryCode: "BE",
+        let response = BinLookupResponse(
+            brands: [DetectedCardBrand(brand: .visa), DetectedCardBrand(brand: .carteBancaire)],
+            issuingCountryCode: "FR",
             isCreatedLocally: false
         )
 
-        sut.cardViewController.update(binInfo: newResponse)
+        sut.cardViewController.handleBinLookupResponse(response)
 
-        wait(for: .aMoment)
-
-        // Then
-        XCTAssertFalse(sut.cardViewController.items.coBadgedCardItem.isHidden.wrappedValue)
-        XCTAssertEqual(sut.cardViewController.items.coBadgedCardItem.selectableFormItems[0].title, newResponse.brands?[0].localeBrand)
-        XCTAssertEqual(sut.cardViewController.items.coBadgedCardItem.selectableFormItems[1].title, newResponse.brands?[1].brand.rawValue)
+        XCTAssertEqual(sut.cardViewController.items.numberContainerItem.numberItem.brandDisplayMode, .dualSelectable)
     }
 
-    func test_coBadgedCardsUI_whenDisplayed_shouldSendAnalyticsInfo() {
-        // Given
+    func test_brandDisplayMode_withUnselectableCoBadgedBrands_shouldBeDualUnselectable() {
+        let sut = CardComponent(
+            paymentMethod: method,
+            context: context,
+            configuration: CardConfiguration()
+        )
+
+        sut.viewController.loadViewIfNeeded()
+
+        let response = BinLookupResponse(
+            brands: [DetectedCardBrand(brand: .masterCard), DetectedCardBrand(brand: CardBrand(rawValue: "eftpos_australia"))],
+            issuingCountryCode: "AU",
+            isCreatedLocally: false
+        )
+
+        sut.cardViewController.handleBinLookupResponse(response)
+
+        XCTAssertEqual(sut.cardViewController.items.numberContainerItem.numberItem.brandDisplayMode, .dualUnselectable)
+    }
+
+    func test_brandDisplayMode_whenSubsequentBinLookupReturnsSingleBrand_shouldResetToSingle() {
+        let sut = CardComponent(
+            paymentMethod: method,
+            context: context,
+            configuration: CardConfiguration()
+        )
+
+        sut.viewController.loadViewIfNeeded()
+
+        let dualBrandResponse = BinLookupResponse(
+            brands: [DetectedCardBrand(brand: .visa), DetectedCardBrand(brand: .carteBancaire)],
+            issuingCountryCode: "FR",
+            isCreatedLocally: false
+        )
+        sut.cardViewController.handleBinLookupResponse(dualBrandResponse)
+
+        let singleBrandResponse = BinLookupResponse(
+            brands: [DetectedCardBrand(brand: .visa)],
+            issuingCountryCode: "FR",
+            isCreatedLocally: false
+        )
+        sut.cardViewController.handleBinLookupResponse(singleBrandResponse)
+
+        XCTAssertEqual(sut.cardViewController.items.numberContainerItem.numberItem.brandDisplayMode, .single)
+    }
+
+    func test_dualBrandAnalytics_whenSelectableBrandsAppear_shouldSendDisplayedEvent() {
         let analyticsProviderMock = AnalyticsProviderMock()
         let context = AdyenContext(
             apiContext: Dummy.apiContext,
             amount: Dummy.amount,
             publicKey: Dummy.publicKey,
+            browserInfo: nil,
             analyticsProvider: analyticsProviderMock
         )
         let sut = CardComponent(
@@ -1400,10 +2056,16 @@ class CardComponentTests: XCTestCase {
             configuration: CardConfiguration()
         )
 
-        let brands = [DetectedCardBrand(brand: .visa), DetectedCardBrand(brand: .carteBancaire)]
         sut.viewController.loadViewIfNeeded()
 
-        sut.cardViewController.items.coBadgedCardItem.updatedCardBrands = brands
+        let response = BinLookupResponse(
+            brands: [DetectedCardBrand(brand: .visa), DetectedCardBrand(brand: .carteBancaire)],
+            issuingCountryCode: "FR",
+            isCreatedLocally: false
+        )
+
+        sut.cardViewController.handleBinLookupResponse(response)
+
         let dualBrandDisplayedCalled = analyticsProviderMock.infos.filter { $0.type == .displayed }.first
         XCTAssertNotNil(dualBrandDisplayedCalled)
         XCTAssertEqual(dualBrandDisplayedCalled?.target, .dualBrandButton)
@@ -1411,13 +2073,13 @@ class CardComponentTests: XCTestCase {
         XCTAssertNotNil(dualBrandDisplayedCalled?.brand)
     }
 
-    func test_coBadgedCardsUI_whenSelected_shouldSendAnalyticsInfo() {
-        // Given
+    func test_dualBrandAnalytics_whenUserSelectsBrand_shouldSendSelectedEvent() {
         let analyticsProviderMock = AnalyticsProviderMock()
         let context = AdyenContext(
             apiContext: Dummy.apiContext,
             amount: Dummy.amount,
             publicKey: Dummy.publicKey,
+            browserInfo: nil,
             analyticsProvider: analyticsProviderMock
         )
         let sut = CardComponent(
@@ -1428,18 +2090,21 @@ class CardComponentTests: XCTestCase {
 
         setupRootViewController(sut.viewController)
 
-        let newResponse = BinLookupResponse(brands: [DetectedCardBrand(brand: .visa), DetectedCardBrand(brand: .carteBancaire)], issuingCountryCode: "FR", isCreatedLocally: false)
+        let response = BinLookupResponse(
+            brands: [DetectedCardBrand(brand: .visa), DetectedCardBrand(brand: .carteBancaire)],
+            issuingCountryCode: "FR",
+            isCreatedLocally: false
+        )
+        sut.cardViewController.handleBinLookupResponse(response)
 
-        sut.cardViewController.update(binInfo: newResponse)
-        sut.cardViewController.items.coBadgedCardItem.selectableFormItems.first?.selectionHandler?()
+        sut.cardViewController.items.numberContainerItem.numberItem.selectBrand(from: .primary)
 
         wait(for: .aMoment)
 
-        // Then
         XCTAssertEqual(analyticsProviderMock.initialEventCallsCount, 1)
         let dualBrandSelectedCalled = analyticsProviderMock.infos.filter { $0.type == .selected }.first
         XCTAssertNotNil(dualBrandSelectedCalled)
-        XCTAssertEqual(dualBrandSelectedCalled?.brand, newResponse.brands?.first?.brand.rawValue)
+        XCTAssertEqual(dualBrandSelectedCalled?.brand, response.brands?.first?.brand.rawValue)
         XCTAssertEqual(dualBrandSelectedCalled?.target, .dualBrandButton)
         XCTAssertNil(dualBrandSelectedCalled?.configData)
     }
@@ -1554,6 +2219,7 @@ class CardComponentTests: XCTestCase {
             apiContext: Dummy.apiContext,
             amount: amount,
             publicKey: Dummy.publicKey,
+            browserInfo: nil,
             analyticsProvider: AnalyticsProviderMock()
         )
 
@@ -1577,6 +2243,7 @@ class CardComponentTests: XCTestCase {
             apiContext: Dummy.apiContext,
             amount: amount,
             publicKey: Dummy.publicKey,
+            browserInfo: nil,
             analyticsProvider: AnalyticsProviderMock()
         )
 
@@ -1608,6 +2275,47 @@ class CardComponentTests: XCTestCase {
         let items = sut.cardViewController.items
         items.holderNameItem.value = "A"
         XCTAssertTrue(items.holderNameItem.isValid())
+    }
+
+    func test_submit_withCardholderNameShown_shouldSendHolderName() throws {
+        // Given
+        let configuration = CardConfiguration().showCardholderName(true)
+        let sut = makeSUT(configuration: configuration)
+        let delegate = PaymentComponentDelegateMock()
+        sut.delegate = delegate
+        setupRootViewController(sut.viewController)
+        let view: UIView = sut.viewController.view
+
+        // When
+        fillCard(on: view, with: Dummy.visaCard)
+        let holderNameView: FormTextInputItemView = try XCTUnwrap(view.findView(by: CardViewIdentifier.holdername))
+        populate(textItemView: holderNameView, with: "Katrina del Mar")
+        tapSubmitButton(on: view)
+
+        // Then
+        XCTAssertEqual(delegate.didSubmitCallsCount, 1)
+        let details = try XCTUnwrap(delegate.didSubmitReceivedArguments?.data.paymentMethod as? CardDetails)
+        XCTAssertEqual(details.holderName, "Katrina del Mar")
+    }
+
+    func test_submit_withCardholderNameHidden_shouldNotSendHolderName() throws {
+        // Given
+        let configuration = CardConfiguration().showCardholderName(false)
+        let sut = makeSUT(configuration: configuration)
+        let delegate = PaymentComponentDelegateMock()
+        sut.delegate = delegate
+        setupRootViewController(sut.viewController)
+        let view: UIView = sut.viewController.view
+        sut.cardViewController.items.holderNameItem.value = "Katrina del Mar"
+
+        // When
+        fillCard(on: view, with: Dummy.visaCard)
+        tapSubmitButton(on: view)
+
+        // Then
+        XCTAssertEqual(delegate.didSubmitCallsCount, 1)
+        let details = try XCTUnwrap(delegate.didSubmitReceivedArguments?.data.paymentMethod as? CardDetails)
+        XCTAssertNil(details.holderName)
     }
 
     func test_expiryDateField_whenValueEntered_shouldParseMonthAndYear() {
@@ -1677,16 +2385,59 @@ extension UIView {
 
 extension CardComponentTests {
 
-    private func makeSUT(configuration: CardConfiguration) -> CardComponent {
-        CardComponent(
+    private func assertCardSubmission(
+        amount: Amount,
+        showsStorePaymentMethod: Bool,
+        expectsConsentField: Bool,
+        shopperSelectsStorePaymentMethod: Bool = false,
+        expectedStorePaymentMethod: Bool?,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) throws {
+        let configuration = CardConfiguration().showStorePaymentMethod(showsStorePaymentMethod)
+        let sut = makeSUT(configuration: configuration, amount: amount)
+        let delegate = PaymentComponentDelegateMock()
+        sut.delegate = delegate
+        setupRootViewController(sut.viewController)
+
+        let view = try XCTUnwrap(sut.viewController.view, file: file, line: line)
+        let consentField: FormToggleItemView? = view.findView(with: "AdyenCard.CardComponent.storeDetailsItem")
+        XCTAssertEqual(consentField != nil, expectsConsentField, file: file, line: line)
+        if shopperSelectsStorePaymentMethod {
+            consentField?.accessibilityActivate()
+        }
+
+        fillCard(on: view, with: Dummy.visaCard)
+        tapSubmitButton(on: view)
+
+        XCTAssertEqual(delegate.didSubmitCallsCount, 1, file: file, line: line)
+        let data = try XCTUnwrap(delegate.didSubmitReceivedArguments?.data, file: file, line: line)
+        XCTAssertEqual(data.storePaymentMethod, expectedStorePaymentMethod, file: file, line: line)
+    }
+
+    private func makeSUT(
+        configuration: CardConfiguration,
+        amount: Amount? = nil,
+        addressCallbacks: AddressCallbacks? = nil
+    ) -> CardComponent {
+        var callbacks = CardCallbacks()
+        callbacks.addressCallbacks = addressCallbacks
+        return CardComponent(
             paymentMethod: method,
-            context: Dummy.context(with: nil),
+            context: Dummy.context(with: amount),
             configuration: configuration,
-            binProvider: BinInfoProviderMock()
+            binProvider: BinInfoProviderMock(),
+            callbacks: callbacks
         )
     }
 
-    func fillCard(on view: UIView, with card: Card) {
+    private func makeSUT(installmentConfiguration: InstallmentConfiguration) -> CardComponent {
+        var configuration = CardConfiguration()
+        configuration.installmentConfiguration = installmentConfiguration
+        return makeSUT(configuration: configuration)
+    }
+
+    func fillCard(on view: UIView, with card: CheckoutCard) {
         let cardNumberItemView: FormTextItemView<FormCardNumberItem>? = view.findView(with: "AdyenCard.FormCardNumberContainerItem.numberItem")
         let expiryDateItemView: FormTextInputItemView? = view.findView(with: "AdyenCard.CardComponent.expiryDateItem")
         let securityCodeItemView: FormTextItemView<FormCardSecurityCodeItem>? = view.findView(with: "AdyenCard.CardComponent.securityCodeItem")
@@ -1753,7 +2504,7 @@ extension CardComponentTests {
 
     func test_cardComponent_withProviderOverride_shouldRenderCustomSecurityCodeTitle() {
         var configuration = CardConfiguration()
-        configuration.localizationProvider = CardLocalizationProviderMock(values: [.cardSecurityCode: "Custom security code"])
+        configuration.localizationProvider = CardLocalizationProviderMock(values: [.cardSecurityCodeLabel: "Custom security code"])
 
         let sut = CardComponent(paymentMethod: method, context: context, configuration: configuration)
 
@@ -1762,11 +2513,43 @@ extension CardComponentTests {
 
     func test_cardComponent_withProviderOverride_shouldRenderCustomStorePaymentMethodTitle() {
         var configuration = CardConfiguration()
-        configuration.localizationProvider = CardLocalizationProviderMock(values: [.cardStorePaymentMethod: "Remember this card"])
+        configuration.localizationProvider = CardLocalizationProviderMock(values: [.cardStoreDetailsLabel: "Remember this card"])
 
         let sut = CardComponent(paymentMethod: method, context: context, configuration: configuration)
 
         XCTAssertEqual(sut.cardViewController.items.storeDetailsItem.title, "Remember this card")
+    }
+
+    func test_validationMessages_withEnglishLocale_shouldAskForValidCardNumberAndExpiryDate() {
+        var configuration = CardConfiguration()
+        configuration.localizationParameters = LocalizationParameters(enforcedLocale: "en-US")
+
+        let sut = CardComponent(paymentMethod: method, context: context, configuration: configuration)
+
+        let items = sut.cardViewController.items
+        XCTAssertEqual(items.numberContainerItem.numberItem.validationFailureMessage, "Enter a valid card number")
+        XCTAssertEqual(
+            items.expiryDateItem.validationFailureMessage,
+            "Enter a valid expiry date. Front of card in MM/YY format"
+        )
+    }
+
+    func test_expiryDateItem_withEnglishLocale_shouldShowFrontOfCardHint() {
+        var configuration = CardConfiguration()
+        configuration.localizationParameters = LocalizationParameters(enforcedLocale: "en-US")
+
+        let sut = CardComponent(paymentMethod: method, context: context, configuration: configuration)
+
+        XCTAssertEqual(sut.cardViewController.items.expiryDateItem.placeholder, "Front of card in MM/YY format")
+    }
+
+    func test_storeDetailsItem_withEnglishLocale_shouldShowCardSpecificTitle() {
+        var configuration = CardConfiguration()
+        configuration.localizationParameters = LocalizationParameters(enforcedLocale: "en-US")
+
+        let sut = CardComponent(paymentMethod: method, context: context, configuration: configuration)
+
+        XCTAssertEqual(sut.cardViewController.items.storeDetailsItem.title, "Remember my card details for future payments")
     }
 
     func test_cardComponent_withProviderReturningNil_shouldFallbackToSDKLocalization() {
@@ -1792,7 +2575,7 @@ extension CardComponentTests {
 
         XCTAssertEqual(items.numberContainerItem.numberItem.title, "Card #")
         // Security code was not overridden — falls back to the SDK bundle.
-        XCTAssertEqual(items.securityCodeItem.title, localizedString(.cardCvcItemTitle, nil))
+        XCTAssertEqual(items.securityCodeItem.title, localizedString(.cardSecurityCodeLabel, nil))
     }
 
     func test_cardComponent_withProviderAndEnforcedLocale_shouldReceiveEnforcedLocale() {

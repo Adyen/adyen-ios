@@ -5,9 +5,7 @@
 //
 
 import Adyen
-#if canImport(AdyenUI)
-    import AdyenUI
-#endif
+import AdyenUI
 import Foundation
 
 internal protocol AnyThreeDS2ActionHandler {
@@ -24,7 +22,7 @@ internal protocol AnyThreeDS2ActionHandler {
 
     var threeDSRequestorAppURL: URL? { get set }
 
-    var presentationDelegate: PresentationDelegate? { get set }
+    var actionPresentationDelegate: ActionPresentationDelegate? { get set }
 }
 
 internal protocol ComponentWrapper: Component {

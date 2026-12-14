@@ -4,9 +4,7 @@
 // This file is open source and available under the MIT license. See the LICENSE file for more info.
 //
 
-#if canImport(AdyenActions)
-    import AdyenActions
-#endif
+import AdyenActions
 @_spi(AdyenInternal) import Adyen
 import Foundation
 
@@ -45,7 +43,11 @@ import Foundation
              Handling multiple WeChatPaySDKAction's in parallel is not supported.
             """)
         
-            Analytics.sendEvent(component: "wechatpaySDK", flavor: _isDropIn ? .dropin : .components, context: context.apiContext)
+            Analytics.sendEvent(
+                component: PaymentMethodType.weChatPaySDK.rawValue,
+                flavor: _isDropIn ? .dropin : .components,
+                context: context.apiContext
+            )
         
             currentlyHandledAction = action
         
@@ -55,8 +57,6 @@ import Foundation
         
             WXApi.registerApp(action.sdkData.appIdentifier, universalLink: WeChatPaySDKActionComponent.universalLink)
             WXApi.send(PayReq(actionData: action.sdkData))
-        
-            delegate?.didOpenExternalApplication(component: self)
         }
     
         /// Checks if the current device supports WeChat Pay.

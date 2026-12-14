@@ -25,7 +25,7 @@ class QiwiWalletComponentTests: XCTestCase {
     }
     
     lazy var phoneExtensions = [PhoneExtension(value: "+1", countryCode: "US"), PhoneExtension(value: "+3", countryCode: "UK")]
-    lazy var method = QiwiWalletPaymentMethod(type: .qiwiWallet, name: "test_name", phoneExtensions: phoneExtensions)
+    lazy var method = QiwiWalletPaymentMethodModel(type: .qiwiWallet, name: "test_name", phoneExtensions: phoneExtensions)
     
     func testLocalizationWithCustomTableName() throws {
         let config = QiwiWalletComponent.Configuration(localizationParameters: LocalizationParameters(tableName: "AdyenUIHost", keySeparator: nil))
@@ -140,24 +140,10 @@ class QiwiWalletComponentTests: XCTestCase {
 
     func testSubmit() throws {
         let phoneExtensions = [PhoneExtension(value: "+3", countryCode: "UK")]
-        let method = QiwiWalletPaymentMethod(type: .qiwiWallet, name: "test_name", phoneExtensions: phoneExtensions)
+        let method = QiwiWalletPaymentMethodModel(type: .qiwiWallet, name: "test_name", phoneExtensions: phoneExtensions)
         let sut = QiwiWalletComponent(paymentMethod: method, context: context, configuration: QiwiWalletComponent.Configuration())
         let delegate = PaymentComponentDelegateMock()
         sut.delegate = delegate
-
-        let delegateExpectation = expectation(description: "PaymentComponentDelegate must be called when submit button is clicked.")
-        delegate.onDidSubmit = { data, component in
-            XCTAssertTrue(component === sut)
-            XCTAssertTrue(data.paymentMethod is QiwiWalletDetails)
-            let data = data.paymentMethod as! QiwiWalletDetails
-            XCTAssertEqual(data.phonePrefix, "+3")
-            XCTAssertEqual(data.phoneNumber, "7455573152")
-
-            sut.stopLoading()
-            delegateExpectation.fulfill()
-            XCTAssertEqual(sut.viewController.view.isUserInteractionEnabled, true)
-            XCTAssertEqual(sut.button.showsActivityIndicator, false)
-        }
 
         setupRootViewController(sut.viewController)
 
@@ -170,9 +156,17 @@ class QiwiWalletComponentTests: XCTestCase {
         try self.populate(textItemView: XCTUnwrap(phoneNumberView), with: "7455573152")
 
         payButtonItemViewButton?.sendActions(for: .touchUpInside)
-        
-        waitForExpectations(timeout: 10)
 
+        let arguments = try XCTUnwrap(delegate.didSubmitReceivedArguments)
+        XCTAssertTrue(arguments.component === sut)
+        XCTAssertTrue(arguments.data.paymentMethod is QiwiWalletDetails)
+        let data = try XCTUnwrap(arguments.data.paymentMethod as? QiwiWalletDetails)
+        XCTAssertEqual(data.phonePrefix, "+3")
+        XCTAssertEqual(data.phoneNumber, "7455573152")
+
+        sut.stopLoading()
+        XCTAssertEqual(sut.viewController.view.isUserInteractionEnabled, true)
+        XCTAssertEqual(sut.button.showsActivityIndicator, false)
     }
 
     func testViewDidLoadShouldSendInitialCall() {
@@ -180,7 +174,7 @@ class QiwiWalletComponentTests: XCTestCase {
         let analyticsProviderMock = AnalyticsProviderMock()
         let context = Dummy.context(analyticsProvider: analyticsProviderMock)
         let phoneExtensions = [PhoneExtension(value: "+3", countryCode: "UK")]
-        let paymentMethod = QiwiWalletPaymentMethod(type: .qiwiWallet, name: "test_name", phoneExtensions: phoneExtensions)
+        let paymentMethod = QiwiWalletPaymentMethodModel(type: .qiwiWallet, name: "test_name", phoneExtensions: phoneExtensions)
         let sut = QiwiWalletComponent(
             paymentMethod: paymentMethod,
             context: context,

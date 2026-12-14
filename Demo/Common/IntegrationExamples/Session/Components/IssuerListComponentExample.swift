@@ -20,7 +20,7 @@ internal final class IssuerListComponentExample: InitialDataFlowProtocol {
     internal lazy var apiClient = ApiClientHelper.generateApiClient()
     
     internal var context: AdyenContext?
-
+    
     // MARK: - Initializers
 
     internal init() {}
@@ -29,7 +29,7 @@ internal final class IssuerListComponentExample: InitialDataFlowProtocol {
         presenter?.showLoadingIndicator()
         Task {
             do {
-                try await initializeExampleAppAdyenContext()
+                context = try await makeExampleAdyenContext()
                 loadSession { [weak self] response in
                     guard let self else { return }
 
@@ -62,7 +62,7 @@ internal final class IssuerListComponentExample: InitialDataFlowProtocol {
 //                AdyenSession.initialize(
 //                    with: configuration,
 //                    delegate: self,
-//                    presentationDelegate: self,
+//                    actionPresentationDelegate: self,
 //                    completion: completion
 //                )
                 break
@@ -87,19 +87,25 @@ internal final class IssuerListComponentExample: InitialDataFlowProtocol {
 
     private func issuerListComponent(from session: Session) throws -> IssuerListComponent {
         let paymentMethods = session.state.paymentMethods
-        guard let paymentMethod = paymentMethods.paymentMethod(ofType: IssuerListPaymentMethod.self) else {
-            throw IntegrationError.paymentMethodNotAvailable(paymentMethod: IssuerListPaymentMethod.self)
+        guard let paymentMethod = paymentMethods.paymentMethod(ofType: IssuerListPaymentMethodModel.self) else {
+            throw IntegrationError.paymentMethodNotAvailable(paymentMethod: IssuerListPaymentMethodModel.self)
         }
         guard let context else {
             fatalError("AdyenContext is not initialized")
         }
 
-        return IssuerListComponent(paymentMethod: paymentMethod, context: context)
+        return IssuerListComponent(
+            paymentMethod: paymentMethod,
+            context: context,
+            configuration: IssuerListConfiguration(
+                theme: ConfigurationConstants.current.themeSettings.checkoutTheme
+            )
+        )
         // TODO: Migrate to Checkout — Session no longer conforms to PaymentComponentDelegate in v6.
         // component.delegate = session
     }
 
-    private func present(_ component: PresentablePaymentComponent) {
+    private func present(_ component: PaymentComponent) {
         presenter?.present(viewController: component.viewController, completion: nil)
     }
 
@@ -120,13 +126,6 @@ internal final class IssuerListComponentExample: InitialDataFlowProtocol {
 }
 
 // TODO: Migrate to Checkout API — SessionDelegate has been removed in v6.
-
-extension IssuerListComponentExample: PresentationDelegate {
-    internal func present(viewController: UIViewController) {
-        let wrappedViewController = self.viewController(wrapping: viewController)
-        presenter?.present(viewController: wrappedViewController, completion: nil)
-    }
-}
 
 private extension IssuerListComponentExample {
     

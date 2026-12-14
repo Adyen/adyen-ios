@@ -22,17 +22,17 @@ class QRCodeActionComponentUITests: XCTestCase {
     }
 
     func testUIConfigurationForPromptPay() {
-        lazy var method = GenericPaymentMethod(type: .other("promptpay"), name: "promptpay")
-        let action = QRCodeAction(paymentMethodType: .promptPay, qrCodeData: "DummyData", paymentData: "DummyData")
+        lazy var method = GenericPaymentMethodModel(type: .promptPay, name: "promptpay")
+        let action = QRCodeAction(qrCodePaymentMethodType: .promptPay, qrCodeData: "DummyData", paymentData: "DummyData")
 
         let dummyExpectation = expectation(description: "Dummy Expectation")
 
         let sut = QRCodeActionComponent(context: Dummy.context)
-        sut.configuration.style = customStyle()
-        let presentationDelegate = PresentationDelegateMock()
-        sut.presentationDelegate = presentationDelegate
+        sut.configuration.theme = customTheme()
+        let actionPresentationDelegate = ActionPresentationDelegateMock()
+        sut.actionPresentationDelegate = actionPresentationDelegate
 
-        presentationDelegate.doPresent = { viewController in
+        actionPresentationDelegate.doPresent = { viewController in
             let qrCodeViewController = try XCTUnwrap(viewController as? QRCodeViewController)
 
             self.setupRootViewController(qrCodeViewController)
@@ -48,17 +48,17 @@ class QRCodeActionComponentUITests: XCTestCase {
     }
 
     func testUIConfigurationForPix() {
-        lazy var method = GenericPaymentMethod(type: .other("pix"), name: "pix")
-        let action = QRCodeAction(paymentMethodType: .pix, qrCodeData: "DummyData", paymentData: "DummyData")
+        lazy var method = GenericPaymentMethodModel(type: .pix, name: "pix")
+        let action = QRCodeAction(qrCodePaymentMethodType: .pix, qrCodeData: "DummyData", paymentData: "DummyData")
 
         let dummyExpectation = expectation(description: "Dummy Expectation")
 
         let sut = QRCodeActionComponent(context: Dummy.context)
-        sut.configuration.style = customStyle()
-        let presentationDelegate = PresentationDelegateMock()
-        sut.presentationDelegate = presentationDelegate
+        sut.configuration.theme = customTheme()
+        let actionPresentationDelegate = ActionPresentationDelegateMock()
+        sut.actionPresentationDelegate = actionPresentationDelegate
 
-        presentationDelegate.doPresent = { viewController in
+        actionPresentationDelegate.doPresent = { viewController in
             let qrCodeViewController = try XCTUnwrap(viewController as? QRCodeViewController)
 
             self.setupRootViewController(qrCodeViewController)
@@ -74,17 +74,17 @@ class QRCodeActionComponentUITests: XCTestCase {
     }
 
     func testUIConfigurationForUPIQRCode() {
-        lazy var method = GenericPaymentMethod(type: .other("upi_qr"), name: "upi")
-        let action = QRCodeAction(paymentMethodType: .upiQRCode, qrCodeData: "DummyData", paymentData: "DummyData")
+        lazy var method = GenericPaymentMethodModel(type: .upiQR, name: "upi")
+        let action = QRCodeAction(qrCodePaymentMethodType: .upiQR, qrCodeData: "DummyData", paymentData: "DummyData")
 
         let dummyExpectation = expectation(description: "Dummy Expectation")
 
         let sut = QRCodeActionComponent(context: Dummy.context)
-        sut.configuration.style = customStyle()
-        let presentationDelegate = PresentationDelegateMock()
-        sut.presentationDelegate = presentationDelegate
+        sut.configuration.theme = customTheme()
+        let actionPresentationDelegate = ActionPresentationDelegateMock()
+        sut.actionPresentationDelegate = actionPresentationDelegate
 
-        presentationDelegate.doPresent = { viewController in
+        actionPresentationDelegate.doPresent = { viewController in
             let qrCodeViewController = try XCTUnwrap(viewController as? QRCodeViewController)
 
             self.setupRootViewController(qrCodeViewController)
@@ -110,47 +110,16 @@ private extension QRCodeActionComponentUITests {
         self.wait(for: .aMoment)
     }
 
-    func customStyle() -> QRCodeComponentStyle {
-
-        var style = QRCodeComponentStyle()
-
-        style.saveAsImageButton = ButtonStyle(
-            title: TextStyle(font: .preferredFont(forTextStyle: .callout), color: .blue, textAlignment: .justified),
-            cornerRadius: 4,
-            background: .black
+    func customTheme() -> CheckoutTheme {
+        CheckoutTheme(
+            colors: CheckoutColors(
+                background: .lightGray,
+                container: .cyan,
+                primary: .brown,
+                textOnPrimary: .yellow,
+                text: .red,
+                textSecondary: .blue
+            )
         )
-
-        style.copyCodeButton = ButtonStyle(
-            title: TextStyle(font: .preferredFont(forTextStyle: .callout), color: .blue, textAlignment: .justified),
-            cornerRadius: 4,
-            background: .black
-        )
-
-        style.instructionLabel = TextStyle(
-            font: .systemFont(ofSize: 20, weight: .semibold),
-            color: .red,
-            textAlignment: .left
-        )
-
-        style.amountToPayLabel = TextStyle(
-            font: .systemFont(ofSize: 20, weight: .semibold),
-            color: .yellow,
-            textAlignment: .left
-        )
-
-        style.progressView = ProgressViewStyle(
-            progressTintColor: .brown, trackTintColor: .cyan
-        )
-
-        style.expirationLabel = TextStyle(
-            font: .boldSystemFont(ofSize: 25),
-            color: .blue, textAlignment: .right
-        )
-
-        style.logoCornerRounding = .fixed(10)
-
-        style.backgroundColor = UIColor.Adyen.componentSeparator
-
-        return style
     }
 }

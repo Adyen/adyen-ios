@@ -1,3 +1,113 @@
+// V6
+// Keys introduced in v6. Add all new keys to this section.
+// Describe each key in a block comment on the line directly above it, without a blank line in between. Smartling shows it to translators.
+
+/* Label of the main pay button when the amount is zero: the shopper is not charged and only saves their payment details for future payments. Keep it short. */
+"adyen_checkout_pay_button_label_zero_amount" = "Spara uppgifter";
+/* Card form: label of the toggle that lets the shopper save their card for future payments. */
+"adyen_checkout_card_store_details_label" = "Spara mina kortuppgifter för framtida betalningar";
+/* Payment forms other than the card form, for example Cash App Pay or ACH Direct Debit: label of the toggle that lets the shopper save their payment details for future payments. */
+"adyen_checkout_store_details_label" = "Spara till nästa gång";
+/* Card form: helper text below the expiry date field. It tells the shopper where to find the date on the card and the input format: MM is the two-digit month, YY is the two-digit year. */
+"adyen_checkout_card_expiry_date_hint" = "Kortets framsida i formatet MM/ÅÅ";
+/* Card form: text below the card number field, shown when the card supports two card brands (co-badged card) and the shopper can choose which brand to pay with. */
+"adyen_checkout_card_dual_brand_selector_description" = "Du kan välja det kortmärke du föredrar att betala med. Detta är valfritt.";
+/* Payment method list screen: description below the screen title, shown when the shopper is making a payment. */
+"adyen_checkout_dropin_payment_method_list_description_complete_payment" = "Välj det betalningssätt du föredrar och slutför betalningen";
+/* Payment method list screen: description below the screen title, shown when the amount is zero: the shopper is not charged and only saves their payment details. */
+"adyen_checkout_dropin_payment_method_list_description_save_details" = "Välj det betalningssätt du föredrar och spara dina uppgifter för framtida transaktioner";
+/* Payment method list screen: screen title, shown when the amount is zero: the shopper is not charged and only saves their payment details. */
+"adyen_checkout_dropin_payment_method_list_title_save_details" = "Spara uppgifter";
+/* Saved payment method screen: text below the saved payment method, shown when the amount is unknown. %@ is replaced with the payment method name, for example "Visa" or "PayPal". */
+"adyen_checkout_dropin_stored_payment_method_description" = "Använd %1$@ för att betala";
+/* Saved payment method screen: text below the saved payment method. %1$@ is replaced with the payment method name, for example "Visa" or "PayPal". %2$@ is replaced with the formatted amount including the currency, for example "$140.98". */
+"adyen_checkout_dropin_stored_payment_method_description_with_amount" = "Använd %1$@ för att betala %2$@";
+/* Saved payment method screen: text below the saved payment method, shown when the amount is zero: the shopper is not charged and only saves their payment details. %@ is replaced with the payment method name, for example "Visa" or "PayPal". */
+"adyen_checkout_dropin_stored_payment_method_description_save_details" = "Använd %1$@ för att spara dina uppgifter";
+/* Saved payment method screen, shown first when the shopper has a saved payment method: label of the main button that continues with that payment method. %@ is replaced with the payment method name, for example "Visa". Keep it short. */
+"adyen_checkout_dropin_preselected_payment_method_button_label" = "Använd %1$@";
+/* Address form: label of the country/region field, and title of the screen where the shopper selects their country or region. */
+"adyen_checkout_country_picker_title" = "Land eller region";
+/* Country/region selection screen: description below the screen title. The screen has a search field and a list of countries and regions. */
+"adyen_checkout_country_picker_description" = "Sök och välj land/region.";
+/* Card form: header of the section that contains the installments field. */
+"adyen_checkout_card_installments_title" = "Betalningsplan";
+/* Card form: label of the installments field, and title of the screen where the shopper selects how to pay: at once, as a revolving payment, or in installments. */
+"adyen_checkout_card_installments_picker_title" = "Delbetalning";
+/* Installments selection screen: description below the screen title. */
+"adyen_checkout_card_installments_picker_description" = "Dela upp den totala kostnaden i månatliga betalningar istället för att betala hela beloppet idag.";
+/* Installments: name of the option to pay the full amount at once. Shown in the list of options and as the selected value of the installments field. */
+"adyen_checkout_card_installments_one_time_label" = "Engångsbetalning";
+/* Installments: description of the option to pay the full amount at once. Shown below the option name in the list of options and as helper text below the installments field. */
+"adyen_checkout_card_installments_one_time_description" = "Betala hela beloppet idag";
+/* Installments: name of the revolving payment option, where the shopper pays a fixed amount each month. Shown in the list of options and as the selected value of the installments field. */
+"adyen_checkout_card_installments_revolving_label" = "Fast månadsbetalning";
+/* Installments: description of the revolving payment option, shown below the option name in the list of options. */
+"adyen_checkout_card_installments_revolving_description" = "Förutbestämt belopp varje månad";
+/* Installments: name of an option to pay in a fixed number of installments. %@ is replaced with the number of installments, for example "3 Installments". Shown in the list of options and as the selected value of the installments field. */
+"adyen_checkout_card_installments_regular_label" = "%1$@ delbetalningar";
+/* Installments: description of an option to pay in installments, shown below the option name when the amount of each payment is not shown. %@ is replaced with the number of monthly payments, for example "3 monthly payments". */
+"adyen_checkout_card_installments_regular_description" = "%1$@ månadsbetalningar";
+/* Installments: description of an option to pay in installments, shown below the option name. %1$@ is replaced with the number of monthly payments. %2$@ is replaced with the formatted amount of each payment including the currency. Example: "3 monthly payments of $33.95". */
+"adyen_checkout_card_installments_regular_description_with_price" = "%1$@ månadsbetalningar på %2$@";
+/* Card form: label of the field for the card security code (CVC/CVV). */
+"adyen_checkout_card_security_code_label" = "Säkerhetskod";
+/* Card form: helper text below the security code field, for cards with a 3-digit code on the back. */
+"adyen_checkout_card_security_code_hint_three_digits" = "3 siffror på kortets baksida";
+/* Card form: helper text below the security code field, for cards with a 4-digit code on the front, such as American Express. */
+"adyen_checkout_card_security_code_hint_four_digits" = "4 siffror på kortets framsida";
+/* Card form: error message below the security code field when it is left empty, for cards with a 3-digit code on the back. */
+"adyen_checkout_card_security_code_error_empty_three_digits" = "Ange säkerhetskoden. 3 siffror på kortets baksida";
+/* Card form: error message below the security code field when it is left empty, for cards with a 4-digit code on the front, such as American Express. */
+"adyen_checkout_card_security_code_error_empty_four_digits" = "Ange säkerhetskoden. 4 siffror på kortets framsida";
+/* Card form: error message below the security code field when the entered code is incomplete, for cards with a 3-digit code on the back. */
+"adyen_checkout_card_security_code_error_incomplete_three_digits" = "Ange en giltig säkerhetskod. 3 siffror på kortets baksida";
+/* Card form: error message below the security code field when the entered code is incomplete, for cards with a 4-digit code on the front, such as American Express. */
+"adyen_checkout_card_security_code_error_incomplete_four_digits" = "Ange en giltig säkerhetskod. 4 siffror på kortets framsida";
+/* Saved payment method screen, shown first when the shopper has a saved payment method: label of the secondary button that opens the list of all payment methods. Keep it short. */
+"adyen_checkout_dropin_preselected_payment_method_other_payment_methods_button_label" = "Andra betalningssätt";
+/* Title of the screen where the shopper views and removes their saved payment methods. Verb. */
+"adyen_checkout_dropin_stored_payment_method_management_title" = "Hantera";
+/* Payment method list screen: button next to the header of the section with saved payment methods ("Favorites"). It opens the screen where the shopper removes saved payment methods. Verb. Keep it short. */
+"adyen_checkout_dropin_payment_method_list_favorites_section_action_label" = "Hantera";
+/* Saved payment methods management screen: description below the screen title. */
+"adyen_checkout_dropin_stored_payment_method_management_description" = "Hantera dina favoritbetalningssätt";
+/* Saved payment methods management screen: header of the section that lists the saved cards. */
+"adyen_checkout_dropin_stored_payment_method_management_cards_section_title" = "Kort";
+/* Saved payment methods management screen: header of the section that lists the saved payment methods that are not cards. "Other" refers to payment methods. */
+"adyen_checkout_dropin_stored_payment_method_management_others_section_title" = "Övriga";
+/* Saved payment methods management screen: label of the button that confirms removing a saved payment method. %@ is replaced with the saved payment method, for example "Visa •••• 3432" or "PayPal". */
+"adyen_checkout_dropin_stored_payment_method_management_remove_confirmation_label" = "Ta bort %1$@";
+/* Saved payment methods management screen: title shown when the shopper has no saved payment methods left. */
+"adyen_checkout_dropin_stored_payment_method_management_empty_title" = "Här var det tomt!";
+/* Saved payment methods management screen: message below the title when the shopper has no saved payment methods left. */
+"adyen_checkout_dropin_stored_payment_method_management_empty_description" = "Du har inga sparade betalningssätt.";
+/* Saved payment methods management screen: label of the button shown when the shopper has no saved payment methods left. It takes the shopper to the list of payment methods. */
+"adyen_checkout_dropin_stored_payment_method_management_payment_options_label" = "Betalningssätt";
+/* Payment method list screen: screen title, shown when the amount is unknown. When the amount is known, the amount is shown as the title instead. */
+"adyen_checkout_dropin_payment_method_list_title_payment_options" = "Betalningssätt";
+/* Saved payment methods management screen: error message shown when removing a saved payment method failed. */
+"adyen_checkout_dropin_stored_payment_method_management_removal_error" = "Det gick inte att ta bort ditt betalningssätt. Försök igen senare.";
+/* Status shown below a saved card that has expired, in the payment method list and on the saved payment methods management screen. "Expired" refers to the card. */
+"adyen_checkout_dropin_stored_payment_method_status_expired" = "Utgånget";
+/* Loading screen shown after the shopper selects a payment method that needs no further input, for example one that continues on another website or app: description below the payment method name. */
+"adyen_checkout_dropin_generic_payment_method_description" = "Du skickas vidare till nästa steg i processen.";
+/* Loading screen shown after the shopper selects a payment method that needs no further input: status text below the loading indicator. */
+"adyen_checkout_dropin_generic_payment_method_progress_status" = "Bearbetar…";
+/* Selection screen where the shopper picks their bank or provider from a list and then presses the continue button: description above the list. */
+"adyen_checkout_issuer_list_description" = "Välj ditt föredragna alternativ och tryck på fortsätt";
+/* Selection screen where the shopper picks their bank or provider from a list and then presses the continue button: error message that replaces the description above the list when the shopper presses the continue button without selecting an option. */
+"adyen_checkout_issuer_list_error_no_selection" = "Välj ett alternativ för att fortsätta";
+/* Waiting screen shown while the shopper completes the payment outside the checkout, in the payment provider's app or website: screen title. */
+"adyen_checkout_await_title" = "Väntar";
+/* Waiting screen shown while the shopper completes the payment outside the checkout, in the payment provider's app or website: description below the screen title. */
+"adyen_checkout_await_description" = "Slutför betalningen i leverantörens app eller på deras webbplats.";
+/* Waiting screen shown while the shopper completes the payment outside the checkout, in the payment provider's app or website: status text below the loading indicator. */
+"adyen_checkout_await_status" = "Väntar på slutförande…";
+
+// V5
+// Legacy keys from v5. They will eventually be removed.
+// Do not add new keys here or update existing ones. Add new content to the V6 section above.
 "adyen.submitButton" = "Betala";
 "adyen.submitButton.formatted" = "Betala %@";
 "adyen.cancelButton" = "Avbryt";
@@ -10,15 +120,12 @@
 "adyen.paymentMethods.storedMethods" = "Lagrat";
 "adyen.paymentMethods.paidMethods" = "Tillämpade";
 "adyen.paymentMethods.title" = "Betalningsmetoder";
-"adyen.paymentMethod.removeButton" = "Ja, ta bort";
 "adyen.payment.refused.message" = "Betalningen avvisades. Försök igen.";
 "adyen.sepa.ibanItem.title" = "Kontonummer (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "Ogiltigt kontonummer";
 "adyen.sepa.nameItem.title" = "Känt av kontoinnehavaren";
 "adyen.sepa.nameItem.placeholder" = "A. Andersson";
-"adyen.sepa.consentLabel" = "Genom att trycka på knappen ovan godkänner du att det angivna beloppet kommer att dras från ditt bankkonto.";
 "adyen.sepa.nameItem.invalid" = "Ogiltigt namn på innehavare";
-"adyen.card.storeDetailsButton" = "Spara kortuppgifter";
 "adyen.card.nameItem.title" = "Namn på kort";
 "adyen.card.nameItem.placeholder" = "A. Andersson";
 "adyen.card.nameItem.invalid" = "Ange namnet som det står på kortet";
@@ -27,42 +134,24 @@
 "adyen.card.numberItem.invalid" = "Ogiltigt kortnummer";
 "adyen.card.expiryItem.title" = "Utgångsdatum";
 "adyen.card.expiryItem.title.optional" = "Utgångsdatum (valfritt)";
-"adyen.card.expiryItem.placeholder" = "MM/ÅÅ";
 "adyen.card.expiryItem.invalid" = "Ogiltigt utgångsdatum";
 "adyen.card.expiryItem.accessibilityLabel" = "Månad, 2 siffror, År, 2 siffror";
-"adyen.card.cvcItem.invalid" = "Ogiltigt CVC/CVV-format";
-"adyen.card.cvcItem.title" = "Säkerhetskod";
 "adyen.card.cvcItem.placeholder" = "123";
-"adyen.card.stored.title" = "Verifiera ditt kort";
-"adyen.card.stored.message" = "Vänligen fyll i CVC kod för %@";
-"adyen.card.stored.expires" = "Utgår %@";
-"adyen.card.numberItem.unsupportedBrand" = "%@ stöds inte";
 "adyen.card.numberItem.unknownBrand" = "Den angivna kortutgivaren stöds inte";
 "adyen.card.scanYourCardButton" = "Skanna ditt kort";
-"adyen.creditCard.dualBrand.title" = "Kortmärke";
-"adyen.creditCard.dualBrand.description" = "Välj det kortmärke du föredrar att betala med. Detta är valfritt.";
-"adyen.dropIn.stored.title" = "Bekräfta %@-betalning";
-"adyen.dropIn.preselected.openAll.title" = "Ändra betalningssätt";
 "adyen.continueTo" = "Fortsätt till %@";
 "adyen.continueTitle" = "Fortsätt";
 "adyen.phoneNumber.title" = "Telefonnummer";
 "adyen.phoneNumber.invalid" = "Ogiltigt telefonnummer";
 "adyen.telephonePrefix" = "Prefix";
 "adyen.phoneNumber.placeholder" = "123–456–789";
-"adyen.card.cvcItem.placeholder.digits" = "%@ siffror";
 "adyen.emailItem.title" = "E-postadress";
 "adyen.emailItem.placeHolder" = "E-postadress";
 "adyen.emailItem.invalid" = "Ogiltig e-postadress";
 "adyen.moreOptions" = "Fler alternativ";
-"adyen.applePay.total" = "Totalt";
-"adyen.mbway.confirmPayment" = "Bekräfta din betalning i appen MB WAY";
-"adyen.await.waitForConfirmation" = "Väntar på bekräftelse";
-"adyen.blik.confirmPayment" = "Öppna din bankapp för att bekräfta betalningen.";
 "adyen.blik.invalid" = "Ange 6 siffror";
 "adyen.blik.code" = "Sexsiffrig kod";
 "adyen.blik.help" = "Hämta koden från din bankapp.";
-"adyen.preauthorizeWith" = "Förauktorisera med %@";
-"adyen.confirmPreauthorization" = "Bekräfta förauktorisering";
 "adyen.card.cvcItem.title.optional" = "Säkerhetskod (valfritt)";
 "adyen.confirmPurchase" = "Bekräfta köp";
 "adyen.lastName" = "Efternamn";
@@ -78,7 +167,6 @@
 "adyen.button.copy" = "Kopiera";
 "adyen.voucher.introduction" = "Tack för ditt köp, vänligen använd följande information för att slutföra din betalning.";
 "adyen.voucher.readInstructions" = "Läs instruktionerna";
-"adyen.amount" = "Belopp";
 "adyen.voucher.entity" = "Enhet";
 "adyen.pix.instructions" = "Använd din bankapp för att skanna QR-koden eller kopiera PIX-koden nedan för att slutföra din betalning.";
 "adyen.pix.expirationLabel" = "Du har %@ att betala";
@@ -90,7 +178,6 @@
 "adyen.billingAddress.placeholder" = "Din faktureringsadress";
 "adyen.deliveryAddressSection.title" = "Leveransadress";
 "adyen.deliveryAddress.placeholder" = "Din leveransadress";
-"adyen.countryField.title" = "Land/region";
 "adyen.countryField.placeholder" = "Land/region";
 "adyen.countryField.invalid" = "Ogiltigt land/region";
 "adyen.addressField.title" = "Adress";
@@ -108,31 +195,20 @@
 "adyen.zipCodeField.title" = "Postnummer";
 "adyen.zipCodeField.placeholder" = "Postnummer";
 "adyen.stateField.title" = "Delstat";
-"adyen.stateField.placeholder" = "Delstat";
 "adyen.selectStateField.placeholder" = "Välj delstat";
-"adyen.stateOrProvinceField.title" = "Delstat eller region";
-"adyen.stateOrProvinceField.placeholder" = "Delstat eller region";
 "adyen.selectStateOrProvinceField.placeholder" = "Välj provins eller territorium";
 "adyen.provinceOrTerritoryField.title" = "Provins eller territorium";
 "adyen.provinceOrTerritoryField.placeholder" = "Provins eller territorium";
 "adyen.apartmentSuiteField.title" = "Lägenhetsnummer";
 "adyen.apartmentSuiteField.placeholder" = "Lägenhetsnummer";
-"adyen.errorFeedback.emptyField" = "Obligatoriskt fält, vänligen fyll i.";
-"adyen.errorFeedback.incorrectFormat" = "Ogiltigt format på inmatning.";
 "adyen.field.title.optional" = "(valfritt)";
 "adyen.boletobancario.btnLabel" = "Generera Boleto";
 "adyen.boleto.sendCopyToEmail" = "Skicka en kopia till min e-post";
-"adyen.boleto.personalDetails" = "Personuppgifter";
 "adyen.boleto.socialSecurityNumber" = "CPF/CNPJ";
 "adyen.boleto.download.pdf" = "Ladda ner PDF";
 "adyen.giftcard.currencyError" = "Presentkort är endast giltiga i den valuta som de utfärdades i";
 "adyen.giftcard.noBalance" = "Saldot för detta presentkort är noll";
-"adyen.giftcard.remove.title" = "Bekräfta borttagning av kort";
-"adyen.giftcard.remove.message" = "Ta bort tillagda presentkort?";
-"adyen.giftcard.paymentMethod.title" = "Tillagt presentkort";
 "adyen.partialPayment.remainingBalance" = "Återstående saldo blir %@";
-"adyen.partialPayment.payRemainingAmount" = "Välj betalningssätt för återstående %@";
-"adyen.card.taxNumber.label" = "Kortinnehavarens födelsedatum (ÅÅMMDD) eller företagets organisationsnummer (10 siffror)";
 "adyen.card.taxNumber.placeholder" = "ÅÅMMDD / 0123456789";
 "adyen.card.taxNumber.invalid" = "Ogiltigt födelsedatum eller organisationsnummer";
 "adyen.card.encryptedPassword.label" = "De två första siffrorna i kortets lösenord";
@@ -142,13 +218,6 @@
 "adyen.affirm.deliveryAddressToggle.title" = "Separat leveransadress";
 "adyen.voucher.shopperReference" = "Köparreferens";
 "adyen.voucher.alternativeReference" = "Alternativ referens";
-"adyen.card.installments.numberOfInstallments" = "Antal delbetalningar";
-"adyen.card.installments.oneTime" = "Engångsbetalning";
-"adyen.card.installments.title" = "Delbetalningar";
-"adyen.card.installments.revolving" = "Uppdelad betalning";
-"adyen.card.installments.monthsAndPrice" = "%@ x %@";
-"adyen.card.installments.months" = "%@ månader";
-"adyen.card.installments.plan" = "Betalningssätt";
 "adyen.bacs.holderNameField.title" = "Bankkontoinnehavarens namn";
 "adyen.bacs.bankAccountNumberField.title" = "Bankkontonummer";
 "adyen.bacs.bankLocationIdField.title" = "Clearingnummer";
@@ -186,8 +255,6 @@
 "adyen.upi.collect.instruction" = "Bekräfta ditt UPI-ID";
 "adyen.upi.mode.enterUpiId" = "UPI-ID";
 "adyen.upi.collect.field.invalidIdError" = "Bekräfta en giltig UPI";
-"adyen.upi.collect.confirmPayment" = "Väntar på din bekräftelse…";
-"adyen.upi.vpaWaitingMessage" = "Öppna din UPI-app för att bekräfta betalningen";
 "adyen.upi.qrcode.timerMessage" = "Du har %@ att godkänna";
 "adyen.upi.qrcode.instructions" = "Ta en skärmdump att ladda upp i UPI-appen eller skanna QR-koden med din UPI-app för att slutföra betalningen.";
 "adyen.twint.noAppsInstalled.message" = "Ingen, eller en utgången, version av TWINT finns installerad på den här enheten. Uppdatera eller installera TWINT-appen.";
@@ -195,7 +262,6 @@
 "adyen.threeds2.DA.biometrics" = "biometri";
 "adyen.threeds2.DA.faceID" = "Face ID";
 "adyen.threeds2.DA.touchID" = "Touch ID";
-"adyen.threeds2.DA.opticID" = "Optic ID";
 "adyen.threeds2.DA.registration.description" = "Betala snabbare nästa gång med detta kort";
 "adyen.threeds2.DA.registration.firstInfo" = "Hoppa över manuell inmatning och snabba på betalningen";
 "adyen.threeds2.DA.registration.secondInfo" = "Betala med %@ eller lösenkod";
@@ -249,7 +315,6 @@
 "adyen.payto.payid.abn.hint" = "Australiskt företagsnummer";
 "adyen.payto.payid.label.orgid" = "Organisations-id";
 "adyen.payto.payid.orgid.hint" = "ID-nummer för organisation";
-"adyen.payto.bsb.label.bankAccountNumber" = "Bankkontonummer";
 "adyen.payto.bsb.bankStateBranch.hint" = "Bankens delstatsfilial";
 "adyen.payto.bsb.description" = "Ange bankkontonumret och det bankkontor som är kopplat till ditt konto för att fortsätta";
 "adyen.payto.payid.phone.hint" = "Mobilnummer";
@@ -262,7 +327,6 @@
 "adyen.payto.bsb.bankStateBranch.invalid" = "Ange ett korrekt bankkontor";
 "adyen.payto.bsb.bankAccountNumber.invalid" = "Ange ett korrekt bankkontonummer";
 "adyen.payto.payid.description" = "Ange PayID och kontouppgifter för PayTo-kontot.";
-"adyen.payto.await.description" = "Tack för ditt köp! Slutför betalningen genom att logga in på ditt bankkonto och godkänna PayTo-avtalet och betalningsvillkoren.";
 "adyen.card.scanner.camera.access.denied.alert.title" = "Tillåt kameraåtkomst";
 "adyen.card.scanner.camera.access.denied.alert.message" = "Åtkomst har nekats tidigare. Bevilja åtkomst i Inställningar för att skanna kort.";
 "adyen.card.scanner.camera.access.denied.alert.settingsButton.title" = "Öppna Inställningar";

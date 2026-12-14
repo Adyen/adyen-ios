@@ -10,12 +10,6 @@ import Foundation
 
 internal final class VoucherViewDelegateMock: VoucherViewDelegate {
     
-    var onDidComplete: (() -> Void)?
-    
-    func didComplete() {
-        onDidComplete?()
-    }
-    
     var onMainButtonTap: ((UIView, VoucherAction) -> Void)?
 
     func mainButtonTap(sourceView: UIView, action: VoucherAction) {

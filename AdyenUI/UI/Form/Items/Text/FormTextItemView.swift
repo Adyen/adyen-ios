@@ -50,6 +50,11 @@ open class FormTextItemView<ItemType: FormTextItem>: FormValidatableValueItemVie
         observe(item.$formattedValue) { [weak self] newValue in
             self?.handleFormattedValueDidChange(newValue)
         }
+
+        observe(item.publisher) { [weak self] _ in
+            guard let self, self.hintAccessoryView != nil else { return }
+            self.updateAccessory()
+        }
         
         updateValidation()
         
@@ -71,18 +76,17 @@ open class FormTextItemView<ItemType: FormTextItem>: FormValidatableValueItemVie
         let style = theme.elements.textField
 
         // Title
-        titleLabel.font = style.title.font
-        titleLabel.textColor = style.title.color
-        titleLabel.textAlignment = style.title.textAlignment
+        titleLabel.apply(style.title)
 
         // Text field
         textField.font = style.text.font
         textField.textColor = style.text.color
         textField.textAlignment = style.text.textAlignment
+        textField.tintColor = style.borderActiveColor
 
         // Container
-        entryTextStackView.backgroundColor = style.containerColor
-        entryTextStackView.layer.borderWidth = style.borderWidth
+        entryTextStackView.backgroundColor = style.backgroundColor
+        entryTextStackView.layer.borderWidth = style.defaultBorderWidth
 
         // Corner radius
         switch style.cornerRadius {
@@ -121,6 +125,9 @@ open class FormTextItemView<ItemType: FormTextItem>: FormValidatableValueItemVie
         stackView.alignment = .bottom
         stackView.preservesSuperviewLayoutMargins = true
         stackView.accessibilityIdentifier = ViewIdentifierBuilder.build(scopeInstance: self, postfix: "entryTextStackView")
+        stackView.heightAnchor.constraint(
+            greaterThanOrEqualToConstant: AdyenUIConstants.minimumInputHeight
+        ).isActive = true
 
         return stackView
     }()
@@ -164,26 +171,13 @@ open class FormTextItemView<ItemType: FormTextItem>: FormValidatableValueItemVie
             changeAccessories()
         }
     }
-    
-    private func changeAccessories() {
-        accessoryStackView.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        
-        let accessoryView: UIView
-        switch accessory {
-        case .valid:
-            accessoryView = AccessoryLogo(success: true)
-        case .invalid:
-            accessoryView = AccessoryLogo(success: false)
-        case let .customView(view):
-            accessoryView = view
-        default:
-            accessoryStackView.isHidden = true
-            return
+
+    /// A hint shown as the accessory of the entry text field while its value is empty or not valid.
+    /// When set, the accessory switches to the valid checkmark as soon as the value is valid, also while editing.
+    package var hintAccessoryView: UIView? {
+        didSet {
+            updateAccessory()
         }
-        
-        accessoryStackView.isHidden = false
-        accessoryView.tintColor = theme.colors.primary
-        accessoryStackView.addArrangedSubview(accessoryView)
     }
     
     // MARK: - Private
@@ -207,12 +201,16 @@ open class FormTextItemView<ItemType: FormTextItem>: FormValidatableValueItemVie
     // MARK: - Validation
     
     override public var isValid: Bool {
-        if isHidden { return true }
+        if isHidden {
+            return true
+        }
         return super.isValid
     }
     
     override public func showValidation() {
-        if isHidden { return }
+        if isHidden {
+            return
+        }
         super.showValidation()
     }
     
@@ -235,13 +233,17 @@ open class FormTextItemView<ItemType: FormTextItem>: FormValidatableValueItemVie
     // MARK: - Interaction
     
     override open var canBecomeFirstResponder: Bool {
-        if isHidden { return false }
+        if isHidden {
+            return false
+        }
         return textField.canBecomeFirstResponder
     }
     
     @discardableResult
     override open func becomeFirstResponder() -> Bool {
-        if isHidden { return false }
+        if isHidden {
+            return false
+        }
         return textField.becomeFirstResponder()
     }
     
@@ -298,7 +300,13 @@ open class FormTextItemView<ItemType: FormTextItem>: FormValidatableValueItemVie
     }
 
     private func removeAccessoryIfNeeded() {
-        if case .customView = accessory { return }
+        if hintAccessoryView != nil {
+            updateAccessory()
+            return
+        }
+        if case .customView = accessory {
+            return
+        }
         accessory = .none
     }
 
@@ -319,9 +327,16 @@ open class FormTextItemView<ItemType: FormTextItem>: FormValidatableValueItemVie
             accessory = .invalid
             return
         }
+
+        if let hintAccessoryView {
+            accessory = item.isValid() && !item.isEmpty() ? .valid : .customView(hintAccessoryView)
+            return
+        }
         
         // Keep custom view unchanged
-        if case .customView = accessory { return }
+        if case .customView = accessory {
+            return
+        }
         
         let hasContent = !(textField.text ?? "").isEmpty
         accessory = (hasContent && !isEditing) ? .valid : .none
@@ -330,7 +345,7 @@ open class FormTextItemView<ItemType: FormTextItem>: FormValidatableValueItemVie
     // MARK: - Border Styling
 
     /// Updates the border color based on both editing state and validation state.
-    /// Priority: editing (active color) > validation error (error color) > default (normal color)
+    /// Priority: validation error (error color) > editing (active color) > default (normal color)
     private func updateBorderColor() {
         updateBorderColor(state: item.validationState)
     }
@@ -341,18 +356,64 @@ open class FormTextItemView<ItemType: FormTextItem>: FormValidatableValueItemVie
     ) {
         let style = theme.elements.textField
         let borderColor: UIColor
-        if isEditing {
-            borderColor = style.borderActiveColor
-        } else if state.shouldShowError {
+        let borderWidth: CGFloat
+        if state.shouldShowError {
             borderColor = style.errorColor
+            borderWidth = style.errorBorderWidth
+        } else if isEditing {
+            borderColor = style.borderActiveColor
+            borderWidth = style.focusedBorderWidth
         } else {
             borderColor = style.borderColor
+            borderWidth = style.defaultBorderWidth
         }
+        entryTextStackView.layer.borderWidth = borderWidth
         adyen.applyLayerBorderColor(borderColor, on: entryTextStackView.layer, resolvingWith: traitCollection)
     }
 
     public func refreshAppearance(with traitCollection: UITraitCollection) {
         updateBorderColor(state: item.validationState, resolvingWith: traitCollection)
+    }
+}
+
+// MARK: - Accessory Views
+
+private extension FormTextItemView {
+
+    func changeAccessories() {
+        guard hintAccessoryView != nil, window != nil else {
+            updateAccessoryViews()
+            return
+        }
+        UIView.transition(
+            with: accessoryStackView,
+            duration: Constants.accessoryTransitionDuration,
+            options: [.transitionCrossDissolve, .beginFromCurrentState],
+            animations: updateAccessoryViews
+        )
+    }
+
+    func updateAccessoryViews() {
+        accessoryStackView.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        
+        let accessoryView: UIView
+        switch accessory {
+        case .valid:
+            accessoryView = AccessoryLogo(image: .adyenCheckmark)
+            accessoryView.tintColor = theme.colors.text
+        case .invalid:
+            accessoryView = AccessoryLogo(image: .adyenWarning)
+            accessoryView.tintColor = theme.colors.destructive
+        case let .customView(view):
+            accessoryView = view
+            accessoryView.tintColor = theme.colors.primary
+        default:
+            accessoryStackView.isHidden = true
+            return
+        }
+        
+        accessoryStackView.isHidden = false
+        accessoryStackView.addArrangedSubview(accessoryView)
     }
 }
 
@@ -368,10 +429,7 @@ public extension FormTextItemView {
 
     private final class AccessoryLogo: UIImageView {
 
-        init(success: Bool) {
-            let resource = "verification_" + success.description
-            let bundle = Bundle.coreInternalResources
-            let image = UIImage(named: resource, in: bundle, compatibleWith: nil)
+        override init(image: UIImage?) {
             super.init(image: image)
             
             setContentHuggingPriority(.required, for: .horizontal)
@@ -383,4 +441,8 @@ public extension FormTextItemView {
             fatalError("init(coder:) has not been implemented")
         }
     }
+}
+
+private enum Constants {
+    static let accessoryTransitionDuration: TimeInterval = 0.2
 }

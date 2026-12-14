@@ -48,37 +48,37 @@ package protocol CombinedValidator: Validator {
 
 extension CombinedValidator {
     
-    public func maximumLength(for value: String) -> Int {
+    package func maximumLength(for value: String) -> Int {
         max(firstValidator.maximumLength(for: value), secondValidator.maximumLength(for: value))
     }
 }
 
 /// A validator that is the logical `OR` combination of two `Validator` instances.
 package final class ORValidator: CombinedValidator {
-    public let firstValidator: Validator
-    public let secondValidator: Validator
+    package let firstValidator: Validator
+    package let secondValidator: Validator
     
-    public init(firstValidator: Validator, secondValidator: Validator) {
+    package init(firstValidator: Validator, secondValidator: Validator) {
         self.firstValidator = firstValidator
         self.secondValidator = secondValidator
     }
     
-    public func isValid(_ value: String) -> Bool {
+    package func isValid(_ value: String) -> Bool {
         firstValidator.isValid(value) || secondValidator.isValid(value)
     }
 }
 
 /// A validator that is the logical `AND` combination of two `Validator` instances.
 package final class ANDValidator: CombinedValidator {
-    public let firstValidator: Validator
-    public let secondValidator: Validator
+    package let firstValidator: Validator
+    package let secondValidator: Validator
     
-    public init(firstValidator: Validator, secondValidator: Validator) {
+    package init(firstValidator: Validator, secondValidator: Validator) {
         self.firstValidator = firstValidator
         self.secondValidator = secondValidator
     }
     
-    public func isValid(_ value: String) -> Bool {
+    package func isValid(_ value: String) -> Bool {
         firstValidator.isValid(value) && secondValidator.isValid(value)
     }
 }

@@ -13,8 +13,8 @@ import XCTest
 @MainActor
 final class BLIKComponentUITests: XCTestCase {
 
-    private var paymentMethod: BLIKPaymentMethod {
-        BLIKPaymentMethod(type: .blik, name: "test_name")
+    private var paymentMethod: BLIKPaymentMethodModel {
+        BLIKPaymentMethodModel(type: .blik, name: "test_name")
     }
 
     private var context: AdyenContext {
@@ -22,6 +22,7 @@ final class BLIKComponentUITests: XCTestCase {
             apiContext: Dummy.apiContext,
             amount: Dummy.amount,
             publicKey: Dummy.publicKey,
+            browserInfo: nil,
             analyticsProvider: AnalyticsProviderMock()
         )
     }
@@ -56,13 +57,14 @@ final class BLIKComponentUITests: XCTestCase {
         style.textField.title.textAlignment = .center
         style.textField.backgroundColor = .red
 
-        let config = BLIKComponentConfiguration(style: style)
+        var config = BasicComponentConfiguration()
+        config.style = style
         let sut = BLIKComponent(paymentMethod: paymentMethod, context: context, configuration: config)
         assertViewControllerImage(matching: sut.viewController, named: "UI_configuration")
     }
 
     func testSubmitForm() throws {
-        let config = BLIKComponentConfiguration(style: .init())
+        let config = BasicComponentConfiguration()
         let sut = BLIKComponent(paymentMethod: paymentMethod, context: context, configuration: config)
 
         let delegate = PaymentComponentDelegateMock()
@@ -75,26 +77,20 @@ final class BLIKComponentUITests: XCTestCase {
         let blikCodeView: FormTextInputItemView! = sut.viewController.view.findView(with: "AdyenComponents.BLIKComponent.blikCodeItem")
         self.populate(textItemView: blikCodeView, with: "123456")
 
-        let delegateExpectation = XCTestExpectation(description: "PaymentComponentDelegate must be called when submit button is clicked.")
-
-        delegate.onDidSubmit = { data, component in
-            XCTAssertTrue(component === sut)
-            XCTAssertTrue(data.paymentMethod is BLIKDetails)
-            let data = data.paymentMethod as! BLIKDetails
-            XCTAssertEqual(data.blikCode, "123456")
-
-            sut.stopLoading()
-            XCTAssertEqual(sut.viewController.view.isUserInteractionEnabled, true)
-            XCTAssertEqual(sut.button.showsActivityIndicator, false)
-            
-            self.wait(for: .aMoment)
-            self.assertViewControllerImage(matching: sut.viewController, named: "blik_flow")
-            
-            delegateExpectation.fulfill()
-        }
-        
         submitButton.sendActions(for: .touchUpInside)
         
-        wait(for: [delegateExpectation], timeout: 120)
+        let submitted = try XCTUnwrap(delegate.didSubmitReceivedArguments)
+        XCTAssertEqual(delegate.didSubmitCallsCount, 1)
+        XCTAssertTrue(submitted.component === sut)
+        XCTAssertTrue(submitted.data.paymentMethod is BLIKDetails)
+        let details = try XCTUnwrap(submitted.data.paymentMethod as? BLIKDetails)
+        XCTAssertEqual(details.blikCode, "123456")
+
+        sut.stopLoading()
+        XCTAssertEqual(sut.viewController.view.isUserInteractionEnabled, true)
+        XCTAssertEqual(sut.button.showsActivityIndicator, false)
+
+        wait(for: .aMoment)
+        assertViewControllerImage(matching: sut.viewController, named: "blik_flow")
     }
 }

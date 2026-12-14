@@ -7,6 +7,7 @@
 @testable import Adyen
 @testable import AdyenDropIn
 import Testing
+import UIKit
 
 @MainActor
 struct PaymentMethodListHeaderViewModelTests {
@@ -18,14 +19,14 @@ struct PaymentMethodListHeaderViewModelTests {
 
         // When
         let sut = PaymentMethodListHeaderViewModel(
-            amount: expectedAmount,
+            title: expectedAmount,
             subtitle: "Test",
-            applePayButtonState: .hidden,
+            applePayView: nil,
             theme: .init()
         )
 
         // Then
-        #expect(sut.amount == expectedAmount)
+        #expect(sut.title == expectedAmount)
     }
 
     @Test
@@ -35,9 +36,9 @@ struct PaymentMethodListHeaderViewModelTests {
 
         // When
         let sut = PaymentMethodListHeaderViewModel(
-            amount: "€1.00",
+            title: "€1.00",
             subtitle: expectedSubtitle,
-            applePayButtonState: .hidden,
+            applePayView: nil,
             theme: .init()
         )
 
@@ -46,43 +47,33 @@ struct PaymentMethodListHeaderViewModelTests {
     }
 
     @Test
-    func applePayButtonState_givenHidden_shouldBeHidden() {
+    func applePayView_givenNil_shouldBeNil() {
         // Given
         let sut = PaymentMethodListHeaderViewModel(
-            amount: "€1.00",
+            title: "€1.00",
             subtitle: "Test",
-            applePayButtonState: .hidden,
+            applePayView: nil,
             theme: .init()
         )
 
         // Then
-        if case .hidden = sut.applePayButtonState {
-            // Success
-        } else {
-            Issue.record("Expected applePayButtonState to be .hidden")
-        }
+        #expect(sut.applePayView == nil)
     }
 
     @Test
-    func applePayButtonState_givenVisible_shouldCallOnTapHandler() {
+    func applePayView_givenView_shouldKeepSameInstance() {
         // Given
-        var tapCount = 0
+        let applePayView = UIView()
+
+        // When
         let sut = PaymentMethodListHeaderViewModel(
-            amount: "€1.00",
+            title: "€1.00",
             subtitle: "Test",
-            applePayButtonState: .visible(onTap: { tapCount += 1 }),
+            applePayView: applePayView,
             theme: .init()
         )
 
-        // When
-        guard case let .visible(onTap) = sut.applePayButtonState else {
-            Issue.record("Expected applePayButtonState to be .visible")
-            return
-        }
-        onTap()
-        onTap()
-
         // Then
-        #expect(tapCount == 2)
+        #expect(sut.applePayView === applePayView)
     }
 }

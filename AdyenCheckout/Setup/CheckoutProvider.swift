@@ -5,13 +5,11 @@
 //
 
 import Adyen
-#if canImport(AdyenSession)
-    import AdyenSession
-#endif
 import AdyenNetworking
+import AdyenSession
 import Foundation
 
-/// Plain static provider layer to create the Checkout object.
+/// Creates checkout cores with the context and callbacks for each flow.
 internal class CheckoutProvider: CheckoutProviding {
 
     private let checkoutAttemptIdProvider: CheckoutAttemptIdProviding
@@ -28,12 +26,21 @@ internal class CheckoutProvider: CheckoutProviding {
     
     internal static let `default` = CheckoutProvider()
 
+    /// Sets up a checkout core using a `/sessions` response.
+    /// - Parameters:
+    ///   - sessionResponse: The response from the `/sessions` call.
+    ///   - configuration: The checkout configuration.
+    ///   - callbacks: The callbacks for this checkout flow.
+    /// - Returns: A checkout core configured for the session.
+    /// - Throws: `CheckoutError` if the configuration requires callbacks that are missing, or if context or session setup fails.
     internal func setup(
         with sessionResponse: SessionResponse,
         configuration: CheckoutConfiguration,
-        callbackStore: SessionCheckoutCallbackStore,
-        presentationDelegate: PresentationDelegate?
+        callbacks: CheckoutCallbacks
     ) async throws -> CheckoutCoreProtocol {
+
+        let additionalCallbacks = AdditionalCallbacksStore(callbacks.additionalCallbacks)
+        try configuration.validate(additionalCallbacks: additionalCallbacks)
 
         let apiClient = APIClient(apiContext: configuration.apiContext)
         let adyenContext = try await setupAdyenContext(configuration: configuration, apiClient: apiClient)
@@ -42,34 +49,37 @@ internal class CheckoutProvider: CheckoutProviding {
             adyenContext: adyenContext,
             apiClient: apiClient
         )
+        adyenContext.amount = session.state.amount
 
         return await CheckoutCore(
             configuration: configuration,
             session: session,
             adyenContext: adyenContext,
-            presentationDelegate: presentationDelegate,
-            resultCallbacks: callbackStore,
+            resultCallbacks: callbacks,
             callbackHandler: BeforeSubmitCallbackHandler(
                 handler: SessionCallbackHandler(session: session),
                 session: session,
-                callbackStore: callbackStore
-            )
+                callbacks: callbacks
+            ),
+            additionalCallbacks: additionalCallbacks
         )
     }
     
-    /// Sets up the checkout object for the advanced flow
-    /// with the values from your backend's `/paymentMethods` call.
+    /// Sets up a checkout core for the advanced flow.
     /// - Parameters:
-    ///   - paymentMethods: The `PaymentMethods` response from the `/paymentMethods` call.
-    ///   - configuration: The `CheckoutConfiguration` instance.
-    ///   - presentationDelegate: A delegate in order to handle presentation logic if needed.
-    ///   - completion: A closure that is called when the setup is complete, containing the checkout object.
+    ///   - paymentMethods: The payment methods from the `/paymentMethods` response.
+    ///   - configuration: The checkout configuration.
+    ///   - callbacks: The callbacks for this checkout flow.
+    /// - Returns: A checkout core configured for the advanced flow.
+    /// - Throws: `CheckoutError` if the configuration requires callbacks that are missing, or if context setup fails.
     internal func setup(
-        with paymentMethods: PaymentMethods,
+        with paymentMethods: PaymentMethodsModel,
         configuration: CheckoutConfiguration,
-        callbackStore: AdvancedCheckoutCallbackStore,
-        presentationDelegate: PresentationDelegate?
+        callbacks: AdvancedCheckoutCallbacks
     ) async throws -> CheckoutCoreProtocol {
+
+        let additionalCallbacks = AdditionalCallbacksStore(callbacks.additionalCallbacks)
+        try configuration.validate(additionalCallbacks: additionalCallbacks)
 
         let apiClient = APIClient(apiContext: configuration.apiContext)
         let adyenContext = try await setupAdyenContext(configuration: configuration, apiClient: apiClient)
@@ -78,20 +88,21 @@ internal class CheckoutProvider: CheckoutProviding {
             configuration: configuration,
             paymentMethods: paymentMethods,
             adyenContext: adyenContext,
-            presentationDelegate: presentationDelegate,
-            resultCallbacks: callbackStore,
-            callbackHandler: AdvancedCallbackHandler(callbackStore: callbackStore)
+            resultCallbacks: callbacks,
+            callbackHandler: AdvancedCallbackHandler(callbacks: callbacks),
+            additionalCallbacks: additionalCallbacks
         )
     }
     
-    /// Sets up the checkout object for action handling only.
+    /// Sets up a checkout core for action handling only.
     /// - Parameters:
-    ///   - configuration: The `CheckoutConfiguration` instance.
-    ///   - presentationDelegate: A delegate for handling action UI presentation.
+    ///   - configuration: The checkout configuration.
+    ///   - callbacks: The callbacks for this checkout flow.
+    /// - Returns: A checkout core configured for action handling.
+    /// - Throws: `CheckoutError` if context setup fails.
     internal func setup(
         configuration: CheckoutConfiguration,
-        callbackStore: ActionOnlyCheckoutCallbackStore,
-        presentationDelegate: PresentationDelegate?
+        callbacks: ActionOnlyCheckoutCallbacks
     ) async throws -> CheckoutCoreProtocol {
 
         let apiClient = APIClient(apiContext: configuration.apiContext)
@@ -100,9 +111,8 @@ internal class CheckoutProvider: CheckoutProviding {
         return await CheckoutCore(
             configuration: configuration,
             adyenContext: adyenContext,
-            presentationDelegate: presentationDelegate,
-            resultCallbacks: callbackStore,
-            callbackHandler: ActionOnlyCallbackHandler(callbackStore: callbackStore)
+            resultCallbacks: callbacks,
+            callbackHandler: ActionOnlyCallbackHandler(callbacks: callbacks)
         )
     }
     
@@ -131,14 +141,14 @@ internal class CheckoutProvider: CheckoutProviding {
         do {
             let analyticsApiClient = configuration.analyticsApiContext.flatMap { APIClient(apiContext: $0) }
 
-            // TODO: Improvement: Suggestion: instead of the checkout provider being aware of something as specific as checkoutAttemptId.
+            // TODO: Robert: Improvement: Suggestion: instead of the checkout provider being aware of something as specific as checkoutAttemptId.
             // - This could be wrapped in something related to Analytics ex: await AnalyticsProvider.init()
             //   and internally fetch what is required for analytics.
             async let checkoutAttemptId = checkoutAttemptIdProvider.fetchCheckoutAttemptId(
                 with: analyticsApiClient
             )
 
-            // TODO: Improvement: Suggestion: instead of fetching the publicKey, which requires a bit of searching to understand
+            // TODO: Robert: Improvement: Suggestion: instead of fetching the publicKey, which requires a bit of searching to understand
             // that it is being used for encryption ex: card encryption.
             // If there is a holding type like `await Encryptor.init(clientId:)` then we know that the Encryption is being setup
             // and key is being used for encryption and it is mapped to the clientId.
@@ -147,11 +157,14 @@ internal class CheckoutProvider: CheckoutProviding {
                 clientKey: configuration.apiContext.clientKey
             )
 
+            async let browserInfo = BrowserInfo()
+
             return try await AdyenContext(
                 apiContext: configuration.apiContext,
-                amount: configuration.amount,
+                amount: nil,
                 publicKey: publicKey,
                 checkoutAttemptId: checkoutAttemptId,
+                browserInfo: browserInfo,
                 analyticsAPIContext: configuration.analyticsApiContext,
                 analyticsConfiguration: configuration.analyticsConfiguration
             )

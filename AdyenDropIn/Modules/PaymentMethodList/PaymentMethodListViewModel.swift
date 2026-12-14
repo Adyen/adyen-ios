@@ -6,16 +6,12 @@
 
 import Adyen
 @_spi(AdyenInternal) import struct Adyen.LocalizationKey
+import AdyenUI
 import Foundation
 import UIKit
-#if canImport(AdyenUI)
-    import AdyenUI
-    @_spi(AdyenInternal) import struct AdyenUI.ListSection
-#endif
 
 internal enum PaymentMethodListState {
     case idle
-    case loading
     case loaded(sections: [PaymentMethodSection])
 }
 
@@ -30,9 +26,10 @@ internal protocol PaymentMethodListViewModelProtocol {
     func cancel()
     func didLoad()
 
-    var formattedAmount: String { get }
+    var headerTitle: String { get }
     var subtitle: String { get }
-    var applePayButtonState: PaymentMethodListHeaderViewModel.ApplePayButtonState { get }
+    /// The Apple Pay component's button screen, or `nil` when Apple Pay isn't available.
+    var applePayViewController: UIViewController? { get }
 }
 
 @MainActor
@@ -71,7 +68,7 @@ internal class PaymentMethodListViewModel: PaymentMethodListViewModelProtocol {
         context: AdyenContext,
         localizationParameters: LocalizationParameters,
         componentManager: ComponentManaging,
-        configuration: DropInComponent.Configuration,
+        configuration: DropInConfiguration,
         dropInFlowManager: DropInFlowManaging,
         logoURLProvider: LogoURLProvider,
         supportsStoredPaymentMethodManagement: Bool,
@@ -92,67 +89,60 @@ internal class PaymentMethodListViewModel: PaymentMethodListViewModelProtocol {
         localizedString(.paymentMethodsTitle, localizationParameters)
     }
 
-    internal var formattedAmount: String {
-        context.amount?.formatted ?? ""
+    internal var headerTitle: String {
+        AmountAwarePaymentStringsPolicy.paymentMethodListHeaderTitle(
+            with: context.amount,
+            localizationParameters: localizationParameters
+        )
     }
 
     internal var subtitle: String {
-        // TODO: - Add localization key for this string
-        "Select your preferred payment option to complete the payment"
+        AmountAwarePaymentStringsPolicy.paymentMethodListSubtitle(
+            with: context.amount,
+            localizationParameters: localizationParameters
+        )
     }
 
-    internal var applePayButtonState: PaymentMethodListHeaderViewModel.ApplePayButtonState {
-        guard applePayPaymentMethod != nil else { return .hidden }
-        return .visible { [weak self] in
-            self?.startApplePay()
-        }
+    internal var applePayViewController: UIViewController? {
+        applePayComponent?.viewController
     }
 
-    private var applePayPaymentMethod: PaymentMethod? {
+    private var applePayPaymentMethod: PaymentMethodModel? {
         paymentMethodSections
             .flatMap(\.paymentMethods)
             .first { $0.type == .applePay }
     }
 
-    private var applePayComponent: PaymentComponent?
+    private lazy var applePayComponent: PaymentComponent? = {
+        guard let applePayPaymentMethod,
+              let component = componentManager.buildComponent(for: applePayPaymentMethod) else {
+            return nil
+        }
+        component.delegate = self
+        return component
+    }()
 
     internal func cancel() {
+        dropInFlowManager.cancelDropIn()
+
+        // The dismissal travels up through the router listener, which tears down the drop in.
         router?.dismiss(completion: nil)
     }
 
     internal func didLoad() {
-        // TODO: - Handle analytics on list load.
+        // TODO: Naufal - Handle analytics on list load.
         let sections = getSections()
         state = .loaded(sections: sections)
     }
 
     // MARK: - Private
 
-    private func startApplePay() {
-        guard applePayComponent == nil, let applePayPaymentMethod else { return }
-        self.applePayComponent = componentManager.buildComponent(for: applePayPaymentMethod)
-        applePayComponent?.delegate = self
-
-        guard let applePayViewController = (applePayComponent as? PresentablePaymentComponent)?.viewController else { return }
-        router?.present(viewController: applePayViewController)
-    }
-
-    private var initiablePaymentComponent: PaymentComponent?
-    internal func select(paymentMethod: PaymentMethod) {
+    internal func select(paymentMethod: PaymentMethodModel) {
         guard let component = componentManager.buildComponent(for: paymentMethod) else { return }
-
-        switch component.type {
-        case .regular, .stored:
-            router?.present(component: component)
-        case let .initiable(initiablePaymentComponent):
-            self.initiablePaymentComponent = initiablePaymentComponent
-            state = .loading
-            initiablePaymentComponent.delegate = self
-            initiablePaymentComponent.performSubmit()
-        }
+        router?.present(component: component)
     }
 
-    internal func remove(storedPaymentMethod: any StoredPaymentMethod) {
+    internal func remove(storedPaymentMethod: any StoredPaymentMethodModel) {
         componentManager.removeStoredPaymentMethod(withIdentifier: storedPaymentMethod.identifier)
         state = .loaded(sections: getSections())
     }
@@ -164,7 +154,7 @@ internal class PaymentMethodListViewModel: PaymentMethodListViewModelProtocol {
             }.map(paymentMethodItem(from:))
 
             return PaymentMethodSection(
-                headerTitle: section.header?.title,
+                headerTitle: section.headerTitle,
                 headerTrailingButton: manageButton(for: section, items: items),
                 items: items,
                 theme: theme
@@ -183,7 +173,7 @@ internal class PaymentMethodListViewModel: PaymentMethodListViewModelProtocol {
             }
 
             return .init(
-                title: localizedString(.storedPaymentMethodManagementTitle, localizationParameters),
+                title: localizedString(.dropinPaymentMethodListFavoritesSectionActionLabel, localizationParameters),
                 handler: { [weak self] in
                     self?.router?.presentStoredPaymentMethodManagement()
                 }
@@ -193,16 +183,22 @@ internal class PaymentMethodListViewModel: PaymentMethodListViewModelProtocol {
         }
     }
 
-    private func paymentMethodItem(from paymentMethod: PaymentMethod) -> PaymentMethodItem {
+    private func paymentMethodItem(from paymentMethod: PaymentMethodModel) -> PaymentMethodItem {
         let displayInformation = paymentMethod.displayInformation(using: localizationParameters)
         let imageURL = logoURLProvider.logoURL(withName: displayInformation.logoName)
+        let trailingInfo: DisplayInformation.TrailingInfoType? = switch paymentMethod {
+        case let cardPaymentMethod as CardPaymentMethodModel where !cardPaymentMethod.brands.isEmpty:
+            .logos(named: cardPaymentMethod.brands.filter { !$0.isLogoHidden }.map(\.rawValue), trailingText: nil)
+        default:
+            displayInformation.trailingInfo
+        }
 
         return PaymentMethodItem(
             title: displayInformation.title,
             subtitle: displayInformation.subtitle,
             subtitleStatus: displayInformation.subtitleStatus,
             iconURL: imageURL,
-            trailingInfo: displayInformation.trailingInfo,
+            trailingInfo: trailingInfo,
             logoURLProvider: logoURLProvider,
             accessibilityLabel: displayInformation.accessibilityLabel,
             theme: theme,
@@ -222,8 +218,7 @@ extension PaymentMethodListViewModel: PaymentComponentDelegate {
         _ data: PaymentComponentData,
         from component: any PaymentComponent
     ) {
-        initiablePaymentComponent = nil
-        dropInFlowManager.submit(data, from: component, actionPresenter: self)
+        dropInFlowManager.submit(data, from: component)
     }
 
     internal func didFail(
@@ -232,28 +227,11 @@ extension PaymentMethodListViewModel: PaymentComponentDelegate {
     ) {
         defer {
             state = .idle
-            initiablePaymentComponent = nil
         }
 
         if case ComponentError.cancelled = error {
-            applePayComponent = nil
-        } else {
-            dropInFlowManager.fail(with: error, from: component)
+            return
         }
-    }
-}
-
-// MARK: - ActionPresenter
-
-extension PaymentMethodListViewModel: ActionPresenter {
-
-    internal func present(actionViewController: UIViewController) {
-        router?.present(actionViewController: actionViewController) { [weak self] in
-            self?.state = .idle
-        }
-    }
-
-    internal func didCancel(actionComponent: any ActionComponent) {
-        state = .idle
+        dropInFlowManager.fail(with: error, from: component)
     }
 }

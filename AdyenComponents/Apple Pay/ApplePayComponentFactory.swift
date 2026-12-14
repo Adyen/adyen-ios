@@ -14,20 +14,36 @@ import Adyen
 @MainActor
 package struct ApplePayComponentFactory: PaymentComponentFactory {
     package typealias Configuration = ApplePayConfiguration
-    package typealias Method = ApplePayPaymentMethod
+    package typealias Method = ApplePayPaymentMethodModel
     package typealias Component = ApplePayComponent
+    package typealias Callbacks = ApplePayCallbacks
 
     package init() {}
 
-    package func create(
-        with paymentMethod: ApplePayPaymentMethod,
-        context: AdyenContext,
+    /// Returns `false` if the device or wallet can't make the payment.
+    ///
+    /// Doesn't create the authorization controller or send analytics.
+    package func isAvailable(
+        for paymentMethod: ApplePayPaymentMethodModel,
         configuration: ApplePayConfiguration
+    ) -> Bool {
+        (try? ApplePayComponent.validatedSupportedNetworks(
+            for: paymentMethod,
+            configuration: configuration
+        )) != nil
+    }
+
+    package func create(
+        with paymentMethod: ApplePayPaymentMethodModel,
+        context: AdyenContext,
+        configuration: ApplePayConfiguration,
+        callbacks: ApplePayCallbacks?
     ) throws -> ApplePayComponent {
         try ApplePayComponent(
             paymentMethod: paymentMethod,
             context: context,
-            configuration: configuration
+            configuration: configuration,
+            callbacks: callbacks ?? .init()
         )
     }
 

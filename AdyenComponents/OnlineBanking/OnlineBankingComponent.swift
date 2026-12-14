@@ -6,15 +6,13 @@
 
 import Adyen
 @_spi(AdyenInternal) import struct Adyen.LocalizationKey
-#if canImport(AdyenUI)
-    import AdyenUI
-    @_spi(AdyenInternal) import class AdyenUI.FormViewController
-#endif
+import AdyenUI
+@_spi(AdyenInternal) import class AdyenUI.FormViewController
 import UIKit
 
 /// A component that provides a form for Online Banking payment.
 @MainActor
-package final class OnlineBankingComponent: PresentablePaymentComponent,
+package final class OnlineBankingComponent: PaymentComponent,
     LoadingComponent {
 
     private enum ViewIdentifier {
@@ -28,13 +26,10 @@ package final class OnlineBankingComponent: PresentablePaymentComponent,
         static let onlineBankingSK = "https://static.payu.com/sites/terms/files/payu_privacy_policy_sk.pdf"
     }
 
-    /// Configuration for Online Banking Component.
-    package typealias Configuration = BasicComponentConfiguration
-
     /// The context object for this component.
     package var context: AdyenContext
 
-    package var paymentMethod: PaymentMethod {
+    package var paymentMethod: PaymentMethodModel {
         onlineBankingPaymentMethod
     }
 
@@ -45,10 +40,13 @@ package final class OnlineBankingComponent: PresentablePaymentComponent,
         style: configuration.style
     )
 
-    /// Component's configuration
-    package var configuration: Configuration
+    package let type: PaymentComponentType = .regular
+    package let requiresUserInteraction: Bool = true
 
-    private let onlineBankingPaymentMethod: OnlineBankingPaymentMethod
+    /// Component's configuration
+    package var configuration: BasicComponentConfiguration
+
+    private let onlineBankingPaymentMethod: OnlineBankingPaymentMethodModel
 
     // MARK: - Items
 
@@ -113,9 +111,9 @@ package final class OnlineBankingComponent: PresentablePaymentComponent,
     /// - Parameter context: The context object for this component.
     /// - Parameter configuration: The configuration for the component.
     package init(
-        paymentMethod: OnlineBankingPaymentMethod,
+        paymentMethod: OnlineBankingPaymentMethodModel,
         context: AdyenContext,
-        configuration: Configuration = .init()
+        configuration: BasicComponentConfiguration = .init()
     ) {
         self.onlineBankingPaymentMethod = paymentMethod
         self.context = context
@@ -135,7 +133,7 @@ package final class OnlineBankingComponent: PresentablePaymentComponent,
         submit(data: PaymentComponentData(paymentMethodDetails: details, order: order))
     }
 
-    public func stopLoading() {
+    package func stopLoading() {
         continueButton.showsActivityIndicator = false
         formViewController.view.isUserInteractionEnabled = true
     }

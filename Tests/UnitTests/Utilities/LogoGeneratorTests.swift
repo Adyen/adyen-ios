@@ -12,7 +12,7 @@ class LogoURLProviderTests: XCTestCase {
     let scale = Int(UIScreen.main.scale)
 
     func testCardLogo() throws {
-        let paymentMethod = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethodModel
         let logo = LogoURLProvider.logoURL(
             withName: paymentMethod.displayInformation(using: nil).logoName,
             environment: Dummy.apiContext.environment
@@ -21,7 +21,7 @@ class LogoURLProviderTests: XCTestCase {
     }
 
     func testSize() throws {
-        let paymentMethod = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(creditCardDictionary) as CardPaymentMethodModel
         let logo = LogoURLProvider.logoURL(
             withName: paymentMethod.displayInformation(using: nil).logoName,
             environment: Dummy.apiContext.environment,
@@ -45,7 +45,7 @@ class LogoURLProviderTests: XCTestCase {
     }
 
     func testGiftCardLogo() throws {
-        let paymentMethod = try AdyenCoder.decode(giftCard) as GiftCardPaymentMethod
+        let paymentMethod = try AdyenCoder.decode(giftCard) as GiftCardPaymentMethodModel
         let logo = LogoURLProvider.logoURL(
             withName: paymentMethod.displayInformation(using: nil).logoName,
             environment: Dummy.apiContext.environment

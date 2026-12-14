@@ -13,7 +13,7 @@ import XCTest
 @MainActor
 class UPIComponentUITests: XCTestCase {
 
-    private lazy var paymentMethod: UPIPaymentMethod = .init(
+    private lazy var paymentMethod: UPIPaymentMethodModel = .init(
         type: .upi,
         name: "upi",
         apps: upiApps
@@ -31,11 +31,6 @@ class UPIComponentUITests: XCTestCase {
         Issuer(identifier: "gpay", name: "Google Pay"),
         Issuer(identifier: "phonepe", name: "PhonePe")
     ]
-
-    override func setUpWithError() throws {
-        try super.setUpWithError()
-        BrowserInfo.cachedUserAgent = "some_value"
-    }
 
     func testUIConfiguration() {
         var style = style
@@ -65,7 +60,7 @@ class UPIComponentUITests: XCTestCase {
         style.textField.title.textAlignment = .left
         style.textField.backgroundColor = .blue
     
-        let config = UPIComponent.Configuration(style: style)
+        let config = BasicComponentConfiguration(style: style)
         let sut = UPIComponent(
             paymentMethod: paymentMethod,
             context: context,
@@ -113,7 +108,7 @@ class UPIComponentUITests: XCTestCase {
         style.segmentedControlStyle.textStyle.textAlignment = .center
         style.segmentedControlStyle.textStyle.color = .red
     
-        let config = UPIComponent.Configuration(style: style)
+        let config = BasicComponentConfiguration(style: style)
         let sut = UPIComponent(
             paymentMethod: paymentMethod,
             context: context,
@@ -131,7 +126,7 @@ class UPIComponentUITests: XCTestCase {
 
     func testUIElementsForPayByAnyUPIAppFlowType() {
         // Assert
-        let config = UPIComponent.Configuration(style: style)
+        let config = BasicComponentConfiguration(style: style)
         let sut = UPIComponent(
             paymentMethod: paymentMethod,
             context: context,
@@ -143,28 +138,16 @@ class UPIComponentUITests: XCTestCase {
 
     func testUPIComponentDetailsForUPIIntentFlow() throws {
         // Given
-        let config = UPIComponent.Configuration(style: style)
+        let config = BasicComponentConfiguration(style: style)
         let sut = UPIComponent(
             paymentMethod: paymentMethod,
             context: context,
             configuration: config
         )
 
-        let didSubmitExpectation = expectation(description: "PaymentComponentDelegate must be called when submit button is clicked.")
-
         let delegateMock = PaymentComponentDelegateMock()
         sut.delegate = delegateMock
 
-        delegateMock.onDidSubmit = { data, component in
-            // Assert
-            XCTAssertTrue(component === sut)
-            XCTAssertTrue(data.paymentMethod is UPIComponentDetails)
-            let data = data.paymentMethod as! UPIComponentDetails
-            XCTAssertEqual(data.virtualPaymentAddress, nil)
-            XCTAssertEqual(data.type, "upi_intent")
-            didSubmitExpectation.fulfill()
-        }
-        
         sut.upiAppsList.first?.selectionHandler?()
         wait(for: .aMoment)
         
@@ -173,12 +156,18 @@ class UPIComponentUITests: XCTestCase {
         let continueButton: UIControl = try XCTUnwrap(sut.viewController.view.findView(with: "AdyenComponents.UPIComponent.continueButton.button"))
         continueButton.sendActions(for: .touchUpInside)
     
-        waitForExpectations(timeout: 10, handler: nil)
+        let submitted = try XCTUnwrap(delegateMock.didSubmitReceivedArguments)
+        XCTAssertEqual(delegateMock.didSubmitCallsCount, 1)
+        XCTAssertTrue(submitted.component === sut)
+        XCTAssertTrue(submitted.data.paymentMethod is UPIComponentDetails)
+        let details = try XCTUnwrap(submitted.data.paymentMethod as? UPIComponentDetails)
+        XCTAssertEqual(details.virtualPaymentAddress, nil)
+        XCTAssertEqual(details.type, "upi_intent")
     }
 
     func testUPIComponentDetailsForUPICollectFlow() throws {
         // Given
-        let config = UPIComponent.Configuration(style: style)
+        let config = BasicComponentConfiguration(style: style)
         let sut = UPIComponent(
             paymentMethod: paymentMethod,
             context: context,
@@ -187,22 +176,9 @@ class UPIComponentUITests: XCTestCase {
         
         sut.viewController.loadViewIfNeeded()
 
-        let didSubmitExpectation = expectation(description: "PaymentComponentDelegate must be called when submit button is clicked.")
-
         let delegateMock = PaymentComponentDelegateMock()
         sut.delegate = delegateMock
 
-        delegateMock.onDidSubmit = { data, component in
-            // Assert
-            XCTAssertTrue(component === sut)
-            XCTAssertTrue(data.paymentMethod is UPIComponentDetails)
-            let data = data.paymentMethod as! UPIComponentDetails
-            XCTAssertEqual(data.virtualPaymentAddress, "testvpa@icici")
-            XCTAssertEqual(data.type, "upi_collect")
-            
-            didSubmitExpectation.fulfill()
-        }
-        
         // Switch to UPI-ID segment
         let segmentedControl: UISegmentedControl = try XCTUnwrap(sut.viewController.view.findView(with: "AdyenComponents.UPIComponent.upiFlowSelectionSegmentedControlItem"))
         segmentedControl.selectedSegmentIndex = 1
@@ -220,12 +196,18 @@ class UPIComponentUITests: XCTestCase {
         let continueButton: UIControl = try XCTUnwrap(sut.viewController.view.findView(with: "AdyenComponents.UPIComponent.continueButton.button"))
         continueButton.sendActions(for: .touchUpInside)
 
-        waitForExpectations(timeout: 10, handler: nil)
+        let submitted = try XCTUnwrap(delegateMock.didSubmitReceivedArguments)
+        XCTAssertEqual(delegateMock.didSubmitCallsCount, 1)
+        XCTAssertTrue(submitted.component === sut)
+        XCTAssertTrue(submitted.data.paymentMethod is UPIComponentDetails)
+        let details = try XCTUnwrap(submitted.data.paymentMethod as? UPIComponentDetails)
+        XCTAssertEqual(details.virtualPaymentAddress, "testvpa@icici")
+        XCTAssertEqual(details.type, "upi_collect")
     }
 
     func test_noAppSelectedSubmit_shouldShowError() throws {
         
-        let config = UPIComponent.Configuration(style: style)
+        let config = BasicComponentConfiguration(style: style)
         let sut = UPIComponent(
             paymentMethod: paymentMethod,
             context: context,

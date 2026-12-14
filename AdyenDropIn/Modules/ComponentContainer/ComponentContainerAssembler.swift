@@ -5,14 +5,17 @@
 //
 
 import Adyen
+import AdyenUI
 import Foundation
 import UIKit
 
-// sourcery:AutoMockable
 @MainActor
 internal protocol ComponentContainerAssemblerProtocol {
+
+    /// - Parameter isDropInRoot: Whether the container is the root of the drop in, in which case it lets the shopper close the drop in.
     func resolveComponentContainerRouter(
-        for component: PresentablePaymentComponent,
+        for component: PaymentComponent,
+        isDropInRoot: Bool,
         listener: ComponentContainerRouterListener
     ) -> Router
 }
@@ -22,14 +25,14 @@ internal struct ComponentContainerAssembler: ComponentContainerAssemblerProtocol
 
     // MARK: - Properties
 
-    private let configuration: DropInComponent.Configuration
+    private let configuration: DropInConfiguration
     private let dropInFlowManager: DropInFlowManaging
     private let partialPaymentDelegate: PartialPaymentDelegate?
 
     // MARK: - Initializers
 
     internal init(
-        configuration: DropInComponent.Configuration,
+        configuration: DropInConfiguration,
         dropInFlowManager: DropInFlowManaging,
         partialPaymentDelegate: PartialPaymentDelegate?
     ) {
@@ -41,14 +44,17 @@ internal struct ComponentContainerAssembler: ComponentContainerAssemblerProtocol
     // MARK: - ComponentContainerAssemblerProtocol
 
     internal func resolveComponentContainerRouter(
-        for component: PresentablePaymentComponent,
+        for component: PaymentComponent,
+        isDropInRoot: Bool,
         listener: ComponentContainerRouterListener
     ) -> Router {
         let viewModel = ComponentContainerViewModel(
             component: component,
+            theme: configuration.theme,
             configuration: configuration,
             dropInFlowManager: dropInFlowManager,
-            partialPaymentDelegate: partialPaymentDelegate
+            partialPaymentDelegate: partialPaymentDelegate,
+            isDropInRoot: isDropInRoot
         )
         let viewController = ComponentContainerViewController(viewModel: viewModel)
         let router = ComponentContainerRouter(
@@ -56,6 +62,8 @@ internal struct ComponentContainerAssembler: ComponentContainerAssemblerProtocol
             listener: listener
         )
         viewModel.router = router
+        // The router owns the navigation below the payment form, so it is responsible to show the component's secondary screens.
+        router.routeSecondaryScreens(of: component)
         return router
     }
 }

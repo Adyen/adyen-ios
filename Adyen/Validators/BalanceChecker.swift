@@ -17,7 +17,7 @@ package struct BalanceChecker {
         /// Indicates there is zero amount in the balance.
         case zeroBalance
 
-        public var errorDescription: String? {
+        package var errorDescription: String? {
             switch self {
             case .unexpectedCurrencyCode:
                 return "All amounts used should have the same currency code."
@@ -31,14 +31,14 @@ package struct BalanceChecker {
     package struct Result {
 
         /// Indicates whether the balance is enough to pay a certain amount.
-        public let isBalanceEnough: Bool
+        package let isBalanceEnough: Bool
 
         /// The remaining amount in the balance after payment.
         /// It is at minimum zero when the whole available balance covers part or all the amount to be paid.
-        public let remainingBalanceAmount: Amount
+        package let remainingBalanceAmount: Amount
 
         /// The amount that can be paid.
-        public let amountToPay: Amount
+        package let amountToPay: Amount
     }
 
     package init() { /* Empty initializer */ }

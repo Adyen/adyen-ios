@@ -16,14 +16,11 @@ internal final class GenericPaymentComponentAdvancedFlow: InitialDataAdvancedFlo
 
     internal weak var presenter: PresenterExampleProtocol?
 
-    private var checkout: AdvancedCheckout?
+    private var checkout: Checkout?
     private var adyenComponent: CheckoutPaymentComponent?
 
     internal lazy var apiClient = ApiClientHelper.generateApiClient()
     private lazy var asyncApiClient = ApiClientHelper.generateAsyncApiClient()
-
-    /// comes from demo app protocol, unused on new structure
-    internal var context: AdyenContext?
 
     internal init() {}
 
@@ -50,10 +47,9 @@ internal final class GenericPaymentComponentAdvancedFlow: InitialDataAdvancedFlo
         }
     }
 
-    private func genericPaymentComponent(from paymentMethods: PaymentMethods) async throws -> CheckoutPaymentComponent {
+    private func genericPaymentComponent(from paymentMethods: PaymentMethodsModel) async throws -> CheckoutPaymentComponent {
         let configuration = try CheckoutConfiguration(
             environment: ConfigurationConstants.componentsEnvironment,
-            amount: ConfigurationConstants.current.amount,
             clientKey: ConfigurationConstants.clientKey,
             analyticsConfiguration: .init(
                 isEnabled: ConfigurationConstants.current.analyticsSettings.isEnabled
@@ -61,33 +57,44 @@ internal final class GenericPaymentComponentAdvancedFlow: InitialDataAdvancedFlo
         ) {
             // No component-specific configuration needed for generic payments
         }
+        .theme(ConfigurationConstants.current.themeSettings.checkoutTheme)
+
+        let callbacks = AdvancedCheckoutCallbacks(
+            onSubmit: { [weak self] data in
+                guard let self else { return .completion(resultCode: "Error") }
+                return await self.callPayments(with: data)
+            },
+            onAdditionalDetails: { [weak self] data in
+                guard let self else { return .completion(resultCode: "Error") }
+                return await self.callDetails(with: data)
+            },
+            onComplete: { [weak self] result in
+                self?.dismissAndShowAlert(
+                    result.resultCode.isSuccess,
+                    result.resultCode.rawValue
+                )
+            },
+            onFailure: { [weak self] error in
+                self?.dismissAndShowAlert(false, error.localizedDescription)
+            }
+        )
+        .onAction { [weak self] _, actionViewController in
+            self?.presenter?.present(viewController: actionViewController, completion: nil)
+        }
 
         let checkout = try await Checkout.setup(
             with: paymentMethods,
             configuration: configuration,
-            presentationDelegate: self
+            callbacks: callbacks
         )
-        .onSubmit { [weak self] data in
-            guard let self else { return .completion(resultCode: "Error") }
-            return await self.callPayments(with: data)
-        }
-        .onAdditionalDetails { [weak self] data in
-            guard let self else { return .completion(resultCode: "Error") }
-            return await self.callDetails(with: data)
-        }
-        .onComplete { [weak self] result in
-            self?.dismissAndShowAlert(
-                result.resultCode.isSuccess,
-                result.resultCode.rawValue
-            )
-        }
-        .onFailure { [weak self] error in
-            self?.dismissAndShowAlert(false, error.localizedDescription)
-        }
 
         self.checkout = checkout
 
-        return try checkout.createPaymentComponent(for: PaymentMethodType.ideal)
+        guard let paymentMethod = checkout.paymentMethods.regular.first(where: { $0.type == .ideal }) else {
+            throw CheckoutError(code: .paymentMethodFailure, message: "Payment method ideal is not available.")
+        }
+
+        return try checkout.createPaymentComponent(for: paymentMethod)
     }
 
     // MARK: - Backend calls
@@ -139,11 +146,5 @@ internal final class GenericPaymentComponentAdvancedFlow: InitialDataAdvancedFlo
             let title = success ? "Success" : "Error"
             self.presenter?.presentAlert(withTitle: title, message: message)
         }
-    }
-}
-
-extension GenericPaymentComponentAdvancedFlow: PresentationDelegate {
-    internal func present(viewController: UIViewController) {
-        presenter?.present(viewController: viewController, completion: nil)
     }
 }

@@ -7,9 +7,7 @@
 import Adyen
 @_spi(AdyenInternal) import struct Adyen.LocalizationKey
 
-#if canImport(AdyenUI)
-    @_spi(AdyenInternal) import AdyenUI
-#endif
+@_spi(AdyenInternal) import AdyenUI
 import UIKit
 
 /// A component that provides a form for Atome payment.
@@ -22,10 +20,6 @@ package final class AtomeComponent: AbstractPersonalInformationComponent {
         static let billingAddress = "billingAddressItem"
     }
 
-    // MARK: - Items
-
-    private let personalDetailsHeaderItem: FormLabelItem
-
     // MARK: - Initializers
 
     /// Initializes the Atome component.
@@ -34,12 +28,10 @@ package final class AtomeComponent: AbstractPersonalInformationComponent {
     ///   - context: The context object for this component.
     ///   - configuration: The component's configuration.
     package init(
-        paymentMethod: PaymentMethod,
+        paymentMethod: PaymentMethodModel,
         context: AdyenContext,
         configuration: Configuration = .init()
     ) {
-        personalDetailsHeaderItem = FormLabelItem(text: "", style: configuration.style.sectionHeader)
-
         let fields: [PersonalInformation] = [
             .firstName,
             .lastName,
@@ -62,7 +54,6 @@ package final class AtomeComponent: AbstractPersonalInformationComponent {
     // MARK: - Private
 
     private func setupItems() {
-        personalDetailsHeaderItem.text = localizedString(.boletoPersonalDetails, configuration.localizationParameters)
         phoneItem?.title = localizedString(.phoneNumberTitle, configuration.localizationParameters)
     }
 

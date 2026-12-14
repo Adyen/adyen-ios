@@ -5,48 +5,42 @@
 //
 
 import Adyen
-#if canImport(AdyenSession)
-    import AdyenSession
-#endif
-#if canImport(AdyenDropIn)
-    import AdyenDropIn
-#endif
-#if canImport(AdyenActions)
-    import AdyenActions
-#endif
-#if canImport(AdyenComponents)
-    import AdyenComponents
-#endif
+import AdyenActions
+import AdyenComponents
+import AdyenDropIn
+import AdyenSession
 import Foundation
 
 @MainActor
 package protocol CheckoutCoreProtocol: AnyObject {
     var session: SessionProtocol? { get }
 
-    var paymentMethods: PaymentMethods? { get }
+    var paymentMethods: PaymentMethods { get }
 
     func handle(action: Action)
 
-    func createPaymentComponent(for type: PaymentMethodType) throws -> CheckoutPaymentComponent
+    func isPaymentMethodAvailable(for paymentMethod: any PaymentMethod) -> Bool
 
-    func createPaymentComponent(for identifier: String) throws -> CheckoutPaymentComponent
+    func createPaymentComponent(for paymentMethod: any PaymentMethod) throws -> CheckoutPaymentComponent
 
-    func createDropIn() -> DropInComponent?
+    func createDropIn() throws -> CheckoutDropInComponent
 }
 
 @MainActor
 package final class CheckoutCore: CheckoutCoreProtocol {
 
-    package let paymentMethods: PaymentMethods?
+    internal let paymentMethodsModel: PaymentMethodsModel?
+    package let paymentMethods: PaymentMethods
     package let session: SessionProtocol?
+    internal let modelLookup: [String: any PaymentMethodModel]
 
     package let configuration: CheckoutConfiguration
-    package weak var presentationDelegate: PresentationDelegate?
     package let adyenContext: AdyenContext
-    package let resultCallbacks: any CheckoutResultCallbackStore
+    package let resultCallbacks: any CheckoutResultCallbacks
     package let callbackHandler: any CheckoutCallbackHandling
+    package let additionalCallbacks: AdditionalCallbacksStore
 
-    internal lazy var actionHandlingComponent: ActionHandlingComponent = {
+    internal lazy var actionComponentConfiguration: CheckoutActionComponent.Configuration = {
         var authenticationConfiguration: AuthenticationConfiguration = configuration.configuration(
             for: .threeDS2,
             defaultValue: AuthenticationConfiguration(theme: configuration.theme)
@@ -55,43 +49,50 @@ package final class CheckoutCore: CheckoutCoreProtocol {
             mergingExistingParameters: authenticationConfiguration.localizationParameters
         )
 
-        let actionConfig = CheckoutActionComponent.Configuration(
+        return CheckoutActionComponent.Configuration(
             localizationParameters: configuration.resolvedCheckoutLocalizationParameters(),
+            theme: configuration.theme,
             authentication: authenticationConfiguration,
             twint: configuration.configuration(for: .twint)
         )
+    }()
 
-        let handler = CheckoutActionComponent(
+    internal lazy var actionHandlingComponent: ActionHandlingComponent = {
+        let actionHandlingComponent = CheckoutActionComponent(
             context: adyenContext,
-            configuration: actionConfig
+            configuration: actionComponentConfiguration
         )
-        handler.delegate = self
-        handler.presentationDelegate = presentationDelegate
-        return handler
+        actionHandlingComponent.delegate = self
+        actionHandlingComponent.actionPresentationDelegate = self
+        return actionHandlingComponent
     }()
 
     internal var submitTask: Task<Void, Never>?
     internal var additionalDetailsTask: Task<Void, Never>?
 
     internal weak var pendingPaymentComponent: (any PaymentComponent)?
+    internal weak var pendingDropInComponent: (any AnyDropInComponent)?
 
     package init(
         configuration: CheckoutConfiguration,
         session: SessionProtocol? = nil,
-        paymentMethods: PaymentMethods? = nil,
+        paymentMethods: PaymentMethodsModel? = nil,
         adyenContext: AdyenContext,
-        presentationDelegate: PresentationDelegate?,
-        resultCallbacks: any CheckoutResultCallbackStore,
-        callbackHandler: any CheckoutCallbackHandling
+        resultCallbacks: any CheckoutResultCallbacks,
+        callbackHandler: any CheckoutCallbackHandling,
+        additionalCallbacks: AdditionalCallbacksStore = .init()
     ) {
         self.configuration = configuration
         self.session = session
-        self.paymentMethods = paymentMethods ?? session?.state.paymentMethods
-        self.presentationDelegate = presentationDelegate
+        let resolvedPaymentMethods = paymentMethods ?? session?.state.paymentMethods
+        self.paymentMethodsModel = resolvedPaymentMethods
+        let mapped = PaymentMethodMapper.map(resolvedPaymentMethods)
+        self.paymentMethods = mapped.paymentMethods
+        self.modelLookup = mapped.modelLookup
         self.adyenContext = adyenContext
         self.resultCallbacks = resultCallbacks
         self.callbackHandler = callbackHandler
-        self.session?.presentationDelegate = presentationDelegate
+        self.additionalCallbacks = additionalCallbacks
     }
 
     deinit {
@@ -99,41 +100,33 @@ package final class CheckoutCore: CheckoutCoreProtocol {
         additionalDetailsTask?.cancel()
     }
 
-    package func createPaymentComponent(for type: PaymentMethodType) throws -> CheckoutPaymentComponent {
-        guard let paymentMethod = paymentMethods?.paymentMethod(ofType: type) else {
+    package func isPaymentMethodAvailable(for paymentMethod: any PaymentMethod) -> Bool {
+        guard let model = modelLookup[paymentMethod.id] else { return false }
+
+        return CheckoutComponentBuilder.isAvailable(
+            for: model,
+            configuration: configuration
+        )
+    }
+
+    package func createPaymentComponent(for paymentMethod: any PaymentMethod) throws -> CheckoutPaymentComponent {
+        guard let model = modelLookup[paymentMethod.id] else {
             throw CheckoutError(
                 code: .paymentMethodFailure,
-                message: "Payment method \(type.rawValue) is not available in the current payment methods."
+                message: "Payment method with id \(paymentMethod.id) was not found in the current payment methods."
             )
         }
 
         let paymentComponent = try CheckoutComponentBuilder.build(
-            for: paymentMethod,
+            for: model,
             configuration: configuration,
+            policy: .components(configuration),
             sessionConfiguration: session?.componentConfiguration,
+            additionalCallbacks: additionalCallbacks,
             context: adyenContext
         )
         paymentComponent.delegate = self
         return CheckoutPaymentComponent(paymentComponent: paymentComponent)
-    }
-
-    package func createPaymentComponent(for identifier: String) throws -> CheckoutPaymentComponent {
-        guard let storedPaymentMethod = paymentMethods?.stored.first(where: { $0.identifier == identifier }) else {
-            throw CheckoutError(code: .paymentMethodFailure, message: "No stored payment method found for identifier \(identifier).")
-        }
-
-        let paymentComponent = CheckoutComponentBuilder.build(
-            for: storedPaymentMethod,
-            configuration: configuration,
-            context: adyenContext
-        )
-        paymentComponent.delegate = self
-        return CheckoutPaymentComponent(paymentComponent: paymentComponent)
-    }
-
-    package func createDropIn() -> DropInComponent? {
-        // TODO: dropin creation discussion with new changes
-        nil
     }
 
     package func handle(action: Action) {

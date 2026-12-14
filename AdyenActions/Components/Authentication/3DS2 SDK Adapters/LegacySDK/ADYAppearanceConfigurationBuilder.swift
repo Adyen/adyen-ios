@@ -5,9 +5,7 @@
 //
 
 import Adyen3DS2
-#if canImport(AdyenUI)
-    @_spi(AdyenInternal) import AdyenUI
-#endif
+@_spi(AdyenInternal) import AdyenUI
 import Foundation
 
 /// Builds an `Adyen3DS2.ADYAppearanceConfiguration` from an `CheckoutTheme`.
@@ -52,9 +50,9 @@ internal struct ADYAppearanceConfigurationBuilder {
     private func configureTextFieldAppearance(_ textFieldAppearance: ADYTextFieldAppearance) {
         let textField = theme.elements.textField
         textFieldAppearance.textColor = textField.text.color
-        textFieldAppearance.borderWidth = textField.borderWidth
+        textFieldAppearance.borderWidth = textField.defaultBorderWidth
         textFieldAppearance.borderColor = textField.borderColor
-        textFieldAppearance.cornerRadius = textField.cornerRadius.cgFloatValue
+        textFieldAppearance.cornerRadius = textField.cornerRadius.radius
     }
     
     // MARK: - Button Appearances
@@ -82,7 +80,7 @@ internal struct ADYAppearanceConfigurationBuilder {
         }
 
         let cancelButtonAppearance = config.buttonAppearance(for: .cancel)
-        cancelButtonAppearance.textColor = theme.colors.primary
+        cancelButtonAppearance.textColor = theme.colors.text
     }
     
     private func configureButtonAppearance(
@@ -94,7 +92,7 @@ internal struct ADYAppearanceConfigurationBuilder {
         buttonAppearance.textColor = style.textColor
         buttonAppearance.disabledBackgroundColor = style.disabledBackgroundColor
         buttonAppearance.disabledTextColor = style.disabledTextColor
-        buttonAppearance.cornerRadius = style.cornerRadius?.cgFloatValue ?? defaultCornerRadius
+        buttonAppearance.cornerRadius = style.cornerRadius?.radius ?? defaultCornerRadius
     }
     
     // MARK: - Switch Appearance
@@ -128,22 +126,5 @@ internal struct ADYAppearanceConfigurationBuilder {
         infoAppearance.headingTextColor = theme.colors.textSecondary
         infoAppearance.borderColor = colors.separator
         infoAppearance.selectionIndicatorTintColor = colors.primary
-    }
-}
-
-// MARK: - CornerRounding Extension
-
-private extension CornerRounding {
-    var cgFloatValue: CGFloat {
-        switch self {
-        case .none:
-            return 0
-        case let .fixed(value):
-            return value
-        case let .percent(value):
-            // Using a multiplier to approximate a reasonable corner radius.
-            // TODO: Robert: What is a percent CornerRounding? How does it translate to something that is static.
-            return value * 100
-        }
     }
 }

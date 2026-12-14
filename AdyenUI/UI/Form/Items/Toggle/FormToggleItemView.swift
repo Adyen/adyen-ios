@@ -14,8 +14,8 @@ package final class FormToggleItemView: FormItemView<FormToggleItem> {
 
     // MARK: - UI elements
     
-    private lazy var label: UILabel = {
-        let label = UILabel()
+    private lazy var label: AdyenLabel = {
+        let label = AdyenLabel()
         label.text = item.title
         label.numberOfLines = 0
         label.accessibilityIdentifier = item.identifier.map {
@@ -31,7 +31,7 @@ package final class FormToggleItemView: FormItemView<FormToggleItem> {
         stackView.distribution = .fill
         stackView.spacing = AdyenUIConstants.stackViewSpacing
         stackView.isLayoutMarginsRelativeArrangement = true
-        stackView.layoutMargins = AdyenUIConstants.contentInsets
+        stackView.layoutMargins = UIEdgeInsets(top: 12, left: 16, bottom: 12, right: 16)
         stackView.preservesSuperviewLayoutMargins = true
       
         return stackView
@@ -52,7 +52,7 @@ package final class FormToggleItemView: FormItemView<FormToggleItem> {
     }()
 
     /// Initializes the switch item view with a theme.
-    public init(item: FormToggleItem, theme: CheckoutTheme) {
+    package init(item: FormToggleItem, theme: CheckoutTheme) {
         self.theme = theme
         super.init(item: item)
 
@@ -67,14 +67,14 @@ package final class FormToggleItemView: FormItemView<FormToggleItem> {
     }
 
     /// Initializes the switch item view with default theme.
-    public required convenience init(item: FormToggleItem) {
+    package required convenience init(item: FormToggleItem) {
         self.init(item: item, theme: .default)
     }
     
     // MARK: - Public
 
     @discardableResult
-    override public func accessibilityActivate() -> Bool {
+    override package func accessibilityActivate() -> Bool {
         switchControl.isOn.toggle()
         switchControlValueChanged()
         return true

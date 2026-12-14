@@ -6,21 +6,19 @@
 
 import Adyen
 @_spi(AdyenInternal) import struct Adyen.LocalizationKey
+import AdyenUI
+@_spi(AdyenInternal) import class AdyenUI.FormViewController
 import Foundation
 import UIKit
-#if canImport(AdyenUI)
-    import AdyenUI
-    @_spi(AdyenInternal) import class AdyenUI.FormViewController
-#endif
 
 /// A component that provides a form for BLIK payments.
 @MainActor
-package final class BLIKComponent: PresentablePaymentComponent, LoadingComponent {
+package final class BLIKComponent: PaymentComponent, LoadingComponent {
 
     /// The context object for this component.
     package let context: AdyenContext
 
-    package var paymentMethod: PaymentMethod {
+    package var paymentMethod: PaymentMethodModel {
         blikPaymentMethod
     }
 
@@ -30,11 +28,14 @@ package final class BLIKComponent: PresentablePaymentComponent, LoadingComponent
         child: formViewController,
         theme: configuration.theme
     )
+
+    package let type: PaymentComponentType = .regular
+    package let requiresUserInteraction: Bool = true
     
     /// Component's configuration
-    package var configuration: BLIKComponentConfiguration
+    package var configuration: BasicComponentConfiguration
 
-    private let blikPaymentMethod: BLIKPaymentMethod
+    private let blikPaymentMethod: BLIKPaymentMethodModel
 
     /// Initializes the BLIK component.
     ///
@@ -42,9 +43,9 @@ package final class BLIKComponent: PresentablePaymentComponent, LoadingComponent
     /// - Parameter context: The context object for this component.
     /// - Parameter configuration: The configuration for the component.
     package init(
-        paymentMethod: BLIKPaymentMethod,
+        paymentMethod: BLIKPaymentMethodModel,
         context: AdyenContext,
-        configuration: BLIKComponentConfiguration = .init()
+        configuration: BasicComponentConfiguration = .init()
     ) {
         self.blikPaymentMethod = paymentMethod
         self.context = context
@@ -87,8 +88,7 @@ package final class BLIKComponent: PresentablePaymentComponent, LoadingComponent
         identifier: ViewIdentifierBuilder.build(
             scopeInstance: self,
             postfix: "blikCodeHintLabel"
-        ),
-        labelStyle: configuration.theme.elements.labels.body
+        )
     )
 
     /// The BLIK code item.
@@ -109,10 +109,9 @@ package final class BLIKComponent: PresentablePaymentComponent, LoadingComponent
         let buttonStylePrimary = configuration.theme.elements.buttons.primary
         let item = FormButtonItem(buttonStyle: buttonStylePrimary)
         item.identifier = ViewIdentifierBuilder.build(scopeInstance: self, postfix: "payButtonItem")
-        item.title = localizedSubmitButtonTitle(
+        item.title = AmountAwarePaymentStringsPolicy.payButtonTitle(
             with: context.amount,
-            style: .immediate,
-            configuration.localizationParameters
+            localizationParameters: configuration.localizationParameters
         )
         item.buttonSelectionHandler = { [weak self] in
             self?.performSubmit()

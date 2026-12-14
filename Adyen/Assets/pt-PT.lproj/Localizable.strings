@@ -1,3 +1,113 @@
+// V6
+// Keys introduced in v6. Add all new keys to this section.
+// Describe each key in a block comment on the line directly above it, without a blank line in between. Smartling shows it to translators.
+
+/* Label of the main pay button when the amount is zero: the shopper is not charged and only saves their payment details for future payments. Keep it short. */
+"adyen_checkout_pay_button_label_zero_amount" = "Guardar dados";
+/* Card form: label of the toggle that lets the shopper save their card for future payments. */
+"adyen_checkout_card_store_details_label" = "Lembrar os dados do meu cartão para futuros pagamentos";
+/* Payment forms other than the card form, for example Cash App Pay or ACH Direct Debit: label of the toggle that lets the shopper save their payment details for future payments. */
+"adyen_checkout_store_details_label" = "Lembrar para a próxima vez";
+/* Card form: helper text below the expiry date field. It tells the shopper where to find the date on the card and the input format: MM is the two-digit month, YY is the two-digit year. */
+"adyen_checkout_card_expiry_date_hint" = "Frente do cartão no formato MM/AA";
+/* Card form: text below the card number field, shown when the card supports two card brands (co-badged card) and the shopper can choose which brand to pay with. */
+"adyen_checkout_card_dual_brand_selector_description" = "Pode selecionar a marca do cartão com que prefere pagar. Isto é opcional.";
+/* Payment method list screen: description below the screen title, shown when the shopper is making a payment. */
+"adyen_checkout_dropin_payment_method_list_description_complete_payment" = "Selecione a sua forma de pagamento preferida e conclua o pagamento";
+/* Payment method list screen: description below the screen title, shown when the amount is zero: the shopper is not charged and only saves their payment details. */
+"adyen_checkout_dropin_payment_method_list_description_save_details" = "Selecione a sua forma de pagamento preferida e guarde os seus dados para transações futuras";
+/* Payment method list screen: screen title, shown when the amount is zero: the shopper is not charged and only saves their payment details. */
+"adyen_checkout_dropin_payment_method_list_title_save_details" = "Guardar dados";
+/* Saved payment method screen: text below the saved payment method, shown when the amount is unknown. %@ is replaced with the payment method name, for example "Visa" or "PayPal". */
+"adyen_checkout_dropin_stored_payment_method_description" = "Utilize %1$@ para pagar";
+/* Saved payment method screen: text below the saved payment method. %1$@ is replaced with the payment method name, for example "Visa" or "PayPal". %2$@ is replaced with the formatted amount including the currency, for example "$140.98". */
+"adyen_checkout_dropin_stored_payment_method_description_with_amount" = "Utilize %1$@ para pagar %2$@";
+/* Saved payment method screen: text below the saved payment method, shown when the amount is zero: the shopper is not charged and only saves their payment details. %@ is replaced with the payment method name, for example "Visa" or "PayPal". */
+"adyen_checkout_dropin_stored_payment_method_description_save_details" = "Utilize %1$@ para guardar os dados";
+/* Saved payment method screen, shown first when the shopper has a saved payment method: label of the main button that continues with that payment method. %@ is replaced with the payment method name, for example "Visa". Keep it short. */
+"adyen_checkout_dropin_preselected_payment_method_button_label" = "Utilizar %1$@";
+/* Address form: label of the country/region field, and title of the screen where the shopper selects their country or region. */
+"adyen_checkout_country_picker_title" = "País ou região";
+/* Country/region selection screen: description below the screen title. The screen has a search field and a list of countries and regions. */
+"adyen_checkout_country_picker_description" = "Pesquise e selecione o seu país/região.";
+/* Card form: header of the section that contains the installments field. */
+"adyen_checkout_card_installments_title" = "Plano de pagamento";
+/* Card form: label of the installments field, and title of the screen where the shopper selects how to pay: at once, as a revolving payment, or in installments. */
+"adyen_checkout_card_installments_picker_title" = "Prestações";
+/* Installments selection screen: description below the screen title. */
+"adyen_checkout_card_installments_picker_description" = "Divida o custo total em pagamentos mensais em vez de pagar o valor total hoje.";
+/* Installments: name of the option to pay the full amount at once. Shown in the list of options and as the selected value of the installments field. */
+"adyen_checkout_card_installments_one_time_label" = "Pagamento único";
+/* Installments: description of the option to pay the full amount at once. Shown below the option name in the list of options and as helper text below the installments field. */
+"adyen_checkout_card_installments_one_time_description" = "Pague o valor total hoje";
+/* Installments: name of the revolving payment option, where the shopper pays a fixed amount each month. Shown in the list of options and as the selected value of the installments field. */
+"adyen_checkout_card_installments_revolving_label" = "Pagamento rotativo";
+/* Installments: description of the revolving payment option, shown below the option name in the list of options. */
+"adyen_checkout_card_installments_revolving_description" = "Valor predeterminado todos os meses";
+/* Installments: name of an option to pay in a fixed number of installments. %@ is replaced with the number of installments, for example "3 Installments". Shown in the list of options and as the selected value of the installments field. */
+"adyen_checkout_card_installments_regular_label" = "%1$@ prestações";
+/* Installments: description of an option to pay in installments, shown below the option name when the amount of each payment is not shown. %@ is replaced with the number of monthly payments, for example "3 monthly payments". */
+"adyen_checkout_card_installments_regular_description" = "%1$@ prestações mensais";
+/* Installments: description of an option to pay in installments, shown below the option name. %1$@ is replaced with the number of monthly payments. %2$@ is replaced with the formatted amount of each payment including the currency. Example: "3 monthly payments of $33.95". */
+"adyen_checkout_card_installments_regular_description_with_price" = "%1$@ prestações mensais de %2$@";
+/* Card form: label of the field for the card security code (CVC/CVV). */
+"adyen_checkout_card_security_code_label" = "Código de segurança";
+/* Card form: helper text below the security code field, for cards with a 3-digit code on the back. */
+"adyen_checkout_card_security_code_hint_three_digits" = "3 dígitos no verso do cartão";
+/* Card form: helper text below the security code field, for cards with a 4-digit code on the front, such as American Express. */
+"adyen_checkout_card_security_code_hint_four_digits" = "4 dígitos na frente do cartão";
+/* Card form: error message below the security code field when it is left empty, for cards with a 3-digit code on the back. */
+"adyen_checkout_card_security_code_error_empty_three_digits" = "Introduza o código de segurança. 3 dígitos no verso do cartão";
+/* Card form: error message below the security code field when it is left empty, for cards with a 4-digit code on the front, such as American Express. */
+"adyen_checkout_card_security_code_error_empty_four_digits" = "Introduza o código de segurança. 4 dígitos na frente do cartão";
+/* Card form: error message below the security code field when the entered code is incomplete, for cards with a 3-digit code on the back. */
+"adyen_checkout_card_security_code_error_incomplete_three_digits" = "Introduza um código de segurança válido. 3 dígitos no verso do cartão";
+/* Card form: error message below the security code field when the entered code is incomplete, for cards with a 4-digit code on the front, such as American Express. */
+"adyen_checkout_card_security_code_error_incomplete_four_digits" = "Introduza um código de segurança válido. 4 dígitos na frente do cartão";
+/* Saved payment method screen, shown first when the shopper has a saved payment method: label of the secondary button that opens the list of all payment methods. Keep it short. */
+"adyen_checkout_dropin_preselected_payment_method_other_payment_methods_button_label" = "Outras formas de pagamento";
+/* Title of the screen where the shopper views and removes their saved payment methods. Verb. */
+"adyen_checkout_dropin_stored_payment_method_management_title" = "Gerir";
+/* Payment method list screen: button next to the header of the section with saved payment methods ("Favorites"). It opens the screen where the shopper removes saved payment methods. Verb. Keep it short. */
+"adyen_checkout_dropin_payment_method_list_favorites_section_action_label" = "Gerir";
+/* Saved payment methods management screen: description below the screen title. */
+"adyen_checkout_dropin_stored_payment_method_management_description" = "Gerir as suas formas de pagamento favoritas";
+/* Saved payment methods management screen: header of the section that lists the saved cards. */
+"adyen_checkout_dropin_stored_payment_method_management_cards_section_title" = "Cartões";
+/* Saved payment methods management screen: header of the section that lists the saved payment methods that are not cards. "Other" refers to payment methods. */
+"adyen_checkout_dropin_stored_payment_method_management_others_section_title" = "Outras";
+/* Saved payment methods management screen: label of the button that confirms removing a saved payment method. %@ is replaced with the saved payment method, for example "Visa •••• 3432" or "PayPal". */
+"adyen_checkout_dropin_stored_payment_method_management_remove_confirmation_label" = "Remover %1$@";
+/* Saved payment methods management screen: title shown when the shopper has no saved payment methods left. */
+"adyen_checkout_dropin_stored_payment_method_management_empty_title" = "Não há nada aqui!";
+/* Saved payment methods management screen: message below the title when the shopper has no saved payment methods left. */
+"adyen_checkout_dropin_stored_payment_method_management_empty_description" = "Não tem formas de pagamento guardadas.";
+/* Saved payment methods management screen: label of the button shown when the shopper has no saved payment methods left. It takes the shopper to the list of payment methods. */
+"adyen_checkout_dropin_stored_payment_method_management_payment_options_label" = "Formas de pagamento";
+/* Payment method list screen: screen title, shown when the amount is unknown. When the amount is known, the amount is shown as the title instead. */
+"adyen_checkout_dropin_payment_method_list_title_payment_options" = "Formas de pagamento";
+/* Saved payment methods management screen: error message shown when removing a saved payment method failed. */
+"adyen_checkout_dropin_stored_payment_method_management_removal_error" = "Não foi possível remover a sua forma de pagamento, tente novamente mais tarde.";
+/* Status shown below a saved card that has expired, in the payment method list and on the saved payment methods management screen. "Expired" refers to the card. */
+"adyen_checkout_dropin_stored_payment_method_status_expired" = "Expirado";
+/* Loading screen shown after the shopper selects a payment method that needs no further input, for example one that continues on another website or app: description below the payment method name. */
+"adyen_checkout_dropin_generic_payment_method_description" = "Será encaminhado para o passo seguinte do processo.";
+/* Loading screen shown after the shopper selects a payment method that needs no further input: status text below the loading indicator. */
+"adyen_checkout_dropin_generic_payment_method_progress_status" = "A processar…";
+/* Selection screen where the shopper picks their bank or provider from a list and then presses the continue button: description above the list. */
+"adyen_checkout_issuer_list_description" = "Selecione a sua opção preferida e toque em Continuar";
+/* Selection screen where the shopper picks their bank or provider from a list and then presses the continue button: error message that replaces the description above the list when the shopper presses the continue button without selecting an option. */
+"adyen_checkout_issuer_list_error_no_selection" = "Selecione uma opção para continuar";
+/* Waiting screen shown while the shopper completes the payment outside the checkout, in the payment provider's app or website: screen title. */
+"adyen_checkout_await_title" = "A aguardar";
+/* Waiting screen shown while the shopper completes the payment outside the checkout, in the payment provider's app or website: description below the screen title. */
+"adyen_checkout_await_description" = "Conclua o pagamento na aplicação ou no website do prestador.";
+/* Waiting screen shown while the shopper completes the payment outside the checkout, in the payment provider's app or website: status text below the loading indicator. */
+"adyen_checkout_await_status" = "A aguardar conclusão…";
+
+// V5
+// Legacy keys from v5. They will eventually be removed.
+// Do not add new keys here or update existing ones. Add new content to the V6 section above.
 "adyen.submitButton" = "Pagar";
 "adyen.submitButton.formatted" = "Pagar %@";
 "adyen.cancelButton" = "Cancelar";
@@ -10,15 +120,12 @@
 "adyen.paymentMethods.storedMethods" = "Guardado";
 "adyen.paymentMethods.paidMethods" = "Aplicado";
 "adyen.paymentMethods.title" = "forma de pagamento";
-"adyen.paymentMethod.removeButton" = "Sim, remover";
 "adyen.payment.refused.message" = "O pagamento foi recusado. Tente novamente";
 "adyen.sepa.ibanItem.title" = "Número da conta (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "Número de conta inválido";
 "adyen.sepa.nameItem.title" = "Nome do Titular";
 "adyen.sepa.nameItem.placeholder" = "J. Smith";
-"adyen.sepa.consentLabel" = "Ao pressionar o botão acima, concorda que o valor especificado será debitado da sua conta bancária.";
 "adyen.sepa.nameItem.invalid" = "Nome do titular inválido";
-"adyen.card.storeDetailsButton" = "Lembre-se para a próxima vez";
 "adyen.card.nameItem.title" = "Nome no cartão";
 "adyen.card.nameItem.placeholder" = "J. Smith";
 "adyen.card.nameItem.invalid" = "Introduzir o nome como mostrado no cartão";
@@ -27,42 +134,24 @@
 "adyen.card.numberItem.invalid" = "Número de cartão inválido";
 "adyen.card.expiryItem.title" = "Data de validade";
 "adyen.card.expiryItem.title.optional" = "Data de validade (opcional)";
-"adyen.card.expiryItem.placeholder" = "MM/AA";
 "adyen.card.expiryItem.invalid" = "Data de validade inválida";
 "adyen.card.expiryItem.accessibilityLabel" = "Mês, 2 dígitos, ano, 2 dígitos";
-"adyen.card.cvcItem.invalid" = "Formato CVC/ CVV inválido";
-"adyen.card.cvcItem.title" = "Código de segurança";
 "adyen.card.cvcItem.placeholder" = "123";
-"adyen.card.stored.title" = "Verificar o seu cartão";
-"adyen.card.stored.message" = "Insira o código CVC para %@";
-"adyen.card.stored.expires" = "Expira em %@";
-"adyen.card.numberItem.unsupportedBrand" = "%@ não é suportado";
 "adyen.card.numberItem.unknownBrand" = "A marca do cartão inserida não é compatível";
 "adyen.card.scanYourCardButton" = "Digitalize o seu cartão";
-"adyen.creditCard.dualBrand.title" = "Marca do cartão";
-"adyen.creditCard.dualBrand.description" = "Selecione a marca de cartão com que prefere pagar. Isto é opcional.";
-"adyen.dropIn.stored.title" = "Confirmar %@ pagamento";
-"adyen.dropIn.preselected.openAll.title" = "Alterar método de pagamento";
 "adyen.continueTo" = "Continuar para %@";
 "adyen.continueTitle" = "Continuar";
 "adyen.phoneNumber.title" = "Número de telefone";
 "adyen.phoneNumber.invalid" = "Número de telefone inválido";
 "adyen.telephonePrefix" = "Prefixo";
 "adyen.phoneNumber.placeholder" = "123–456–789";
-"adyen.card.cvcItem.placeholder.digits" = "%@ dígitos";
 "adyen.emailItem.title" = "Endereço de correio eletrónico";
 "adyen.emailItem.placeHolder" = "Endereço de correio eletrónico";
 "adyen.emailItem.invalid" = "Endereço de e-mail inválido";
 "adyen.moreOptions" = "Mais opções";
-"adyen.applePay.total" = "Total";
-"adyen.mbway.confirmPayment" = "Confirme o seu pagamento na aplicação MB WAY";
-"adyen.await.waitForConfirmation" = "A aguardar confirmação";
-"adyen.blik.confirmPayment" = "Abra a sua aplicação bancária para confirmar o pagamento.";
 "adyen.blik.invalid" = "Digite 6 números";
 "adyen.blik.code" = "Código de 6 dígitos";
 "adyen.blik.help" = "Obtenha o código da sua aplicação bancária.";
-"adyen.preauthorizeWith" = "Pré-autorizar com %@";
-"adyen.confirmPreauthorization" = "Confirmar pré-autorização";
 "adyen.card.cvcItem.title.optional" = "Código de segurança (opcional)";
 "adyen.confirmPurchase" = "Confirmar compra";
 "adyen.lastName" = "Apelido";
@@ -79,7 +168,6 @@
 "adyen.voucher.introduction" = "Obrigado pela sua compra, use as seguintes informações para concluir o seu pagamento.";
 "adyen.voucher.readInstructions" = "Ler instruções";
 "adyen.card.brazilSSN.placeholder" = "";
-"adyen.amount" = "Valor";
 "adyen.voucher.entity" = "Entidade";
 "adyen.pix.instructions" = "Utilize a aplicação do seu banco para ler o código QR ou copie o código PIX abaixo para concluir o seu pagamento.";
 "adyen.pix.expirationLabel" = "Tem %@ para pagar";
@@ -91,7 +179,6 @@
 "adyen.billingAddress.placeholder" = "O seu endereço de faturação";
 "adyen.deliveryAddressSection.title" = "Morada de entrega";
 "adyen.deliveryAddress.placeholder" = "A sua morada de entrega";
-"adyen.countryField.title" = "País/região";
 "adyen.countryField.placeholder" = "País/região";
 "adyen.countryField.invalid" = "País/região inválido";
 "adyen.addressField.title" = "Morada";
@@ -109,31 +196,20 @@
 "adyen.zipCodeField.title" = "Código postal";
 "adyen.zipCodeField.placeholder" = "Código postal";
 "adyen.stateField.title" = "Estado";
-"adyen.stateField.placeholder" = "Estado";
 "adyen.selectStateField.placeholder" = "Selecione estado";
-"adyen.stateOrProvinceField.title" = "Estado ou província";
-"adyen.stateOrProvinceField.placeholder" = "Estado ou província";
 "adyen.selectStateOrProvinceField.placeholder" = "Selecionar província ou território";
 "adyen.provinceOrTerritoryField.title" = "Província ou Território";
 "adyen.provinceOrTerritoryField.placeholder" = "Província ou Território";
 "adyen.apartmentSuiteField.title" = "Apartamento/Suite";
 "adyen.apartmentSuiteField.placeholder" = "Apartamento/Suite";
-"adyen.errorFeedback.emptyField" = "Campo obrigatório, preencha-o.";
-"adyen.errorFeedback.incorrectFormat" = "O formato de entrada não é válido.";
 "adyen.field.title.optional" = "(opcional)";
 "adyen.boletobancario.btnLabel" = "Gerar comprovativo";
 "adyen.boleto.sendCopyToEmail" = "Enviar uma cópia para o meu e-mail";
-"adyen.boleto.personalDetails" = "Detalhes pessoais";
 "adyen.boleto.socialSecurityNumber" = "CPF/CNPJ";
 "adyen.boleto.download.pdf" = "Descarregar PDF";
 "adyen.giftcard.currencyError" = "Os cartões oferta só são válidos na moeda em que foram emitidos";
 "adyen.giftcard.noBalance" = "Este cartão oferta tem saldo zero";
-"adyen.giftcard.remove.title" = "Confirmar a remoção do cartão";
-"adyen.giftcard.remove.message" = "Remover os cartões de presentes adicionados?";
-"adyen.giftcard.paymentMethod.title" = "Cartão de oferta adicionado";
 "adyen.partialPayment.remainingBalance" = "O saldo restante será de %@";
-"adyen.partialPayment.payRemainingAmount" = "Selecione o método de pagamento para os %@ restantes";
-"adyen.card.taxNumber.label" = "Data de nascimento do titular do cartão (AAMMDD) ou número de registo da Empresa (10 dígitos)";
 "adyen.card.taxNumber.placeholder" = "AAMMDD / 0123456789";
 "adyen.card.taxNumber.invalid" = "Data de nascimento do titular do cartão ou número de registo empresarial inválido";
 "adyen.card.encryptedPassword.label" = "Primeiros 2 dígitos da palavra-passe do cartão";
@@ -143,13 +219,6 @@
 "adyen.affirm.deliveryAddressToggle.title" = "Morada de entrega separada";
 "adyen.voucher.shopperReference" = "Referência do consumidor";
 "adyen.voucher.alternativeReference" = "Referência alternativa";
-"adyen.card.installments.numberOfInstallments" = "Número de prestações";
-"adyen.card.installments.oneTime" = "Pagamento único";
-"adyen.card.installments.title" = "Pagamento em prestações";
-"adyen.card.installments.revolving" = "Pagamento rotativo";
-"adyen.card.installments.monthsAndPrice" = "%@x %@";
-"adyen.card.installments.months" = "%@ meses";
-"adyen.card.installments.plan" = "Método de pagamento";
 "adyen.bacs.holderNameField.title" = "Nome do titular da conta bancária";
 "adyen.bacs.bankAccountNumberField.title" = "Número da conta bancária";
 "adyen.bacs.bankLocationIdField.title" = "Código de classificação";
@@ -187,8 +256,6 @@
 "adyen.upi.collect.instruction" = "Introduza o seu ID de UPI";
 "adyen.upi.mode.enterUpiId" = "ID da UPI";
 "adyen.upi.collect.field.invalidIdError" = "Introduza uma UPI válida";
-"adyen.upi.collect.confirmPayment" = "A aguardar a sua confirmação…";
-"adyen.upi.vpaWaitingMessage" = "Abra a aplicação UPI para confirmar o pagamento";
 "adyen.upi.qrcode.timerMessage" = "Tem %@ para aprovar";
 "adyen.upi.qrcode.instructions" = "Faça uma captura de ecrã para carregar na aplicação UPI ou verificar o código QR usando a sua aplicação UPI preferida para concluir o pagamento.";
 "adyen.twint.noAppsInstalled.message" = "Nenhuma versão ou uma versão desatualizada do TWINT está instalada neste dispositivo. Atualize ou instale a app TWINT.";
@@ -196,7 +263,6 @@
 "adyen.threeds2.DA.biometrics" = "Biométrica";
 "adyen.threeds2.DA.faceID" = "FaceID";
 "adyen.threeds2.DA.touchID" = "TouchID";
-"adyen.threeds2.DA.opticID" = "OpticID";
 "adyen.threeds2.DA.registration.description" = "Na próxima vez, finalize a compra mais rapidamente com este cartão";
 "adyen.threeds2.DA.registration.firstInfo" = "Salte a introdução manual e acelere a finalização de compra";
 "adyen.threeds2.DA.registration.secondInfo" = "Pague com %@ ou código de acesso";
@@ -250,7 +316,6 @@
 "adyen.payto.payid.abn.hint" = "Número comercial australiano";
 "adyen.payto.payid.label.orgid" = "ID da Organização";
 "adyen.payto.payid.orgid.hint" = "Número de ID da organização";
-"adyen.payto.bsb.label.bankAccountNumber" = "Número da conta bancária";
 "adyen.payto.bsb.bankStateBranch.hint" = "Sucursal estatal do banco";
 "adyen.payto.bsb.description" = "Para continuar, insira o número da conta e a agência bancária associadas à sua conta";
 "adyen.payto.payid.phone.hint" = "Celular";
@@ -263,7 +328,6 @@
 "adyen.payto.bsb.bankStateBranch.invalid" = "Introduza uma sucursal estatal do banco correta";
 "adyen.payto.bsb.bankAccountNumber.invalid" = "Introduza um número de conta bancária correto";
 "adyen.payto.payid.description" = "Introduza o PayID e os dados da conta que estão ligados à sua conta PayTo.";
-"adyen.payto.await.description" = "Agradecemos a sua compra. Para concluir o pagamento, inicie sessão na sua conta bancária, autorize o acordo PayTo e aprove os termos de pagamento.";
 "adyen.card.scanner.camera.access.denied.alert.title" = "Permitir o acesso à câmara";
 "adyen.card.scanner.camera.access.denied.alert.message" = "O acesso foi negado anteriormente. Para digitalizar cartões, conceda acesso nas Configurações.";
 "adyen.card.scanner.camera.access.denied.alert.settingsButton.title" = "Abrir configurações";

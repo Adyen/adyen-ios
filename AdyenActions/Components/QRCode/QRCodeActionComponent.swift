@@ -6,9 +6,7 @@
 
 import Adyen
 @_spi(AdyenInternal) import struct Adyen.LocalizationKey
-#if canImport(AdyenUI)
-    import AdyenUI
-#endif
+import AdyenUI
 import UIKit
 
 /// An error that occurred during the use of QRCodeComponent
@@ -29,7 +27,7 @@ package final class QRCodeActionComponent: ActionComponent, Cancellable, Shareab
     package let context: AdyenContext
 
     /// Delegates view controller presentation.
-    package weak var presentationDelegate: PresentationDelegate?
+    package weak var actionPresentationDelegate: ActionPresentationDelegate?
 
     package weak var delegate: ActionComponentDelegate?
 
@@ -37,19 +35,18 @@ package final class QRCodeActionComponent: ActionComponent, Cancellable, Shareab
 
     /// The QR code component configurations.
     package struct Configuration {
-        
-        /// The component UI style.
-        package var style: QRCodeComponentStyle = .init()
+
+        /// The theme applied to the component's screens.
+        package var theme: CheckoutTheme
 
         /// The localization parameters, leave it nil to use the default parameters.
         package var localizationParameters: LocalizationParameters?
-        
-        package init(style: QRCodeComponentStyle = QRCodeComponentStyle()) {
-            self.init(style: style, localizationParameters: nil)
-        }
 
-        package init(style: QRCodeComponentStyle = QRCodeComponentStyle(), localizationParameters: LocalizationParameters? = nil) {
-            self.style = style
+        package init(
+            theme: CheckoutTheme = .default,
+            localizationParameters: LocalizationParameters? = nil
+        ) {
+            self.theme = theme
             self.localizationParameters = localizationParameters
         }
     }
@@ -101,20 +98,20 @@ package final class QRCodeActionComponent: ActionComponent, Cancellable, Shareab
     ///
     /// - Parameter action: The QR code action.
     package func handle(_ action: QRCodeAction) {
-        AdyenAssertion.assert(message: "presentationDelegate is nil", condition: presentationDelegate == nil)
+        AdyenAssertion.assert(message: "actionPresentationDelegate is nil", condition: actionPresentationDelegate == nil)
         
         let viewController = createViewController(with: action)
         setUpPresenterViewController(parentViewController: viewController)
         
-        if let presentationDelegate {
+        if let actionPresentationDelegate {
             renderExpirationLabelAndStartTimer(action)
             
             startPolling(action)
             
-            present(viewController, presentationDelegate: presentationDelegate)
+            present(viewController, actionPresentationDelegate: actionPresentationDelegate)
         } else {
             AdyenAssertion.assertionFailure(
-                message: "PresentationDelegate is nil. Provide a presentation delegate to QRCodeActionComponent."
+                message: "ActionPresentationDelegate is nil. Provide a presentation delegate to QRCodeActionComponent."
             )
         }
     }
@@ -126,24 +123,24 @@ package final class QRCodeActionComponent: ActionComponent, Cancellable, Shareab
     }
     
     private func startPolling(_ action: QRCodeAction) {
-        pollingComponent = pollingComponentBuilder?.handler(for: action.paymentMethodType)
+        pollingComponent = pollingComponentBuilder?.handler()
         pollingComponent?.delegate = self
         pollingComponent?.handle(action)
     }
     
-    private func present(_ viewController: UIViewController, presentationDelegate: PresentationDelegate) {
-        presentationDelegate.present(viewController: viewController)
+    private func present(_ viewController: UIViewController, actionPresentationDelegate: ActionPresentationDelegate) {
+        actionPresentationDelegate.present(actionViewController: viewController, actionData: ActionData(type: .qrCode))
     }
     
     internal func timeoutDuration(for action: QRCodeAction) -> TimeInterval {
-        switch action.paymentMethodType {
+        switch action.qrCodePaymentMethodType {
         case .promptPay, .duitNow:
             return 90
         case .payNow:
             return 180
         case .pix:
             return 60 * 15
-        case .upiQRCode:
+        case .upiQR:
             return 60 * 5
         }
     }
@@ -165,7 +162,7 @@ package final class QRCodeActionComponent: ActionComponent, Cancellable, Shareab
         progress.completedUnitCount = Int64(timeLeft)
         let timeLeftString = timeLeft.adyen.timeLeftString() ?? ""
 
-        switch qrCodeAction?.paymentMethodType {
+        switch qrCodeAction?.qrCodePaymentMethodType {
         case .promptPay, .duitNow, .payNow:
             expirationText = localizedString(
                 .qrCodeTimerExpirationMessage,
@@ -178,7 +175,7 @@ package final class QRCodeActionComponent: ActionComponent, Cancellable, Shareab
                 configuration.localizationParameters,
                 timeLeftString
             )
-        case .upiQRCode:
+        case .upiQR:
             expirationText = localizedString(
                 .upiQrcodeTimerMessage,
                 configuration.localizationParameters,
@@ -197,16 +194,6 @@ package final class QRCodeActionComponent: ActionComponent, Cancellable, Shareab
     
     private func createViewController(with action: QRCodeAction) -> UIViewController {
         let url = LogoURLProvider.logoURL(withName: action.paymentMethodType.rawValue, environment: context.apiContext.environment)
-        let style = QRCodeViewStyle(
-            copyCodeButton: configuration.style.copyCodeButton,
-            saveAsImageButton: configuration.style.saveAsImageButton,
-            instructionLabel: configuration.style.instructionLabel,
-            amountToPayLabel: configuration.style.amountToPayLabel,
-            progressView: configuration.style.progressView,
-            expirationLabel: configuration.style.expirationLabel,
-            logoCornerRounding: configuration.style.logoCornerRounding,
-            backgroundColor: configuration.style.backgroundColor
-        )
         let viewModel = QRCodeViewModel(
             action: action,
             instructionText: qrCodeInstructions(for: action),
@@ -222,11 +209,11 @@ package final class QRCodeActionComponent: ActionComponent, Cancellable, Shareab
                 UIPasteboard.general.string = code
             }
         )
-        return QRCodeViewController(viewModel: viewModel, style: style)
+        return QRCodeViewController(viewModel: viewModel, theme: configuration.theme)
     }
     
     private func qrCodeInstructions(for action: QRCodeAction) -> String {
-        switch action.paymentMethodType {
+        switch action.qrCodePaymentMethodType {
         case .promptPay, .duitNow, .payNow:
             return localizedString(
                 .qrCodeInstructionMessage,
@@ -237,7 +224,7 @@ package final class QRCodeActionComponent: ActionComponent, Cancellable, Shareab
                 .pixInstructions,
                 configuration.localizationParameters
             )
-        case .upiQRCode:
+        case .upiQR:
             return localizedString(
                 .upiQrcodeInstructions,
                 configuration.localizationParameters
@@ -261,8 +248,6 @@ extension QRCodeActionComponent: ActionComponentDelegate {
         cleanup()
         delegate?.didProvide(data, from: self)
     }
-
-    package func didComplete(from component: ActionComponent) {}
 
     package func didFail(with error: Error, from component: ActionComponent) {
         cleanup()

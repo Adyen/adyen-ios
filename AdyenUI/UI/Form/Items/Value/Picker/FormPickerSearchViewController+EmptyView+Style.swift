@@ -8,18 +8,18 @@ import UIKit
 
 extension FormPickerSearchViewController.EmptyView {
     
-    public struct Style: ViewStyle {
+    package struct Style: ViewStyle {
         
-        public var title: TextStyle = .init(
+        package var title: TextStyle = .init(
             font: .preferredFont(forTextStyle: .headline),
             color: .Adyen.componentLabel
         )
-        public var subtitle: TextStyle = .init(
+        package var subtitle: TextStyle = .init(
             font: .preferredFont(forTextStyle: .subheadline),
             color: .Adyen.componentSecondaryLabel
         )
-        public var backgroundColor: UIColor = .clear
+        package var backgroundColor: UIColor = .clear
         
-        public init() {}
+        package init() {}
     }
 }

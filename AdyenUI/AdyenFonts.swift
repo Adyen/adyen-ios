@@ -6,7 +6,7 @@
 
 import UIKit
 
-public enum FontSize: CGFloat {
+package enum FontSize: CGFloat {
     case title = 34.0
     case subtitle = 20.0
     case body = 17.0
@@ -14,18 +14,18 @@ public enum FontSize: CGFloat {
     case footnote = 13.0
 }
 
-public struct AdyenFonts {
+package struct AdyenFonts {
 
-    public var title: UIFont
-    public var subtitle: UIFont
-    public var body: UIFont
-    public var bodyEmphasized: UIFont
-    public var subHeadline: UIFont
-    public var subHeadlineEmphasized: UIFont
-    public var footnote: UIFont
-    public var footnoteEmphasized: UIFont
+    package var title: UIFont
+    package var subtitle: UIFont
+    package var body: UIFont
+    package var bodyEmphasized: UIFont
+    package var subHeadline: UIFont
+    package var subHeadlineEmphasized: UIFont
+    package var footnote: UIFont
+    package var footnoteEmphasized: UIFont
     
-    public init(
+    package init(
         title: UIFont = UIFont.systemFont(ofSize: FontSize.title.rawValue, weight: .bold),
         subtitle: UIFont = UIFont.systemFont(ofSize: FontSize.subtitle.rawValue, weight: .semibold),
         body: UIFont = UIFont.systemFont(ofSize: FontSize.body.rawValue, weight: .regular),
@@ -46,7 +46,7 @@ public struct AdyenFonts {
     }
     
     /// A static default AdyenFonts.
-    public static var `default`: AdyenFonts = .init()
+    package static var `default`: AdyenFonts = .init()
 }
 
 extension AdyenFonts: Equatable {}

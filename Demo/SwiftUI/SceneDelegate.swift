@@ -4,9 +4,12 @@
 // This file is open source and available under the MIT license. See the LICENSE file for more info.
 //
 
-import AdyenActions
+import AdyenCheckout
 import SwiftUI
 import UIKit
+#if canImport(PayKit)
+    import PayKit
+#endif
 
 internal class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
@@ -27,6 +30,10 @@ internal class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             window.rootViewController = UIHostingController(rootView: contentView)
             self.window = window
             window.makeKeyAndVisible()
+
+            if let url = connectionOptions.urlContexts.first?.url {
+                handle(url)
+            }
         }
     }
 
@@ -61,7 +68,18 @@ internal class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     internal func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         guard let url = URLContexts.first?.url else { return }
-        RedirectComponent.applicationDidOpen(from: url)
+        handle(url)
     }
 
+    private func handle(_ url: URL) {
+        Checkout.handleReturn(url: url)
+
+        #if canImport(PayKit)
+            NotificationCenter.default.post(
+                name: CashAppPay.RedirectNotification,
+                object: nil,
+                userInfo: [UIApplication.LaunchOptionsKey.url: url]
+            )
+        #endif
+    }
 }

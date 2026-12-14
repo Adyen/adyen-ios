@@ -18,6 +18,16 @@ internal final class DiffableListDataSource: UITableViewDiffableDataSource<ListS
         set { coreDataSource.sections = newValue }
     }
     
+    internal var theme: CheckoutTheme {
+        get { coreDataSource.theme }
+        set { coreDataSource.theme = newValue }
+    }
+    
+    internal var rowHorizontalInset: CGFloat {
+        get { coreDataSource.rowHorizontalInset }
+        set { coreDataSource.rowHorizontalInset = newValue }
+    }
+    
     private let coreDataSource = CoreListDataSource()
     
     // MARK: - UITableViewDataSource

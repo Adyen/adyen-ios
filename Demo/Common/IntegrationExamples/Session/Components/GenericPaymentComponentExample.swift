@@ -15,14 +15,11 @@ internal final class GenericPaymentComponentExample: InitialDataFlowProtocol {
 
     internal weak var presenter: PresenterExampleProtocol?
 
-    private var checkout: SessionCheckout?
+    private var checkout: Checkout?
     private var adyenComponent: CheckoutPaymentComponent?
 
     internal lazy var apiClient = ApiClientHelper.generateApiClient()
     private lazy var asyncApiClient = ApiClientHelper.generateAsyncApiClient()
-
-    /// comes from demo app protocol, unused on new structure
-    internal var context: AdyenContext?
 
     internal init() {}
 
@@ -52,7 +49,6 @@ internal final class GenericPaymentComponentExample: InitialDataFlowProtocol {
     private func genericPaymentComponent(from sessionResponse: SessionResponse) async throws -> CheckoutPaymentComponent {
         let configuration = try CheckoutConfiguration(
             environment: ConfigurationConstants.componentsEnvironment,
-            amount: ConfigurationConstants.current.amount,
             clientKey: ConfigurationConstants.clientKey,
             analyticsConfiguration: .init(
                 isEnabled: ConfigurationConstants.current.analyticsSettings.isEnabled
@@ -60,25 +56,37 @@ internal final class GenericPaymentComponentExample: InitialDataFlowProtocol {
         ) {
             // No component-specific configuration needed for generic payments
         }
+        .theme(ConfigurationConstants.current.themeSettings.checkoutTheme)
+
+        let callbacks = CheckoutCallbacks(
+            onComplete: { [weak self] result in
+                self?.dismissAndShowAlert(
+                    result.resultCode.isSuccess,
+                    result.resultCode.rawValue
+                )
+            },
+            onFailure: { [weak self] error in
+                self?.dismissAndShowAlert(false, error.localizedDescription)
+            }
+        )
+        .onAction { [weak self] _, actionViewController in
+            self?.presenter?.hideLoadingIndicator()
+            self?.presenter?.present(viewController: actionViewController, completion: nil)
+        }
 
         let checkout = try await Checkout.setup(
             with: sessionResponse,
             configuration: configuration,
-            presentationDelegate: self
+            callbacks: callbacks
         )
-        .onComplete { [weak self] result in
-            self?.dismissAndShowAlert(
-                result.resultCode.isSuccess,
-                result.resultCode.rawValue
-            )
-        }
-        .onFailure { [weak self] error in
-            self?.dismissAndShowAlert(false, error.localizedDescription)
-        }
 
         self.checkout = checkout
 
-        return try checkout.createPaymentComponent(for: PaymentMethodType.ideal)
+        guard let paymentMethod = checkout.paymentMethods.regular.first(where: { $0.type == .ideal }) else {
+            throw CheckoutError(code: .paymentMethodFailure, message: "Payment method ideal is not available.")
+        }
+
+        return try checkout.createPaymentComponent(for: paymentMethod)
     }
 
     // MARK: - Private
@@ -101,12 +109,5 @@ internal final class GenericPaymentComponentExample: InitialDataFlowProtocol {
             let title = success ? "Success" : "Error"
             self.presenter?.presentAlert(withTitle: title, message: message)
         }
-    }
-}
-
-extension GenericPaymentComponentExample: PresentationDelegate {
-    internal func present(viewController: UIViewController) {
-        presenter?.hideLoadingIndicator()
-        presenter?.present(viewController: viewController, completion: nil)
     }
 }

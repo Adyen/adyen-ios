@@ -9,11 +9,9 @@ import AdyenActions
 import AdyenCard
 import AdyenComponents
 import AdyenDropIn
+import AdyenUI
 import Foundation
 import PassKit
-#if canImport(AdyenUI)
-    import AdyenUI
-#endif
 
 internal enum ConfigurationConstants {
     // swiftlint:disable explicit_acl
@@ -99,16 +97,44 @@ internal enum ConfigurationConstants {
     // swiftlint:enable line_length
 }
 
+internal enum CardInstallmentOptionsMode: String, Codable, CaseIterable, Hashable {
+    case none
+    case defaultOptions
+    case defaultWithRevolving
+    case cardBasedVisa
+
+    internal var isEnabled: Bool {
+        self != .none
+    }
+
+    internal var displayName: String {
+        switch self {
+        case .none: return "None"
+        case .defaultOptions: return "Default installment options"
+        case .defaultWithRevolving: return "Default options with revolving"
+        case .cardBasedVisa: return "Card based options (VISA)"
+        }
+    }
+}
+
 internal struct CardSettings: Codable {
     internal var showCardholderName = false
     internal var showStorePaymentMethod = true
     internal var showSecurityCodeForStoredCard = true
     internal var showSecurityCode = true
+    internal var showCardScanner = true
     internal var billingAddress: BillingAddressModeDemoSetting = .none
-    internal var socialSecurityNumberVisibility: CardConfiguration.FieldVisibility = .auto
-    internal var koreanAuthenticationVisibility: CardConfiguration.FieldVisibility = .auto
+    internal var socialSecurityNumberVisibility: CheckoutFieldVisibility = .auto
+    internal var koreanAuthenticationVisibility: CheckoutFieldVisibility = .auto
+    // Kept to resolve settings persisted before installmentOptionsMode was introduced.
     internal var enableInstallments = false
+    internal var installmentOptionsMode: CardInstallmentOptionsMode? = nil
     internal var showsInstallmentAmount = false
+    internal var splitCardFundingSources = false
+
+    internal var resolvedInstallmentOptionsMode: CardInstallmentOptionsMode {
+        installmentOptionsMode ?? (enableInstallments ? .defaultOptions : .none)
+    }
 }
 
 /// The demo app's billing address configuration, selected in the card settings.
@@ -117,7 +143,7 @@ internal struct CardSettings: Codable {
 internal enum BillingAddressModeDemoSetting: Codable, Hashable, CaseIterable {
     case none
     case postalCode(hideForCardBrands: Set<String> = [])
-    case full(supportedCountryCodes: [String] = [], hideForCardBrands: Set<String> = [])
+    case full(supportedCountryCodes: Set<String> = [], hideForCardBrands: Set<String> = [])
     case lookup(hideForCardBrands: Set<String> = [])
     case lookupMapKit(hideForCardBrands: Set<String> = [])
 
@@ -137,9 +163,9 @@ internal enum BillingAddressModeDemoSetting: Codable, Hashable, CaseIterable {
 }
 
 internal struct DropInSettings: Codable {
-    internal var allowDisablingStoredPaymentMethods: Bool = false
-    internal var allowsSkippingPaymentList: Bool = false
-    internal var allowPreselectedPaymentView: Bool = true
+    internal var showRemovePaymentMethodButton: Bool = false
+    internal var hideStoredPaymentMethods: Bool = false
+    internal var startWithLastStoredPaymentMethod: Bool = true
 }
 
 internal struct ThreeDSConfigurationSettings: Codable {
@@ -165,9 +191,21 @@ internal struct AnalyticsSettings: Codable {
 
 internal struct ThemeSettings: Codable {
     internal var selectedTheme: String = ExampleAppTheme.defaultOption.rawValue
+    /// The colors picked for the Custom theme, or `nil` until Custom is first selected.
+    ///
+    /// Optional so that settings saved before this property existed still decode.
+    internal var customColors: CustomThemeColors?
     
     internal var theme: ExampleAppTheme {
         ExampleAppTheme(rawValue: selectedTheme) ?? .defaultTheme
+    }
+    
+    /// The theme applied to every demo example.
+    ///
+    /// The single place that turns the selected theme, including Custom, into a `CheckoutTheme`.
+    internal var checkoutTheme: CheckoutTheme {
+        guard theme == .custom, let customColors else { return theme.theme }
+        return CheckoutTheme(colors: customColors.checkoutColors)
     }
 }
 
@@ -189,15 +227,26 @@ internal struct DemoAppSettings: Codable {
         Amount(value: value, currencyCode: currencyCode, localeIdentifier: nil)
     }
 
-    private var installmentConfiguration: InstallmentConfiguration? {
-        guard cardSettings.enableInstallments else {
-            return nil
+    internal static let installmentMonthValues: [Int] = [2, 3]
+    internal static let installmentPreselectedValue: Int = 2
+
+    internal var installmentConfiguration: InstallmentConfiguration? {
+        let mode = cardSettings.resolvedInstallmentOptionsMode
+        guard mode.isEnabled else { return nil }
+
+        let options = InstallmentOptions(
+            values: Self.installmentMonthValues,
+            plans: mode == .defaultWithRevolving ? [.regular, .revolving] : [.regular]
+        )
+        if mode == .cardBasedVisa {
+            return InstallmentConfiguration(
+                cardBasedOptions: [.visa: options],
+                showInstallmentAmount: cardSettings.showsInstallmentAmount
+            )
         }
-        let defaultInstallmentOptions = InstallmentOptions(monthValues: [2, 3, 4], includesRevolving: true)
-        let visaInstallmentOptions = InstallmentOptions(monthValues: [3, 4, 6], includesRevolving: false)
+
         return InstallmentConfiguration(
-            cardBasedOptions: [.visa: visaInstallmentOptions],
-            defaultOptions: defaultInstallmentOptions,
+            defaultOptions: options,
             showInstallmentAmount: cardSettings.showsInstallmentAmount
         )
     }
@@ -220,17 +269,19 @@ internal struct DemoAppSettings: Codable {
         showStorePaymentMethod: true,
         showSecurityCodeForStoredCard: true,
         showSecurityCode: true,
+        showCardScanner: true,
         billingAddress: .none,
         socialSecurityNumberVisibility: .auto,
         koreanAuthenticationVisibility: .auto,
         enableInstallments: false,
-        showsInstallmentAmount: false
+        showsInstallmentAmount: false,
+        splitCardFundingSources: false
     )
 
     internal static let defaultDropInSettings = DropInSettings(
-        allowDisablingStoredPaymentMethods: false,
-        allowsSkippingPaymentList: false,
-        allowPreselectedPaymentView: true
+        showRemovePaymentMethodButton: false,
+        hideStoredPaymentMethods: false,
+        startWithLastStoredPaymentMethod: true
     )
     
     internal static let threeDSConfigurationSettings = ThreeDSConfigurationSettings(
@@ -290,6 +341,7 @@ internal struct DemoAppSettings: Codable {
             .showCardholderName(cardSettings.showCardholderName)
             .showStorePaymentMethod(cardSettings.showStorePaymentMethod)
             .showSecurityCode(cardSettings.showSecurityCode)
+            .showCardScanner(cardSettings.showCardScanner)
             .koreanAuthenticationVisibility(cardSettings.koreanAuthenticationVisibility)
             .socialSecurityNumberVisibility(cardSettings.socialSecurityNumberVisibility)
             .showSecurityCodeForStoredCard(cardSettings.showSecurityCodeForStoredCard)
@@ -297,36 +349,16 @@ internal struct DemoAppSettings: Codable {
             .billingAddressMode(cardSettings.billingAddress.billingAddressMode)
     }
 
-    internal var cardDropInConfiguration: DropInComponent.Card {
-        .init(
-            showCardholderName: cardSettings.showCardholderName,
-            showStorePaymentMethod: cardSettings.showStorePaymentMethod,
-            showSecurityCode: cardSettings.showSecurityCode,
-            koreanAuthenticationVisibility: cardSettings.koreanAuthenticationVisibility,
-            socialSecurityNumberVisibility: cardSettings.socialSecurityNumberVisibility,
-            showSecurityCodeForStoredCard: cardSettings.showSecurityCodeForStoredCard,
-            installmentConfiguration: installmentConfiguration
-        )
+    internal var dropInConfiguration: DropInConfiguration {
+        var dropInConfiguration = DropInConfiguration()
+            .hideStoredPaymentMethods(dropInSettings.hideStoredPaymentMethods)
+            .startWithLastStoredPaymentMethod(dropInSettings.startWithLastStoredPaymentMethod)
+        dropInConfiguration.theme = themeSettings.checkoutTheme
+        return dropInConfiguration
     }
 
-    internal var dropInConfiguration: DropInComponent.Configuration {
-        var style = DropInComponent.Style()
-        style.navigation.tintColor = .red
-
-        let theme = themeSettings.theme.theme
-
-        let dropInConfig = DropInComponent.Configuration(
-            style: style,
-            theme: theme,
-            allowsSkippingPaymentList: dropInSettings.allowsSkippingPaymentList,
-            allowPreselectedPaymentView: dropInSettings.allowPreselectedPaymentView
-        )
-
-        dropInConfig.paymentMethodsList.allowDisablingStoredPaymentMethods = dropInSettings.allowDisablingStoredPaymentMethods
-        dropInConfig.cashAppPay = .init(redirectURL: ConfigurationConstants.returnUrl)
-        dropInConfig.actionComponent.twint = .init(callbackAppScheme: ConfigurationConstants.returnUrl.scheme!)
-
-        return dropInConfig
+    internal var addressCallbacks: AddressCallbacks? {
+        cardSettings.billingAddress.addressCallbacks
     }
 
     internal func applePayConfiguration(using request: PKPaymentRequest) throws -> ApplePayConfiguration {
@@ -349,25 +381,8 @@ private extension BillingAddressModeDemoSetting {
         }
 
         switch self {
-        case let .lookup(hideForCardBrands):
-            let provider = DemoAddressLookupProvider()
-            return .lookup(
-                hideForCardBrands: cardBrands(hideForCardBrands),
-                onAddressLookup: { searchTerm in
-                    await provider.searchAsync(searchTerm)
-                },
-                onAddressSelected: { selected in
-                    try await provider.completeAsync(selected)
-                }
-            )
-        case let .lookupMapKit(hideForCardBrands):
-            let provider = MapkitAddressLookupProvider()
-            return .lookup(
-                hideForCardBrands: cardBrands(hideForCardBrands),
-                onAddressLookup: { searchTerm in
-                    await provider.searchAsync(searchTerm)
-                }
-            )
+        case let .lookup(hideForCardBrands), let .lookupMapKit(hideForCardBrands):
+            return .lookup(hideForCardBrands: cardBrands(hideForCardBrands))
         case let .full(supportedCountryCodes, hideForCardBrands):
             return .full(
                 supportedCountryCodes: supportedCountryCodes,
@@ -379,6 +394,26 @@ private extension BillingAddressModeDemoSetting {
             return .none
         }
     }
+
+    var addressCallbacks: AddressCallbacks? {
+        switch self {
+        case .lookup:
+            let provider = DemoAddressLookupProvider()
+            return AddressCallbacks(onAddressLookup: { searchTerm in
+                await provider.searchAsync(searchTerm)
+            })
+            .onAddressSelected { selected in
+                try await provider.completeAsync(selected)
+            }
+        case .lookupMapKit:
+            let provider = MapkitAddressLookupProvider()
+            return AddressCallbacks(onAddressLookup: { searchTerm in
+                await provider.searchAsync(searchTerm)
+            })
+        case .none, .postalCode, .full:
+            return nil
+        }
+    }
 }
 
 internal extension PKPaymentRequest {
@@ -387,8 +422,7 @@ internal extension PKPaymentRequest {
         let amount = ConfigurationConstants.current.amount
         let decimalAmount = AmountFormatter.decimalAmount(
             amount.value,
-            currencyCode: amount.currencyCode,
-            localeIdentifier: amount.localeIdentifier
+            currencyCode: amount.currencyCode
         )
 
         let paymentRequest = PKPaymentRequest()
@@ -406,8 +440,7 @@ internal extension PKPaymentRequest {
         let amount = ConfigurationConstants.current.amount
         let decimalAmount = AmountFormatter.decimalAmount(
             amount.value,
-            currencyCode: amount.currencyCode,
-            localeIdentifier: amount.localeIdentifier
+            currencyCode: amount.currencyCode
         )
 
         let paymentRequest = PKPaymentRequest()

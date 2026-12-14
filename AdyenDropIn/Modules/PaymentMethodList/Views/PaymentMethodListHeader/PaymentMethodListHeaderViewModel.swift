@@ -4,20 +4,13 @@
 // This file is open source and available under the MIT license. See the LICENSE file for more info.
 //
 
-#if canImport(AdyenUI)
-    import AdyenUI
-#endif
-import Foundation
+import AdyenUI
+import UIKit
 
 internal struct PaymentMethodListHeaderViewModel {
-
-    internal enum ApplePayButtonState {
-        case hidden
-        case visible(onTap: () -> Void)
-    }
-
-    internal let amount: String
+    internal let title: String
     internal let subtitle: String
-    internal let applePayButtonState: ApplePayButtonState
+    /// The Apple Pay component's button, or `nil` when Apple Pay isn't available.
+    internal let applePayView: UIView?
     internal let theme: CheckoutTheme
 }

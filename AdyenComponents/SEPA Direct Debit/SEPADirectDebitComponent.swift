@@ -6,33 +6,31 @@
 
 import Adyen
 @_spi(AdyenInternal) import struct Adyen.LocalizationKey
+import AdyenUI
+@_spi(AdyenInternal) import class AdyenUI.FormViewController
 import Foundation
 import UIKit
-#if canImport(AdyenUI)
-    import AdyenUI
-    @_spi(AdyenInternal) import class AdyenUI.FormViewController
-#endif
 
 /// A component that provides a form for SEPA Direct Debit payments.
 @MainActor
-package final class SEPADirectDebitComponent: PresentablePaymentComponent, LoadingComponent {
-
-    /// Configuration for SEPA Direct Debit Component
-    package typealias Configuration = BasicComponentConfiguration
+package final class SEPADirectDebitComponent: PaymentComponent, LoadingComponent {
 
     /// The context object for this component.
     package let context: AdyenContext
 
     /// Component's configuration
-    package var configuration: Configuration
+    package var configuration: BasicComponentConfiguration
 
     /// The SEPA Direct Debit payment method.
-    package var paymentMethod: PaymentMethod {
+    package var paymentMethod: PaymentMethodModel {
         sepaDirectDebitPaymentMethod
     }
     
     /// The delegate of the component.
     package weak var delegate: PaymentComponentDelegate?
+    
+    package let type: PaymentComponentType = .regular
+    package let requiresUserInteraction: Bool = true
     
     /// Initializes the SEPA Direct Debit component.
     ///
@@ -40,9 +38,9 @@ package final class SEPADirectDebitComponent: PresentablePaymentComponent, Loadi
     /// - Parameter context: The context object for this component.
     /// - Parameter configuration: Configuration for the component.
     package init(
-        paymentMethod: SEPADirectDebitPaymentMethod,
+        paymentMethod: SEPADirectDebitPaymentMethodModel,
         context: AdyenContext,
-        configuration: Configuration = .init()
+        configuration: BasicComponentConfiguration = .init()
     ) {
         self.sepaDirectDebitPaymentMethod = paymentMethod
         self.context = context
@@ -65,7 +63,7 @@ package final class SEPADirectDebitComponent: PresentablePaymentComponent, Loadi
         submit(data: PaymentComponentData(paymentMethodDetails: details, order: order))
     }
 
-    private let sepaDirectDebitPaymentMethod: SEPADirectDebitPaymentMethod
+    private let sepaDirectDebitPaymentMethod: SEPADirectDebitPaymentMethodModel
     
     // MARK: - Presentable Component Protocol
     
@@ -136,10 +134,9 @@ package final class SEPADirectDebitComponent: PresentablePaymentComponent, Loadi
     internal lazy var button: FormButtonItem = {
         let item = FormButtonItem(style: configuration.style.mainButtonItem)
         item.identifier = ViewIdentifierBuilder.build(scopeInstance: self, postfix: "payButtonItem")
-        item.title = localizedSubmitButtonTitle(
+        item.title = AmountAwarePaymentStringsPolicy.payButtonTitle(
             with: context.amount,
-            style: .immediate,
-            configuration.localizationParameters
+            localizationParameters: configuration.localizationParameters
         )
         item.buttonSelectionHandler = { [weak self] in
             self?.performSubmit()

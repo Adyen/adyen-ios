@@ -6,10 +6,8 @@
 
 import Adyen
 @_spi(AdyenInternal) import struct Adyen.LocalizationKey
-#if canImport(AdyenUI)
-    import AdyenUI
-    @_spi(AdyenInternal) import protocol AdyenUI.AddressViewModelBuilder
-#endif
+import AdyenUI
+@_spi(AdyenInternal) import protocol AdyenUI.AddressViewModelBuilder
 import UIKit
 
 extension CardViewController {
@@ -30,11 +28,12 @@ extension CardViewController {
         private let shopperInformation: PrefilledShopperInformation?
         private let cardLogos: [FormCardLogosItem.CardBrandLogo]
         private let scope: String
-        private let initialCountry: String
+        private let initialCountry: String?
         private let addressViewModelBuilder: AddressViewModelBuilder
         private let presenter: WeakReferenceViewControllerPresenter
         private let addressMode: BillingAddressMode
         private let scanCardHandler: (() -> Void)?
+        private let addressCallbacks: AddressCallbacks?
 
         /// Closure that is called when an event is triggered via the field items.
         internal var onDidTriggerInfoEvent: ((InfoEventData) -> Void)?
@@ -47,12 +46,13 @@ extension CardViewController {
             shopperInformation: PrefilledShopperInformation?,
             cardLogos: [FormCardLogosItem.CardBrandLogo],
             scope: String,
-            initialCountryCode: String,
+            initialCountryCode: String?,
             localizationParameters: LocalizationParameters?,
             addressViewModelBuilder: AddressViewModelBuilder,
             presenter: ViewControllerPresenter,
             addressMode: BillingAddressMode,
-            scanCardHandler: (() -> Void)?
+            scanCardHandler: (() -> Void)?,
+            addressCallbacks: AddressCallbacks? = nil
         ) {
             self.formStyle = formStyle
             self.amount = amount
@@ -66,17 +66,17 @@ extension CardViewController {
             self.presenter = .init(presenter)
             self.addressMode = addressMode
             self.scanCardHandler = scanCardHandler
+            self.addressCallbacks = addressCallbacks
             self.theme = theme
         }
         
         internal lazy var billingAddressPickerItem: FormAddressPickerItem? = {
             switch addressMode {
-            case let .lookup(_, onLookup, onAddressSelected):
-                let provider = AsyncAddressLookupProvider(
-                    onLookup: onLookup,
-                    onAddressSelected: onAddressSelected
-                )
-                return billingAddressPickerItem(with: provider)
+            case .lookup:
+                if addressCallbacks == nil {
+                    AdyenAssertion.assertionFailure(message: "Address lookup requires AddressCallbacks in the checkout callbacks.")
+                }
+                return billingAddressPickerItem(with: AsyncAddressLookupProvider(callbacks: addressCallbacks))
             case .full:
                 return billingAddressPickerItem(with: nil)
             case .postalCode, .none:
@@ -168,30 +168,6 @@ extension CardViewController {
             return holderNameItem
         }()
 
-        internal lazy var coBadgedCardItem: FormCoBadgedCardItem = {
-            let item = FormCoBadgedCardItem(
-                title: localizedString(
-                    .creditCardDualBrandTitle,
-                    configuration.localizationParameters
-                ),
-                subtitle: localizedString(
-                    .creditCardDualBrandDescription,
-                    configuration.localizationParameters
-                ),
-                selectableFormItems: [],
-                style: .init(
-                    title: configuration.style.sectionHeader,
-                    subtitle: configuration.style.footnoteLabel
-                )
-            )
-            item.style.subtitle.textAlignment = .natural
-            item.identifier = ViewIdentifierBuilder.build(
-                scopeInstance: self,
-                postfix: "coBadgedCardItem"
-            )
-            return item
-        }()
-
         internal lazy var additionalAuthCodeItem: FormTextInputItem = {
             var additionalItem = FormTextInputItem(style: formStyle.textField)
             additionalItem.title = localizedString(.cardTaxNumberLabelShort, localizationParameters)
@@ -243,7 +219,7 @@ extension CardViewController {
 
         internal lazy var storeDetailsItem: FormToggleItem = {
             let storeDetailsItem = FormToggleItem(style: formStyle.toggle)
-            storeDetailsItem.title = localizedString(.cardStoreDetailsButton, localizationParameters)
+            storeDetailsItem.title = localizedString(.cardStoreDetailsLabel, localizationParameters)
             storeDetailsItem.identifier = ViewIdentifierBuilder.build(scopeInstance: scope, postfix: "storeDetailsItem")
             
             return storeDetailsItem
@@ -256,6 +232,7 @@ extension CardViewController {
                 installmentConfiguration: installmentsConfiguration,
                 style: formStyle.textField,
                 amount: amount,
+                presenter: presenter,
                 localizationParameters: localizationParameters
             )
             installmentsItem.identifier = ViewIdentifierBuilder.build(scopeInstance: scope, postfix: "installmentsItem")
@@ -265,10 +242,9 @@ extension CardViewController {
         internal lazy var button: FormButtonItem = {
             let item = FormButtonItem(style: formStyle.mainButtonItem)
             item.identifier = ViewIdentifierBuilder.build(scopeInstance: scope, postfix: "payButtonItem")
-            item.title = localizedSubmitButtonTitle(
+            item.title = AmountAwarePaymentStringsPolicy.payButtonTitle(
                 with: amount,
-                style: .immediate,
-                localizationParameters
+                localizationParameters: localizationParameters
             )
             return item
         }()

@@ -5,12 +5,10 @@
 //
 
 import Adyen
-#if canImport(AdyenUI)
-    import AdyenUI
-#endif
+import AdyenUI
 
 /// Card component configuration.
-public struct CardConfiguration: CheckoutComponentConfiguration, AnyPersonalInformationConfiguration {
+public struct CardConfiguration: PaymentComponentConfiguration, AnyPersonalInformationConfiguration {
     
     package let componentType: Adyen.CheckoutComponentType = .payment(.scheme)
     
@@ -40,17 +38,17 @@ public struct CardConfiguration: CheckoutComponentConfiguration, AnyPersonalInfo
 
     /// Indicates whether to show the security fields for South Korea issued cards. Defaults to `auto`.
     /// In AUTO mode the field will appear only for card issued in "KR" (South Korea).
-    internal var koreanAuthenticationVisibility: FieldVisibility
+    internal var koreanAuthenticationVisibility: CheckoutFieldVisibility
 
     /// Indicates the visibility mode for the social security number field (CPF/CNPJ) for Brazilian cards. Defaults to `auto`.
     /// In `auto` mode the field will appear based on card bin lookup.
-    internal var socialSecurityNumberVisibility: FieldVisibility
+    internal var socialSecurityNumberVisibility: CheckoutFieldVisibility
 
     /// Indicates whether to show the security code field for stored cards. Defaults to true.
     internal var showSecurityCodeForStoredCard: Bool
 
     /// The list of supported card brands.  Defaults to nil.
-    /// By default list of supported brands is extracted from component's `AnyCardPaymentMethod`.
+    /// By default list of supported brands is extracted from component's `AnyCardPaymentMethodModel`.
     /// Use this property to enforce a custom collection of card brands.
     internal var supportedCardBrands: [CardBrand]?
 
@@ -65,17 +63,14 @@ public struct CardConfiguration: CheckoutComponentConfiguration, AnyPersonalInfo
     
     /// Indicates whether or not to show the supported card brand logos under the card number item
     internal var showSupportedCardBrandLogos: Bool
-    
-    /// Called when the BIN value changes (first 6-8 digits of the card number).
-    internal var onBinChange: ((String) -> Void)?
-    
-    /// Called when card brand(s) are detected from the entered card number.
-    internal var onBinLookup: ((BinLookupData) -> Void)?
+
+    /// Indicates whether the card scanner button is shown in the card number field. Defaults to true.
+    internal var showCardScanner: Bool
     
     // TODO: Add onFieldValidationChange closure that provides field validation
     // updates including last 4 digits, or add it here after deciding on alignment.
 
-    /// Initializes a new instance of `CardComponentConfiguration`.
+    /// Initializes a new instance of `CardConfiguration`.
     public init() {
         self.theme = .init()
         self.style = FormComponentStyle()
@@ -89,6 +84,16 @@ public struct CardConfiguration: CheckoutComponentConfiguration, AnyPersonalInfo
         self.socialSecurityNumberVisibility = .auto
         self.binLookupType = .card
         self.showSupportedCardBrandLogos = true
+        self.showCardScanner = true
+    }
+
+    /// Throws when address lookup is enabled and the callbacks contain no `AddressCallbacks`.
+    package func validate(_ callbacks: AdditionalCallbacksStore) throws {
+        guard case .lookup = billingAddressMode, callbacks.callbacks(of: AddressCallbacks.self) == nil else { return }
+        throw CheckoutError(
+            code: .invalidConfiguration,
+            message: "Address lookup requires AddressCallbacks in the checkout callbacks."
+        )
     }
 
     internal func showAdditionalAuthenticationFields(for issuingCountryCode: String?) -> Bool {
@@ -136,11 +141,21 @@ extension CardConfiguration {
         return copy
     }
     
+    /// Sets whether the card scanner button is shown in the card number field.
+    /// When disabled, the card scanner is not initialized.
+    /// - Parameter showCardScanner: Boolean value indicating if the card scanner button should be shown.
+    /// - Returns: A modified copy of the configuration.
+    public func showCardScanner(_ showCardScanner: Bool) -> Self {
+        var copy = self
+        copy.showCardScanner = showCardScanner
+        return copy
+    }
+    
     /// Sets the visibility mode for the security fields for South Korea issued cards.
     /// - Parameter koreanAuthenticationVisibility: The visibility mode. In `.auto` mode the field will appear
     /// only for cards issued in "KR" (South Korea).
     /// - Returns: A modified copy of the configuration.
-    public func koreanAuthenticationVisibility(_ koreanAuthenticationVisibility: FieldVisibility) -> Self {
+    public func koreanAuthenticationVisibility(_ koreanAuthenticationVisibility: CheckoutFieldVisibility) -> Self {
         var copy = self
         copy.koreanAuthenticationVisibility = koreanAuthenticationVisibility
         return copy
@@ -149,7 +164,7 @@ extension CardConfiguration {
     /// Sets the visibility mode for the social security number field (CPF/CNPJ) for Brazilian cards.
     /// - Parameter socialSecurityNumberVisibility: The visibility mode. In `.auto` mode the field will appear based on card bin lookup.
     /// - Returns: A modified copy of the configuration.
-    public func socialSecurityNumberVisibility(_ socialSecurityNumberVisibility: FieldVisibility) -> Self {
+    public func socialSecurityNumberVisibility(_ socialSecurityNumberVisibility: CheckoutFieldVisibility) -> Self {
         var copy = self
         copy.socialSecurityNumberVisibility = socialSecurityNumberVisibility
         return copy
@@ -165,7 +180,7 @@ extension CardConfiguration {
     }
     
     /// Sets the list of supported card brands.
-    /// By default the list of supported brands is extracted from component's `AnyCardPaymentMethod`.
+    /// By default the list of supported brands is extracted from component's `AnyCardPaymentMethodModel`.
     /// Use this to enforce a custom collection of card brands.
     /// - Parameter supportedCardBrands: The list of supported card brands, or `nil` to use the default.
     /// - Returns: A modified copy of the configuration.
@@ -176,6 +191,8 @@ extension CardConfiguration {
     }
     
     /// Sets the installment configuration.
+    ///
+    /// Installments are not shown for debit card payment methods.
     /// - Parameter installmentConfiguration: The installment options to present to the user, or `nil` for no installments.
     /// - Returns: A modified copy of the configuration.
     public func installmentConfiguration(_ installmentConfiguration: InstallmentConfiguration?) -> Self {
@@ -193,71 +210,18 @@ extension CardConfiguration {
         return copy
     }
     
-    /// Sets the handler to be called when the BIN value changes.
-    /// The BIN is the first 6-8 digits of the card number.
-    /// - Parameter onBinChange: The closure to call with the BIN value.
-    /// - Returns: A modified copy of the configuration.
-    public func onBinChange(_ onBinChange: @escaping (String) -> Void) -> Self {
-        var copy = self
-        copy.onBinChange = onBinChange
-        return copy
-    }
-    
-    /// Sets the handler to be called when card brand(s) are detected.
-    /// - Parameter onBinLookup: The closure to call with the BIN lookup result.
-    /// - Returns: A modified copy of the configuration.
-    public func onBinLookup(_ onBinLookup: @escaping (BinLookupData) -> Void) -> Self {
-        var copy = self
-        copy.onBinLookup = onBinLookup
-        return copy
-    }
-}
-
-/// Describes any configuration for the card component.
-package protocol AnyCardComponentConfiguration {
-    
-    /// Indicates if the field for entering the cardholder name should be displayed in the form. Defaults to false.
-    var showCardholderName: Bool { get }
-
-    /// Indicates if the field for storing the card payment method should be displayed in the form. Defaults to true.
-    var showStorePaymentMethod: Bool { get }
-
-    /// Indicates whether to show the security code field at all. Defaults to true.
-    var showSecurityCode: Bool { get }
-
-    /// Indicates whether to show the security fields for South Korea issued cards. Defaults to `auto`.
-    /// In AUTO mode the field will appear only for card issued in "KR" (South Korea).
-    var koreanAuthenticationVisibility: CardConfiguration.FieldVisibility { get }
-
-    /// Indicates the visibility mode for the social security number field (CPF/CNPJ) for Brazilian cards. Defaults to `auto`.
-    /// In `auto` mode the field will appear based on card bin lookup.
-    var socialSecurityNumberVisibility: CardConfiguration.FieldVisibility { get }
-
-    /// Indicates whether to show the security code field for stored cards. Defaults to true.
-    var showSecurityCodeForStoredCard: Bool { get }
-
-    /// The list of supported card brands.  Defaults to nil.
-    /// By default list of supported brands is extracted from component's `AnyCardPaymentMethod`.
-    /// Use this property to enforce a custom collection of card brands.
-    var supportedCardBrands: [CardBrand]? { get }
-
-    /// Installments options to present to the user.
-    var installmentConfiguration: InstallmentConfiguration? { get }
 }
 
 extension CardConfiguration {
 
-    /// The mode of input field on Component UI
-    public enum FieldVisibility: String, Codable, CaseIterable {
-
-        /// Always show the field.
-        case show
-
-        /// Never show the field.
-        case hide
-
-        /// Show the field when a specific condition is met.
-        case auto
+    /// Returns a copy with the session's store payment method visibility and installments applied.
+    package func applying(_ session: SessionComponentConfiguration) -> Self {
+        showStorePaymentMethod(session.showStorePaymentMethod)
+            .installmentConfiguration(session.installmentConfiguration)
     }
 
+    /// Returns a copy without installments when the payment method is a debit card.
+    internal func applying(_ paymentMethod: AnyCardPaymentMethodModel) -> Self {
+        paymentMethod.fundingSource == .debit ? installmentConfiguration(nil) : self
+    }
 }

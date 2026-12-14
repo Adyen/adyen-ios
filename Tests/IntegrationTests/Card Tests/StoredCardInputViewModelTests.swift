@@ -29,7 +29,7 @@ struct StoredCardInputViewModelTests {
         // Then
         #expect(analyticsProviderMock.infos.count == 1)
         let infoEvent = try #require(analyticsProviderMock.infos.first)
-        #expect(infoEvent.component == PaymentMethodType.card.rawValue)
+        #expect(infoEvent.component == PaymentMethodType.scheme.rawValue)
         #expect(infoEvent.type == .rendered)
         #expect(infoEvent.isStoredPaymentMethod == true)
         #expect(infoEvent.brand == brand.rawValue)
@@ -60,7 +60,7 @@ struct StoredCardInputViewModelTests {
         // Then
         #expect(analyticsProviderMock.errors.count == 1)
         let errorEvent = try #require(analyticsProviderMock.errors.first)
-        #expect(errorEvent.component == PaymentMethodType.card.rawValue)
+        #expect(errorEvent.component == PaymentMethodType.scheme.rawValue)
     }
 
     // MARK: - UI Text
@@ -69,14 +69,10 @@ struct StoredCardInputViewModelTests {
     func textUI_WhenAmountIsAvailable() {
         // Given
         let amount = Amount(value: 14098, currencyCode: "USD")
-        let expectedTitle = "Enter security code"
-        let expectedSubTitle = "Enter the security code for VISA \(String.Adyen.securedString)4556"
         let expectedButtonTitle = "Pay $140.98"
         let sut = makeSUT(name: "VISA", lastFour: "4556", amount: amount)
 
         // Then
-        #expect(sut.titleText == expectedTitle)
-        #expect(sut.subtitleText.string == expectedSubTitle)
         #expect(sut.submitButtonTitle == expectedButtonTitle)
     }
 
@@ -84,28 +80,20 @@ struct StoredCardInputViewModelTests {
     func textUI_WhenAmountIsZero() {
         // Given
         let amount = Amount(value: 0, currencyCode: "USD")
-        let expectedTitle = "Enter security code"
-        let expectedSubTitle = "Enter the security code for VISA \(String.Adyen.securedString)4556"
-        let expectedButtonTitle = "Confirm preauthorization"
+        let expectedButtonTitle = "Save details"
         let sut = makeSUT(name: "VISA", lastFour: "4556", amount: amount)
 
         // Then
-        #expect(sut.titleText == expectedTitle)
-        #expect(sut.subtitleText.string == expectedSubTitle)
         #expect(sut.submitButtonTitle == expectedButtonTitle)
     }
 
     @Test
     func textUI_WhenAmountIsNil() {
         // Given
-        let expectedTitle = "Enter security code"
-        let expectedSubTitle = "Enter the security code for VISA \(String.Adyen.securedString)4556"
         let expectedButtonTitle = "Pay"
         let sut = makeSUT(name: "VISA", lastFour: "4556", amount: nil)
 
         // Then
-        #expect(sut.titleText == expectedTitle)
-        #expect(sut.subtitleText.string == expectedSubTitle)
         #expect(sut.submitButtonTitle == expectedButtonTitle)
     }
 
@@ -241,13 +229,9 @@ struct StoredCardInputViewModelTests {
             localizationParameters: localizationParameters
         )
 
-        let expectedTitleText = "Test-Enter security code"
-        let expectedSubtitleText = "Test-Enter the security code for VISA \(String.Adyen.securedString)1111"
         let expectedSubmitButtonTitle = "Test-Pay €3.00"
 
         // Then
-        #expect(sut.titleText == expectedTitleText)
-        #expect(sut.subtitleText.string == expectedSubtitleText)
         #expect(sut.submitButtonTitle == expectedSubmitButtonTitle)
     }
 
@@ -258,7 +242,7 @@ struct StoredCardInputViewModelTests {
     /// don't support dots in key names.
     ///
     /// The test uses `AdyenUIHostCustomSeparator.strings` where keys use underscores instead of dots
-    /// (e.g., `adyen_card_securityCode_title` instead of `adyen.card.securityCode.title`).
+    /// (e.g., `adyen_submitButton_formatted` instead of `adyen.submitButton.formatted`).
     @Test
     func localizationWithCustomKeySeparator() {
         // Given
@@ -271,13 +255,9 @@ struct StoredCardInputViewModelTests {
             localizationParameters: localizationParameters
         )
 
-        let expectedTitleText = "Test-Enter security code"
-        let expectedSubtitleText = "Test-Enter the security code for VISA \(String.Adyen.securedString)1111"
         let expectedSubmitButtonTitle = "Test-Pay €3.00"
 
         // Then
-        #expect(sut.titleText == expectedTitleText)
-        #expect(sut.subtitleText.string == expectedSubtitleText)
         #expect(sut.submitButtonTitle == expectedSubmitButtonTitle)
     }
 
@@ -285,7 +265,7 @@ struct StoredCardInputViewModelTests {
     func securityCodeItem_usesProviderBackedLocalizationParameters() {
         // Given
         let localizationParameters = LocalizationParameters().withProvider(
-            StoredCardLocalizationProviderMock(values: [.cardSecurityCode: "Stored security code"])
+            StoredCardLocalizationProviderMock(values: [.cardSecurityCodeLabel: "Stored security code"])
         )
         let sut = makeSUT(localizationParameters: localizationParameters)
 
@@ -304,8 +284,8 @@ struct StoredCardInputViewModelTests {
         analyticsProvider: AnyAnalyticsProvider? = AnalyticsProviderMock(),
         localizationParameters: LocalizationParameters? = nil
     ) -> StoredCardInputViewModel {
-        let storedCardPaymentMethod = StoredCardPaymentMethod(
-            type: .card,
+        let storedCardPaymentMethod = StoredCardPaymentMethodModel(
+            type: .scheme,
             name: name,
             identifier: "test_id",
             fundingSource: .credit,
@@ -320,7 +300,6 @@ struct StoredCardInputViewModelTests {
         return StoredCardInputViewModel(
             theme: .default,
             storedCardPaymentMethod: storedCardPaymentMethod,
-            apiContext: Dummy.apiContext,
             publicKey: publicKey,
             amount: amount,
             analyticsProvider: analyticsProvider,
@@ -347,7 +326,7 @@ private final class StoredCardLocalizationProviderMock: CheckoutLocalizationProv
 
 enum StoredCardTestData {
 
-    static let allBrands: [CardBrand] = [.visa, .masterCard, .americanExpress, .other(named: "abcdef")]
+    static let allBrands: [CardBrand] = [.visa, .masterCard, .americanExpress, CardBrand(rawValue: "abcdef")]
 
     struct AmountData: CustomTestStringConvertible {
         let amount: Amount

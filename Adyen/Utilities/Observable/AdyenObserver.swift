@@ -176,6 +176,6 @@ package extension AdyenObserver {
 private enum AssociatedKeys {
     
     /// The observation manager associated with the object.
-    public static var observationManager: Void?
+    fileprivate static var observationManager: Void?
     
 }

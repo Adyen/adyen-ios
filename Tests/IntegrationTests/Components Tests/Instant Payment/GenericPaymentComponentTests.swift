@@ -6,12 +6,14 @@
 
 @_spi(AdyenInternal) @testable import Adyen
 @testable import AdyenCard
+@testable import AdyenComponents
+@_spi(AdyenInternal) @testable import AdyenUI
 import XCTest
 
 @MainActor
 class GenericPaymentComponentTests: XCTestCase {
 
-    private var paymentMethod: GiftCardPaymentMethod!
+    private var paymentMethod: GiftCardPaymentMethodModel!
     private var delegate: PaymentComponentDelegateMock!
     private var sut: GenericPaymentComponent!
     private var context: AdyenContext!
@@ -25,7 +27,7 @@ class GenericPaymentComponentTests: XCTestCase {
         context = Dummy.context
 
         delegate = PaymentComponentDelegateMock()
-        paymentMethod = GiftCardPaymentMethod(type: .giftcard, name: "name", brand: "brand")
+        paymentMethod = GiftCardPaymentMethodModel(type: .giftCard, name: "name", brand: "brand")
         sut = GenericPaymentComponent(
             paymentMethod: paymentMethod,
             context: context,
@@ -42,20 +44,55 @@ class GenericPaymentComponentTests: XCTestCase {
         try super.tearDownWithError()
     }
 
-    func testCustomPaymentData() {
-        let delegateExpectation = expectation(description: "expect delegate to be called.")
-        delegate.onDidSubmit = { data, component in
-            XCTAssertTrue(component === self.sut)
-            let details = data.paymentMethod as! GiftCardDetails
-            XCTAssertEqual(details.brand, "brand")
-            XCTAssertEqual(details.encryptedCardNumber, "card")
-            XCTAssertEqual(details.encryptedSecurityCode, "cvc")
-            delegateExpectation.fulfill()
-        }
+    func testRequiresUserInteractionIsFalse() {
+        XCTAssertFalse(sut.requiresUserInteraction)
+    }
+
+    func testCustomPaymentData() throws {
+        sut.performSubmit()
+
+        let arguments = try XCTUnwrap(delegate.didSubmitReceivedArguments)
+        XCTAssertTrue(arguments.component === sut)
+        let details = try XCTUnwrap(arguments.data.paymentMethod as? GiftCardDetails)
+        XCTAssertEqual(details.brand, "brand")
+        XCTAssertEqual(details.encryptedCardNumber, "card")
+        XCTAssertEqual(details.encryptedSecurityCode, "cvc")
+    }
+
+    func testViewControllerHasCorrectTitle() {
+        XCTAssertEqual(sut.viewController.title, paymentMethod.displayInformation(using: nil).title)
+    }
+
+    func testTappingPayButtonShouldCallPaymentComponentDelegateDidSubmit() throws {
+        sut.viewController.loadViewIfNeeded()
+
+        let payButtonItemViewButton: UIControl? = sut.viewController.view.findView(by: "payButtonItem.button")
+        payButtonItemViewButton?.sendActions(for: .touchUpInside)
+
+        let component = try XCTUnwrap(delegate.didSubmitReceivedArguments?.component)
+        XCTAssertTrue(component === sut)
+    }
+
+    func testPerformSubmitStartsLoadingOnPayButton() throws {
+        sut.viewController.loadViewIfNeeded()
+        let payButton: FormButton = try XCTUnwrap(sut.viewController.view.findView(by: "payButtonItem.button"))
+        XCTAssertFalse(payButton.showsActivityIndicator)
 
         sut.performSubmit()
 
-        waitForExpectations(timeout: 2, handler: nil)
+        XCTAssertTrue(payButton.showsActivityIndicator)
+    }
+
+    func testStopLoadingStopsActivityIndicatorOnPayButton() throws {
+        sut.viewController.loadViewIfNeeded()
+        let payButton: FormButton = try XCTUnwrap(sut.viewController.view.findView(by: "payButtonItem.button"))
+
+        sut.performSubmit()
+        XCTAssertTrue(payButton.showsActivityIndicator)
+
+        sut.stopLoading()
+
+        XCTAssertFalse(payButton.showsActivityIndicator)
     }
 
     // MARK: - Private

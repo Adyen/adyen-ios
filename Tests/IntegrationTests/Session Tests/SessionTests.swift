@@ -19,7 +19,7 @@ class SessionTests: XCTestCase {
     var analyticsProviderMock: AnalyticsProviderMock!
     var context: AdyenContext!
     var sut: Session!
-    var expectedPaymentMethods: PaymentMethods!
+    var expectedPaymentMethods: PaymentMethodsModel!
 
     override func run() {
         AdyenDependencyValues.runTestWithValues {
@@ -34,7 +34,7 @@ class SessionTests: XCTestCase {
         analyticsProviderMock = AnalyticsProviderMock(checkoutAttemptId: "d06da733-ec41-4739-a532-5e8deab1262e16547639430681e1b021221a98c4bf13f7366b30fec4b376cc8450067ff98998682dd24fc9bda")
         context = Dummy.context(analyticsProvider: analyticsProviderMock)
 
-        expectedPaymentMethods = try AdyenCoder.decode(paymentMethodsDictionary) as PaymentMethods
+        expectedPaymentMethods = try AdyenCoder.decode(paymentMethodsDictionary) as PaymentMethodsModel
     }
 
     override func tearDownWithError() throws {
@@ -214,7 +214,7 @@ class SessionTests: XCTestCase {
         ))]
         sut = initializeSession(expectedPaymentMethods: expectedPaymentMethods, apiClient: apiClient)
 
-        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.last as? MBWayPaymentMethod)
+        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.last as? MBWayPaymentMethodModel)
         let data = PaymentComponentData(
             paymentMethodDetails: MBWayDetails(paymentMethod: paymentMethod, telephoneNumber: "telephone"),
             order: nil
@@ -244,7 +244,7 @@ class SessionTests: XCTestCase {
         ))]
         sut = initializeSession(expectedPaymentMethods: expectedPaymentMethods, apiClient: apiClient)
 
-        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.last as? MBWayPaymentMethod)
+        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.last as? MBWayPaymentMethodModel)
         let data = PaymentComponentData(
             paymentMethodDetails: MBWayDetails(paymentMethod: paymentMethod, telephoneNumber: "telephone"),
             order: nil
@@ -253,7 +253,7 @@ class SessionTests: XCTestCase {
         let result = try await sut.performSubmit(data)
         switch result {
         case let .action(action):
-            if case let .redirect(redirect) = action {
+            if case let .redirect(redirect) = action.kind {
                 XCTAssertEqual(redirect.url, expectedAction.url)
             } else {
                 XCTFail("Expected redirect action")
@@ -293,7 +293,7 @@ class SessionTests: XCTestCase {
         ]
         sut = initializeSession(expectedPaymentMethods: expectedPaymentMethods, apiClient: apiClient)
 
-        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.last as? MBWayPaymentMethod)
+        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.last as? MBWayPaymentMethodModel)
         let data = PaymentComponentData(
             paymentMethodDetails: MBWayDetails(paymentMethod: paymentMethod, telephoneNumber: "telephone"),
             order: nil
@@ -319,7 +319,7 @@ class SessionTests: XCTestCase {
         apiClient.mockedResults = [.failure(Dummy.error)]
         sut = initializeSession(expectedPaymentMethods: expectedPaymentMethods, apiClient: apiClient)
 
-        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.last as? MBWayPaymentMethod)
+        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.last as? MBWayPaymentMethodModel)
         let data = PaymentComponentData(
             paymentMethodDetails: MBWayDetails(paymentMethod: paymentMethod, telephoneNumber: "telephone"),
             order: nil
@@ -369,7 +369,7 @@ class SessionTests: XCTestCase {
         ))]
         sut = initializeSession(expectedPaymentMethods: expectedPaymentMethods, apiClient: apiClient)
 
-        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.first as? GiftCardPaymentMethod)
+        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.first as? GiftCardPaymentMethodModel)
         let data = PaymentComponentData(
             paymentMethodDetails: GiftCardDetails(paymentMethod: paymentMethod, encryptedCardNumber: "card", encryptedSecurityCode: "cvc"),
             order: nil
@@ -390,7 +390,7 @@ class SessionTests: XCTestCase {
         ))]
         sut = initializeSession(expectedPaymentMethods: expectedPaymentMethods, apiClient: apiClient)
 
-        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.first as? GiftCardPaymentMethod)
+        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.first as? GiftCardPaymentMethodModel)
         let data = PaymentComponentData(
             paymentMethodDetails: GiftCardDetails(paymentMethod: paymentMethod, encryptedCardNumber: "card", encryptedSecurityCode: "cvc"),
             order: nil
@@ -409,7 +409,7 @@ class SessionTests: XCTestCase {
         apiClient.mockedResults = [.failure(Dummy.error)]
         sut = initializeSession(expectedPaymentMethods: expectedPaymentMethods, apiClient: apiClient)
 
-        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.first as? GiftCardPaymentMethod)
+        let paymentMethod = try XCTUnwrap(expectedPaymentMethods.regular.first as? GiftCardPaymentMethodModel)
         let data = PaymentComponentData(
             paymentMethodDetails: GiftCardDetails(paymentMethod: paymentMethod, encryptedCardNumber: "card", encryptedSecurityCode: "cvc"),
             order: nil
@@ -500,7 +500,7 @@ class SessionTests: XCTestCase {
         apiClient.mockedResults = [.success(EmptyResponse())]
         sut = initializeSession(expectedPaymentMethods: expectedPaymentMethods, apiClient: apiClient)
 
-        let stored = try XCTUnwrap(expectedPaymentMethods.stored.first as? StoredCardPaymentMethod)
+        let stored = try XCTUnwrap(expectedPaymentMethods.stored.first as? StoredCardPaymentMethodModel)
         try await sut.disable(storedPaymentMethod: stored)
     }
 
@@ -509,7 +509,7 @@ class SessionTests: XCTestCase {
         apiClient.mockedResults = [.failure(Dummy.error)]
         sut = initializeSession(expectedPaymentMethods: expectedPaymentMethods, apiClient: apiClient)
 
-        let stored = try XCTUnwrap(expectedPaymentMethods.stored.first as? StoredCardPaymentMethod)
+        let stored = try XCTUnwrap(expectedPaymentMethods.stored.first as? StoredCardPaymentMethodModel)
         do {
             try await sut.disable(storedPaymentMethod: stored)
             XCTFail("Expected error to be thrown")
@@ -531,12 +531,76 @@ class SessionTests: XCTestCase {
         XCTAssertNotNil(componentConfiguration.installmentConfiguration)
         XCTAssertEqual(
             componentConfiguration.installmentConfiguration?.defaultOptions,
-            .init(monthValues: [2, 3, 5], includesRevolving: false)
+            .init(values: [2, 3, 5])
         )
         XCTAssertEqual(
             componentConfiguration.installmentConfiguration?.cardBasedOptions,
-            [.visa: .init(monthValues: [3, 6, 9], includesRevolving: true)]
+            [.visa: .init(values: [3, 6, 9], plans: [.regular, .revolving])]
         )
+    }
+
+    func test_componentConfiguration_withInvalidInstallmentMonthValues_shouldFilterInvalidValues() throws {
+        let json = """
+        {
+            "installmentOptions": {
+                "card": {
+                    "plans": ["regular"],
+                    "values": [0, 1, 2]
+                }
+            }
+        }
+        """
+        let config = try JSONDecoder().decode(
+            SessionSetupResponse.Configuration.self,
+            from: XCTUnwrap(json.data(using: .utf8))
+        )
+
+        XCTAssertEqual(
+            config.installmentOptions?.defaultOptions,
+            .init(values: [2])
+        )
+    }
+
+    func test_componentConfiguration_withPreselectedValue_shouldDecodePreselectedValue() throws {
+        let json = """
+        {
+            "installmentOptions": {
+                "card": {
+                    "plans": ["regular"],
+                    "values": [2, 3, 5],
+                    "preselectedValue": 3
+                },
+                "visa": {
+                    "plans": ["regular", "revolving"],
+                    "values": [3, 6, 9],
+                    "preselectedValue": 6
+                }
+            }
+        }
+        """
+        let config = try JSONDecoder().decode(
+            SessionSetupResponse.Configuration.self,
+            from: XCTUnwrap(json.data(using: .utf8))
+        )
+
+        XCTAssertEqual(
+            config.installmentOptions?.defaultOptions,
+            .init(values: [2, 3, 5], preselectedValue: 3)
+        )
+        XCTAssertEqual(
+            config.installmentOptions?.cardBasedOptions,
+            [.visa: .init(values: [3, 6, 9], plans: [.regular, .revolving], preselectedValue: 6)]
+        )
+    }
+
+    func test_installmentOptions_whenEncodedAndDecoded_shouldPreserveAllValues() throws {
+        let optionsWithPreselectedValue = InstallmentOptions(values: [2, 3, 6], plans: [.regular, .revolving], preselectedValue: 3)
+        let optionsWithoutPreselectedValue = InstallmentOptions(values: [2, 3])
+
+        for options in [optionsWithPreselectedValue, optionsWithoutPreselectedValue] {
+            let decodedOptions = try JSONDecoder().decode(InstallmentOptions.self, from: JSONEncoder().encode(options))
+            XCTAssertEqual(decodedOptions, options)
+        }
     }
 
     func test_componentConfiguration_shouldReturnStorePaymentMethodVisibility() {
@@ -602,7 +666,7 @@ class SessionTests: XCTestCase {
     }
 
     private func initializeSession(
-        expectedPaymentMethods: PaymentMethods,
+        expectedPaymentMethods: PaymentMethodsModel,
         apiClient: APIClientMock = APIClientMock(),
         configuration: SessionSetupResponse.Configuration = .init(installmentOptions: nil, enableStoreDetails: true)
     ) -> Session {
@@ -623,8 +687,8 @@ class SessionTests: XCTestCase {
     }
     
     private func makeTestCardDetails() -> CardDetails {
-        let paymentMethod = CardPaymentMethodMock(fundingSource: .credit, type: .other("test_type"), name: "test name", brands: [.visa, .bcmc])
-        let encryptedCard = EncryptedCard(number: "number", securityCode: "code", expiryMonth: "month", expiryYear: "year")
+        let paymentMethod = CardPaymentMethodMock(fundingSource: .credit, type: PaymentMethodType(rawValue: "test_type"), name: "test name", brands: [.visa, .bcmc])
+        let encryptedCard = CheckoutEncryptedCard(number: "number", securityCode: "code", expiryMonth: "month", expiryYear: "year")
         return CardDetails(paymentMethod: paymentMethod, encryptedCard: encryptedCard)
     }
 }

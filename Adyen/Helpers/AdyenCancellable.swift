@@ -12,8 +12,8 @@ package protocol AdyenCancellable {
 
 /// Indicates whether or not a task should be cancelled
 package class AdyenTask: AdyenCancellable {
-    public private(set) var isCancelled: Bool = false
-    public func cancel() {
+    package private(set) var isCancelled: Bool = false
+    package func cancel() {
         isCancelled = true
         onCancellation()
     }

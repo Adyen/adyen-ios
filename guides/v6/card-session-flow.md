@@ -22,31 +22,35 @@ import AdyenCheckout
 ```swift
 let configuration = try CheckoutConfiguration(
     environment: .test,
-    amount: amount,
     clientKey: clientKey
 ) {
     CardConfiguration()
+    AuthenticationConfiguration()
+        .requestorAppURL(URL(string: "https://your-domain.example/adyen")!)
+}
+
+let callbacks = CheckoutCallbacks(
+    onComplete: { result in
+        print(result.resultCode)
+    },
+    onFailure: { error in
+        print(error.localizedDescription)
+    }
+) {
+    CardCallbacks()
         .onBinChange { bin in
             print("BIN: \(bin)")
         }
-        .onBinLookup { brands in
-            print("Brands: \(brands)")
+        .onBinLookup { data in
+            print("Brands: \(data.brands)")
         }
-    AuthenticationConfiguration()
-        .requestorAppURL(URL(string: "https://your-domain.example/adyen")!)
 }
 
 let checkout = try await Checkout.setup(
     with: sessionResponse,
     configuration: configuration,
-    presentationDelegate: self
+    callbacks: callbacks
 )
-.onComplete { result in
-    print(result.resultCode)
-}
-.onFailure { error in
-    print(error.localizedDescription)
-}
 
 let component = try checkout.createPaymentComponent(for: .scheme)
 ```
@@ -56,7 +60,7 @@ let component = try checkout.createPaymentComponent(for: .scheme)
 When you use `/sessions`, some card settings are determined by the session instead of component-level `CardConfiguration` builders:
 
 - `showStorePaymentMethod(_:)` cannot be overridden from `CardConfiguration`. Set the server-side `/sessions` request parameter `storePaymentMethodMode` when creating the session. `askForConsent` shows the toggle, while `enabled` and `disabled` hide it.
-- `installmentConfiguration(_:)` and `showInstallmentAmount` are also determined by the session and cannot be overridden from component-level configuration.
+- `installmentConfiguration(_:)` and `showInstallmentAmount` are also determined by the session and cannot be overridden from component-level configuration. Installments are not shown for card payment methods with a `debit` funding source.
 
 Configure these values in your `/sessions` request and do not rely on component-level values to override them.
 
@@ -69,6 +73,5 @@ Optionally apply `.theme(...)` and `.localizationProvider(...)` on `CheckoutConf
 ## Related docs
 
 - [Card component overview](card.md)
-- [Card component: advanced flow](card-advanced-flow.md)
 - [Checkout theme](theme.md)
 - [Migration notes](../../MIGRATION.md)

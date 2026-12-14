@@ -5,23 +5,13 @@
 //
 
 import Adyen
-@_spi(AdyenInternal) import protocol Adyen.PaymentMethod
-#if canImport(AdyenUI)
-    import AdyenUI
-    @_spi(AdyenInternal) import class AdyenUI.FormValueItem
-#endif
-#if canImport(AdyenEncryption)
-    import AdyenEncryption
-#endif
-import Combine
+import AdyenEncryption
+import AdyenUI
+@_spi(AdyenInternal) import class AdyenUI.FormValueItem
 import Foundation
 
 // sourcery: AutoMockable
 internal protocol StoredCardInputViewModelProtocol: AnyObject {
-    var cardImageItem: CardImageItem { get }
-    var titleText: String { get }
-    var subtitleText: NSAttributedString { get }
-
     var securityCodeItem: FormCardSecurityCodeItem { get }
 
     var submitButtonTitle: String { get }
@@ -38,13 +28,8 @@ internal protocol StoredCardInputViewModelProtocol: AnyObject {
 
 internal final class StoredCardInputViewModel: StoredCardInputViewModelProtocol {
 
-    private enum Constants {
-        static let cardImageSize = CGSize(width: 80, height: 52)
-    }
-
     private let localizationParameters: LocalizationParameters?
-    private var storedCardPaymentMethod: StoredCardPaymentMethod
-    private let apiContext: APIContext
+    private var storedCardPaymentMethod: StoredCardPaymentMethodModel
     private let analyticsProvider: AnyAnalyticsProvider?
     private let amount: Amount?
     private let publicKey: String
@@ -63,8 +48,7 @@ internal final class StoredCardInputViewModel: StoredCardInputViewModelProtocol 
 
     internal init(
         theme: CheckoutTheme,
-        storedCardPaymentMethod: StoredCardPaymentMethod,
-        apiContext: APIContext,
+        storedCardPaymentMethod: StoredCardPaymentMethodModel,
         publicKey: String,
         amount: Amount?,
         analyticsProvider: AnyAnalyticsProvider?,
@@ -74,26 +58,11 @@ internal final class StoredCardInputViewModel: StoredCardInputViewModelProtocol 
         self.theme = theme
         self.storedCardPaymentMethod = storedCardPaymentMethod
         self.amount = amount
-        self.apiContext = apiContext
         self.publicKey = publicKey
         self.localizationParameters = localizationParameters
         self.analyticsProvider = analyticsProvider
         self.cardBrand = cardBrand
     }
-
-    internal lazy var cardImageItem: CardImageItem = {
-        let displayInformation = storedCardPaymentMethod.displayInformation(using: localizationParameters)
-        let imageURL = LogoURLProvider.logoURL(
-            withName: displayInformation.logoName,
-            environment: apiContext.environment,
-            size: .large
-        )
-        return CardImageItem(
-            imageURL: imageURL,
-            sizeMode: .fixed(Constants.cardImageSize),
-            theme: theme
-        )
-    }()
 
     internal lazy var securityCodeItem: FormCardSecurityCodeItem = {
         let item = FormCardSecurityCodeItem(localizationParameters: localizationParameters)
@@ -101,32 +70,10 @@ internal final class StoredCardInputViewModel: StoredCardInputViewModelProtocol 
         return item
     }()
 
-    internal var titleText: String {
-        // TODO: Robert: StoredView: The keys will change when we get the localization. So the keys will need to be updated.
-        localizedString(.cardSecurityCodeTitle, localizationParameters)
-    }
-
-    // TODO: Robert: StoredView: This & the pay button title needs to change according to the amount.
-    /// We construct something like - Enter the security code for BOLD[Visa •••• 4556]
-    internal var subtitleText: NSAttributedString {
-        let displayInformation = storedCardPaymentMethod.displayInformation(using: localizationParameters)
-        let paymentMethodTitle = storedCardPaymentMethod.name + " " + displayInformation.title
-        let localizedString = localizedString(.cardSecurityCodeDescription, localizationParameters, paymentMethodTitle)
-
-        let attributed = NSMutableAttributedString(string: localizedString)
-
-        let range = (localizedString as NSString).range(of: paymentMethodTitle)
-        attributed.addAttribute(.font, value: theme.elements.labels.bodyEmphasized.font, range: range)
-        attributed.addAttribute(.foregroundColor, value: theme.elements.labels.bodyEmphasized.color, range: range)
-
-        return attributed
-    }
-
     internal var submitButtonTitle: String {
-        localizedSubmitButtonTitle(
+        AmountAwarePaymentStringsPolicy.payButtonTitle(
             with: amount,
-            style: .immediate,
-            localizationParameters
+            localizationParameters: localizationParameters
         )
     }
 
@@ -182,9 +129,10 @@ internal final class StoredCardInputViewModel: StoredCardInputViewModelProtocol 
         securityCode: String,
         cardPublicKey: String
     ) throws -> CardDetails {
-        let encryptedSecurityCode = try CardEncryptor.encrypt(
-            securityCode: securityCode,
-            with: cardPublicKey
+        let encryptedSecurityCode = try CheckoutEncryptor.encrypt(
+            field: .securityCode,
+            value: securityCode,
+            publicKey: cardPublicKey
         )
         return CardDetails(
             paymentMethod: storedCardPaymentMethod,

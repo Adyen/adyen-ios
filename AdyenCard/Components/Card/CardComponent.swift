@@ -6,10 +6,8 @@
 
 import Adyen
 import AdyenNetworking
-#if canImport(AdyenUI)
-    import AdyenUI
-    @_spi(AdyenInternal) import class AdyenUI.FormViewController
-#endif
+import AdyenUI
+@_spi(AdyenInternal) import class AdyenUI.FormViewController
 import Foundation
 import UIKit
 
@@ -20,12 +18,10 @@ import UIKit
  [Implementation guidelines](https://docs.adyen.com/payment-methods/cards/ios-component)
  */
 @MainActor
-package class CardComponent: PresentablePaymentComponent,
+package class CardComponent: SecondaryScreenPresentingComponent,
     LoadingComponent {
 
     internal enum Constant {
-        internal static let defaultCountryCode = "US"
-        internal static let secondsThrottlingDelay = 0.5
         internal static let thresholdBINLength = 11
         internal static let publicPanSuffixLength = 4
     }
@@ -33,12 +29,12 @@ package class CardComponent: PresentablePaymentComponent,
     /// The context object for this component.
     package let context: AdyenContext
 
-    internal let cardPaymentMethod: AnyCardPaymentMethod
+    internal let cardPaymentMethod: AnyCardPaymentMethodModel
 
     internal let binInfoProvider: AnyBinInfoProvider
 
     /// The card payment method.
-    package var paymentMethod: PaymentMethod {
+    package var paymentMethod: PaymentMethodModel {
         cardPaymentMethod
     }
 
@@ -47,6 +43,7 @@ package class CardComponent: PresentablePaymentComponent,
 
     /// Card component configuration.
     package internal(set) var configuration: CardConfiguration
+    package let callbacks: CardCallbacks
 
     /// Localization parameters with the component-resolved ``CheckoutLocalizationProvider``
     /// attached, used for all card UI string lookups.
@@ -58,23 +55,13 @@ package class CardComponent: PresentablePaymentComponent,
     }
 
     /// The delegate of the component.
-    package weak var delegate: PaymentComponentDelegate? {
-        didSet {
-            storedCardComponent?.delegate = delegate
-        }
-    }
+    package weak var delegate: PaymentComponentDelegate?
 
     /// The partial payment order if any.
-    package var order: PartialPaymentOrder? {
-        didSet {
-            storedCardComponent?.order = order
-        }
-    }
+    package var order: PartialPaymentOrder?
 
-    /// Determines whether the storedCardComponent is active
-    private var isStoredCardComponentActive: Bool {
-        storedCardComponent != nil
-    }
+    package let type: PaymentComponentType = .regular
+    package let requiresUserInteraction: Bool = true
 
     /// Initializes the card component.
     ///
@@ -82,10 +69,12 @@ package class CardComponent: PresentablePaymentComponent,
     ///   - paymentMethod: The card payment method.
     ///   - context: The context object for this component.
     ///   - configuration: The configuration of the component.
+    ///   - callbacks: The optional card event handlers.
     package convenience init(
-        paymentMethod: AnyCardPaymentMethod,
+        paymentMethod: AnyCardPaymentMethodModel,
         context: AdyenContext,
-        configuration: CardConfiguration = .init()
+        configuration: CardConfiguration = .init(),
+        callbacks: CardCallbacks
     ) {
         let binInfoProvider = BinInfoProvider(
             apiClient: APIClient(apiContext: context.apiContext),
@@ -97,7 +86,8 @@ package class CardComponent: PresentablePaymentComponent,
             paymentMethod: paymentMethod,
             context: context,
             configuration: configuration,
-            binProvider: binInfoProvider
+            binProvider: binInfoProvider,
+            callbacks: callbacks
         )
     }
 
@@ -108,16 +98,19 @@ package class CardComponent: PresentablePaymentComponent,
     ///   - context: The context object for this component.
     ///   - configuration: The Card component configuration.
     ///   - binProvider: Any object capable to provide a BinInfo.
+    ///   - callbacks: The optional card event handlers.
     internal init(
-        paymentMethod: AnyCardPaymentMethod,
+        paymentMethod: AnyCardPaymentMethodModel,
         context: AdyenContext,
         configuration: CardConfiguration,
-        binProvider: AnyBinInfoProvider
+        binProvider: AnyBinInfoProvider,
+        callbacks: CardCallbacks = .init()
     ) {
         self.cardPaymentMethod = paymentMethod
         self.context = context
         self.configuration = configuration
         self.binInfoProvider = binProvider
+        self.callbacks = callbacks
 
         self.supportedCardBrands = configuration.supportedCardBrands ?? paymentMethod.brands
     }
@@ -125,41 +118,16 @@ package class CardComponent: PresentablePaymentComponent,
     // MARK: - Presentable Component Protocol
 
     package var viewController: UIViewController {
-        if let storedCardComponent {
-            return storedCardComponent.viewController
-        }
-        return securedViewController
+        securedViewController
     }
+
+    package private(set) lazy var presenter = RoutablePresenter(
+        default: ModalSecondaryScreenPresenter { [weak self] in self?.viewController }
+    )
 
     package func stopLoading() {
-        // since storedCardComponent is instantiated through this class
-        // cardViewController should not be accessed when it's the storedCardComponent
-        // we should separate stored card component logic into its own
-        if isStoredCardComponentActive { return }
-
         cardViewController.stopLoading()
     }
-
-    // MARK: - Stored Card
-
-    package lazy var storedCardComponent: StoredPaymentComponent? = {
-        guard let paymentMethod = paymentMethod as? StoredCardPaymentMethod else {
-            return nil
-        }
-        // TODO: FIX StoredCard UI
-        if configuration.showSecurityCodeForStoredCard {
-            let storedComponent = StoredCardComponent(storedCardPaymentMethod: paymentMethod, context: context, theme: configuration.theme)
-            storedComponent.localizationParameters = resolvedLocalizationParameters
-            return storedComponent
-        } else {
-            let storedComponent = StoredPaymentMethodComponent(
-                paymentMethod: paymentMethod,
-                context: context
-            )
-            storedComponent.localizationParameters = resolvedLocalizationParameters
-            return storedComponent
-        }
-    }()
 
     /// Updates the visibility of the store payment method switch.
     ///
@@ -189,9 +157,11 @@ package class CardComponent: PresentablePaymentComponent,
             scope: String(describing: self),
             localizationParameters: resolvedLocalizationParameters,
             theme: configuration.theme,
+            secondaryScreenPresenter: presenter,
             cardScannerAnalyticsHandler: { [weak self] logSubType in
                 self?.sendCardScannerLogEvent(logSubType)
-            }
+            },
+            addressCallbacks: callbacks.addressCallbacks
         )
 
         formViewController.delegate = self
@@ -204,8 +174,6 @@ package class CardComponent: PresentablePaymentComponent,
 
         return formViewController
     }()
-
-    private let panThrottler = Throttler(minimumDelay: CardComponent.Constant.secondsThrottlingDelay)
 
     private func sendInfoEvent(with data: CardViewController.InfoEventData) {
         var infoEvent = AnalyticsEventInfo(
@@ -234,81 +202,31 @@ extension CardComponent: CardViewControllerDelegate {
     }
 
     internal func didChange(pan: String) {
-        panThrottler.throttle { [weak self] in
-            self?.updateBrand(with: pan)
-        }
+        updateBrand(with: pan)
     }
 
     internal func didChange(bin: String) {
-        configuration.onBinChange?(bin)
+        callbacks.onBinChange?(bin)
     }
 
     private func updateBrand(with pan: String) {
         binInfoProvider.provide(for: pan, supportedTypes: supportedCardBrands) { [weak self] binInfo in
             guard let self else { return }
-            self.cardViewController.update(binInfo: binInfo)
+            self.cardViewController.handleBinLookupResponse(binInfo)
             guard !binInfo.isCreatedLocally else { return }
             let brands = (binInfo.brands ?? []).map {
                 BinLookupBrand(brand: $0.brand.rawValue, supported: $0.isSupported, paymentMethodVariant: $0.paymentMethodVariant)
             }
-            self.configuration.onBinLookup?(BinLookupData(issuingCountryCode: binInfo.issuingCountryCode, brands: brands))
+            self.callbacks.onBinLookup?(BinLookupData(issuingCountryCode: binInfo.issuingCountryCode, brands: brands))
         }
     }
 }
 
 private extension CardComponent {
 
-    private var initialCountryCode: String {
-
-        if
-            let preferredCountry = configuration.shopperInformation?.billingAddress?.country,
-            configuration.billingAddressMode.supports(countryCode: preferredCountry) {
-            return preferredCountry
-        }
-
-        return
-            configuration.billingAddressMode.supportedCountryCodes?.first ??
-            Locale.current.regionCode ??
-            CardComponent.Constant.defaultCountryCode
-    }
-}
-
-private extension CardConfiguration {
-
-    func addressLookupViewModel(
-        with initialCountry: String,
-        prefillAddress: PostalAddress?,
-        lookupProvider: AddressLookupProvider,
-        completionHandler: @escaping (PostalAddress?) -> Void
-    ) -> AddressLookupViewController.ViewModel {
-
-        .init(
-            for: .billing,
-            localizationParameters: localizationParameters,
-            supportedCountryCodes: billingAddressMode.supportedCountryCodes,
-            initialCountry: initialCountry,
-            prefillAddress: prefillAddress,
-            lookupProvider: lookupProvider,
-            completionHandler: completionHandler
-        )
-    }
-
-    func addressInputFormViewModel(
-        with initialCountry: String,
-        prefillAddress: PostalAddress?,
-        completionHandler: @escaping (PostalAddress?) -> Void
-    ) -> AddressInputFormViewController.ViewModel {
-
-        .init(
-            for: .billing,
-            style: style,
-            localizationParameters: localizationParameters,
-            initialCountry: initialCountry,
-            prefillAddress: prefillAddress,
-            supportedCountryCodes: billingAddressMode.supportedCountryCodes,
-            addressViewModelBuilder: DefaultAddressViewModelBuilder(),
-            handleShowSearch: nil,
-            completionHandler: completionHandler
+    private var initialCountryCode: String? {
+        RegionRepository.initialCountryCode(
+            supportedCountryCodes: configuration.billingAddressMode.supportedCountryCodes
         )
     }
 }
@@ -331,18 +249,13 @@ extension CardComponent {
 
 extension BillingAddressMode {
 
-    internal var supportedCountryCodes: [String]? {
+    internal var supportedCountryCodes: Set<String>? {
         switch self {
         case let .full(supportedCountryCodes, _):
             return supportedCountryCodes.isEmpty ? nil : supportedCountryCodes
         case .none, .postalCode, .lookup:
             return nil
         }
-    }
-
-    internal func supports(countryCode: String) -> Bool {
-        guard let supportedCountryCodes else { return true } // nil == all countries supported
-        return supportedCountryCodes.contains(countryCode)
     }
 
     internal var hideForCardBrands: Set<CardBrand> {
@@ -353,7 +266,7 @@ extension BillingAddressMode {
             return hideForCardBrands
         case let .full(_, hideForCardBrands):
             return hideForCardBrands
-        case let .lookup(hideForCardBrands, _, _):
+        case let .lookup(hideForCardBrands):
             return hideForCardBrands
         }
     }

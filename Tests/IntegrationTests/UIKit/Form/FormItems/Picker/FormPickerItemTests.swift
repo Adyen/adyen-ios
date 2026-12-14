@@ -6,6 +6,7 @@
 
 @_spi(AdyenInternal) @testable import Adyen
 @_spi(AdyenInternal) @testable import AdyenUI
+import UIKit
 import XCTest
 
 class FormPickerItemTests: XCTestCase {
@@ -18,54 +19,57 @@ class FormPickerItemTests: XCTestCase {
         }
     }
     
-    // TODO: FIX testPresentation test
-//    func testPresentation() throws {
-//
-//        let presentViewControllerExpectation = expectation(description: "presenter.presentViewController was called")
-//        let dismissViewControllerExpectation = expectation(description: "presenter.dismissViewController was called")
-//
-//        var presentedViewController: FormPickerSearchViewController<FormPickerElement>?
-//
-//        let mockPresenter = PresenterMock { viewController, animated in
-//            presentedViewController = viewController as? FormPickerSearchViewController<FormPickerElement>
-//            presentViewControllerExpectation.fulfill()
-//        } dismiss: { animated in
-//            dismissViewControllerExpectation.fulfill()
-//        }
-//
-//        let formPickerItem = FormPickerItem(
-//            preselectedValue: nil,
-//            selectableValues: [FormPickerElement(identifier: "Identifier", title: "Title", subtitle: "Subtitle")],
-//            title: "",
-//            placeholder: "",
-//            style: .init(),
-//            presenter: mockPresenter
-//        )
-//
-//        // Setting up formPickerItem
-//        _ = FormPickerItemView(item: formPickerItem)
-//
-//        formPickerItem.selectionHandler()
-//
-//        wait(for: [presentViewControllerExpectation], timeout: 10)
-//
-//        setupRootViewController(presentedViewController!)
-//
-//        let searchViewController = presentedViewController!.viewControllers.first as! SearchViewController
-//        searchViewController.viewModel.interfaceState.results?.first?.selectionHandler?()
-//
-//        wait(for: [dismissViewControllerExpectation], timeout: 10)
-//    }
+    /// The shopper taps a picker field, like the installments picker, and chooses an option.
+    /// The field shows the chosen option, and the picker that opened closes again.
+    /// The picker doesn't close itself; it asks whoever opened it, so it works both in a sheet and inside Drop-in.
+    func test_pickerItem_whenOptionSelected_shouldUpdateValueAndDismissPresentedPicker() throws {
+        let presenter = PresenterSpy()
+        let option = FormPickerElement(identifier: "Identifier", title: "Title", subtitle: "Subtitle")
+        let item = FormPickerItem<FormPickerElement>(
+            preselectedValue: nil,
+            selectableValues: [option],
+            placeholder: "",
+            style: .init(),
+            presenter: presenter,
+            configuration: .init(title: "Choose an option")
+        )
+        let itemView = FormPickerItemView(item: item, theme: .default)
+
+        // Keep the view alive because the selection handler captures it weakly; a view hierarchy normally retains it.
+        try withExtendedLifetime(itemView) {
+            // Opening the field requests one animated presentation of the content-only picker.
+            item.selectionHandler()
+
+            XCTAssertEqual(presenter.presentations.count, 1)
+            let presentation = try XCTUnwrap(presenter.presentations.first)
+            XCTAssertTrue(presentation.animated)
+            let picker = try XCTUnwrap(presentation.viewController as? FormPickerSearchViewController<FormPickerElement>)
+            picker.loadViewIfNeeded()
+            // Opening the picker alone must not request dismissal.
+            XCTAssertTrue(presenter.dismissals.isEmpty)
+            let result = try XCTUnwrap(picker.viewModel.interfaceState.results?.first)
+            let select = try XCTUnwrap(result.selectionHandler)
+
+            // Simulate the shopper choosing the available option.
+            select()
+
+            // Selection updates the field and requests animated dismissal of the exact picker that was presented.
+            XCTAssertEqual(item.value?.identifier, option.identifier)
+            XCTAssertEqual(presenter.dismissals.count, 1)
+            let dismissal = try XCTUnwrap(presenter.dismissals.first)
+            XCTAssertTrue(dismissal.viewController === picker)
+        }
+    }
     
-    func testAssertions() {
+    func test_abstractMethods_whenNotOverridden_shouldTriggerAssertions() {
         
         let formPickerItem = FormPickerItem<FormPickerElement>(
             preselectedValue: nil,
             selectableValues: [],
-            title: "",
             placeholder: "",
             style: .init(),
-            presenter: nil
+            presenter: nil,
+            configuration: .init(title: "")
         )
         
         // Test resetValue()
@@ -108,5 +112,124 @@ class FormPickerItemTests: XCTestCase {
         wait(for: [updateFormattedValueException], timeout: 10)
         
         AdyenAssertion.listener = nil
+    }
+
+    func test_pickerItem_withConfiguredTitle_shouldUseConfigurationTitle() {
+        let expectedTitle = "Choose a payment plan"
+        let formPickerItem = FormPickerItem<FormPickerElement>(
+            preselectedValue: nil,
+            selectableValues: [],
+            placeholder: "",
+            style: .init(),
+            presenter: nil,
+            configuration: .init(title: expectedTitle)
+        )
+
+        XCTAssertEqual(formPickerItem.title, expectedTitle)
+        XCTAssertEqual(formPickerItem.configuration.title, expectedTitle)
+        XCTAssertNil(formPickerItem.configuration.subtitle)
+        XCTAssertTrue(formPickerItem.configuration.isSearchEnabled)
+    }
+
+    func test_pickerItem_whenHeaderConfiguredAndSearchDisabled_shouldPresentPickerWithHeaderAndNoSearchBar() throws {
+        let secondaryColor: UIColor = .orange
+        let theme = CheckoutTheme(
+            colors: CheckoutColors(
+                primary: .purple,
+                textSecondary: secondaryColor
+            )
+        )
+        let presentationExpectation = expectation(description: "presenter.presentViewController was called")
+
+        var presentedViewController: UIViewController?
+        let presenter = PresenterMock(
+            present: { viewController, _ in
+                presentedViewController = viewController
+                presentationExpectation.fulfill()
+            },
+            dismiss: { _ in }
+        )
+
+        let selectedOption = FormPickerElement(
+            identifier: "Identifier",
+            title: "Title",
+            subtitle: "Subtitle"
+        )
+        let formPickerItem = FormPickerItem<FormPickerElement>(
+            preselectedValue: selectedOption,
+            selectableValues: [selectedOption],
+            placeholder: "",
+            style: .init(),
+            presenter: presenter,
+            configuration: .init(
+                title: "Installments",
+                subtitle: "Split the total cost into monthly payments.",
+                isSearchEnabled: false
+            )
+        )
+
+        // FormPickerItemView installs the selection handler that presents the picker.
+        _ = FormPickerItemView(item: formPickerItem, theme: theme)
+
+        formPickerItem.selectionHandler()
+
+        wait(for: [presentationExpectation], timeout: 10)
+
+        let pickerViewController = try XCTUnwrap(presentedViewController as? FormPickerSearchViewController<FormPickerElement>)
+        setupRootViewController(pickerViewController)
+
+        let searchViewController: SearchViewController = pickerViewController
+        let headerView = try XCTUnwrap(searchViewController.headerView as? FormPickerHeaderView)
+        XCTAssertEqual(headerView.titleLabel.text, "Installments")
+        XCTAssertEqual(headerView.subtitleLabel.text, "Split the total cost into monthly payments.")
+        XCTAssertEqual(headerView.subtitleLabel.textColor, secondaryColor)
+        XCTAssertNil(searchViewController.title)
+        XCTAssertFalse(searchViewController.searchBar.isDescendant(of: searchViewController.view))
+        XCTAssertEqual(
+            searchViewController.viewModel.interfaceState.results?
+                .filter(\.isSelected)
+                .map(\.identifier),
+            [selectedOption.identifier]
+        )
+    }
+
+    func test_pickerItem_whenConfigurationOmitted_shouldPresentPickerWithoutHeader() throws {
+        let presentationExpectation = expectation(description: "presenter.presentViewController was called")
+
+        var presentedViewController: UIViewController?
+        let presenter = PresenterMock(
+            present: { viewController, _ in
+                presentedViewController = viewController
+                presentationExpectation.fulfill()
+            },
+            dismiss: { _ in }
+        )
+
+        let formPickerItem = FormPickerItem<FormPickerElement>(
+            preselectedValue: nil,
+            selectableValues: [.init(identifier: "Identifier", title: "Title", subtitle: "Subtitle")],
+            placeholder: "",
+            style: .init(),
+            presenter: presenter,
+            configuration: .init(title: "Country/Region")
+        )
+
+        _ = FormPickerItemView(item: formPickerItem, theme: .default)
+
+        formPickerItem.selectionHandler()
+
+        wait(for: [presentationExpectation], timeout: 10)
+
+        let pickerViewController = try XCTUnwrap(presentedViewController as? FormPickerSearchViewController<FormPickerElement>)
+        setupRootViewController(pickerViewController)
+
+        let searchViewController: SearchViewController = pickerViewController
+        XCTAssertNil(searchViewController.headerView)
+        XCTAssertEqual(searchViewController.title, "Country/Region")
+        XCTAssertTrue(searchViewController.searchBar.isDescendant(of: searchViewController.view))
+        XCTAssertFalse(
+            try XCTUnwrap(searchViewController.viewModel.interfaceState.results)
+                .contains(where: \.isSelected)
+        )
     }
 }

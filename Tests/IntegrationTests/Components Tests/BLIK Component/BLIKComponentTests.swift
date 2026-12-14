@@ -12,7 +12,7 @@ import XCTest
 @MainActor
 class BLIKComponentTests: XCTestCase {
 
-    lazy var paymentMethod = BLIKPaymentMethod(type: .blik, name: "test_name")
+    lazy var paymentMethod = BLIKPaymentMethodModel(type: .blik, name: "test_name")
     let amount = Amount(value: 2, currencyCode: "PLN")
     var context: AdyenContext {
         Dummy.context(with: amount)
@@ -37,7 +37,7 @@ class BLIKComponentTests: XCTestCase {
         XCTAssertEqual(sut.codeItem.placeholder, localizedString(.blikPlaceholder, sut.configuration.localizationParameters))
         XCTAssertEqual(sut.codeItem.validationFailureMessage, localizedString(.blikInvalid, sut.configuration.localizationParameters))
 
-        XCTAssertEqual(sut.button.title, localizedSubmitButtonTitle(with: amount, style: .immediate, sut.configuration.localizationParameters))
+        XCTAssertEqual(sut.button.title, AmountAwarePaymentStringsPolicy.payButtonTitle(with: amount, localizationParameters: sut.configuration.localizationParameters))
     }
 
     func testLocalizationWithZeroPayment() {
@@ -51,7 +51,7 @@ class BLIKComponentTests: XCTestCase {
         XCTAssertEqual(sut.codeItem.placeholder, localizedString(.blikPlaceholder, sut.configuration.localizationParameters))
         XCTAssertEqual(sut.codeItem.validationFailureMessage, localizedString(.blikInvalid, sut.configuration.localizationParameters))
 
-        XCTAssertEqual(sut.button.title, localizedSubmitButtonTitle(with: zeroAmount, style: .immediate, sut.configuration.localizationParameters))
+        XCTAssertEqual(sut.button.title, AmountAwarePaymentStringsPolicy.payButtonTitle(with: zeroAmount, localizationParameters: sut.configuration.localizationParameters))
     }
 
     func testLocalizationWithCustomKeySeparator() throws {
@@ -99,14 +99,8 @@ class BLIKComponentTests: XCTestCase {
 
         setupRootViewController(sut.viewController)
 
-        let didSubmitExpectation = XCTestExpectation(description: "Expect delegate.didSubmit() to be called.")
-
         let paymentDelegateMock = PaymentComponentDelegateMock()
         sut.delegate = paymentDelegateMock
-
-        paymentDelegateMock.onDidSubmit = { _, _ in
-            didSubmitExpectation.fulfill()
-        }
 
         let codeItemView: FormTextItemView<FormTextInputItem> = try XCTUnwrap(sut.viewController.view.findView(with: "AdyenComponents.BLIKComponent.blikCodeItem"))
 
@@ -116,7 +110,6 @@ class BLIKComponentTests: XCTestCase {
         sut.performSubmit()
 
         // Then
-        wait(for: [didSubmitExpectation], timeout: 10)
         XCTAssertEqual(paymentDelegateMock.didSubmitCallsCount, 1)
     }
 }

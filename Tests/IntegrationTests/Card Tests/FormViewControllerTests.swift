@@ -89,9 +89,85 @@ class FormViewControllerTests: XCTestCase {
 
         expectBottomInsets(in: scrollView, toBe: .zero)
     }
+
+    /// The shopper opens the payment form: the first field gets the cursor and the keyboard opens.
+    func test_viewDidAppear_onFirstAppearance_shouldFocusFirstField() throws {
+        // Given
+        let (sut, _) = try makeSUTInNavigationStack()
+
+        let textItemViews = try textItemViews(from: sut)
+
+        // Then
+        wait(until: { textItemViews[0].isFirstResponder })
+        XCTAssertTrue(textItemViews[0].isFirstResponder)
+    }
+
+    /// The shopper opens a screen pushed on top of the form, like the country picker in Drop-in, and comes back.
+    /// The form appears again, but must not move the cursor back to its first field.
+    /// The test focuses the second field because UIKit itself may restore focus to the field that was
+    /// active before the push — the assertion is only that the first field does not get focus back.
+    func test_viewDidAppear_afterReturningFromPushedScreen_shouldNotMoveFocusToFirstField() throws {
+        // Given
+        let (sut, navigationController) = try makeSUTInNavigationStack()
+
+        let textItemViews = try textItemViews(from: sut)
+        let firstField = textItemViews[0]
+        let secondField = textItemViews[1]
+        wait(until: { firstField.isFirstResponder })
+        secondField.becomeFirstResponder()
+        XCTAssertTrue(secondField.isFirstResponder)
+        secondField.resignFirstResponder()
+
+        // When
+        navigationController.pushViewController(UIViewController(), animated: false)
+        wait(until: { sut.didDisappear }) // Waiting until the pushed screen has covered the form
+
+        navigationController.popViewController(animated: false)
+        wait(until: { sut.didAppearCount == 2 })
+
+        // Then
+        XCTAssertFalse(firstField.isFirstResponder)
+    }
 }
 
 private extension FormViewControllerTests {
+
+    func makeSUTInNavigationStack() throws -> (sut: DidAppearCountingFormViewController, navigationController: UINavigationController) {
+        let sut = DidAppearCountingFormViewController(
+            scrollEnabled: true,
+            style: FormComponentStyle(),
+            localizationParameters: nil
+        )
+        sut.append(FormTextInputItem(style: FormComponentStyle().textField))
+        sut.append(FormTextInputItem(style: FormComponentStyle().textField))
+
+        let navigationController = UINavigationController(rootViewController: sut)
+        setupRootViewController(navigationController)
+        return (sut, navigationController)
+    }
+
+    func textItemViews(
+        from sut: FormViewController,
+        file: StaticString = #file,
+        line: UInt = #line
+    ) throws -> [FormTextInputItemView] {
+        let scrollView = try XCTUnwrap(
+            sut.view.subviews.first(where: { $0 is UIScrollView }) as? UIScrollView,
+            file: file,
+            line: line
+        )
+        let formView = try XCTUnwrap(
+            scrollView.subviews.first(where: { $0 is FormView }) as? FormView,
+            file: file,
+            line: line
+        )
+        let stackView = try XCTUnwrap(
+            formView.subviews.first(where: { $0 is UIStackView }) as? UIStackView,
+            file: file,
+            line: line
+        )
+        return stackView.subviews.compactMap { $0 as? FormTextInputItemView }
+    }
 
     func makeSUT(
         file: StaticString = #file,
@@ -152,5 +228,21 @@ private extension FormViewControllerTests {
 
         XCTAssertEqual(scrollView.contentInset.bottom, expectedInset, accuracy: 0.1, file: file, line: line)
         XCTAssertEqual(scrollView.verticalScrollIndicatorInsets.bottom, expectedInset, accuracy: 0.1, file: file, line: line)
+    }
+}
+
+/// Records when the form appears and disappears, so the tests can wait for a real push and pop.
+/// Without it, a push and pop without animation can finish before `viewDidAppear` runs again, and the tests would not exercise the second appearance.
+private class DidAppearCountingFormViewController: FormViewController {
+    private(set) var didAppearCount = 0
+    private(set) var didDisappear = false
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        didAppearCount += 1
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        didDisappear = true
     }
 }

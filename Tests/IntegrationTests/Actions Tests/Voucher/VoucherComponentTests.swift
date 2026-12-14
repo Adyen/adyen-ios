@@ -6,6 +6,7 @@
 
 @_spi(AdyenInternal) @testable import Adyen
 @testable import AdyenActions
+@_spi(AdyenInternal) @testable import AdyenUI
 import UIKit
 import XCTest
 
@@ -14,7 +15,7 @@ class VoucherComponentTests: XCTestCase {
 
     var sut: VoucherComponent!
 
-    var presentationDelegate: PresentationDelegateMock!
+    var actionPresentationDelegate: ActionPresentationDelegateMock!
 
     override func run() {
         AdyenDependencyValues.runTestWithValues {
@@ -26,24 +27,25 @@ class VoucherComponentTests: XCTestCase {
     
     override func setUp() {
         super.setUp()
-        presentationDelegate = PresentationDelegateMock()
+        actionPresentationDelegate = ActionPresentationDelegateMock()
         sut = VoucherComponent(context: Dummy.context)
+        sut.configuration.theme = CheckoutTheme(colors: CheckoutColors(primary: .yellow))
         sut.configuration.localizationParameters = LocalizationParameters(tableName: "test_table")
-        sut.presentationDelegate = presentationDelegate
+        sut.actionPresentationDelegate = actionPresentationDelegate
     }
 
-    func testDokuVoucherComponent() throws {
+    func test_handle_withDokuAction_shouldPresentVoucherViewWithModel() throws {
         let action = try AdyenCoder.decode(dokuIndomaretAction) as VoucherAction
 
-        let presentationDelegateExpectation = expectation(description: "Expect presentationDelegate.present() to be called.")
-        presentationDelegate.doPresent = { [self] viewController in
+        let actionPresentationDelegateExpectation = expectation(description: "Expect actionPresentationDelegate.present() to be called.")
+        actionPresentationDelegate.doPresent = { [self] viewController in
             let view = sut.view
             
             XCTAssertNotNil(view)
             
             checkViewModel(view!.model, forAction: action)
             
-            presentationDelegateExpectation.fulfill()
+            actionPresentationDelegateExpectation.fulfill()
         }
 
         sut.handle(action)
@@ -51,18 +53,18 @@ class VoucherComponentTests: XCTestCase {
         waitForExpectations(timeout: 60, handler: nil)
     }
     
-    func testEContextATMVoucherComponent() throws {
+    func test_handle_withEContextATMAction_shouldPresentVoucherViewWithModel() throws {
         let action = try AdyenCoder.decode(econtextATMAction) as VoucherAction
         
-        let presentationDelegateExpectation = expectation(description: "Expect presentationDelegate.present() to be called.")
-        presentationDelegate.doPresent = { [self] viewController in
+        let actionPresentationDelegateExpectation = expectation(description: "Expect actionPresentationDelegate.present() to be called.")
+        actionPresentationDelegate.doPresent = { [self] viewController in
             let view = sut.view
             
             XCTAssertNotNil(view)
             
             checkViewModel(view!.model, forAction: action)
             
-            presentationDelegateExpectation.fulfill()
+            actionPresentationDelegateExpectation.fulfill()
         }
         
         sut.handle(action)
@@ -70,18 +72,18 @@ class VoucherComponentTests: XCTestCase {
         waitForExpectations(timeout: 60, handler: nil)
     }
     
-    func testBoletoVoucherComponent() throws {
+    func test_handle_withBoletoAction_shouldPresentVoucherViewWithModel() throws {
         let action = try AdyenCoder.decode(boletoAction) as VoucherAction
         
-        let presentationDelegateExpectation = expectation(description: "Expect presentationDelegate.present() to be called.")
-        presentationDelegate.doPresent = { [self] viewController in
+        let actionPresentationDelegateExpectation = expectation(description: "Expect actionPresentationDelegate.present() to be called.")
+        actionPresentationDelegate.doPresent = { [self] viewController in
             let view = sut.view
             
             XCTAssertNotNil(view)
             
             checkViewModel(view!.model, forAction: action)
             
-            presentationDelegateExpectation.fulfill()
+            actionPresentationDelegateExpectation.fulfill()
         }
         
         sut.handle(action)
@@ -89,11 +91,11 @@ class VoucherComponentTests: XCTestCase {
         waitForExpectations(timeout: 60, handler: nil)
     }
     
-    func testOXXOVoucherComponent() throws {
+    func test_handle_withOXXOAction_shouldOfferDownloadAndInstructionsOptions() throws {
         let action = try AdyenCoder.decode(oxxoAction) as VoucherAction
         
-        let presentationDelegateExpectation = expectation(description: "Expect presentationDelegate.present() to be called.")
-        presentationDelegate.doPresent = { [self] viewController in
+        let actionPresentationDelegateExpectation = expectation(description: "Expect actionPresentationDelegate.present() to be called.")
+        actionPresentationDelegate.doPresent = { [self] viewController in
             self.setupRootViewController(viewController)
             
             let view = sut.view
@@ -102,9 +104,9 @@ class VoucherComponentTests: XCTestCase {
             
             checkViewModel(view!.model, forAction: action)
             
-            let optionsButton: UIButton! = viewController.view.findView(with: "AdyenActions.VoucherComponent.voucherView.secondaryButton")
+            let optionsButton: FormButton! = viewController.view.findView(with: "AdyenActions.VoucherComponent.voucherView.secondaryButton")
             XCTAssertNotNil(optionsButton)
-            XCTAssertEqual(optionsButton.titleLabel?.text, "More options")
+            XCTAssertEqual(optionsButton.title, "More options")
             
             optionsButton.sendActions(for: .touchUpInside)
             
@@ -122,7 +124,7 @@ class VoucherComponentTests: XCTestCase {
             XCTAssertEqual(alertSheet.actions.map(\.title), expectedActionTitles)
             XCTAssertEqual(alertSheet.actions.count, expectedActionTitles.count)
             
-            presentationDelegateExpectation.fulfill()
+            actionPresentationDelegateExpectation.fulfill()
         }
         
         sut.handle(action)
@@ -130,11 +132,11 @@ class VoucherComponentTests: XCTestCase {
         waitForExpectations(timeout: 60, handler: nil)
     }
     
-    func testMultibancoVoucherComponent() throws {
+    func test_handle_withMultibancoAction_shouldOfferSaveAsImageOption() throws {
         let action = try AdyenCoder.decode(multibancoVoucher) as VoucherAction
         
-        let presentationDelegateExpectation = expectation(description: "Expect presentationDelegate.present() to be called.")
-        presentationDelegate.doPresent = { [self] viewController in
+        let actionPresentationDelegateExpectation = expectation(description: "Expect actionPresentationDelegate.present() to be called.")
+        actionPresentationDelegate.doPresent = { [self] viewController in
             self.setupRootViewController(viewController)
             
             let view = sut.view
@@ -143,9 +145,9 @@ class VoucherComponentTests: XCTestCase {
             
             checkViewModel(view!.model, forAction: action)
             
-            let optionsButton: UIButton! = viewController.view.findView(with: "AdyenActions.VoucherComponent.voucherView.secondaryButton")
+            let optionsButton: FormButton! = viewController.view.findView(with: "AdyenActions.VoucherComponent.voucherView.secondaryButton")
             XCTAssertNotNil(optionsButton)
-            XCTAssertEqual(optionsButton.titleLabel?.text, "More options")
+            XCTAssertEqual(optionsButton.title, "More options")
             
             optionsButton.sendActions(for: .touchUpInside)
             
@@ -160,7 +162,7 @@ class VoucherComponentTests: XCTestCase {
             XCTAssertEqual(alertSheet.actions.map(\.title), expectedActionTitles)
             XCTAssertEqual(alertSheet.actions.count, expectedActionTitles.count)
             
-            presentationDelegateExpectation.fulfill()
+            actionPresentationDelegateExpectation.fulfill()
         }
         
         sut.handle(action)
@@ -168,18 +170,18 @@ class VoucherComponentTests: XCTestCase {
         waitForExpectations(timeout: 60, handler: nil)
     }
     
-    func testEContextStoresVoucherComponent() throws {
+    func test_handle_withEContextStoresAction_shouldPresentVoucherViewWithModel() throws {
         let action = try AdyenCoder.decode(econtextStoresAction) as VoucherAction
         
-        let presentationDelegateExpectation = expectation(description: "Expect presentationDelegate.present() to be called.")
-        presentationDelegate.doPresent = { [self] viewController in
+        let actionPresentationDelegateExpectation = expectation(description: "Expect actionPresentationDelegate.present() to be called.")
+        actionPresentationDelegate.doPresent = { [self] viewController in
             let view = sut.view
             
             XCTAssertNotNil(view)
             
             checkViewModel(view!.model, forAction: action)
             
-            presentationDelegateExpectation.fulfill()
+            actionPresentationDelegateExpectation.fulfill()
         }
         
         sut.handle(action)
@@ -191,12 +193,11 @@ class VoucherComponentTests: XCTestCase {
         _ model: VoucherView.Model,
         forAction action: VoucherAction
     ) {
-        XCTAssertEqual(model.style.mainButton, sut.configuration.style.mainButton)
-        XCTAssertEqual(model.style.secondaryButton, sut.configuration.style.secondaryButton)
-        XCTAssertEqual(model.style.amountLabel, sut.configuration.style.amountLabel)
-        XCTAssertEqual(model.style.currencyLabel, sut.configuration.style.currencyLabel)
-        XCTAssertEqual(model.style.codeConfirmationColor, sut.configuration.style.codeConfirmationColor)
-        XCTAssertEqual(model.style.backgroundColor, sut.configuration.style.backgroundColor)
+        XCTAssertEqual(model.theme.colors, sut.configuration.theme.colors)
+        XCTAssertEqual(model.theme.elements.buttons.primary, sut.configuration.theme.elements.buttons.primary)
+        XCTAssertEqual(model.theme.elements.buttons.tertiary, sut.configuration.theme.elements.buttons.tertiary)
+        XCTAssertEqual(model.theme.elements.labels.title.font, sut.configuration.theme.elements.labels.title.font)
+        XCTAssertEqual(model.theme.elements.labels.title.color, sut.configuration.theme.elements.labels.title.color)
         
         let comps = action.anyAction.totalAmount.formattedComponents
         

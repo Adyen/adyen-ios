@@ -6,9 +6,7 @@
 
 import Adyen
 import AdyenNetworking
-#if canImport(AdyenUI)
-    import AdyenUI
-#endif
+import AdyenUI
 import Foundation
 import UIKit
 
@@ -18,9 +16,9 @@ internal struct DropInAssembler {
     // MARK: - Properties
 
     private let title: String
-    private let paymentMethods: PaymentMethods
+    private let paymentMethods: PaymentMethodsModel
     private let context: AdyenContext
-    private let configuration: DropInComponent.Configuration
+    private let configuration: DropInConfiguration
     private let componentManager: ComponentManager
     private let dropInFlowManager: DropInFlowManaging
     private let partialPaymentDelegate: PartialPaymentDelegate?
@@ -30,12 +28,13 @@ internal struct DropInAssembler {
 
     internal init(
         title: String,
-        paymentMethods: PaymentMethods,
+        paymentMethods: PaymentMethodsModel,
         context: AdyenContext,
-        configuration: DropInComponent.Configuration,
+        configuration: DropInConfiguration,
         dropInFlowManager: DropInFlowManaging,
         partialPaymentDelegate: PartialPaymentDelegate?,
-        storedPaymentMethodManagementCapability: StoredPaymentMethodManagementCapability?
+        storedPaymentMethodManagementCapability: StoredPaymentMethodManagementCapability?,
+        paymentComponentProvider: DropInPaymentComponentProvider
     ) {
         self.title = title
         self.paymentMethods = paymentMethods
@@ -48,10 +47,13 @@ internal struct DropInAssembler {
             paymentMethods: paymentMethods,
             context: context,
             configuration: configuration,
-            partialPaymentEnabled: false, // TODO: - Set partial payment flow
             order: nil,
-            presentationDelegate: nil
+            paymentComponentProvider: paymentComponentProvider
         )
+    }
+
+    internal var hasSupportedPaymentMethods: Bool {
+        componentManager.hasSupportedPaymentMethods
     }
 
     internal func resolveDropInRouter() -> DropInRouting {
@@ -70,7 +72,8 @@ internal struct DropInAssembler {
             viewModel: viewModel,
             preselectedPaymentMethodAssembler: preselectedPaymentMethodAssembler,
             paymentMethodListAssembler: paymentMethodListAssembler,
-            componentContainerAssembler: componentContainerAssembler
+            componentContainerAssembler: componentContainerAssembler,
+            theme: configuration.theme
         )
     }
 
@@ -80,19 +83,20 @@ internal struct DropInAssembler {
         APIClient(apiContext: context.apiContext)
     }
 
-    // TODO: - This should be replaced by the future LocalizationProvider
-    private func resolveLocalizationProvider() -> LocalizationParameters {
-        LocalizationParameters()
+    private func resolveLocalizationParameters() -> LocalizationParameters {
+        configuration.resolvedLocalizationParameters ?? LocalizationParameters()
     }
 
-    private func resolveCheckoutTheme() -> CheckoutTheme {
-        CheckoutTheme.default
+    private func resolveLogoURLProvider() -> LogoURLProvider {
+        LogoURLProvider(environment: context.apiContext.environment)
     }
 
     private var preselectedPaymentMethodAssembler: PreselectedPaymentMethodAssemblerProtocol {
         PreselectedPaymentMethodAssembler(
             paymentMethodListAssembler: paymentMethodListAssembler,
             componentContainerAssembler: componentContainerAssembler,
+            storedPaymentMethodContentAssembler: storedPaymentMethodContentAssembler,
+            showsAllPaymentMethodsButton: !componentManager.sections.isEmpty,
             configuration: configuration,
             dropInFlowManager: dropInFlowManager,
             partialPaymentDelegate: partialPaymentDelegate,
@@ -103,17 +107,28 @@ internal struct DropInAssembler {
     private var paymentMethodListAssembler: PaymentMethodListAssemblerProtocol {
         PaymentMethodListAssembler(
             componentContainerAssembler: componentContainerAssembler,
+            storedPaymentMethodContentAssembler: storedPaymentMethodContentAssembler,
             componentManager: componentManager,
             context: context,
-            localizationParameters: resolveLocalizationProvider(),
+            localizationParameters: resolveLocalizationParameters(),
             configuration: configuration,
             dropInFlowManager: dropInFlowManager,
-            theme: resolveCheckoutTheme(),
+            theme: configuration.theme,
+            logoURLProvider: resolveLogoURLProvider(),
             partialPaymentDelegate: partialPaymentDelegate,
             storedPaymentMethodManagementCapability: storedPaymentMethodManagementCapability
         )
     }
     
+    private var storedPaymentMethodContentAssembler: StoredPaymentMethodContentAssembling {
+        StoredPaymentMethodContentAssembler(
+            dropInFlowManager: dropInFlowManager,
+            logoURLProvider: resolveLogoURLProvider(),
+            theme: configuration.theme,
+            localizationParameters: configuration.resolvedLocalizationParameters
+        )
+    }
+
     private var componentContainerAssembler: ComponentContainerAssemblerProtocol {
         ComponentContainerAssembler(
             configuration: configuration,

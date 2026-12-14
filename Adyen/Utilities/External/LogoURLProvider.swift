@@ -39,7 +39,7 @@ public final class LogoURLProvider {
     package static func logoURL(
         for issuer: Issuer,
         localizedParameters: LocalizationParameters?,
-        paymentMethod: IssuerListPaymentMethod,
+        paymentMethod: IssuerListPaymentMethodModel,
         environment: AnyAPIEnvironment
     ) -> URL {
         LogoURLProvider(environment: environment)

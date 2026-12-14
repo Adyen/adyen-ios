@@ -11,7 +11,7 @@ import XCTest
 class ApplePayDetailsTest: XCTestCase {
     
     func testSerialization() throws {
-        let paymentMethod = ApplePayPaymentMethod(type: .applePay, name: "test_name", brands: nil)
+        let paymentMethod = ApplePayPaymentMethodModel(type: .applePay, name: "test_name", brands: nil)
         let sut = ApplePayDetails(
             paymentMethod: paymentMethod,
             token: "test_token",
@@ -21,7 +21,7 @@ class ApplePayDetailsTest: XCTestCase {
             shippingMethod: nil
         )
         
-        let data = try AdyenCoder.encode(sut.encodable) as Data
+        let data = try AdyenCoder.encode(sut) as Data
         
         let resultJson = try JSONSerialization.jsonObject(with: data, options: JSONSerialization.ReadingOptions(rawValue: 0)) as? [String: Any]
         

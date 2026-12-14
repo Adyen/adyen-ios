@@ -1,3 +1,113 @@
+// V6
+// Keys introduced in v6. Add all new keys to this section.
+// Describe each key in a block comment on the line directly above it, without a blank line in between. Smartling shows it to translators.
+
+/* Label of the main pay button when the amount is zero: the shopper is not charged and only saves their payment details for future payments. Keep it short. */
+"adyen_checkout_pay_button_label_zero_amount" = "保存付款信息";
+/* Card form: label of the toggle that lets the shopper save their card for future payments. */
+"adyen_checkout_card_store_details_label" = "记住我的卡片信息，以便日后付款使用";
+/* Payment forms other than the card form, for example Cash App Pay or ACH Direct Debit: label of the toggle that lets the shopper save their payment details for future payments. */
+"adyen_checkout_store_details_label" = "记住付款信息，以便下次使用";
+/* Card form: helper text below the expiry date field. It tells the shopper where to find the date on the card and the input format: MM is the two-digit month, YY is the two-digit year. */
+"adyen_checkout_card_expiry_date_hint" = "位于卡片正面，格式为“月/年”";
+/* Card form: text below the card number field, shown when the card supports two card brands (co-badged card) and the shopper can choose which brand to pay with. */
+"adyen_checkout_card_dual_brand_selector_description" = "您可以选择偏好的卡片品牌进行支付，也可以不选。";
+/* Payment method list screen: description below the screen title, shown when the shopper is making a payment. */
+"adyen_checkout_dropin_payment_method_list_description_complete_payment" = "选择您偏好的付款方式并完成付款";
+/* Payment method list screen: description below the screen title, shown when the amount is zero: the shopper is not charged and only saves their payment details. */
+"adyen_checkout_dropin_payment_method_list_description_save_details" = "选择您偏好的付款方式并保存您的信息，以便日后付款";
+/* Payment method list screen: screen title, shown when the amount is zero: the shopper is not charged and only saves their payment details. */
+"adyen_checkout_dropin_payment_method_list_title_save_details" = "保存付款信息";
+/* Saved payment method screen: text below the saved payment method, shown when the amount is unknown. %@ is replaced with the payment method name, for example "Visa" or "PayPal". */
+"adyen_checkout_dropin_stored_payment_method_description" = "使用 %1$@ 付款";
+/* Saved payment method screen: text below the saved payment method. %1$@ is replaced with the payment method name, for example "Visa" or "PayPal". %2$@ is replaced with the formatted amount including the currency, for example "$140.98". */
+"adyen_checkout_dropin_stored_payment_method_description_with_amount" = "使用 %1$@ 支付 %2$@";
+/* Saved payment method screen: text below the saved payment method, shown when the amount is zero: the shopper is not charged and only saves their payment details. %@ is replaced with the payment method name, for example "Visa" or "PayPal". */
+"adyen_checkout_dropin_stored_payment_method_description_save_details" = "使用 %1$@ 保存付款信息";
+/* Saved payment method screen, shown first when the shopper has a saved payment method: label of the main button that continues with that payment method. %@ is replaced with the payment method name, for example "Visa". Keep it short. */
+"adyen_checkout_dropin_preselected_payment_method_button_label" = "使用 %1$@";
+/* Address form: label of the country/region field, and title of the screen where the shopper selects their country or region. */
+"adyen_checkout_country_picker_title" = "国家或地区";
+/* Country/region selection screen: description below the screen title. The screen has a search field and a list of countries and regions. */
+"adyen_checkout_country_picker_description" = "搜索并选择您的国家/地区。";
+/* Card form: header of the section that contains the installments field. */
+"adyen_checkout_card_installments_title" = "分期付款计划";
+/* Card form: label of the installments field, and title of the screen where the shopper selects how to pay: at once, as a revolving payment, or in installments. */
+"adyen_checkout_card_installments_picker_title" = "分期付款";
+/* Installments selection screen: description below the screen title. */
+"adyen_checkout_card_installments_picker_description" = "将总金额分期按月支付，而不是今天一次付清。";
+/* Installments: name of the option to pay the full amount at once. Shown in the list of options and as the selected value of the installments field. */
+"adyen_checkout_card_installments_one_time_label" = "全款支付";
+/* Installments: description of the option to pay the full amount at once. Shown below the option name in the list of options and as helper text below the installments field. */
+"adyen_checkout_card_installments_one_time_description" = "今日支付全部金额";
+/* Installments: name of the revolving payment option, where the shopper pays a fixed amount each month. Shown in the list of options and as the selected value of the installments field. */
+"adyen_checkout_card_installments_revolving_label" = "循环支付";
+/* Installments: description of the revolving payment option, shown below the option name in the list of options. */
+"adyen_checkout_card_installments_revolving_description" = "每月固定金额";
+/* Installments: name of an option to pay in a fixed number of installments. %@ is replaced with the number of installments, for example "3 Installments". Shown in the list of options and as the selected value of the installments field. */
+"adyen_checkout_card_installments_regular_label" = "%1$@ 期分期付款";
+/* Installments: description of an option to pay in installments, shown below the option name when the amount of each payment is not shown. %@ is replaced with the number of monthly payments, for example "3 monthly payments". */
+"adyen_checkout_card_installments_regular_description" = "分 %1$@ 期按月支付";
+/* Installments: description of an option to pay in installments, shown below the option name. %1$@ is replaced with the number of monthly payments. %2$@ is replaced with the formatted amount of each payment including the currency. Example: "3 monthly payments of $33.95". */
+"adyen_checkout_card_installments_regular_description_with_price" = "分 %1$@ 期，每月支付 %2$@";
+/* Card form: label of the field for the card security code (CVC/CVV). */
+"adyen_checkout_card_security_code_label" = "安全码";
+/* Card form: helper text below the security code field, for cards with a 3-digit code on the back. */
+"adyen_checkout_card_security_code_hint_three_digits" = "卡片背面上的 3 位数字";
+/* Card form: helper text below the security code field, for cards with a 4-digit code on the front, such as American Express. */
+"adyen_checkout_card_security_code_hint_four_digits" = "卡片正面上的 4 位数字";
+/* Card form: error message below the security code field when it is left empty, for cards with a 3-digit code on the back. */
+"adyen_checkout_card_security_code_error_empty_three_digits" = "请输入安全码。卡片背面上的 3 位数字";
+/* Card form: error message below the security code field when it is left empty, for cards with a 4-digit code on the front, such as American Express. */
+"adyen_checkout_card_security_code_error_empty_four_digits" = "请输入安全码。卡片正面上的 4 位数字";
+/* Card form: error message below the security code field when the entered code is incomplete, for cards with a 3-digit code on the back. */
+"adyen_checkout_card_security_code_error_incomplete_three_digits" = "请输入有效的安全码。卡片背面上的 3 位数字";
+/* Card form: error message below the security code field when the entered code is incomplete, for cards with a 4-digit code on the front, such as American Express. */
+"adyen_checkout_card_security_code_error_incomplete_four_digits" = "请输入有效的安全码。卡片正面上的 4 位数字";
+/* Saved payment method screen, shown first when the shopper has a saved payment method: label of the secondary button that opens the list of all payment methods. Keep it short. */
+"adyen_checkout_dropin_preselected_payment_method_other_payment_methods_button_label" = "其他付款方式";
+/* Title of the screen where the shopper views and removes their saved payment methods. Verb. */
+"adyen_checkout_dropin_stored_payment_method_management_title" = "管理";
+/* Payment method list screen: button next to the header of the section with saved payment methods ("Favorites"). It opens the screen where the shopper removes saved payment methods. Verb. Keep it short. */
+"adyen_checkout_dropin_payment_method_list_favorites_section_action_label" = "管理";
+/* Saved payment methods management screen: description below the screen title. */
+"adyen_checkout_dropin_stored_payment_method_management_description" = "管理您的常用付款方式";
+/* Saved payment methods management screen: header of the section that lists the saved cards. */
+"adyen_checkout_dropin_stored_payment_method_management_cards_section_title" = "卡片";
+/* Saved payment methods management screen: header of the section that lists the saved payment methods that are not cards. "Other" refers to payment methods. */
+"adyen_checkout_dropin_stored_payment_method_management_others_section_title" = "其他";
+/* Saved payment methods management screen: label of the button that confirms removing a saved payment method. %@ is replaced with the saved payment method, for example "Visa •••• 3432" or "PayPal". */
+"adyen_checkout_dropin_stored_payment_method_management_remove_confirmation_label" = "删除 %1$@";
+/* Saved payment methods management screen: title shown when the shopper has no saved payment methods left. */
+"adyen_checkout_dropin_stored_payment_method_management_empty_title" = "暂无内容";
+/* Saved payment methods management screen: message below the title when the shopper has no saved payment methods left. */
+"adyen_checkout_dropin_stored_payment_method_management_empty_description" = "您没有已保存的付款方式。";
+/* Saved payment methods management screen: label of the button shown when the shopper has no saved payment methods left. It takes the shopper to the list of payment methods. */
+"adyen_checkout_dropin_stored_payment_method_management_payment_options_label" = "付款方式";
+/* Payment method list screen: screen title, shown when the amount is unknown. When the amount is known, the amount is shown as the title instead. */
+"adyen_checkout_dropin_payment_method_list_title_payment_options" = "付款方式";
+/* Saved payment methods management screen: error message shown when removing a saved payment method failed. */
+"adyen_checkout_dropin_stored_payment_method_management_removal_error" = "无法删除您的付款方式，请稍后重试。";
+/* Status shown below a saved card that has expired, in the payment method list and on the saved payment methods management screen. "Expired" refers to the card. */
+"adyen_checkout_dropin_stored_payment_method_status_expired" = "已过期";
+/* Loading screen shown after the shopper selects a payment method that needs no further input, for example one that continues on another website or app: description below the payment method name. */
+"adyen_checkout_dropin_generic_payment_method_description" = "系统将引导您进入下一步。";
+/* Loading screen shown after the shopper selects a payment method that needs no further input: status text below the loading indicator. */
+"adyen_checkout_dropin_generic_payment_method_progress_status" = "正在处理…";
+/* Selection screen where the shopper picks their bank or provider from a list and then presses the continue button: description above the list. */
+"adyen_checkout_issuer_list_description" = "选择您首选的选项并点击继续";
+/* Selection screen where the shopper picks their bank or provider from a list and then presses the continue button: error message that replaces the description above the list when the shopper presses the continue button without selecting an option. */
+"adyen_checkout_issuer_list_error_no_selection" = "请选择一个选项以继续";
+/* Waiting screen shown while the shopper completes the payment outside the checkout, in the payment provider's app or website: screen title. */
+"adyen_checkout_await_title" = "等待中";
+/* Waiting screen shown while the shopper completes the payment outside the checkout, in the payment provider's app or website: description below the screen title. */
+"adyen_checkout_await_description" = "请在服务商的应用或网站中完成付款。";
+/* Waiting screen shown while the shopper completes the payment outside the checkout, in the payment provider's app or website: status text below the loading indicator. */
+"adyen_checkout_await_status" = "正在等待完成…";
+
+// V5
+// Legacy keys from v5. They will eventually be removed.
+// Do not add new keys here or update existing ones. Add new content to the V6 section above.
 "adyen.submitButton" = "支付";
 "adyen.submitButton.formatted" = "支付 %@";
 "adyen.cancelButton" = "取消";
@@ -10,15 +120,12 @@
 "adyen.paymentMethods.storedMethods" = "已存储";
 "adyen.paymentMethods.paidMethods" = "已应用";
 "adyen.paymentMethods.title" = "支付方式";
-"adyen.paymentMethod.removeButton" = "是，删除";
 "adyen.payment.refused.message" = "付款已被拒。请重试。";
 "adyen.sepa.ibanItem.title" = "账号 (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "无效的账号";
 "adyen.sepa.nameItem.title" = "持卡人姓名";
 "adyen.sepa.nameItem.placeholder" = "J. Smith";
-"adyen.sepa.consentLabel" = "按上面的按钮即表示您同意从您的银行账户扣除指定金额。";
 "adyen.sepa.nameItem.invalid" = "持卡人姓名无效";
-"adyen.card.storeDetailsButton" = "记住以便下次使用";
 "adyen.card.nameItem.title" = "卡片上的姓名";
 "adyen.card.nameItem.placeholder" = "J. Smith";
 "adyen.card.nameItem.invalid" = "输入卡片上显示的姓名";
@@ -27,42 +134,24 @@
 "adyen.card.numberItem.invalid" = "无效的卡号";
 "adyen.card.expiryItem.title" = "有效期";
 "adyen.card.expiryItem.title.optional" = "到期日期（可选）";
-"adyen.card.expiryItem.placeholder" = "月月/年年";
 "adyen.card.expiryItem.invalid" = "无效的到期日期";
 "adyen.card.expiryItem.accessibilityLabel" = "月份，2 位数字，年份，2 位数字";
-"adyen.card.cvcItem.invalid" = "无效的 CVC / CVV 格式";
-"adyen.card.cvcItem.title" = "安全码";
 "adyen.card.cvcItem.placeholder" = "123";
-"adyen.card.stored.title" = "验证您的卡片";
-"adyen.card.stored.message" = "请输入 %@ 的 CVC 码";
-"adyen.card.stored.expires" = "%@过期";
-"adyen.card.numberItem.unsupportedBrand" = "不支持 %@";
 "adyen.card.numberItem.unknownBrand" = "不支持输入的卡片品牌";
 "adyen.card.scanYourCardButton" = "扫描您的卡片";
-"adyen.creditCard.dualBrand.title" = "卡片品牌";
-"adyen.creditCard.dualBrand.description" = "请选择您偏好的支付卡片品牌。这是可选的。";
-"adyen.dropIn.stored.title" = "确认 %@ 支付";
-"adyen.dropIn.preselected.openAll.title" = "更改支付方式";
 "adyen.continueTo" = "继续至 %@";
 "adyen.continueTitle" = "继续";
 "adyen.phoneNumber.title" = "电话号码";
 "adyen.phoneNumber.invalid" = "无效的电话号码";
 "adyen.telephonePrefix" = "前缀";
 "adyen.phoneNumber.placeholder" = "123–456–789";
-"adyen.card.cvcItem.placeholder.digits" = "%@ 位数";
 "adyen.emailItem.title" = "电子邮件地址";
 "adyen.emailItem.placeHolder" = "电子邮件地址";
 "adyen.emailItem.invalid" = "无效的邮件地址";
 "adyen.moreOptions" = "更多选项";
-"adyen.applePay.total" = "总计";
-"adyen.mbway.confirmPayment" = "在 MB WAY 应用上确认您的付款";
-"adyen.await.waitForConfirmation" = "等待确认";
-"adyen.blik.confirmPayment" = "打开您的银行应用以确认支付。";
 "adyen.blik.invalid" = "输入 6 位数";
 "adyen.blik.code" = "6 位数代码";
 "adyen.blik.help" = "从您的银行应用中获取代码。";
-"adyen.preauthorizeWith" = "预先授权 %@";
-"adyen.confirmPreauthorization" = "确认预先授权";
 "adyen.card.cvcItem.title.optional" = "安全码（可选）";
 "adyen.confirmPurchase" = "确认购买";
 "adyen.lastName" = "姓氏";
@@ -78,7 +167,6 @@
 "adyen.button.copy" = "复制";
 "adyen.voucher.introduction" = "感谢您的购买，请使用以下信息完成支付。";
 "adyen.voucher.readInstructions" = "阅读说明";
-"adyen.amount" = "金额";
 "adyen.voucher.entity" = "实体";
 "adyen.pix.instructions" = "使用您的银行应用程序扫描二维码或复制下方的 PIX 代码以完成支付。";
 "adyen.pix.expirationLabel" = "您有 %@ 可以支付";
@@ -90,7 +178,6 @@
 "adyen.billingAddress.placeholder" = "您的账单地址";
 "adyen.deliveryAddressSection.title" = "寄送地址";
 "adyen.deliveryAddress.placeholder" = "您的送货地址";
-"adyen.countryField.title" = "国家/地区";
 "adyen.countryField.placeholder" = "国家/地区";
 "adyen.countryField.invalid" = "无效国家/地区";
 "adyen.addressField.title" = "地址";
@@ -108,31 +195,20 @@
 "adyen.zipCodeField.title" = "邮政编码";
 "adyen.zipCodeField.placeholder" = "邮政编码";
 "adyen.stateField.title" = "州";
-"adyen.stateField.placeholder" = "州";
 "adyen.selectStateField.placeholder" = "选择州";
-"adyen.stateOrProvinceField.title" = "州或省";
-"adyen.stateOrProvinceField.placeholder" = "州或省";
 "adyen.selectStateOrProvinceField.placeholder" = "选择省或地区";
 "adyen.provinceOrTerritoryField.title" = "省或地区";
 "adyen.provinceOrTerritoryField.placeholder" = "省或地区";
 "adyen.apartmentSuiteField.title" = "公寓 / 套房";
 "adyen.apartmentSuiteField.placeholder" = "公寓 / 套房";
-"adyen.errorFeedback.emptyField" = "必填字段，请填写。";
-"adyen.errorFeedback.incorrectFormat" = "输入格式无效。";
 "adyen.field.title.optional" = "（可选）";
 "adyen.boletobancario.btnLabel" = "生成 Boleto";
 "adyen.boleto.sendCopyToEmail" = "将副本发送到我的电子邮箱";
-"adyen.boleto.personalDetails" = "个人详细信息";
 "adyen.boleto.socialSecurityNumber" = "CPF/CNPJ";
 "adyen.boleto.download.pdf" = "下载 PDF 文件";
 "adyen.giftcard.currencyError" = "礼品卡仅以其发行的货币为有效货币";
 "adyen.giftcard.noBalance" = "礼品卡余额为零";
-"adyen.giftcard.remove.title" = "确认删除卡片";
-"adyen.giftcard.remove.message" = "删除已添加礼品卡？";
-"adyen.giftcard.paymentMethod.title" = "已添加礼品卡";
 "adyen.partialPayment.remainingBalance" = "剩余额度为 %@";
-"adyen.partialPayment.payRemainingAmount" = "选择支付方式支付剩余的 %@";
-"adyen.card.taxNumber.label" = "持卡人生日 (YYMMDD) 或公司注册号（10 位数）";
 "adyen.card.taxNumber.placeholder" = "年月日 / 0123456789";
 "adyen.card.taxNumber.invalid" = "无效的持卡人生日或公司注册号";
 "adyen.card.encryptedPassword.label" = "卡片密码的前 2 位数";
@@ -142,13 +218,6 @@
 "adyen.affirm.deliveryAddressToggle.title" = "单独的送货地址";
 "adyen.voucher.shopperReference" = "顾客参考";
 "adyen.voucher.alternativeReference" = "备选代码";
-"adyen.card.installments.numberOfInstallments" = "分期付款期数";
-"adyen.card.installments.oneTime" = "全款支付";
-"adyen.card.installments.title" = "分期支付";
-"adyen.card.installments.revolving" = "循环支付";
-"adyen.card.installments.monthsAndPrice" = "%@x %@";
-"adyen.card.installments.months" = "%@ 个月";
-"adyen.card.installments.plan" = "付款方式";
 "adyen.bacs.holderNameField.title" = "银行账户持有人姓名";
 "adyen.bacs.bankAccountNumberField.title" = "银行账号";
 "adyen.bacs.bankLocationIdField.title" = "分类代码";
@@ -186,8 +255,6 @@
 "adyen.upi.collect.instruction" = "输入您的 UPI ID";
 "adyen.upi.mode.enterUpiId" = "UPI ID";
 "adyen.upi.collect.field.invalidIdError" = "请输入有效的 UPI";
-"adyen.upi.collect.confirmPayment" = "等待您的确认…";
-"adyen.upi.vpaWaitingMessage" = "打开您的 UPI 应用以确认付款";
 "adyen.upi.qrcode.timerMessage" = "您还有 %@ 可批准";
 "adyen.upi.qrcode.instructions" = "截取屏幕截图以上传到 UPI 应用，或者使用您首选的 UPI 应用扫描二维码以完成付款。";
 "adyen.twint.noAppsInstalled.message" = "此设备上未安装 TWINT 或安装的 TWINT 版本已过期。请更新或安装 TWINT 应用。";
@@ -195,7 +262,6 @@
 "adyen.threeds2.DA.biometrics" = "生物特征识别技术";
 "adyen.threeds2.DA.faceID" = "FaceID";
 "adyen.threeds2.DA.touchID" = "TouchID";
-"adyen.threeds2.DA.opticID" = "OpticID";
 "adyen.threeds2.DA.registration.description" = "下次使用此卡更快地结账";
 "adyen.threeds2.DA.registration.firstInfo" = "跳过手动输入并加快结账速度";
 "adyen.threeds2.DA.registration.secondInfo" = "使用 %@ 或密码支付";
@@ -249,7 +315,6 @@
 "adyen.payto.payid.abn.hint" = "澳大利亚商业编号";
 "adyen.payto.payid.label.orgid" = "组织 ID";
 "adyen.payto.payid.orgid.hint" = "组织 ID 号";
-"adyen.payto.bsb.label.bankAccountNumber" = "银行账号";
 "adyen.payto.bsb.bankStateBranch.hint" = "银行州分行";
 "adyen.payto.bsb.description" = "请输入银行账号和与您的账户关联的银行州分行以继续";
 "adyen.payto.payid.phone.hint" = "移动电话";
@@ -262,7 +327,6 @@
 "adyen.payto.bsb.bankStateBranch.invalid" = "输入正确的银行州分行";
 "adyen.payto.bsb.bankAccountNumber.invalid" = "输入正确的银行账号";
 "adyen.payto.payid.description" = "请输入与您的 PayTo 账户关联的 PayID 和账户详细信息。";
-"adyen.payto.await.description" = "感谢您的购买，请登录您的银行账户完成支付，授权 PayTo 协议并批准支付条款。";
 "adyen.card.scanner.camera.access.denied.alert.title" = "允许访问摄像头";
 "adyen.card.scanner.camera.access.denied.alert.message" = "访问之前被拒绝。要扫描卡片，请从设置中授予访问权限。";
 "adyen.card.scanner.camera.access.denied.alert.settingsButton.title" = "打开设置";

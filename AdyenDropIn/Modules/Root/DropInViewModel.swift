@@ -5,11 +5,9 @@
 //
 
 import Adyen
+import AdyenActions
 import AdyenNetworking
 import Foundation
-#if canImport(AdyenActions)
-    import AdyenActions
-#endif
 
 @MainActor
 internal protocol DropInViewModelProtocol {
@@ -25,9 +23,9 @@ internal class DropInViewModel: DropInViewModelProtocol {
     internal let title: String
     private let componentManager: ComponentManager
     private let apiClient: AsyncAPIClientProtocol
-    private let paymentMethods: PaymentMethods
+    private let paymentMethods: PaymentMethodsModel
     private let context: AdyenContext
-    private let configuration: DropInComponent.Configuration
+    private let configuration: DropInConfiguration
 
     // MARK: - Initializers
 
@@ -35,9 +33,9 @@ internal class DropInViewModel: DropInViewModelProtocol {
         title: String,
         componentManager: ComponentManager,
         apiClient: AsyncAPIClientProtocol,
-        paymentMethods: PaymentMethods,
+        paymentMethods: PaymentMethodsModel,
         context: AdyenContext,
-        configuration: DropInComponent.Configuration
+        configuration: DropInConfiguration
     ) {
         self.title = title
         self.componentManager = componentManager
@@ -50,7 +48,8 @@ internal class DropInViewModel: DropInViewModelProtocol {
     // MARK: - DropInRootViewModelProtocol
 
     internal var root: DropInRoot {
-        if configuration.allowPreselectedPaymentView, let storedPaymentMethod = componentManager.storedComponents.first {
+        if configuration.startWithLastStoredPaymentMethod,
+           let storedPaymentMethod = componentManager.firstStoredComponent {
             return .preselected(storedPaymentMethod)
         } else if configuration.allowsSkippingPaymentList, let paymentComponent = componentManager.singleRegularComponent {
             return .component(paymentComponent)

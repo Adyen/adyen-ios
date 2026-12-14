@@ -45,12 +45,11 @@ componentConfig.actionComponent.twint = .init(callbackAppScheme: yourReturnURLSc
 
 ### Note:
 
-1. Your app should call the `RedirectComponent` in the `AppDelegate` by adding below method.
+1. Your app should pass incoming URLs to `Checkout.handleReturn(url:)` in the `AppDelegate` by adding below method.
 
 ```
 func application(_ app: UIApplication, open url: URL, options: [UIApplicationOpenURLOptionsKey: Any] = [:]) -> Bool {
-    RedirectComponent.applicationDidOpen(from: url)
-    return true
+    return Checkout.handleReturn(url: url)
 }
 ```
 

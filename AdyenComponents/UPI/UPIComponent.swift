@@ -6,15 +6,13 @@
 
 import Adyen
 @_spi(AdyenInternal) import struct Adyen.LocalizationKey
-#if canImport(AdyenUI)
-    import AdyenUI
-    @_spi(AdyenInternal) import class AdyenUI.FormViewController
-#endif
+import AdyenUI
+@_spi(AdyenInternal) import class AdyenUI.FormViewController
 import UIKit
 
 /// A component that provides a upi flows for UPI component.
 @MainActor
-package final class UPIComponent: PresentablePaymentComponent,
+package final class UPIComponent: PaymentComponent,
     LoadingComponent {
     
     /// The flow types for UPI component.
@@ -29,9 +27,9 @@ package final class UPIComponent: PresentablePaymentComponent,
         internal var value: String {
             switch self {
             case .upiIntent:
-                return "upi_intent"
+                return PaymentMethodType.upiIntent.rawValue
             case .upiCollect:
-                return "upi_collect"
+                return PaymentMethodType.upiCollect.rawValue
             }
         }
     }
@@ -45,18 +43,11 @@ package final class UPIComponent: PresentablePaymentComponent,
         static let virtualPaymentAddressInputItem = "virtualPaymentAddressInputItem"
     }
     
-    internal enum Images {
-        internal static let errorIcon = "error"
-    }
-    
-    /// Configuration for UPI Component.
-    package typealias Configuration = BasicComponentConfiguration
-
     /// The context object for this component.
     package var context: AdyenContext
 
     /// The payment method object for this component.
-    package var paymentMethod: PaymentMethod {
+    package var paymentMethod: PaymentMethodModel {
         upiPaymentMethod
     }
     
@@ -69,10 +60,13 @@ package final class UPIComponent: PresentablePaymentComponent,
         style: configuration.style
     )
     
+    package let type: PaymentComponentType = .regular
+    package let requiresUserInteraction: Bool = true
+    
     /// Component's configuration
-    package var configuration: Configuration
+    package var configuration: BasicComponentConfiguration
 
-    private let upiPaymentMethod: UPIPaymentMethod
+    private let upiPaymentMethod: UPIPaymentMethodModel
     
     internal private(set) var currentSelectedItemIdentifier: String?
     
@@ -86,9 +80,9 @@ package final class UPIComponent: PresentablePaymentComponent,
     /// - Parameter context: The context object for this component.
     /// - Parameter configuration: The configuration for the component.
     package init(
-        paymentMethod: UPIPaymentMethod,
+        paymentMethod: UPIPaymentMethodModel,
         context: AdyenContext,
-        configuration: Configuration = .init()
+        configuration: BasicComponentConfiguration = .init()
     ) {
         self.upiPaymentMethod = paymentMethod
         self.context = context
@@ -126,11 +120,8 @@ package final class UPIComponent: PresentablePaymentComponent,
             text: localizedString(
                 .upiModeSelection,
                 configuration.localizationParameters
-            ),
-            style: configuration.style.footnoteLabel
+            )
         )
-        item.style.color = .Adyen.componentLabel
-        item.style.textAlignment = .left
         item.identifier = ViewIdentifierBuilder.build(
             scopeInstance: self,
             postfix: ViewIdentifier.instructionsItem
@@ -166,10 +157,8 @@ package final class UPIComponent: PresentablePaymentComponent,
             text: localizedString(
                 .upiCollectInstruction,
                 configuration.localizationParameters
-            ),
-            style: configuration.style.footnoteLabel
+            )
         )
-        item.style.textAlignment = .left
         item.identifier = ViewIdentifierBuilder.build(
             scopeInstance: self,
             postfix: ViewIdentifier.vpaInputTitleItem
@@ -202,10 +191,8 @@ package final class UPIComponent: PresentablePaymentComponent,
             text: localizedString(
                 .upiIntentInstruction,
                 configuration.localizationParameters
-            ),
-            style: configuration.style.footnoteLabel
+            )
         )
-        item.style.textAlignment = .left
         item.identifier = ViewIdentifierBuilder.build(
             scopeInstance: self,
             postfix: ViewIdentifier.vpaInputTitleItem
@@ -236,7 +223,7 @@ package final class UPIComponent: PresentablePaymentComponent,
     
     internal lazy var errorItem: FormErrorItem = {
         let errorMessage = localizedString(LocalizationKey.upiErrorNoAppSelected, configuration.localizationParameters)
-        let item = FormErrorItem(message: errorMessage, iconName: Images.errorIcon, style: FormErrorItemStyle())
+        let item = FormErrorItem(message: errorMessage, style: FormErrorItemStyle())
         item.identifier = ViewIdentifierBuilder.build(
             scopeInstance: self,
             postfix: ViewIdentifier.errorItem

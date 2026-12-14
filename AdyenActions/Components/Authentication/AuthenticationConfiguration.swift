@@ -5,17 +5,13 @@
 //
 
 import Adyen
-#if canImport(AdyenUI)
-    import AdyenUI
-#endif
+import AdyenUI
 import Foundation
 
 /// Configuration for Authentication related actions, such as 3D Secure 2.
 public struct AuthenticationConfiguration: CheckoutComponentConfiguration {
     
     package let componentType: CheckoutComponentType = .action(.threeDS2)
-    
-    package var showsSubmitButton: Bool // TODO: get rid of this
     
     package var theme: CheckoutTheme
     
@@ -58,7 +54,6 @@ public struct AuthenticationConfiguration: CheckoutComponentConfiguration {
     /// Initializes a new instance of AuthenticationConfiguration
     public init(theme: CheckoutTheme = .default) {
         self.theme = theme
-        self.showsSubmitButton = false
     }
 }
 
@@ -73,7 +68,6 @@ extension AuthenticationConfiguration {
         return copy
     }
 
-    // TODO: Robert: ThreeDSComponent: This can be removed from the public interface and can be introduced later.
     /// Sets the configuration for Delegated Authentication.
     /// - Parameter delegatedAuthentication: The delegated authentication configuration.
     /// - Returns: A modified copy of the configuration.

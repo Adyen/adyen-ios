@@ -14,7 +14,7 @@ import XCTest
 class SEPADirectDebitComponentTests: XCTestCase {
 
     var context: AdyenContext!
-    let method = SEPADirectDebitPaymentMethod(type: .sepaDirectDebit, name: "test_name")
+    let method = SEPADirectDebitPaymentMethodModel(type: .sepaDirectDebit, name: "test_name")
 
     override func setUpWithError() throws {
         try super.setUpWithError()
@@ -51,7 +51,7 @@ class SEPADirectDebitComponentTests: XCTestCase {
         XCTAssertEqual(sut.ibanItem.title, localizedString(.sepaIbanItemTitle, sut.configuration.localizationParameters))
         XCTAssertEqual(sut.ibanItem.validationFailureMessage, localizedString(.sepaIbanItemInvalid, sut.configuration.localizationParameters))
 
-        XCTAssertEqual(sut.button.title, localizedSubmitButtonTitle(with: Dummy.amount, style: .immediate, sut.configuration.localizationParameters))
+        XCTAssertEqual(sut.button.title, AmountAwarePaymentStringsPolicy.payButtonTitle(with: Dummy.amount, localizationParameters: sut.configuration.localizationParameters))
     }
 
     func testLocalizationWithZeroPayment() {
@@ -66,9 +66,9 @@ class SEPADirectDebitComponentTests: XCTestCase {
         XCTAssertEqual(sut.ibanItem.title, localizedString(.sepaIbanItemTitle, sut.configuration.localizationParameters))
         XCTAssertEqual(sut.ibanItem.validationFailureMessage, localizedString(.sepaIbanItemInvalid, sut.configuration.localizationParameters))
 
-        XCTAssertEqual(sut.button.title, localizedSubmitButtonTitle(with: zeroAmount, style: .immediate, sut.configuration.localizationParameters))
+        XCTAssertEqual(sut.button.title, AmountAwarePaymentStringsPolicy.payButtonTitle(with: zeroAmount, localizationParameters: sut.configuration.localizationParameters))
 
-        XCTAssertEqual(sut.button.title, localizedString(.confirmPreauthorization, sut.configuration.localizationParameters))
+        XCTAssertEqual(sut.button.title, localizedString(.payButtonLabelZeroAmount, sut.configuration.localizationParameters))
     }
     
     func testLocalizationWithCustomKeySeparator() {
@@ -83,15 +83,15 @@ class SEPADirectDebitComponentTests: XCTestCase {
         XCTAssertEqual(sut.ibanItem.title, localizedString(LocalizationKey(key: "adyen_sepa_ibanItem_title"), sut.configuration.localizationParameters))
         XCTAssertEqual(sut.ibanItem.validationFailureMessage, localizedString(LocalizationKey(key: "adyen_sepa_ibanItem_invalid"), sut.configuration.localizationParameters))
         
-        XCTAssertEqual(sut.button.title, localizedSubmitButtonTitle(with: Dummy.amount, style: .immediate, sut.configuration.localizationParameters))
+        XCTAssertEqual(sut.button.title, AmountAwarePaymentStringsPolicy.payButtonTitle(with: Dummy.amount, localizationParameters: sut.configuration.localizationParameters))
     }
     
     func testUIConfiguration() throws {
         // Given - use TestTheme helper for distinctive, verifiable styling
-        var configuration = SEPADirectDebitComponent.Configuration()
+        var configuration = BasicComponentConfiguration()
         configuration.theme = TestTheme.distinctive()
 
-        let sepaPaymentMethod = SEPADirectDebitPaymentMethod(type: .sepaDirectDebit, name: "Test name")
+        let sepaPaymentMethod = SEPADirectDebitPaymentMethodModel(type: .sepaDirectDebit, name: "Test name")
         let sut = SEPADirectDebitComponent(
             paymentMethod: sepaPaymentMethod,
             context: context,
@@ -121,7 +121,7 @@ class SEPADirectDebitComponentTests: XCTestCase {
     }
 
     func testBigTitle() {
-        let sepaPaymentMethod = SEPADirectDebitPaymentMethod(type: .sepaDirectDebit, name: "Test name")
+        let sepaPaymentMethod = SEPADirectDebitPaymentMethodModel(type: .sepaDirectDebit, name: "Test name")
         let sut = SEPADirectDebitComponent(paymentMethod: sepaPaymentMethod, context: context)
         
         setupRootViewController(sut.viewController)
@@ -133,7 +133,7 @@ class SEPADirectDebitComponentTests: XCTestCase {
     }
 
     func testStopLoading() {
-        let sepaPaymentMethod = SEPADirectDebitPaymentMethod(type: .sepaDirectDebit, name: "Test name")
+        let sepaPaymentMethod = SEPADirectDebitPaymentMethodModel(type: .sepaDirectDebit, name: "Test name")
         let sut = SEPADirectDebitComponent(paymentMethod: sepaPaymentMethod, context: context)
 
         setupRootViewController(sut.viewController)
@@ -147,7 +147,7 @@ class SEPADirectDebitComponentTests: XCTestCase {
     }
 
     func testEmptyFieldsValidation() {
-        let sepaPaymentMethod = SEPADirectDebitPaymentMethod(type: .sepaDirectDebit, name: "Test name")
+        let sepaPaymentMethod = SEPADirectDebitPaymentMethodModel(type: .sepaDirectDebit, name: "Test name")
         let sut = SEPADirectDebitComponent(paymentMethod: sepaPaymentMethod, context: context)
 
         setupRootViewController(sut.viewController)
@@ -166,23 +166,13 @@ class SEPADirectDebitComponentTests: XCTestCase {
     }
 
     func testSubmission() throws {
-        let sepaPaymentMethod = SEPADirectDebitPaymentMethod(type: .sepaDirectDebit, name: "Test name")
+        let sepaPaymentMethod = SEPADirectDebitPaymentMethodModel(type: .sepaDirectDebit, name: "Test name")
         let sut = SEPADirectDebitComponent(paymentMethod: sepaPaymentMethod, context: context)
 
         setupRootViewController(sut.viewController)
 
-        let expectation = XCTestExpectation(description: "Dummy Expectation")
-
         let delegateMock = PaymentComponentDelegateMock()
         sut.delegate = delegateMock
-        delegateMock.onDidSubmit = { data, component in
-            XCTAssertTrue(component === sut)
-            XCTAssertTrue(data.paymentMethod is SEPADirectDebitDetails)
-            let data = data.paymentMethod as! SEPADirectDebitDetails
-            XCTAssertEqual(data.iban, "NL13TEST0123456789")
-            XCTAssertEqual(data.ownerName, "A. Klaassen")
-            expectation.fulfill()
-        }
 
         wait(for: .milliseconds(300))
         
@@ -194,8 +184,13 @@ class SEPADirectDebitComponentTests: XCTestCase {
         try self.populate(textItemView: XCTUnwrap(nameItemView), with: "A. Klaassen")
 
         payButtonItemViewButton?.sendActions(for: .touchUpInside)
-        
-        wait(for: [expectation], timeout: 5)
+
+        let arguments = try XCTUnwrap(delegateMock.didSubmitReceivedArguments)
+        XCTAssertTrue(arguments.component === sut)
+        XCTAssertTrue(arguments.data.paymentMethod is SEPADirectDebitDetails)
+        let data = try XCTUnwrap(arguments.data.paymentMethod as? SEPADirectDebitDetails)
+        XCTAssertEqual(data.iban, "NL13TEST0123456789")
+        XCTAssertEqual(data.ownerName, "A. Klaassen")
     }
 
     func testViewDidLoadShouldSendInitialCall() {
@@ -203,7 +198,7 @@ class SEPADirectDebitComponentTests: XCTestCase {
         let analyticsProviderMock = AnalyticsProviderMock()
         let context = Dummy.context(analyticsProvider: analyticsProviderMock)
         let mockViewController = UIViewController()
-        let sepaPaymentMethod = SEPADirectDebitPaymentMethod(type: .sepaDirectDebit, name: "Test name")
+        let sepaPaymentMethod = SEPADirectDebitPaymentMethodModel(type: .sepaDirectDebit, name: "Test name")
         let sut = SEPADirectDebitComponent(
             paymentMethod: sepaPaymentMethod,
             context: context
@@ -221,7 +216,7 @@ class SEPADirectDebitComponentTests: XCTestCase {
 
     func testSubmitShouldCallPaymentDelegateDidSubmit() throws {
         // Given
-        let paymentMethod = SEPADirectDebitPaymentMethod(type: .sepaDirectDebit, name: "Test name")
+        let paymentMethod = SEPADirectDebitPaymentMethodModel(type: .sepaDirectDebit, name: "Test name")
         let sut = SEPADirectDebitComponent(
             paymentMethod: paymentMethod,
             context: context
@@ -229,13 +224,8 @@ class SEPADirectDebitComponentTests: XCTestCase {
 
         setupRootViewController(sut.viewController)
 
-        let didSubmitExpectation = XCTestExpectation(description: "Expect delegate.didSubmit() to be called.")
-
         let delegateMock = PaymentComponentDelegateMock()
         sut.delegate = delegateMock
-        delegateMock.onDidSubmit = { data, component in
-            didSubmitExpectation.fulfill()
-        }
 
         let ibanItemView: FormTextItemView<FormTextInputItem> = try XCTUnwrap(sut.viewController.view.findView(with: "AdyenComponents.SEPADirectDebitComponent.ibanItem"))
         let nameItemView: FormTextItemView<FormTextInputItem> = try XCTUnwrap(sut.viewController.view.findView(with: "AdyenComponents.SEPADirectDebitComponent.nameItem"))
@@ -247,7 +237,6 @@ class SEPADirectDebitComponentTests: XCTestCase {
         sut.performSubmit()
 
         // Then
-        wait(for: [didSubmitExpectation], timeout: 10)
         XCTAssertEqual(delegateMock.didSubmitCallsCount, 1)
     }
 }

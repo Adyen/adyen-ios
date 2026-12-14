@@ -18,9 +18,10 @@ package final class BCMCComponent: CardComponent {
     ///   - context: The context object for this component.
     ///   - configuration: The configuration of the component.
     package init(
-        paymentMethod: BCMCPaymentMethod,
+        paymentMethod: BCMCPaymentMethodModel,
         context: AdyenContext,
-        configuration: CardConfiguration = .init()
+        configuration: CardConfiguration = .init(),
+        callbacks: CardCallbacks
     ) {
         let configuration = configuration.bcmcConfiguration()
         let binInfoProvider = BinInfoProvider(
@@ -33,22 +34,25 @@ package final class BCMCComponent: CardComponent {
             paymentMethod: paymentMethod,
             context: context,
             configuration: configuration,
-            binProvider: binInfoProvider
+            binProvider: binInfoProvider,
+            callbacks: callbacks
         )
     }
     
     override internal init(
-        paymentMethod: AnyCardPaymentMethod,
+        paymentMethod: AnyCardPaymentMethodModel,
         context: AdyenContext,
         configuration: CardConfiguration,
-        binProvider: AnyBinInfoProvider
+        binProvider: AnyBinInfoProvider,
+        callbacks: CardCallbacks = .init()
     ) {
         let configuration = configuration.bcmcConfiguration()
         super.init(
             paymentMethod: paymentMethod,
             context: context,
             configuration: configuration,
-            binProvider: binProvider
+            binProvider: binProvider,
+            callbacks: callbacks
         )
     }
 

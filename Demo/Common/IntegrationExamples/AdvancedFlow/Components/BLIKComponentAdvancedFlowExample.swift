@@ -8,21 +8,17 @@ import Adyen
 import AdyenActions
 import AdyenCheckout
 import AdyenComponents
-import AdyenUI
 
 @MainActor
 internal final class BLIKComponentAdvancedFlowExample: InitialDataAdvancedFlowProtocol {
 
     internal weak var presenter: PresenterExampleProtocol?
 
-    private var checkout: AdvancedCheckout?
+    private var checkout: Checkout?
     private var adyenComponent: CheckoutPaymentComponent?
 
     internal lazy var apiClient = ApiClientHelper.generateApiClient()
     private lazy var asyncApiClient = ApiClientHelper.generateAsyncApiClient()
-
-    /// comes from demo app protocol, unused on new structure
-    internal var context: AdyenContext?
 
     internal init() {}
 
@@ -43,58 +39,58 @@ internal final class BLIKComponentAdvancedFlowExample: InitialDataAdvancedFlowPr
         }
     }
 
-    private func blikComponent(from paymentMethods: PaymentMethods) async throws
+    private func blikComponent(from paymentMethods: PaymentMethodsModel) async throws
         -> CheckoutPaymentComponent {
 
         let configuration = try CheckoutConfiguration(
             environment: ConfigurationConstants.componentsEnvironment,
-            amount: ConfigurationConstants.current.amount,
             clientKey: ConfigurationConstants.clientKey,
             analyticsConfiguration: .init(
                 isEnabled: ConfigurationConstants.current.analyticsSettings.isEnabled
             )
-        ) {
-            BLIKComponentConfiguration()
-        }
-        .theme(
-            CheckoutTheme(
-                colors: .init(
-                    primary: .systemBlue,
-                    destructive: .systemRed,
-                    textOnDestructive: .white,
-                    disabled: .systemGray,
-                    textOnDisabled: .lightGray
+        ) {}
+            .theme(ConfigurationConstants.current.themeSettings.checkoutTheme)
+
+        let callbacks = AdvancedCheckoutCallbacks(
+            onSubmit: { [weak self] data in
+                guard let self else { return .completion(resultCode: "Error") }
+                return await self.callPayments(with: data)
+            },
+            onAdditionalDetails: { [weak self] data in
+                guard let self else { return .completion(resultCode: "Error") }
+                return await self.callDetails(with: data)
+            },
+            onComplete: { [weak self] result in
+                self?.dismissAndShowAlert(
+                    result.resultCode.isSuccess,
+                    result.resultCode.rawValue
                 )
-            )
-            .cornerRadius(8.0)
+            },
+            onFailure: { [weak self] error in
+                self?.dismissAndShowAlert(false, error.localizedDescription)
+            }
         )
+        .onAction { [weak self] _, actionViewController in
+            guard let self else { return }
+            self.presenter?.present(
+                viewController: self.viewController(wrapping: actionViewController),
+                completion: nil
+            )
+        }
 
         let checkout = try await Checkout.setup(
             with: paymentMethods,
             configuration: configuration,
-            presentationDelegate: self
+            callbacks: callbacks
         )
-        .onSubmit { [weak self] data in
-            guard let self else { return .completion(resultCode: "Error") }
-            return await self.callPayments(with: data)
-        }
-        .onAdditionalDetails { [weak self] data in
-            guard let self else { return .completion(resultCode: "Error") }
-            return await self.callDetails(with: data)
-        }
-        .onComplete { [weak self] result in
-            self?.dismissAndShowAlert(
-                result.resultCode.isSuccess,
-                result.resultCode.rawValue
-            )
-        }
-        .onFailure { [weak self] error in
-            self?.dismissAndShowAlert(false, error.localizedDescription)
-        }
 
         self.checkout = checkout
 
-        return try checkout.createPaymentComponent(for: .blik)
+        guard let paymentMethod = checkout.paymentMethods.regular.first(where: { $0.type == .blik }) else {
+            throw CheckoutError(code: .paymentMethodFailure, message: "Payment method blik is not available.")
+        }
+
+        return try checkout.createPaymentComponent(for: paymentMethod)
     }
 
     // MARK: - Backend calls
@@ -153,9 +149,19 @@ internal final class BLIKComponentAdvancedFlowExample: InitialDataAdvancedFlowPr
     }
 
     private func viewController(for component: CheckoutPaymentComponent) -> UIViewController {
-        guard let viewController = component.viewController else { fatalError("Cannot find component's view controller") }
-        let navigation = UINavigationController(rootViewController: viewController)
-        viewController.navigationItem.leftBarButtonItem = .init(
+        let componentViewController = component.viewController
+        let navigation = UINavigationController(rootViewController: componentViewController)
+        componentViewController.navigationItem.leftBarButtonItem = .init(
+            barButtonSystemItem: .cancel,
+            target: self,
+            action: #selector(cancelPressed)
+        )
+        return navigation
+    }
+
+    private func viewController(wrapping actionViewController: UIViewController) -> UIViewController {
+        let navigation = UINavigationController(rootViewController: actionViewController)
+        actionViewController.navigationItem.leftBarButtonItem = .init(
             barButtonSystemItem: .cancel,
             target: self,
             action: #selector(cancelPressed)
@@ -167,12 +173,5 @@ internal final class BLIKComponentAdvancedFlowExample: InitialDataAdvancedFlowPr
         // TODO: component cancellation?
         //        component?.cancelIfNeeded()
         presenter?.dismiss(completion: nil)
-    }
-}
-
-extension BLIKComponentAdvancedFlowExample: PresentationDelegate {
-
-    internal func present(viewController: UIViewController) {
-        presenter?.present(viewController: viewController, completion: nil)
     }
 }

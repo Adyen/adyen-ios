@@ -5,46 +5,15 @@
 //
 
 import Adyen
-#if canImport(AdyenComponents)
-    import AdyenComponents
-#endif
-#if canImport(AdyenActions)
-    import AdyenActions
-#endif
-#if canImport(AdyenCard)
-    import AdyenCard
-#endif
+import AdyenActions
+import AdyenCard
+import AdyenComponents
 import AdyenNetworking
 import UIKit
 
-extension DropInComponent: NavigationDelegate {
-
-    internal func dismiss(completion: (() -> Void)? = nil) {
-        viewController.dismiss(animated: true, completion: completion)
-    }
-
-    @_spi(AdyenInternal)
-    public func present(viewController: UIViewController) {
-        self.viewController.present(viewController, animated: true)
-    }
-
-}
-
-extension DropInComponent: FinalizableComponent {
-
-    public func didFinalize(with success: Bool, completion: (() -> Void)?) {
-        stopLoading()
-        if let finalizableComponent = selectedPaymentComponent as? FinalizableComponent {
-            finalizableComponent.didFinalize(with: success, completion: completion)
-        } else {
-            completion?()
-        }
-    }
-}
-
 extension DropInComponent: ReadyToSubmitPaymentComponentDelegate {
 
-    package func showConfirmation(for component: GenericPaymentComponent, with order: PartialPaymentOrder?) {
+    package func showConfirmation(for component: PaymentComponent, with order: PartialPaymentOrder?) {
 //        let newRootViewController = resolvePreselectedPaymentMethodView(
 //            for: component,
 //            onCancel: { [weak self] in

@@ -6,14 +6,10 @@
 
 import Adyen
 @_spi(AdyenInternal) import struct Adyen.LocalizationKey
+import AdyenEncryption
+import AdyenUI
 import UIKit
-#if canImport(AdyenEncryption)
-    import AdyenEncryption
-#endif
-#if canImport(AdyenUI)
-    import AdyenUI
-    @_spi(AdyenInternal) import class AdyenUI.FormViewController
-#endif
+@_spi(AdyenInternal) import class AdyenUI.FormViewController
 
 internal protocol CardViewControllerProtocol {
     func update(storePaymentMethodFieldVisibility isVisible: Bool)
@@ -28,12 +24,16 @@ internal class CardViewController: FormViewController {
     private let formStyle: FormComponentStyle
     private var issuingCountryCode: String?
     private var billingAddressSectionItem: FormItem?
+    private var installmentsSectionItem: FormItem?
     private let amount: Amount?
-    private let initialCountryCode: String
+    private let initialCountryCode: String?
     private let scope: String
     private let cardLogos: [FormCardLogosItem.CardBrandLogo]
     private let allowedCoBadgedCardBrands: [CardBrand] = [.carteBancaire, .bcmc, .dankort]
     private let cardScannerAnalyticsHandler: CardScannerAnalyticsHandler
+    private let addressCallbacks: AddressCallbacks?
+    private let secondaryScreenPresenter: WeakReferenceViewControllerPresenter
+
     private lazy var cardScannerController: CardScannerControlling = {
         var controller: CardScannerControlling = CardScannerController(presenter: self, analyticsHandler: cardScannerAnalyticsHandler)
         controller.title = localizedString(.cardScanYourCardButton, localizationParameters)
@@ -44,7 +44,11 @@ internal class CardViewController: FormViewController {
     }()
     
     private var isCardScannerAvailable: Bool {
-        cardScannerController.isScannerAvailable
+        configuration.showCardScanner && cardScannerController.isScannerAvailable
+    }
+    
+    private var cardNumberItem: FormCardNumberItem {
+        items.numberContainerItem.numberItem
     }
 
     internal lazy var items = {
@@ -69,9 +73,10 @@ internal class CardViewController: FormViewController {
             initialCountryCode: initialCountryCode,
             localizationParameters: localizationParameters,
             addressViewModelBuilder: DefaultAddressViewModelBuilder(),
-            presenter: self,
+            presenter: secondaryScreenPresenter,
             addressMode: configuration.billingAddressMode,
-            scanCardHandler: scanCardHandler
+            scanCardHandler: scanCardHandler,
+            addressCallbacks: addressCallbacks
         )
     }()
     
@@ -85,10 +90,12 @@ internal class CardViewController: FormViewController {
     ///   - amount: The payment amount.
     ///   - logoProvider: The provider for logo image URLs.
     ///   - supportedCardBrands: The list of supported cards.
-    ///   - initialCountryCode: The initially used country code for the billing address
+    ///   - initialCountryCode: The initially used country code for the billing address, or `nil` when no country can be selected.
     ///   - scope: The view's scope.
     ///   - localizationParameters: Localization parameters.
     ///   - theme: The theme to use for styling.
+    ///   - secondaryScreenPresenter: Shows the secondary screens, like the installments picker or the address lookup.
+    ///    Given by the component, which decides how they appear.
     internal init(
         configuration: CardConfiguration,
         shopperInformation: PrefilledShopperInformation?,
@@ -96,11 +103,13 @@ internal class CardViewController: FormViewController {
         amount: Amount?,
         logoProvider: LogoURLProvider,
         supportedCardBrands: [CardBrand],
-        initialCountryCode: String,
+        initialCountryCode: String?,
         scope: String,
         localizationParameters: LocalizationParameters?,
         theme: CheckoutTheme,
-        cardScannerAnalyticsHandler: @escaping CardScannerAnalyticsHandler
+        secondaryScreenPresenter: ViewControllerPresenter,
+        cardScannerAnalyticsHandler: @escaping CardScannerAnalyticsHandler,
+        addressCallbacks: AddressCallbacks? = nil
     ) {
         self.configuration = configuration
         self.shopperInformation = shopperInformation
@@ -110,10 +119,12 @@ internal class CardViewController: FormViewController {
         self.initialCountryCode = initialCountryCode
         self.amount = amount
         self.cardScannerAnalyticsHandler = cardScannerAnalyticsHandler
+        self.addressCallbacks = addressCallbacks
+        self.secondaryScreenPresenter = .init(secondaryScreenPresenter)
 
-        self.cardLogos = supportedCardBrands.map {
-            .init(url: logoProvider.logoURL(withName: $0.rawValue), brand: $0)
-        }
+        self.cardLogos = supportedCardBrands
+            .filter { !$0.isLogoHidden }
+            .map { .init(url: logoProvider.logoURL(withName: $0.rawValue), brand: $0) }
 
         super.init(
             scrollEnabled: configuration.showsSubmitButton,
@@ -128,15 +139,7 @@ internal class CardViewController: FormViewController {
         setupView()
         setupViewRelations()
         observeNumberItem()
-        observeCoBadgedCardItem()
-        items.coBadgedCardItem.onCardBrandSelection = { [weak self] cardBrand in
-            self?.handleSelection(cardBrand)
-        }
         super.viewDidLoad()
-    }
-
-    override internal func viewWillAppear(_ animated: Bool) {
-        super.viewWillAppear(animated)
         prefill()
     }
 
@@ -144,25 +147,28 @@ internal class CardViewController: FormViewController {
 
     internal weak var cardDelegate: CardViewControllerDelegate?
 
-    internal var card: Card {
+    internal var card: CheckoutCard {
         let expiryMonth = items.expiryDateItem.expiryMonth
         let expiryYear = items.expiryDateItem.expiryYear
         
-        return Card(
-            number: items.numberContainerItem.numberItem.value,
+        return CheckoutCard(
+            number: cardNumberItem.value,
             securityCode: configuration.showSecurityCode ? items.securityCodeItem.nonEmptyValue : nil,
             expiryMonth: expiryMonth,
-            expiryYear: expiryYear,
-            holder: configuration.showCardholderName ? items.holderNameItem.nonEmptyValue : nil
+            expiryYear: expiryYear
         )
+    }
+
+    internal var holderName: String? {
+        configuration.showCardholderName ? items.holderNameItem.nonEmptyValue : nil
     }
     
     internal var selectedBrand: String? {
-        items.numberContainerItem.numberItem.currentBrand?.brand.rawValue
+        cardNumberItem.currentBrand?.brand.rawValue
     }
     
     internal var cardBIN: String {
-        items.numberContainerItem.numberItem.binValue
+        cardNumberItem.binValue
     }
 
     internal var validAddress: PostalAddress? {
@@ -212,11 +218,11 @@ internal class CardViewController: FormViewController {
     internal var storePayment: Bool? {
         configuration.showStorePaymentMethod ? items.storeDetailsItem.value : nil
     }
-    
+
     internal var installments: Installments? {
         guard let installmentsItem = items.installmentsItem,
               !installmentsItem.isHidden.wrappedValue else { return nil }
-        return installmentsItem.value.element.installmentValue
+        return installmentsItem.value?.installmentValue
     }
     
     internal func stopLoading() {
@@ -229,37 +235,47 @@ internal class CardViewController: FormViewController {
         view.isUserInteractionEnabled = false
     }
     
-    internal func update(binInfo: BinLookupResponse) {
-        var brands: [DetectedCardBrand] = []
-
-        // no dual branding if response is from regex (fallback)
-        if binInfo.isCreatedLocally, let firstBrand = binInfo.brands?.first {
-            brands = [firstBrand]
-            items.coBadgedCardItem.isHidden.wrappedValue = true
-            items.coBadgedCardItem.resetItems()
+    internal func handleBinLookupResponse(_ response: BinLookupResponse) {
+        let brands: [DetectedCardBrand]
+        if response.isCreatedLocally {
+            // no dual branding on regex response, get the 1st element
+            brands = Array(response.brands?.prefix(1) ?? [])
         } else {
-            brands = binInfo.brands ?? []
-            showCoBadgedCardsUI(for: brands)
+            brands = response.brands ?? []
         }
-        issuingCountryCode = binInfo.issuingCountryCode
+        
+        cardNumberItem.isBrandDetectedLocally = response.isCreatedLocally
+        updateBrandDisplayMode(for: brands, isLocal: response.isCreatedLocally)
+        
+        issuingCountryCode = response.issuingCountryCode
         items.numberContainerItem.update(brands: brands)
         
         updateAddressItemVisibility(basedOn: brands)
     }
 
-    internal func handleSelection(_ selectedBrand: DetectedCardBrand) {
-        items.coBadgedCardItem.updateSelection(selectedBrand)
-        items.numberContainerItem.numberItem.selectBrand(cardBrand: selectedBrand)
-
-        items.triggerInfoEvent(of: .selected, target: .dualBrandButton, brands: [selectedBrand])
+    private func triggerBrandEvent(
+        of type: AnalyticsEventInfo.InfoType,
+        brands: [DetectedCardBrand]
+    ) {
+        items.triggerInfoEvent(of: type, target: .dualBrandButton, brands: brands)
     }
 
-    internal func showCoBadgedCardsUI(for brands: [DetectedCardBrand]) {
-        let coBadgedBrands = brands.filter { brand in
-            allowedCoBadgedCardBrands.contains(brand.brand)
+    private func updateBrandDisplayMode(for brands: [DetectedCardBrand], isLocal: Bool) {
+        guard !isLocal else {
+            cardNumberItem.brandDisplayMode = .single
+            return
         }
-        if !coBadgedBrands.isEmpty { // Check if there are any co-badged brands
-            items.coBadgedCardItem.updateItems(brands, cardLogos: cardLogos)
+        
+        let isDualBranded = brands.count == 2 && brands.allSatisfy(\.isSupported)
+        let containsAllowedBrands = brands.contains { allowedCoBadgedCardBrands.contains($0.brand) }
+        
+        if isDualBranded, containsAllowedBrands {
+            cardNumberItem.brandDisplayMode = .dualSelectable
+            triggerBrandEvent(of: .displayed, brands: brands)
+        } else if isDualBranded {
+            cardNumberItem.brandDisplayMode = .dualUnselectable
+        } else {
+            cardNumberItem.brandDisplayMode = .single
         }
     }
 }
@@ -283,28 +299,11 @@ extension CardViewController {
     
     /// Observe the brand changes to update all other fields.
     private func observeNumberItem() {
-        // `initialBrand` is updated in cardNumberItem after binlookup response
-        observe(items.numberContainerItem.numberItem.$initialBrand) { [weak self] newBrand in
+        observe(cardNumberItem.$selectedBrand) { [weak self] newBrand in
             self?.updateFields(from: newBrand)
         }
-        
-        // `selectedDualBrand` is updated in `FormCardNumberItemView` with dual brand selection
-        observe(items.numberContainerItem.numberItem.$selectedDualBrand) { [weak self] newBrand in
-            self?.updateFields(from: newBrand)
-        }
-    }
-
-    private func observeCoBadgedCardItem() {
-        observe(items.coBadgedCardItem.$updatedCardBrands) { [weak self] brands in
-            guard let brands, brands.count > 0 else {
-                return
-            }
-            self?.items.triggerInfoEvent(
-                of: .displayed,
-                target: .dualBrandButton,
-                brands: brands
-            )
-
+        cardNumberItem.onUserBrandSelection = { [weak self] selectedBrand in
+            self?.triggerBrandEvent(of: .selected, brands: [selectedBrand])
         }
     }
 
@@ -317,7 +316,9 @@ extension CardViewController {
         items.additionalAuthPasswordItem.isHidden.wrappedValue = kcpItemsHidden
         items.additionalAuthCodeItem.isHidden.wrappedValue = kcpItemsHidden
         items.socialSecurityNumberItem.isHidden.wrappedValue = shouldHideSocialSecurityItem(with: brand)
-        items.installmentsItem?.update(cardBrand: brand?.brand)
+        // Card-based installment options only apply to brands confirmed by `/binLookup`.
+        let reliableBrand = brand?.isReliable == true ? brand?.brand : nil
+        items.installmentsItem?.update(cardBrand: reliableBrand)
     }
     
     // MARK: Private methods
@@ -335,8 +336,6 @@ extension CardViewController {
             append(items.holderNameItem)
         }
 
-        append(items.coBadgedCardItem)
-
         if configuration.koreanAuthenticationVisibility != .hide {
             append(items.additionalAuthCodeItem)
             append(items.additionalAuthPasswordItem)
@@ -346,8 +345,10 @@ extension CardViewController {
             append(items.socialSecurityNumberItem)
         }
         
-        if let installmentsItem = items.installmentsItem {
+        if let installmentsItem {
+            installmentsSectionItem = installmentsItem
             append(installmentsItem)
+            bindInstallmentsSectionVisibility()
         }
         
         if configuration.showStorePaymentMethod {
@@ -367,6 +368,23 @@ extension CardViewController {
         }
     }
     
+    /// Keeps the installments section (header + field) visibility in sync with the
+    /// installments item, which toggles its own `isHidden` from `update(cardBrand:)`.
+    private func bindInstallmentsSectionVisibility() {
+        guard let installmentsFormItem = items.installmentsItem else { return }
+        installmentsSectionItem?.isVisible = !installmentsFormItem.isHidden.wrappedValue
+        observe(installmentsFormItem.isHidden) { [weak self] isHidden in
+            self?.installmentsSectionItem?.isVisible = !isHidden
+        }
+    }
+    
+    private var installmentsItem: FormItem? {
+        guard let installmentsItem = items.installmentsItem else { return nil }
+        return installmentsItem.withSectionHeader(
+            title: localizedString(.cardInstallmentsTitle, localizationParameters)
+        )
+    }
+    
     private var billingAddressItem: FormItem? {
         
         switch configuration.billingAddressMode {
@@ -383,6 +401,9 @@ extension CardViewController {
             return nil
         }
     }
+}
+
+extension CardViewController {
     
     private func prefill() {
         guard let shopperInformation else { return }
@@ -396,8 +417,8 @@ extension CardViewController {
     }
     
     private func setupViewRelations() {
-        observe(items.numberContainerItem.numberItem.publisher) { [weak self] in self?.didChange(pan: $0) }
-        observe(items.numberContainerItem.numberItem.$binValue) { [weak self] in self?.didChange(bin: $0) }
+        observe(cardNumberItem.publisher) { [weak self] in self?.didChange(pan: $0) }
+        observe(cardNumberItem.$binValue) { [weak self] in self?.didChange(bin: $0) }
         
         items.button.buttonSelectionHandler = { [weak cardDelegate] in
             cardDelegate?.didSelectSubmitButton()

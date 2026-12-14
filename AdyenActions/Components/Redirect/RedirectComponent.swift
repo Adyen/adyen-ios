@@ -56,7 +56,7 @@ package final class RedirectComponent: ActionComponent {
     package weak var delegate: ActionComponentDelegate?
 
     /// Delegates view controller presentation.
-    package weak var presentationDelegate: PresentationDelegate?
+    package weak var actionPresentationDelegate: ActionPresentationDelegate?
 
     internal var appLauncher: AnyAppLauncher = AppLauncher()
     
@@ -124,9 +124,7 @@ package final class RedirectComponent: ActionComponent {
         appLauncher.openUniversalAppUrl(action.url) { [weak self] success in
             guard let self else { return }
             self.registerRedirectBounceBackListener(action)
-            if success {
-                self.delegate?.didOpenExternalApplication(component: self)
-            } else {
+            if !success {
                 self.openInAppBrowser(action)
             }
         }
@@ -140,7 +138,7 @@ package final class RedirectComponent: ActionComponent {
         )
         component.delegate = self
         browserComponent = component
-        presentationDelegate?.present(viewController: component.viewController)
+        actionPresentationDelegate?.present(actionViewController: component.viewController, actionData: ActionData(type: .redirect))
     }
     
     // MARK: - Custom scheme link handling
@@ -150,7 +148,6 @@ package final class RedirectComponent: ActionComponent {
             guard let self else { return }
             if success {
                 self.registerRedirectBounceBackListener(action)
-                self.delegate?.didOpenExternalApplication(component: self)
             } else {
                 self.sendErrorEvent(.redirectFailed, type: .redirect)
                 self.delegate?.didFail(with: RedirectComponent.Error.appNotFound, from: self)
@@ -225,10 +222,6 @@ extension RedirectComponent: BrowserComponentDelegate {
             delegate?.didFail(with: ComponentError.cancelled, from: self)
         }
     }
-
-    internal func didOpenExternalApplication() {
-        delegate?.didOpenExternalApplication(component: self)
-    }
     
 }
 
@@ -238,16 +231,7 @@ extension RedirectComponent: ActionComponentDelegate {
         delegate?.didProvide(data, from: self)
     }
 
-    package func didComplete(from component: ActionComponent) {
-        delegate?.didComplete(from: self)
-    }
-    
     package func didFail(with error: Swift.Error, from component: ActionComponent) {
         delegate?.didFail(with: error, from: self)
     }
-    
-    package func didOpenExternalApplication(component: ActionComponent) {
-        delegate?.didOpenExternalApplication(component: self)
-    }
-    
 }

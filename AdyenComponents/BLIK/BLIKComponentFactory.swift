@@ -5,6 +5,7 @@
 //
 
 import Adyen
+import AdyenUI
 
 /// Factory for creating BLIK payment components.
 ///
@@ -12,8 +13,8 @@ import Adyen
 /// provided BLIK payment method and component configuration.
 @MainActor
 package struct BLIKComponentFactory: PaymentComponentFactory {
-    package typealias Configuration = BLIKComponentConfiguration
-    package typealias Method = BLIKPaymentMethod
+    package typealias Configuration = BasicComponentConfiguration
+    package typealias Method = BLIKPaymentMethodModel
     package typealias Component = BLIKComponent
     
     package init() {}
@@ -26,9 +27,10 @@ package struct BLIKComponentFactory: PaymentComponentFactory {
     ///   - configuration: The configuration for the component.
     /// - Returns: A configured BLIK component.
     package func create(
-        with paymentMethod: BLIKPaymentMethod,
+        with paymentMethod: BLIKPaymentMethodModel,
         context: AdyenContext,
-        configuration: BLIKComponentConfiguration
+        configuration: BasicComponentConfiguration,
+        callbacks _: Never?
     ) -> BLIKComponent {
         BLIKComponent(
             paymentMethod: paymentMethod,
@@ -37,7 +39,14 @@ package struct BLIKComponentFactory: PaymentComponentFactory {
         )
     }
     
-    package func defaultConfiguration() -> BLIKComponentConfiguration {
-        BLIKComponentConfiguration()
+    package func defaultConfiguration() -> BasicComponentConfiguration {
+        BasicComponentConfiguration()
+    }
+
+    package func isAvailable(
+        for _: Method,
+        configuration _: Configuration
+    ) -> Bool {
+        true
     }
 }

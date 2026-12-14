@@ -5,22 +5,37 @@
 //
 
 import Adyen
+import SwiftUI
 import UIKit
 
 /// A rounded button for use in forms.
+/// Use `FormButtonView` to display this button in SwiftUI.
+/// It has a template like [{Progress-indicator} | {image}] {Text}
+/// The progress indicator for the button is a custom one implemented by `CircularProgressView` to show and remove progress we add and remove that view.
+/// When progress is active it replaces the image.
 package final class FormButton: UIControl {
     private enum Constants {
+        static let horizontalPadding: CGFloat = 20
         static let leadingImageWidth: CGFloat = 24
         static let leadingImageHeight: CGFloat = 24
+        static let progressViewSize: CGFloat = 24
+        static let progressViewLineWidth: CGFloat = 2.5
+        static let progressViewMargin: CGFloat = 0
     }
 
     private var style: ButtonStyle
     private var buttonStyle: AdyenButtonStyle = .primary(for: .default)
+    private let titleStyle: AdyenLabelStyle
 
     /// Initializes the form button.
     ///
     /// - Parameter style: The `FormButton` UI style.
     package init(style: ButtonStyle) {
+        self.titleStyle = AdyenLabelStyle(
+            font: AdyenFonts.default.bodyEmphasized,
+            color: style.title.color,
+            textAlignment: .center
+        )
         self.style = style
         super.init(frame: .zero)
         
@@ -28,7 +43,6 @@ package final class FormButton: UIControl {
         accessibilityTraits = .button
         
         addSubview(backgroundView)
-        addSubview(activityIndicatorView)
         addSubview(contentStackView)
 
         backgroundColor = style.backgroundColor
@@ -45,6 +59,7 @@ package final class FormButton: UIControl {
         style: ButtonStyle = .init(title: .init(font: .preferredFont(forTextStyle: .body), color: .red))
     ) {
         self.buttonStyle = theme.elements.buttons.primary
+        self.titleStyle = theme.elements.labels.bodyEmphasized.color(theme.elements.buttons.primary.textColor)
         self.style = style
         super.init(frame: .zero)
 
@@ -52,7 +67,6 @@ package final class FormButton: UIControl {
         accessibilityTraits = .button
 
         addSubview(backgroundView)
-        addSubview(activityIndicatorView)
         addSubview(contentStackView)
 
         backgroundColor = buttonStyle.backgroundColor
@@ -62,8 +76,9 @@ package final class FormButton: UIControl {
     }
 
     /// Initializes the form button with AdyenButtonStyle.
-    package init(buttonStyle: AdyenButtonStyle) {
+    package init(buttonStyle: AdyenButtonStyle, titleStyle: AdyenLabelStyle) {
         self.buttonStyle = buttonStyle
+        self.titleStyle = titleStyle.color(buttonStyle.textColor)
         self.style = .init(title: .init(font: .preferredFont(forTextStyle: .body), color: .red))
         super.init(frame: .zero)
 
@@ -71,7 +86,6 @@ package final class FormButton: UIControl {
         accessibilityTraits = .button
 
         addSubview(backgroundView)
-        addSubview(activityIndicatorView)
         addSubview(contentStackView)
 
         backgroundColor = buttonStyle.backgroundColor
@@ -107,27 +121,69 @@ package final class FormButton: UIControl {
         }
     }
     
-    internal lazy var titleLabel: UILabel = {
-        let titleLabel = UILabel(style: TextStyle(
-            font: AdyenFonts.default.bodyEmphasized,
-            color: buttonStyle.textColor
-        ))
+    /// Overrides the text color of the button style while the button is enabled and not loading.
+    /// Set it to `nil` to use the text color of the button style again.
+    package var titleColor: UIColor? {
+        didSet {
+            updateAppearance()
+        }
+    }
+    
+    internal lazy var titleLabel: AdyenLabel = {
+        let titleLabel = AdyenLabel()
+        titleLabel.apply(titleStyle)
         titleLabel.isAccessibilityElement = false
         
         return titleLabel
     }()
     
-    // MARK: - Leading Image
+    // MARK: - Leading Accessory
     
-    /// The optional leading image displayed to the left of the title.
-    package var leadingImage: UIImage? {
+    /// The content shown in the leading slot before the title. Only one accessory can be shown at a time.
+    private enum LeadingAccessory {
+        case none
+        case image(UIImage)
+        case progress
+    }
+    
+    private var leadingAccessory: LeadingAccessory = .none {
         didSet {
-            leadingImageView.image = leadingImage
-            leadingImageView.isHidden = leadingImage == nil
+            applyLeadingAccessory()
         }
     }
     
-    private lazy var leadingImageView: UIImageView = {
+    /// The accessory to show when the button is not loading.
+    private var idleLeadingAccessory: LeadingAccessory {
+        leadingImage.map(LeadingAccessory.image) ?? .none
+    }
+    
+    private func applyLeadingAccessory() {
+        switch leadingAccessory {
+        case .none:
+            leadingImageView.isHidden = true
+            hideProgressView()
+        case let .image(image):
+            leadingImageView.image = image
+            leadingImageView.isHidden = false
+            hideProgressView()
+        case .progress:
+            leadingImageView.isHidden = true
+            showProgressView()
+        }
+    }
+    
+    // MARK: - Leading Image
+    
+    /// The optional leading image displayed to the left of the title.
+    /// While loading, the progress view takes its place and the image comes back when loading ends.
+    package var leadingImage: UIImage? {
+        didSet {
+            guard !showsActivityIndicator else { return }
+            leadingAccessory = idleLeadingAccessory
+        }
+    }
+    
+    internal lazy var leadingImageView: UIImageView = {
         let imageView = UIImageView()
         imageView.translatesAutoresizingMaskIntoConstraints = false
         imageView.contentMode = .scaleAspectFit
@@ -139,11 +195,11 @@ package final class FormButton: UIControl {
     }()
     
     internal lazy var contentStackView: UIStackView = {
-        let stackView = UIStackView(arrangedSubviews: [leadingImageView, titleLabel])
+        let stackView = UIStackView(arrangedSubviews: [progressContainerView, leadingImageView, titleLabel])
         stackView.translatesAutoresizingMaskIntoConstraints = false
         stackView.axis = .horizontal
         stackView.alignment = .center
-        stackView.spacing = 8
+        stackView.spacing = 12
         stackView.isUserInteractionEnabled = false
         return stackView
     }()
@@ -156,39 +212,83 @@ package final class FormButton: UIControl {
         }
     }
     
-    // MARK: - Activity Indicator View
+    // MARK: - Progress View
     
-    /// Boolean value indicating whether an activity indicator should be shown.
+    /// Boolean value indicating whether a progress view should be shown.
     package var showsActivityIndicator: Bool {
         get {
-            activityIndicatorView.isAnimating
+            if case .progress = leadingAccessory {
+                return true
+            }
+            return false
         }
         
         set {
-            if newValue {
-                activityIndicatorView.startAnimating()
-                contentStackView.alpha = 0.0
-                isEnabled = false
-            } else {
-                activityIndicatorView.stopAnimating()
-                contentStackView.alpha = 1.0
-                isEnabled = true
-            }
+            leadingAccessory = newValue ? .progress : idleLeadingAccessory
+            isEnabled = !newValue
         }
     }
     
-    private lazy var activityIndicatorView: UIActivityIndicatorView = {
-        let activityIndicatorView = UIActivityIndicatorView(style: activityIndicatorStyle)
-        activityIndicatorView.color = titleLabel.textColor
-        activityIndicatorView.backgroundColor = .clear
-        activityIndicatorView.translatesAutoresizingMaskIntoConstraints = false
-        activityIndicatorView.hidesWhenStopped = true
-        activityIndicatorView.accessibilityIdentifier = ViewIdentifierBuilder.build(scopeInstance: self, postfix: "activityIndicator")
-        return activityIndicatorView
+    private var progressContentView: (UIView & UIContentView)?
+    
+    private lazy var progressContainerView: UIView = {
+        let view = UIView()
+        view.translatesAutoresizingMaskIntoConstraints = false
+        view.backgroundColor = .clear
+        view.isHidden = true
+        view.accessibilityIdentifier = ViewIdentifierBuilder.build(scopeInstance: self, postfix: "activityIndicator")
+        return view
     }()
     
-    private var activityIndicatorStyle: UIActivityIndicatorView.Style {
-        .medium
+    private func makeProgressConfiguration() -> UIContentConfiguration {
+        UIHostingConfiguration {
+            CircularProgressView(
+                arcColor: contentColor,
+                trackColor: contentColor,
+                size: Constants.progressViewSize,
+                lineWidth: Constants.progressViewLineWidth
+            )
+        }
+        .margins(.all, Constants.progressViewMargin)
+    }
+    
+    private func showProgressView() {
+        guard progressContentView == nil else { return }
+        let contentView = makeProgressConfiguration().makeContentView()
+        contentView.backgroundColor = .clear
+        contentView.translatesAutoresizingMaskIntoConstraints = false
+        progressContainerView.addSubview(contentView)
+        (contentView as UIView).adyen.anchor(inside: progressContainerView)
+        progressContentView = contentView
+        progressContainerView.isHidden = false
+    }
+    
+    private func hideProgressView() {
+        progressContentView?.removeFromSuperview()
+        progressContentView = nil
+        progressContainerView.isHidden = true
+    }
+    
+    private var contentColor: UIColor {
+        if showsActivityIndicator {
+            return buttonStyle.loadingTextColor
+        }
+        return isEnabled ? titleColor ?? buttonStyle.textColor : buttonStyle.disabledTextColor
+    }
+    
+    private var stateBackgroundColor: UIColor {
+        if showsActivityIndicator {
+            return buttonStyle.loadingBackgroundColor
+        }
+        return isEnabled ? buttonStyle.backgroundColor : buttonStyle.disabledBackgroundColor
+    }
+    
+    private func updateAppearance() {
+        backgroundView.baseColor = stateBackgroundColor
+        backgroundColor = stateBackgroundColor
+        titleLabel.textColor = contentColor
+        leadingImageView.tintColor = contentColor
+        progressContentView?.configuration = makeProgressConfiguration()
     }
     
     // MARK: - Layout
@@ -205,8 +305,14 @@ package final class FormButton: UIControl {
         let contentConstraints = [
             contentStackView.centerXAnchor.constraint(equalTo: centerXAnchor),
             contentStackView.centerYAnchor.constraint(equalTo: centerYAnchor),
-            contentStackView.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor),
-            contentStackView.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor)
+            contentStackView.leadingAnchor.constraint(
+                greaterThanOrEqualTo: leadingAnchor,
+                constant: Constants.horizontalPadding
+            ),
+            contentStackView.trailingAnchor.constraint(
+                lessThanOrEqualTo: trailingAnchor,
+                constant: -Constants.horizontalPadding
+            )
         ].map { $0.adyen.with(priority: .defaultHigh) }
         
         let imageConstraints = [
@@ -214,12 +320,12 @@ package final class FormButton: UIControl {
             leadingImageView.heightAnchor.constraint(equalToConstant: Constants.leadingImageHeight)
         ]
         
-        let spinnerConstraints = [
-            activityIndicatorView.centerXAnchor.constraint(equalTo: centerXAnchor),
-            activityIndicatorView.centerYAnchor.constraint(equalTo: centerYAnchor)
-        ]
-
-        let allConstraints = contentConstraints + imageConstraints + spinnerConstraints + [heightConstraint]
+        let progressConstraints = [
+            progressContainerView.widthAnchor.constraint(equalToConstant: Constants.progressViewSize),
+            progressContainerView.heightAnchor.constraint(equalToConstant: Constants.progressViewSize)
+        ].map { $0.adyen.with(priority: .defaultHigh) }
+        
+        let allConstraints = contentConstraints + imageConstraints + progressConstraints + [heightConstraint]
 
         NSLayoutConstraint.activate(allConstraints)
     }
@@ -232,13 +338,19 @@ package final class FormButton: UIControl {
         }
     }
     
+    override package var isEnabled: Bool {
+        didSet {
+            updateAppearance()
+        }
+    }
+    
 }
 
 extension FormButton {
     
     internal final class BackgroundView: UIView {
         
-        private let color: UIColor
+        private var color: UIColor
         private let rounding: CornerRounding
 
         fileprivate init(
@@ -261,7 +373,16 @@ extension FormButton {
         }
         
         // MARK: - Background Color
-        
+
+        /// The unhighlighted background color of the button.
+        fileprivate var baseColor: UIColor {
+            get { color }
+            set {
+                color = newValue
+                updateBackgroundColor()
+            }
+        }
+
         fileprivate var isHighlighted = false {
             didSet {
                 updateBackgroundColor()

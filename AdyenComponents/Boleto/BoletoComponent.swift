@@ -6,16 +6,14 @@
 
 import Adyen
 @_spi(AdyenInternal) import struct Adyen.LocalizationKey
-#if canImport(AdyenUI)
-    import AdyenUI
-    @_spi(AdyenInternal) import class AdyenUI.FormTextInputItem
-#endif
+import AdyenUI
+@_spi(AdyenInternal) import class AdyenUI.FormTextInputItem
 import Foundation
 import UIKit
 
 /// A component that provides a form for Boleto payment.
 @MainActor
-package final class BoletoComponent: PresentablePaymentComponent,
+package final class BoletoComponent: SecondaryScreenPresentingComponent,
     LoadingComponent,
     AdyenObserver {
 
@@ -24,14 +22,17 @@ package final class BoletoComponent: PresentablePaymentComponent,
 
     package weak var delegate: PaymentComponentDelegate?
 
-    package var paymentMethod: PaymentMethod {
+    package var paymentMethod: PaymentMethodModel {
         boletoPaymentMethod
     }
+
+    package let type: PaymentComponentType = .regular
+    package let requiresUserInteraction: Bool = true
     
     /// The Component's configuration.
     package var configuration: Configuration
 
-    internal let boletoPaymentMethod: BoletoPaymentMethod
+    internal let boletoPaymentMethod: BoletoPaymentMethodModel
     
     /// Initializes the Boleto Component
     /// - Parameters:
@@ -39,7 +40,7 @@ package final class BoletoComponent: PresentablePaymentComponent,
     ///   - context: The context object for this component.
     ///   - configuration: The Component's configuration.
     package init(
-        paymentMethod: BoletoPaymentMethod,
+        paymentMethod: BoletoPaymentMethodModel,
         context: AdyenContext,
         configuration: Configuration
     ) {
@@ -108,6 +109,11 @@ package final class BoletoComponent: PresentablePaymentComponent,
     }()
     
     package lazy var viewController: UIViewController = formComponent.viewController
+
+    /// Shows the billing address screen. The inner form owns it, because the form builds the address field.
+    package var presenter: RoutablePresenter {
+        formComponent.presenter
+    }
 
     /// Constructs the fields for the form based on the configuration
     private var formFields: [PersonalInformation] {
@@ -183,8 +189,10 @@ extension BoletoComponent: TrackableComponent {}
 
 extension BoletoComponent: ViewControllerDelegate {
     
-    package func viewWillAppear(viewController: UIViewController) {
+    package func viewDidLoad(viewController: UIViewController) {
         prefillFields(for: formComponent)
+        sendInitialAnalytics()
+        sendDidLoadEvent()
     }
 }
 
@@ -206,7 +214,7 @@ extension BoletoComponent {
         private let onCreatePaymentDetails: () -> PaymentMethodDetails?
         
         fileprivate init(
-            paymentMethod: PaymentMethod,
+            paymentMethod: PaymentMethodModel,
             context: AdyenContext,
             fields: [PersonalInformation],
             configuration: AbstractPersonalInformationComponent.Configuration,

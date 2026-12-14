@@ -5,10 +5,8 @@
 //
 
 import Adyen
-#if canImport(AdyenUI)
-    import AdyenUI
-    @_spi(AdyenInternal) import class AdyenUI.FormViewController
-#endif
+import AdyenUI
+@_spi(AdyenInternal) import class AdyenUI.FormViewController
 import Foundation
 
 internal final class PhoneFormItemInjector: FormItemInjector, Localizable {
@@ -42,13 +40,13 @@ internal final class PhoneFormItemInjector: FormItemInjector, Localizable {
         identifier: String,
         phoneExtensions: [PhoneExtension],
         style: FormTextItemStyle,
-        presenter: WeakReferenceViewControllerPresenter
+        presenter: ViewControllerPresenter
     ) {
         self.value = value
         self.identifier = identifier
         self.phoneExtensions = phoneExtensions
         self.style = style
-        self.presenter = presenter
+        self.presenter = .init(presenter)
     }
 
     internal func inject(into formViewController: FormViewController) {
