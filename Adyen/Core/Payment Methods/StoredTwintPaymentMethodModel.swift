@@ -7,15 +7,15 @@
 import Foundation
 
 /// A stored TwintPaymentMethodModel.
-public struct StoredTwintPaymentMethodModel: StoredPaymentMethodModel, PaymentMethodDisplayOverridable {
+package struct StoredTwintPaymentMethodModel: StoredPaymentMethodModel, PaymentMethodDisplayOverridable {
 
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
-    public let name: String
+    package let name: String
 
-    public let identifier: String
+    package let identifier: String
 
-    public let supportedShopperInteractions: [ShopperInteraction]
+    package let supportedShopperInteractions: [ShopperInteraction]
 
     package func overriddenDisplayInformation(using parameters: LocalizationParameters?) -> DisplayInformation {
         DisplayInformation(

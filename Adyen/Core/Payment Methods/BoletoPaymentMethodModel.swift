@@ -7,11 +7,11 @@
 import Foundation
 
 /// A Boleto payment method.
-public struct BoletoPaymentMethodModel: PaymentMethodModel {
+package struct BoletoPaymentMethodModel: PaymentMethodModel {
 
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
-    public let name: String
+    package let name: String
     
     private enum CodingKeys: String, CodingKey {
         case type

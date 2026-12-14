@@ -119,7 +119,6 @@
 "adyen.paymentMethods.otherMethods" = "Egyéb";
 "adyen.paymentMethods.storedMethods" = "Tárolt";
 "adyen.paymentMethods.paidMethods" = "Alkalmazott";
-"adyen.paymentMethods.title" = "Fizetési módok";
 "adyen.payment.refused.message" = "A fizetés elutasítva. Próbálkozzon újra.";
 "adyen.sepa.ibanItem.title" = "Számlaszám (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "Érvénytelen számlaszám";

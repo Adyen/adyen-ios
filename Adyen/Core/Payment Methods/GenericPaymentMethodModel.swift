@@ -7,11 +7,11 @@
 import Foundation
 
 /// A payment method that does not require any handling and could be submitted directly.
-public struct GenericPaymentMethodModel: PaymentMethodModel {
+package struct GenericPaymentMethodModel: PaymentMethodModel {
 
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
-    public let name: String
+    package let name: String
 
     private enum CodingKeys: String, CodingKey {
         case type

@@ -5,18 +5,18 @@
 //
 
 /// A stored Cash App Pay account.
-public struct StoredCashAppPayPaymentMethodModel: StoredPaymentMethodModel, PaymentMethodDisplayOverridable {
+package struct StoredCashAppPayPaymentMethodModel: StoredPaymentMethodModel, PaymentMethodDisplayOverridable {
     
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
-    public let name: String
+    package let name: String
     
     /// Public identifier for the customer on Cash App.
-    public let cashtag: String
+    package let cashtag: String
     
-    public let identifier: String
+    package let identifier: String
 
-    public let supportedShopperInteractions: [ShopperInteraction]
+    package let supportedShopperInteractions: [ShopperInteraction]
 
     package func overriddenDisplayInformation(using parameters: LocalizationParameters?) -> DisplayInformation {
         let accessibilityLabel = [

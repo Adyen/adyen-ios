@@ -7,11 +7,11 @@
 import Foundation
 
 /// A SEPA Direct Debit payment method.
-public struct SEPADirectDebitPaymentMethodModel: PaymentMethodModel {
+package struct SEPADirectDebitPaymentMethodModel: PaymentMethodModel {
     
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
     
-    public let name: String
+    package let name: String
         
     private enum CodingKeys: String, CodingKey {
         case type

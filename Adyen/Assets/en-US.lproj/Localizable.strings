@@ -119,7 +119,6 @@
 "adyen.paymentMethods.otherMethods" = "Others";
 "adyen.paymentMethods.storedMethods" = "Favorites";
 "adyen.paymentMethods.paidMethods" = "Applied";
-"adyen.paymentMethods.title" = "Payment Methods";
 "adyen.payment.refused.message" = "The payment was refused. Please try again.";
 "adyen.sepa.ibanItem.title" = "Account Number (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "Invalid account number";

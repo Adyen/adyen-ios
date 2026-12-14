@@ -7,11 +7,11 @@
 import Foundation
 
 /// Any Mealvoucher payment method.
-public struct MealVoucherPaymentMethodModel: PartialPaymentMethodModel, PaymentMethodDisplayOverridable {
+package struct MealVoucherPaymentMethodModel: PartialPaymentMethodModel, PaymentMethodDisplayOverridable {
 
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
-    public let name: String
+    package let name: String
     
     package func overriddenDisplayInformation(using parameters: LocalizationParameters?) -> DisplayInformation {
         DisplayInformation(title: name, subtitle: nil, logoName: type.rawValue)

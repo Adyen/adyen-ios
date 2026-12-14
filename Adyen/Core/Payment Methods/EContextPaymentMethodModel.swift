@@ -7,11 +7,11 @@
 import Foundation
 
 /// An E-context (ATM, Store, Online) or 7eleven payment method.
-public struct EContextPaymentMethodModel: PaymentMethodModel {
+package struct EContextPaymentMethodModel: PaymentMethodModel {
 
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
-    public let name: String
+    package let name: String
 
     private enum CodingKeys: String, CodingKey {
         case type
@@ -20,7 +20,7 @@ public struct EContextPaymentMethodModel: PaymentMethodModel {
 }
 
 /// A 7eleven payment method.
-public typealias SevenElevenPaymentMethodModel = EContextPaymentMethodModel
+package typealias SevenElevenPaymentMethodModel = EContextPaymentMethodModel
 
 // MARK: - PaymentComponentBuildable
 

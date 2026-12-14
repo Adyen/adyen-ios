@@ -7,11 +7,11 @@
 import Foundation
 
 /// A Doku Wallet, Doku Alfamart, or Doku Indomaret payment method.
-public struct DokuPaymentMethodModel: PaymentMethodModel {
+package struct DokuPaymentMethodModel: PaymentMethodModel {
 
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
-    public let name: String
+    package let name: String
     
     private enum CodingKeys: String, CodingKey {
         case type
