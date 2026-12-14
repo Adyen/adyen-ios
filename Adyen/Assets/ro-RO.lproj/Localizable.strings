@@ -119,7 +119,6 @@
 "adyen.paymentMethods.otherMethods" = "Altele";
 "adyen.paymentMethods.storedMethods" = "Salvat";
 "adyen.paymentMethods.paidMethods" = "Aplicate";
-"adyen.paymentMethods.title" = "Metode de plată";
 "adyen.payment.refused.message" = "Plata a fost refuzată. Vă rugăm să încercați din nou.";
 "adyen.sepa.ibanItem.title" = "Număr cont (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "Numărul de cont este incorect";

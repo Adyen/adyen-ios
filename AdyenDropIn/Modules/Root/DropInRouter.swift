@@ -54,7 +54,6 @@ internal class DropInRouter: DropInRouting {
         switch viewModel.root {
         case let .preselected(paymentComponent):
             router = preselectedPaymentMethodAssembler.resolvePreselectedPaymentMethodRouter(
-                listener: self,
                 component: paymentComponent,
                 title: viewModel.title
             )
@@ -65,9 +64,7 @@ internal class DropInRouter: DropInRouting {
                 listener: self
             )
         case .paymentMethodList:
-            router = paymentMethodListAssembler.resolvePaymentMethodListRouter(
-                listener: self
-            )
+            router = paymentMethodListAssembler.resolvePaymentMethodListRouter()
         }
 
         self.childRouter = router
@@ -119,25 +116,6 @@ extension DropInRouter {
     /// Dismissing an action dismisses the drop in it is presented on top of,
     /// as there is no way back to the payment details of the selected payment method.
     internal func didDismissPaymentAction(completion: (() -> Void)?) {
-        dismissDropIn(completion: completion)
-    }
-}
-
-// MARK: - PreselectedPaymentMethodRouterListener
-
-extension DropInRouter: PreselectedPaymentMethodRouterListener {
-    internal func didDismissPreselectedPaymentMethod(completion: (() -> Void)?) {
-        childRouter = nil
-        completion?()
-    }
-}
-
-// MARK: - PaymentMethodListRouterListener
-
-extension DropInRouter: PaymentMethodListRouterListener {
-    
-    /// Dismissing the payment method list dismisses the drop in it is the root of.
-    internal func didDismissPaymentMethodList(completion: (() -> Void)?) {
         dismissDropIn(completion: completion)
     }
 }

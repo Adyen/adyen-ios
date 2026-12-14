@@ -233,6 +233,7 @@ These structs have no public initializers and do not conform to `Codable`. Card-
   - `adyen.cashAppPay.title` (`cashAppPayTitle`)
   - `adyen.threeds2.DA.opticID` (`threeds2DAOpticID`)
   - `adyen.payto.bsb.label.bankAccountNumber` (`paytoBsbLabelBankAccountNumber`)
+  - `adyen.paymentMethods.title` (`paymentMethodsTitle`). The navigation bar of the Drop-in payment method list no longer shows "Payment Methods"; it shows the amount, "Payment options" or "Save details" as its large title
 
 ### Encryption
 
@@ -504,6 +505,8 @@ Both `CheckoutCallbacks` and `ActionOnlyCheckoutCallbacks` expose the optional `
 `ActionData.type` is an `ActionType`, a `RawRepresentable` struct with the known values `redirect`, `nativeRedirect`, `threeDS2`, `sdk`, `qrCode`, `await` and `voucher`. It is a struct rather than an enum so that new action types do not break exhaustive `switch` statements in your code — always handle unknown values. BACS Direct Debit mandates are returned as `voucher` actions and are surfaced as such. When no handler is set, the SDK presents the view controller on the payment component that started the flow; in the action-only flow there is no such component, so a handler is required.
 
 `onAction(_:)` replaces the `presentationDelegate:` parameter of `Checkout.setup(...)`, which has been removed along with the public `PresentationDelegate` protocol. Drop the argument and the conformance from your integration.
+
+`onAction(_:)` is invoked only when an action has a view controller for you to present. It is not invoked when the SDK handles the action on its own. For example, the SDK presents the 3DS2 challenge itself, so the challenge does not invoke `onAction(_:)`.
 
 Drop-in presents actions within its own navigation stack, so `onAction(_:)` is not invoked for actions raised inside a Drop-in flow.
 

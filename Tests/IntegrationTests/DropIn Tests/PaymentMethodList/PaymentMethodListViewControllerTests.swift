@@ -29,17 +29,92 @@ struct PaymentMethodListViewControllerTests {
     }
 
     @Test
-    func viewDidLoad_shouldSetupNavigationItemTitle() {
+    func viewDidLoad_shouldShowHeaderTitleAsLargeNavigationItemTitle() {
         // Given
-        let expectedTitle = "Test Title"
-        let (sut, _) = makeSUT(title: expectedTitle)
+        let headerTitle = "€10.00"
+        let (sut, _) = makeSUT(headerTitle: headerTitle)
 
         // When
         sut.loadViewIfNeeded()
 
         // Then
-        #expect(sut.navigationItem.title == expectedTitle)
-        #expect(sut.navigationItem.largeTitleDisplayMode == .never)
+        #expect(sut.navigationItem.title == headerTitle)
+        #expect(sut.navigationItem.largeTitleDisplayMode == .always)
+    }
+
+    @Test
+    func viewDidLoad_givenNavigationController_shouldPreferLargeTitles() {
+        // Given
+        let (sut, _) = makeSUT()
+        let navigationController = UINavigationController(rootViewController: sut)
+
+        // When
+        sut.loadViewIfNeeded()
+
+        // Then
+        #expect(navigationController.navigationBar.prefersLargeTitles)
+    }
+
+    @Test
+    func layout_givenShownInNavigationController_shouldIndentLargeTitleToContent() throws {
+        // Given
+        let theme = CheckoutTheme()
+        let contentLeading: CGFloat = 22
+        let (sut, _) = makeSUT()
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = CheckoutNavigationController(rootViewController: sut, theme: theme)
+
+        // When
+        window.isHidden = false
+        window.layoutIfNeeded()
+
+        // Then - the bar places the large title at the system margin, which is only known once the list is in a window
+        let systemMargin = sut.systemMinimumLayoutMargins.leading
+        try #require(systemMargin > 0)
+        let attributes = try #require(sut.navigationItem.standardAppearance?.largeTitleTextAttributes)
+        let paragraphStyle = try #require(attributes[.paragraphStyle] as? NSParagraphStyle)
+        #expect(paragraphStyle.firstLineHeadIndent == contentLeading - systemMargin)
+        #expect(attributes[.font] as? UIFont == theme.elements.labels.title.font)
+        #expect(sut.navigationItem.scrollEdgeAppearance == nil)
+        window.isHidden = true
+    }
+
+    @Test
+    func layout_givenNavigationBarScrollEdgeAppearance_shouldIndentLargeTitleAtScrollEdge() throws {
+        // Given
+        let contentLeading: CGFloat = 22
+        let (sut, _) = makeSUT()
+        let navigationController = CheckoutNavigationController(rootViewController: sut, theme: CheckoutTheme())
+        let scrollEdgeAppearance = UINavigationBarAppearance()
+        scrollEdgeAppearance.backgroundColor = .cyan
+        navigationController.navigationBar.scrollEdgeAppearance = scrollEdgeAppearance
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = navigationController
+
+        // When
+        window.isHidden = false
+        window.layoutIfNeeded()
+
+        // Then - the bar shows its scroll edge appearance at the top of the content, where the large title is
+        let systemMargin = sut.systemMinimumLayoutMargins.leading
+        try #require(systemMargin > 0)
+        let appearance = try #require(sut.navigationItem.scrollEdgeAppearance)
+        let paragraphStyle = try #require(appearance.largeTitleTextAttributes[.paragraphStyle] as? NSParagraphStyle)
+        #expect(paragraphStyle.firstLineHeadIndent == contentLeading - systemMargin)
+        #expect(appearance.backgroundColor == .cyan)
+        window.isHidden = true
+    }
+
+    @Test
+    func viewDidLoad_shouldUseGenericBackButtonTitle() {
+        // Given
+        let (sut, _) = makeSUT()
+
+        // When
+        sut.loadViewIfNeeded()
+
+        // Then - screens pushed from the list must not show the amount in their back button
+        #expect(sut.navigationItem.backButtonDisplayMode == .generic)
     }
 
     @Test
@@ -295,7 +370,7 @@ struct PaymentMethodListViewControllerTests {
         )
     }
 
-    private func makeSUT(title: String = "Payment Methods") -> (
+    private func makeSUT(headerTitle: String = "€1.00") -> (
         sut: PaymentMethodListViewController,
         viewModelMock: TestablePaymentMethodListViewModel
     ) {
@@ -305,7 +380,7 @@ struct PaymentMethodListViewControllerTests {
             // Empty - just setting up dependencies
         }
 
-        let viewModelMock = TestablePaymentMethodListViewModel(title: title)
+        let viewModelMock = TestablePaymentMethodListViewModel(headerTitle: headerTitle)
         let sut = PaymentMethodListViewController(viewModel: viewModelMock)
 
         return (sut, viewModelMock)
@@ -317,10 +392,9 @@ struct PaymentMethodListViewControllerTests {
 private class TestablePaymentMethodListViewModel: PaymentMethodListViewModelProtocol {
 
     let context: AdyenContext = Dummy.context
-    let title: String
     let paymentMethodSections: [PaymentMethodsSection] = []
     let theme: CheckoutTheme = .init()
-    let headerTitle: String = "€1.00"
+    let headerTitle: String
     let subtitle: String = "Select your preferred payment option"
     let applePayViewController: UIViewController? = nil
 
@@ -332,8 +406,8 @@ private class TestablePaymentMethodListViewModel: PaymentMethodListViewModelProt
     private(set) var cancelCallsCount = 0
     private(set) var didLoadCallsCount = 0
 
-    init(title: String) {
-        self.title = title
+    init(headerTitle: String) {
+        self.headerTitle = headerTitle
     }
 
     func setState(_ newState: PaymentMethodListState) {

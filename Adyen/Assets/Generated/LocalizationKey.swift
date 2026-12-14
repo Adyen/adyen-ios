@@ -32,8 +32,6 @@ public struct LocalizationKey {
     public static let paymentMethodsStoredMethods = LocalizationKey(key: "adyen.paymentMethods.storedMethods")
     /// Applied
     public static let paymentMethodsPaidMethods = LocalizationKey(key: "adyen.paymentMethods.paidMethods")
-    /// Payment Methods
-    public static let paymentMethodsTitle = LocalizationKey(key: "adyen.paymentMethods.title")
     /// The payment was refused. Please try again.
     public static let paymentRefusedMessage = LocalizationKey(key: "adyen.payment.refused.message")
     /// Account Number (IBAN)

@@ -28,36 +28,6 @@ struct PaymentMethodListRouterTests {
         #expect(rootViewController === expectedViewController)
     }
 
-    // MARK: - Dismiss Tests
-
-    @Test
-    func dismiss_shouldCall_listener_didDismissPaymentMethodList() {
-        // Given
-        let listenerMock = PaymentMethodListRouterListenerMock()
-        let sut = makeSUT(listener: listenerMock)
-
-        // When
-        sut.dismiss(completion: nil)
-
-        // Then
-        #expect(listenerMock.didDismissPaymentMethodListCompletionCallsCount == 1)
-    }
-
-    @Test
-    func dismiss_shouldDeallocate_childRouter() throws {
-        // Given
-        let sut = makeSUT()
-        let paymentComponentMock = makePaymentComponentMock()
-        sut.present(component: paymentComponentMock)
-        try #require(sut.childRouter != nil)
-
-        // When
-        sut.dismiss(completion: nil)
-
-        // Then
-        #expect(sut.childRouter == nil)
-    }
-
     // MARK: - Present Component Tests
 
     @Test
@@ -364,7 +334,6 @@ struct PaymentMethodListRouterTests {
     private func makeSUT(
         viewController: ViewControllerSpy = ViewControllerSpy(),
         navigationController: NavigationControllerSpy = NavigationControllerSpy(),
-        listener: PaymentMethodListRouterListenerMock? = nil,
         componentContainerAssembler: ComponentContainerAssemblerProtocolMock? = nil,
         storedPaymentMethodContentAssembler: StoredPaymentMethodContentAssembling? = nil,
         genericPaymentMethodAssembler: GenericPaymentMethodAssemblerProtocol? = nil,
@@ -386,7 +355,6 @@ struct PaymentMethodListRouterTests {
 
         return PaymentMethodListRouter(
             viewController: viewController,
-            listener: listener,
             componentContainerAssembler: componentContainerAssembler,
             storedPaymentMethodContentAssembler: storedPaymentMethodContentAssembler,
             genericPaymentMethodAssembler: genericPaymentMethodAssembler,

@@ -15,11 +15,9 @@ internal enum PaymentMethodListState {
     case loaded(sections: [PaymentMethodSection])
 }
 
-// sourcery:AutoMockable
 @MainActor
 internal protocol PaymentMethodListViewModelProtocol {
     var context: AdyenContext { get }
-    var title: String { get }
     var paymentMethodSections: [PaymentMethodsSection] { get }
     var statePublisher: Published<PaymentMethodListState>.Publisher { get }
     var theme: CheckoutTheme { get }
@@ -85,10 +83,6 @@ internal class PaymentMethodListViewModel: PaymentMethodListViewModelProtocol {
 
     // MARK: - PaymentMethodListViewModelProtocol
 
-    internal var title: String {
-        localizedString(.paymentMethodsTitle, localizationParameters)
-    }
-
     internal var headerTitle: String {
         AmountAwarePaymentStringsPolicy.paymentMethodListHeaderTitle(
             with: context.amount,
@@ -123,10 +117,7 @@ internal class PaymentMethodListViewModel: PaymentMethodListViewModelProtocol {
     }()
 
     internal func cancel() {
-        dropInFlowManager.cancelDropIn()
-
-        // The dismissal travels up through the router listener, which tears down the drop in.
-        router?.dismiss(completion: nil)
+        dropInFlowManager.cancelAndDismissDropIn()
     }
 
     internal func didLoad() {

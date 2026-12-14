@@ -31,6 +31,11 @@ extension CheckoutCore: DropInComponentDelegate {
         handle(error, from: pendingPaymentComponent)
     }
 
+    package func willCancel(_ dropInComponent: any AnyDropInComponent) {
+        submitTask?.cancel()
+        additionalDetailsTask?.cancel()
+    }
+
     package func didFail(with error: any Error, from dropInComponent: any AnyDropInComponent) {
         handle(error, from: pendingPaymentComponent)
     }

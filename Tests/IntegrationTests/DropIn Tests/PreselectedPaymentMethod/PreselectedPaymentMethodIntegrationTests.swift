@@ -112,7 +112,6 @@ struct PreselectedPaymentMethodIntegrationTests {
         let contentAssembler = StoredPaymentMethodContentAssemblerSpy(router: contentRouter)
         let sut = PreselectedPaymentMethodRouter(
             viewController: rootViewController,
-            listener: nil,
             paymentMethodListAssembler: PaymentMethodListAssemblerProtocolMock(),
             componentContainerAssembler: ComponentContainerAssemblerProtocolMock(),
             storedPaymentMethodContentAssembler: contentAssembler,
@@ -138,7 +137,6 @@ struct PreselectedPaymentMethodIntegrationTests {
         let contentAssembler = StoredPaymentMethodContentAssemblerSpy(router: RouterMock())
         let sut = PreselectedPaymentMethodRouter(
             viewController: rootViewController,
-            listener: nil,
             paymentMethodListAssembler: PaymentMethodListAssemblerProtocolMock(),
             componentContainerAssembler: ComponentContainerAssemblerProtocolMock(),
             storedPaymentMethodContentAssembler: contentAssembler,
@@ -206,20 +204,34 @@ struct PreselectedPaymentMethodIntegrationTests {
 
     // MARK: - Cancel Tests
 
-    @Test("PaymentComponent - cancel dismisses and discards the pending submission")
-    func paymentComponent_cancel_dismissesAndDiscardsThePendingSubmission() {
+    @Test("Closing the drop in from the preselected payment method notifies the merchant and dismisses the whole drop in.")
+    func cancel_shouldCancelAndDismissTheDropIn() {
         // Given
-        let testData = PaymentComponentTestData.visa
-        let mockedRouter = PreselectedPaymentMethodRoutingMock()
-        let (preSelectedViewController, dropInFlowManagerMock, _) = makeSUT(mockedRouter: mockedRouter, component: testData.paymentComponent)
-
+        let (preSelectedViewController, dropInFlowManagerMock, _) = makeSUT(component: PaymentComponentTestData.visa.paymentComponent)
         preSelectedViewController.load()
-        // When - user cancels
+
+        // When
         preSelectedViewController.cancel()
 
-        // Then - verify dismiss is called and the pending submission is discarded
-        #expect(mockedRouter.dismissCompletionCalled)
-        #expect(dropInFlowManagerMock.discardPendingSubmissionCalled)
+        // Then
+        #expect(dropInFlowManagerMock.cancelAndDismissDropInCallsCount == 1)
+        #expect(dropInFlowManagerMock.discardPendingSubmissionCallsCount == 0)
+    }
+
+    @Test("A cancellation reported by the payment method keeps the shopper on the preselected payment method.")
+    func didFail_givenCancellation_shouldDiscardThePendingSubmissionWithoutClosingTheDropIn() throws {
+        // Given
+        let component = makeGenericComponent()
+        let (preSelectedViewController, dropInFlowManagerMock, _) = makeSUT(component: component)
+        preSelectedViewController.load()
+
+        // When
+        try preSelectedViewController.failPayment(with: ComponentError.cancelled, from: component)
+
+        // Then
+        #expect(dropInFlowManagerMock.discardPendingSubmissionCallsCount == 1)
+        #expect(dropInFlowManagerMock.cancelAndDismissDropInCallsCount == 0)
+        #expect(dropInFlowManagerMock.failCallsCount == 0)
     }
 
     private func makeGenericComponent() -> PaymentComponentMock {
@@ -286,7 +298,6 @@ struct PreselectedPaymentMethodIntegrationTests {
         )
 
         let router = assembler.resolvePreselectedPaymentMethodRouter(
-            listener: nil,
             component: component,
             title: "Test Title"
         )

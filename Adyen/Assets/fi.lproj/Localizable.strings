@@ -119,7 +119,6 @@
 "adyen.paymentMethods.otherMethods" = "Muut";
 "adyen.paymentMethods.storedMethods" = "Tallennettu";
 "adyen.paymentMethods.paidMethods" = "Käytetyt";
-"adyen.paymentMethods.title" = "Maksutavat";
 "adyen.payment.refused.message" = "Maksu hylättiin. Yritä uudelleen.";
 "adyen.sepa.ibanItem.title" = "Tilinumero (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "Väärä tilinumero";

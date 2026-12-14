@@ -9,18 +9,10 @@ import AdyenActions
 import Foundation
 import UIKit
 
-// sourcery:AutoMockable
-@MainActor
-internal protocol PaymentMethodListRouterListener: AnyObject {
-    func didDismissPaymentMethodList(completion: (() -> Void)?)
-}
-
-// sourcery:AutoMockable
 @MainActor
 internal protocol PaymentMethodListRouting: Router {
     func present(component: PaymentComponent)
     func presentStoredPaymentMethodManagement()
-    func dismiss(completion: (() -> Void)?)
 }
 
 @MainActor
@@ -29,7 +21,6 @@ internal class PaymentMethodListRouter: PaymentMethodListRouting {
     // MARK: - Properties
 
     private let viewController: UIViewController
-    private weak var listener: PaymentMethodListRouterListener?
     private let componentContainerAssembler: ComponentContainerAssemblerProtocol
     private let storedPaymentMethodContentAssembler: StoredPaymentMethodContentAssembling
     private let genericPaymentMethodAssembler: GenericPaymentMethodAssemblerProtocol
@@ -43,7 +34,6 @@ internal class PaymentMethodListRouter: PaymentMethodListRouting {
 
     internal init(
         viewController: UIViewController,
-        listener: PaymentMethodListRouterListener?,
         componentContainerAssembler: ComponentContainerAssemblerProtocol,
         storedPaymentMethodContentAssembler: StoredPaymentMethodContentAssembling,
         genericPaymentMethodAssembler: GenericPaymentMethodAssemblerProtocol,
@@ -53,7 +43,6 @@ internal class PaymentMethodListRouter: PaymentMethodListRouting {
         onStoredPaymentMethodRemoved: @escaping (any StoredPaymentMethodModel) -> Void
     ) {
         self.viewController = viewController
-        self.listener = listener
         self.componentContainerAssembler = componentContainerAssembler
         self.storedPaymentMethodContentAssembler = storedPaymentMethodContentAssembler
         self.genericPaymentMethodAssembler = genericPaymentMethodAssembler
@@ -70,11 +59,6 @@ internal class PaymentMethodListRouter: PaymentMethodListRouting {
     }()
 
     // MARK: - PaymentMethodListRouting
-
-    internal func dismiss(completion: (() -> Void)?) {
-        childRouter = nil
-        listener?.didDismissPaymentMethodList(completion: completion)
-    }
 
     internal func present(component: PaymentComponent) {
         switch component.type {

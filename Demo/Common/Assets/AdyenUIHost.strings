@@ -7,7 +7,6 @@
 "adyen.error.unknown" = "Test-An unknown error occurred";
 "adyen.validationAlert.title" = "Test-Invalid Input";
 "adyen.paymentMethods.otherMethods" = "Test-Select other method";
-"adyen.paymentMethods.title" = "Test-Payment Methods";
 "adyen.sepa.ibanItem.title" = "Test-Account Number (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "Test-Invalid account number";
 "adyen.sepa.nameItem.title" = "Test-Holder Name";

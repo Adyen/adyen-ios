@@ -119,7 +119,6 @@
 "adyen.paymentMethods.otherMethods" = "Ďalšie";
 "adyen.paymentMethods.storedMethods" = "Uložené";
 "adyen.paymentMethods.paidMethods" = "Použité";
-"adyen.paymentMethods.title" = "Spôsob platby";
 "adyen.payment.refused.message" = "Platba bola zamietnutá. Skúste to znova.";
 "adyen.sepa.ibanItem.title" = "Číslo účtu (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "Neplatné číslo účtu";
