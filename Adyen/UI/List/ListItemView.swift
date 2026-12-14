@@ -201,7 +201,7 @@ public final class ListItemView: UIView, AnyFormItemView {
     }
 
     /// Lets the wrapping labels size themselves again, for example when their content or text size changes.
-    private func resetWrappingLabelWidths() {
+    internal func resetWrappingLabelWidths() {
         wrappingLabels.forEach { $0.preferredMaxLayoutWidth = 0 }
     }
 

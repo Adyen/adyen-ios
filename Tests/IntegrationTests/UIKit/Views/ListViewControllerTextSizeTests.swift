@@ -70,6 +70,86 @@ final class ListViewControllerTextSizeTests: XCTestCase {
         try assertAllTextFits(in: freshList.tableView)
     }
 
+    func testRowsGoBackToTheirHeightAfterLoading() throws {
+        let extraWords = ["Lorem", "ipsum", "dolor", "sit", "amet", "consectetur", "adipiscing", "elit", "sed"]
+        let items = (0...extraWords.count).map { count -> ListItem in
+            let item = ListItem(title: (["Pay over time with Klarna."] + extraWords.prefix(count)).joined(separator: " "))
+            item.disclaimer = PaymentMethodDisclaimer(
+                message: "Attention ! Un crédit coûte de l'argent et doit être remboursé. %{linkText} applicables.",
+                linkText: "Conditions générales",
+                link: "https://www.adyen.com"
+            )
+            return item
+        }
+        let section = ListSection(header: ListSectionHeader(title: "Others", style: ListComponentStyle().sectionHeader), items: items)
+        var changedHeightWhileLoading = false
+
+        let categories: [UIContentSizeCategory] = [
+            .large,
+            .accessibilityMedium,
+            .accessibilityLarge,
+            .accessibilityExtraLarge,
+            .accessibilityExtraExtraLarge,
+            .accessibilityExtraExtraExtraLarge
+        ]
+        for category in categories {
+            let list = try showList(contentSizeCategory: category, sections: [section])
+            let tableView = try XCTUnwrap(list.tableView)
+            // Tall enough for all rows to be visible.
+            list.view.frame.size.height = 10000
+            list.view.layoutIfNeeded()
+            XCTAssertEqual(tableView.visibleCells.count, items.count)
+
+            for (row, item) in items.enumerated() {
+                let indexPath = IndexPath(row: row, section: 0)
+                let height = tableView.rectForRow(at: indexPath).height
+
+                item.startLoading()
+                list.view.layoutIfNeeded()
+                changedHeightWhileLoading = changedHeightWhileLoading || abs(tableView.rectForRow(at: indexPath).height - height) > 0.5
+                try assertAllTextFits(in: tableView)
+
+                item.stopLoading()
+                list.view.layoutIfNeeded()
+                XCTAssertEqual(tableView.rectForRow(at: indexPath).height, height, accuracy: 0.5, "\(category) row \(row)")
+                try assertAllTextFits(in: tableView)
+            }
+        }
+
+        XCTAssertTrue(changedHeightWhileLoading, "Expected at least one title to need another line next to the activity indicator")
+    }
+
+    func testRowsFitTheirTitlesWhenTheWidthChanges() throws {
+        let extraWords = ["Lorem", "ipsum", "dolor", "sit", "amet", "consectetur", "adipiscing", "elit", "sed"]
+        let section = ListSection(
+            header: ListSectionHeader(title: "Others", style: ListComponentStyle().sectionHeader),
+            items: (0...extraWords.count).map { count in
+                ListItem(title: (["Pay over time with Klarna."] + extraWords.prefix(count)).joined(separator: " "))
+            }
+        )
+        let widths: [CGFloat] = [320, 600, 393]
+        let rows = section.items.indices.map { IndexPath(row: $0, section: 0) }
+        let expectedHeights = try widths.map { width in
+            let list = try showList(contentSizeCategory: .large, sections: [section])
+            list.view.autoresizingMask = []
+            list.view.frame = CGRect(x: 0, y: 0, width: width, height: 10000)
+            list.view.layoutIfNeeded()
+            return rows.map { list.tableView.rectForRow(at: $0).height }
+        }
+
+        let list = try showList(contentSizeCategory: .large, sections: [section])
+        list.view.autoresizingMask = []
+        for (width, heights) in zip(widths, expectedHeights) {
+            list.view.frame = CGRect(x: 0, y: 0, width: width, height: 10000)
+            list.view.layoutIfNeeded()
+
+            for (indexPath, height) in zip(rows, heights) {
+                XCTAssertEqual(list.tableView.rectForRow(at: indexPath).height, height, accuracy: 0.5, "width \(width) row \(indexPath.row)")
+            }
+            try assertAllTextFits(in: list.tableView)
+        }
+    }
+
     // MARK: - Helpers
 
     private func makeSections(showsTrailingLogos: Bool = true) -> [ListSection] {
@@ -109,7 +189,11 @@ final class ListViewControllerTextSizeTests: XCTestCase {
         ]
     }
 
-    private func showList(contentSizeCategory: UIContentSizeCategory, showsTrailingLogos: Bool = true) throws -> ListViewController {
+    private func showList(
+        contentSizeCategory: UIContentSizeCategory,
+        showsTrailingLogos: Bool = true,
+        sections: [ListSection]? = nil
+    ) throws -> ListViewController {
         let container = UIViewController()
         let list = ListViewController(style: ListComponentStyle())
         container.addChild(list)
@@ -118,7 +202,7 @@ final class ListViewControllerTextSizeTests: XCTestCase {
         list.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         list.didMove(toParent: container)
         container.setOverrideTraitCollection(UITraitCollection(preferredContentSizeCategory: contentSizeCategory), forChild: list)
-        list.reload(newSections: makeSections(showsTrailingLogos: showsTrailingLogos))
+        list.reload(newSections: sections ?? makeSections(showsTrailingLogos: showsTrailingLogos))
 
         setupRootViewController(container)
         container.view.layoutIfNeeded()
