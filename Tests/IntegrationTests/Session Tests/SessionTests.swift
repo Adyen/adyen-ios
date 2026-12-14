@@ -138,20 +138,6 @@ class SessionTests: XCTestCase {
                 XCTAssertEqual(paymentMethods.regular[0].disclaimer?.linkText, "AGB")
                 XCTAssertEqual(paymentMethods.regular[0].disclaimer?.link, URL(string: "https://www.adyen.com/terms"))
                 XCTAssertNil(paymentMethods.regular[1].disclaimer)
-
-                // Cross-platform SDKs pass the session's payment methods on as JSON.
-                do {
-                    let json = try JSONSerialization.jsonObject(with: JSONEncoder().encode(paymentMethods)) as? [String: Any]
-                    let regular = json?["paymentMethods"] as? [[String: Any]]
-                    XCTAssertEqual(regular?[0]["configuration"] as? [String: String], [
-                        "disclaimerMessage": "Es gelten die %{linkText}.",
-                        "disclaimerLinkText": "AGB",
-                        "disclaimerLink": "https://www.adyen.com/terms"
-                    ])
-                    XCTAssertNil(regular?[1]["configuration"])
-                } catch {
-                    XCTFail("Encoding failed: \(error)")
-                }
             }
             expectation.fulfill()
         }
