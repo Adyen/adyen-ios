@@ -199,7 +199,7 @@ Checkout-wide settings remain on `CheckoutConfiguration`, not on component-speci
 
 `PaymentMethodMapper` in `AdyenCheckout/PaymentMethods/PaymentMethodMapper.swift` maps unmatched regular models to `GenericPaymentMethod` and unmatched stored models to `GenericStoredPaymentMethod`. A new non-card model therefore does not automatically need a new public payment method type.
 
-Add a dedicated public type only when integrators need extra fields. Update the mapper case, `Tests/UnitTests/AdyenCheckout/PaymentMethodMapperTests.swift`, and `MIGRATION.md` in the same change. Keep decoded `*PaymentMethodModel` types in the internal creation flow.
+Add a dedicated public type only when integrators need extra fields. Update the mapper case, `Tests/UnitTests/AdyenCheckout/PaymentMethodMapperTests.swift`, and `MIGRATION.md` in the same change. Keep decoded `*PaymentMethodModel` types package-only in the internal creation flow; integrations use `Checkout.paymentMethods` and the public `PaymentMethod` types instead.
 
 ---
 

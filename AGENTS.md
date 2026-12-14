@@ -36,7 +36,7 @@ The SDK is organized into focused, independent modules:
 ### Key Architectural Patterns
 
 **Component Protocol System:**
-Decoded payment method models implement `PaymentMethodModel` and build corresponding components via `PaymentComponentBuilder`. Integrations select a public `any PaymentMethod` from `checkout.paymentMethods` and pass it to `checkout.createPaymentComponent(for:)`. Components communicate through delegates (`PaymentComponentDelegate`, `ActionComponentDelegate`).
+Decoded payment method models implement the package-only `PaymentMethodModel` protocol and build corresponding components via `PaymentComponentBuilder`. `PaymentMethodsModel` and all `*PaymentMethodModel` types are package-only. Integrations select a public `any PaymentMethod` from `checkout.paymentMethods` in `AdyenCheckout` and pass it to `checkout.createPaymentComponent(for:)`. Components communicate through delegates (`PaymentComponentDelegate`, `ActionComponentDelegate`).
 
 **Drop-in Architecture:**
 Uses MVVM-Router pattern with modular assemblies. The `DropInComponent` coordinates between `PaymentMethodListComponent`, individual payment components, and action handlers. Navigation is managed through `DropInRouter` and module-specific routers.

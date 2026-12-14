@@ -137,7 +137,8 @@ Now the shopper selects an issuer and confirms with the Continue button:
 
 `Checkout` now returns lightweight public payment method values from `AdyenCheckout` and resolves components by payment method `id` instead of `PaymentMethodType`. This lets you select individual entries that share a type, such as split credit and debit cards or multiple gift card brands.
 
-- The payment method model types in `Adyen` are renamed with a `Model` suffix (for example, `PaymentMethod` → `PaymentMethodModel`, `PaymentMethods` → `PaymentMethodsModel`, `CardPaymentMethod` → `CardPaymentMethodModel`, `StoredCardPaymentMethod` → `StoredCardPaymentMethodModel`).
+- The payment method model types in `Adyen` are no longer public: `PaymentMethodsModel`, `PaymentMethodModel`, `StoredPaymentMethodModel`, `PartialPaymentMethodModel` and all `*PaymentMethodModel` types. Use `Checkout.paymentMethods` and the public `PaymentMethod` types in `AdyenCheckout` instead.
+- `PaymentMethodType`, `CardFundingSource`, `Issuer` and `PhoneExtension` remain public in `Adyen`.
 - The unused typealiases `DokuWalletPaymentMethod`, `AlfamartPaymentMethod` and `IndomaretPaymentMethod` are removed.
 
 #### New public types in `AdyenCheckout`
@@ -432,7 +433,7 @@ not part of the v6 public API.
 
 #### Generic payment models
 
-The following public models have been renamed:
+In 6.0.0-alpha.1, the following models were renamed. They are no longer public in 6.0.0-alpha.2; see [Payment methods](#payment-methods) and [Payment and action details](#payment-and-action-details).
 
 | Before | After |
 |---|---|

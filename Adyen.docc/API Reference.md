@@ -1,39 +1,39 @@
 # API Reference
 
-The Adyen Checkout SDK API Reference.
+The Adyen Checkout SDK API Reference. Symbol links refer to public types in `Adyen`; types from other SDK modules are shown as code.
 
 ## Checkout
 
 The entry points for integrating the SDK.
 
-- ``Checkout``
-- ``ActionOnlyCheckout``
-- ``CheckoutPaymentComponent``
+- `Checkout`
+- `ActionOnlyCheckout`
+- `CheckoutPaymentComponent`
 
 ## Configuration
 
-- ``CheckoutConfiguration``
-- ``CheckoutConfigurationBuilder``
+- `CheckoutConfiguration`
+- `CheckoutConfigurationBuilder`
 - ``APIContext``
 - ``AnalyticsConfiguration``
-- ``CardConfiguration``
-- ``ApplePayConfiguration``
-- ``AuthenticationConfiguration``
+- `CardConfiguration`
+- `ApplePayConfiguration`
+- `AuthenticationConfiguration`
 - ``InstallmentConfiguration``
 - ``InstallmentOptions``
 - ``Installments``
-- ``BillingAddressMode``
+- `BillingAddressMode`
 - ``CheckoutFieldVisibility``
 
 ## Checkout Results and Callbacks
 
-- ``CheckoutCallbacks``
-- ``ActionOnlyCheckoutCallbacks``
+- `CheckoutCallbacks`
+- `ActionOnlyCheckoutCallbacks`
 - ``CheckoutAdditionalCallbacks``
-- ``CheckoutAdditionalCallbacksBuilder``
-- ``CardCallbacks``
+- `CheckoutAdditionalCallbacksBuilder`
+- `CardCallbacks`
 - ``AddressCallbacks``
-- ``ApplePayCallbacks``
+- `ApplePayCallbacks`
 - ``CheckoutResultCode``
 - ``CheckoutError``
 - ``AdvancedCheckoutResult``
@@ -46,127 +46,56 @@ The entry points for integrating the SDK.
 
 ## Payment Methods
 
-- ``PaymentMethodsModel``
+Use `Checkout.paymentMethods` in `AdyenCheckout` to select public payment method values. The decoded payment method models in `Adyen` are not public.
 
-### Abstract payment methods
+The following types are public in `AdyenCheckout`:
 
-- ``PaymentMethodModel``
-- ``StoredPaymentMethodModel``
-- ``AnyCardPaymentMethodModel``
-- ``PartialPaymentMethodModel``
-- ``IssuerListPaymentMethodModel``
-- ``GenericPaymentMethodModel``
-
-### Card payment methods
-
-- ``CardPaymentMethodModel``
-- ``BCMCPaymentMethodModel``
-- ``StoredCardPaymentMethodModel``
-- ``StoredBCMCPaymentMethodModel``
-
-### Other payment methods
-
-- ``ACHDirectDebitPaymentMethodModel``
-- ``AffirmPaymentMethodModel``
-- ``ApplePayPaymentMethodModel``
-- ``AtomePaymentMethodModel``
-- ``BACSDirectDebitPaymentMethodModel``
-- ``BLIKPaymentMethodModel``
-- ``BoletoPaymentMethodModel``
-- ``CashAppPayPaymentMethodModel``
-- ``DokuPaymentMethodModel``
-- ``EContextPaymentMethodModel``
-- ``GiftCardPaymentMethodModel``
-- ``MBWayPaymentMethodModel``
-- ``MealVoucherPaymentMethodModel``
-- ``OnlineBankingPaymentMethodModel``
-- ``PayByBankUSPaymentMethodModel``
-- ``PayToPaymentMethodModel``
-- ``QiwiWalletPaymentMethodModel``
-- ``SEPADirectDebitPaymentMethodModel``
-- ``SevenElevenPaymentMethodModel``
-- ``TwintPaymentMethodModel``
-- ``UPIPaymentMethodModel``
-- ``WeChatPayPaymentMethodModel``
-
-### Stored payment methods
-
-- ``StoredPayPalPaymentMethodModel``
-- ``StoredACHDirectDebitPaymentMethodModel``
-- ``StoredBLIKPaymentMethodModel``
-- ``StoredCashAppPayPaymentMethodModel``
-- ``StoredTwintPaymentMethodModel``
-- ``StoredGenericPaymentMethodModel``
-- ``StoredPayByBankUSPaymentMethodModel``
-- ``StoredPayToPaymentMethodModel``
+- `PaymentMethods`
+- `PaymentMethod`
+- `RegularPaymentMethod`
+- `StoredPaymentMethod`
+- `CardPaymentMethod`
+- `StoredCardPaymentMethod`
 
 ## Actions
 
 - ``Action``
-- ``RedirectAction``
-- ``AwaitAction``
-- ``RedirectableAwaitAction``
-- ``QRCodeAction``
-- ``SDKAction``
-- ``DocumentAction``
-- ``TwintSDKAction``
-- ``TwintSDKData``
-- ``WeChatPaySDKAction``
-- ``WeChatPaySDKData``
-
-### Voucher actions
-
-- ``AnyVoucherAction``
-- ``VoucherAction``
-- ``GenericVoucherAction``
-- ``BoletoVoucherAction``
-- ``DokuVoucherAction``
-- ``MultibancoVoucherAction``
-- ``OXXOVoucherAction``
-- ``EContextATMVoucherAction``
-- ``EContextStoresVoucherAction``
-
-### 3D Secure 2
-
-- ``ThreeDS2Action``
-- ``ThreeDS2FingerprintAction``
-- ``ThreeDS2ChallengeAction``
+- ``ActionData``
+- ``ActionType``
 
 ## Card Utilities
 
 - ``CardBrand``
 - ``CardFundingSource``
-- ``CardExpiryDateFormatter``
-- ``CardExpiryDateValidator``
-- ``CardNumberFormatter``
-- ``CardNumberValidator``
-- ``CardSecurityCodeFormatter``
-- ``CardSecurityCodeValidator``
-- ``BinLookupData``
-- ``BinLookupBrand``
-- ``threeDS2SdkVersion``
+- `CardExpiryDateFormatter`
+- `CardExpiryDateValidator`
+- `CardNumberFormatter`
+- `CardNumberValidator`
+- `CardSecurityCodeFormatter`
+- `CardSecurityCodeValidator`
+- `BinLookupData`
+- `BinLookupBrand`
+- `threeDS2SdkVersion`
 
 ## Encryption
 
-- ``CheckoutEncryptor``
-- ``CheckoutCard``
-- ``CheckoutEncryptedCard``
+- `CheckoutEncryptor`
+- `CheckoutCard`
+- `CheckoutEncryptedCard`
 
 ## Theming and UI
 
-- ``CheckoutTheme``
-- ``CheckoutColors``
-- ``CheckoutConfigurable``
-- ``ViewStyle``
-- ``TintableStyle``
-- ``ContainerView``
-- ``RedirectComponentStyle``
+- `CheckoutTheme`
+- `CheckoutColors`
+- `CheckoutConfigurable`
+- `ViewStyle`
+- `TintableStyle`
+- `ContainerView`
+- `RedirectComponentStyle`
 
 ## Public Protocols
 
-- ``Component``
 - ``AdditionalDetails``
-- ``PresentationDelegate``
 
 ## Models
 
