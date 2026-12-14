@@ -35,8 +35,11 @@ final class ListItemDisclaimerViewTests: XCTestCase {
         XCTAssertEqual(sut.bounds.height, 48, accuracy: 0.5)
     }
 
-    func testDisclaimerIsShownBelowTitleAndSubtitle() throws {
-        let item = ListItem(title: "Title", subtitle: "Subtitle")
+    func testDisclaimerIsShownBelowSubtitleWithSubtitleStyleAndUnderlinedLink() throws {
+        var style = ListItemStyle()
+        style.subtitle.color = .red
+        style.title.color = .blue
+        let item = ListItem(title: "Title", subtitle: "Subtitle", style: style)
         item.disclaimer = disclaimerWithLink
         let sut = makeItemView(for: item)
 
@@ -54,25 +57,14 @@ final class ListItemDisclaimerViewTests: XCTestCase {
         let subtitleLabel = try XCTUnwrap(stackView.arrangedSubviews[1] as? UILabel)
         XCTAssertEqual(subtitleLabel.text, "Subtitle")
         XCTAssertGreaterThanOrEqual(disclaimerView.frame.minY, subtitleLabel.frame.maxY - 0.5)
-    }
 
-    func testDisclaimerUsesSubtitleStyleAndUnderlinesLink() throws {
-        var style = ListItemStyle()
-        style.subtitle.color = .red
-        style.title.color = .blue
-        let item = ListItem(title: "Title", style: style)
-        item.disclaimer = disclaimerWithLink
-        let sut = makeItemView(for: item)
-
-        let textView = try XCTUnwrap(sut.disclaimerView.subviews.first as? UITextView)
         let attributedText = try XCTUnwrap(textView.attributedText)
-        let linkRange = try XCTUnwrap(disclaimerWithLink.displayLink?.range)
-
         let textAttributes = attributedText.attributes(at: 0, effectiveRange: nil)
         XCTAssertEqual(textAttributes[.foregroundColor] as? UIColor, .red)
         XCTAssertEqual(textAttributes[.font] as? UIFont, style.subtitle.font)
         XCTAssertNil(textAttributes[.underlineStyle])
 
+        let linkRange = try XCTUnwrap(disclaimerWithLink.displayLink?.range)
         var effectiveRange = NSRange()
         let linkAttributes = attributedText.attributes(at: linkRange.location, effectiveRange: &effectiveRange)
         XCTAssertEqual(effectiveRange, linkRange)
@@ -106,13 +98,11 @@ final class ListItemDisclaimerViewTests: XCTestCase {
 
     // MARK: - Taps
 
-    func testOnlyLinkRespondsToTapsByDefault() throws {
+    func testOnlyLinkRespondsToTaps() throws {
         let item = ListItem(title: "Title")
         item.disclaimer = disclaimerWithLink
         let sut = makeItemView(for: item, width: 200)
         let disclaimerView = sut.disclaimerView
-
-        XCTAssertEqual(disclaimerView.tapArea, .link)
 
         let linkRect = try XCTUnwrap(disclaimerView.linkRects.first)
         let linkPoint = CGPoint(x: linkRect.midX, y: linkRect.midY)
@@ -126,20 +116,6 @@ final class ListItemDisclaimerViewTests: XCTestCase {
         XCTAssertFalse(sut.hitTest(disclaimerView.convert(textPoint, to: sut), with: nil) === disclaimerView)
     }
 
-    func testWholeDisclaimerRespondsToTapsWithFullTapArea() {
-        let item = ListItem(title: "Title")
-        item.disclaimer = disclaimerWithLink
-        let sut = makeItemView(for: item, width: 200)
-        let disclaimerView = sut.disclaimerView
-        disclaimerView.tapArea = .fullArea
-
-        let textPoint = CGPoint(x: disclaimerView.bounds.minX + 1, y: disclaimerView.bounds.minY + 4)
-
-        XCTAssertTrue(disclaimerView.point(inside: textPoint, with: nil))
-        XCTAssertTrue(sut.hitTest(disclaimerView.convert(textPoint, to: sut), with: nil) === disclaimerView)
-        XCTAssertFalse(disclaimerView.point(inside: CGPoint(x: -5, y: -5), with: nil))
-    }
-
     func testDisclaimerWithoutLinkNeverRespondsToTaps() {
         let item = ListItem(title: "Title")
         item.disclaimer = disclaimerWithoutLink
@@ -149,9 +125,6 @@ final class ListItemDisclaimerViewTests: XCTestCase {
 
         XCTAssertFalse(disclaimerView.isHidden)
         XCTAssertTrue(disclaimerView.linkRects.isEmpty)
-        XCTAssertFalse(disclaimerView.point(inside: center, with: nil))
-
-        disclaimerView.tapArea = .fullArea
         XCTAssertFalse(disclaimerView.point(inside: center, with: nil))
         XCTAssertNil(sut.accessibilityCustomActions)
     }
@@ -197,60 +170,24 @@ final class ListItemDisclaimerViewTests: XCTestCase {
         XCTAssertNil(cell.accessibilityCustomActions)
     }
 
-    // MARK: - Helpers
-
-    private func makeItemView(for item: ListItem, width: CGFloat = 320) -> ListItemView {
-        let sut = ListItemView()
-        sut.translatesAutoresizingMaskIntoConstraints = false
-        sut.item = item
-
-        let viewController = UIViewController()
-        viewController.view.backgroundColor = .white
-        viewController.view.addSubview(sut)
-        NSLayoutConstraint.activate([
-            sut.topAnchor.constraint(equalTo: viewController.view.topAnchor, constant: 100),
-            sut.leadingAnchor.constraint(equalTo: viewController.view.leadingAnchor),
-            sut.widthAnchor.constraint(equalToConstant: width)
-        ])
-
-        setupRootViewController(viewController)
-        viewController.view.layoutIfNeeded()
-
-        return sut
-    }
-
     // MARK: - Text size
 
-    func testDisclaimerFollowsTextSizeWhenShown() throws {
-        let item = ListItem(title: "Title", subtitle: "Subtitle")
-        item.disclaimer = disclaimerWithLink
-        let sut = makeItemView(for: item, contentSizeCategory: .accessibilityExtraExtraExtraLarge)
-
-        try assertDisclaimerMatchesSubtitleFont(in: sut)
-        XCTAssertGreaterThan(try disclaimerFont(in: sut).pointSize, ListItemStyle().subtitle.font.pointSize)
-    }
-
-    func testDisclaimerFollowsTextSizeWhenItemIsUpdatedAfterTextSizeChange() throws {
+    func testDisclaimerFollowsTextSize() throws {
         let item = ListItem(title: "Title", subtitle: "Subtitle")
         item.disclaimer = disclaimerWithLink
         let sut = makeItemView(for: item, contentSizeCategory: .large)
         let defaultSize = try disclaimerFont(in: sut).pointSize
+        try assertDisclaimerMatchesSubtitleFont(in: sut)
 
+        // While the disclaimer is shown.
         try setContentSizeCategory(.accessibilityExtraExtraExtraLarge, around: sut)
-        sut.item = item
         sut.superview?.layoutIfNeeded()
 
         try assertDisclaimerMatchesSubtitleFont(in: sut)
         XCTAssertGreaterThan(try disclaimerFont(in: sut).pointSize, defaultSize)
-    }
 
-    func testDisclaimerFollowsTextSizeChangeWhileShown() throws {
-        let item = ListItem(title: "Title", subtitle: "Subtitle")
-        item.disclaimer = disclaimerWithLink
-        let sut = makeItemView(for: item, contentSizeCategory: .large)
-        let defaultSize = try disclaimerFont(in: sut).pointSize
-
-        try setContentSizeCategory(.accessibilityExtraExtraExtraLarge, around: sut)
+        // When the item is set again after the change.
+        sut.item = item
         sut.superview?.layoutIfNeeded()
 
         try assertDisclaimerMatchesSubtitleFont(in: sut)
@@ -268,7 +205,23 @@ final class ListItemDisclaimerViewTests: XCTestCase {
         XCTAssertEqual(try disclaimerFont(in: itemView).pointSize, subtitleLabel.font.pointSize, line: line)
     }
 
-    private func makeItemView(for item: ListItem, contentSizeCategory: UIContentSizeCategory) -> ListItemView {
+    private func setContentSizeCategory(_ category: UIContentSizeCategory, around itemView: ListItemView) throws {
+        let parent = try XCTUnwrap(itemView.window?.rootViewController)
+        let child = try XCTUnwrap(parent.children.first)
+        parent.setOverrideTraitCollection(UITraitCollection(preferredContentSizeCategory: category), forChild: child)
+        // Trait changes are delivered to the views during layout.
+        parent.view.setNeedsLayout()
+        parent.view.layoutIfNeeded()
+    }
+
+    // MARK: - Helpers
+
+    /// Shows the item view in a child view controller, so that its text size can be overridden.
+    private func makeItemView(
+        for item: ListItem,
+        width: CGFloat = 320,
+        contentSizeCategory: UIContentSizeCategory? = nil
+    ) -> ListItemView {
         let sut = ListItemView()
         sut.translatesAutoresizingMaskIntoConstraints = false
 
@@ -279,28 +232,21 @@ final class ListItemDisclaimerViewTests: XCTestCase {
         parent.view.addSubview(child.view)
         child.view.frame = parent.view.bounds
         child.didMove(toParent: parent)
-        parent.setOverrideTraitCollection(UITraitCollection(preferredContentSizeCategory: contentSizeCategory), forChild: child)
+        if let contentSizeCategory {
+            parent.setOverrideTraitCollection(UITraitCollection(preferredContentSizeCategory: contentSizeCategory), forChild: child)
+        }
 
         child.view.addSubview(sut)
         NSLayoutConstraint.activate([
             sut.topAnchor.constraint(equalTo: child.view.topAnchor, constant: 100),
             sut.leadingAnchor.constraint(equalTo: child.view.leadingAnchor),
-            sut.widthAnchor.constraint(equalToConstant: 320)
+            sut.widthAnchor.constraint(equalToConstant: width)
         ])
 
         setupRootViewController(parent)
         sut.item = item
         child.view.layoutIfNeeded()
         return sut
-    }
-
-    private func setContentSizeCategory(_ category: UIContentSizeCategory, around itemView: ListItemView) throws {
-        let parent = try XCTUnwrap(itemView.window?.rootViewController)
-        let child = try XCTUnwrap(parent.children.first)
-        parent.setOverrideTraitCollection(UITraitCollection(preferredContentSizeCategory: category), forChild: child)
-        // Trait changes are delivered to the views during layout.
-        parent.view.setNeedsLayout()
-        parent.view.layoutIfNeeded()
     }
 
     // MARK: - Loading

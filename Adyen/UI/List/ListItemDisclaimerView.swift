@@ -9,23 +9,10 @@ import UIKit
 /// Displays the disclaimer of a list item, including its optional link.
 internal final class ListItemDisclaimerView: UIView {
 
-    /// The area that opens the link of the disclaimer when tapped.
-    internal enum TapArea {
-
-        /// Only the link text opens the link. Taps on the rest of the text are passed on to the views behind.
-        case link
-
-        /// The whole disclaimer opens the link.
-        case fullArea
-    }
-
     private enum Constants {
         static let topMargin: CGFloat = 2
         static let linkTouchOutset: CGFloat = 6
     }
-
-    /// The area that opens the link of the disclaimer when tapped.
-    internal var tapArea: TapArea = .link
 
     /// The handler to invoke when the link of the disclaimer is selected.
     internal var linkHandler: ((URL) -> Void)?
@@ -129,16 +116,12 @@ internal final class ListItemDisclaimerView: UIView {
 
     // MARK: - Touch handling
 
+    /// Only the link text responds to taps. Taps on the rest of the text are passed on to the views behind.
     override internal func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
         guard super.point(inside: point, with: event), disclaimer?.displayLink != nil else { return false }
 
-        switch tapArea {
-        case .fullArea:
-            return true
-        case .link:
-            return linkRects.contains {
-                $0.insetBy(dx: -Constants.linkTouchOutset, dy: -Constants.linkTouchOutset).contains(point)
-            }
+        return linkRects.contains {
+            $0.insetBy(dx: -Constants.linkTouchOutset, dy: -Constants.linkTouchOutset).contains(point)
         }
     }
 

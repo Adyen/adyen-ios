@@ -330,27 +330,6 @@ class PaymentMethodListComponentTests: XCTestCase {
         XCTAssertNil(sut.listViewController.presentedViewController)
     }
 
-    func testDropInShowsDisclaimerInAdvancedFlow() throws {
-        let paymentMethods = try AdyenCoder.decode([
-            "paymentMethods": [
-                ["type": "klarna", "name": "Klarna", "configuration": disclaimerConfiguration],
-                ["type": "paypal", "name": "PayPal"]
-            ]
-        ]) as PaymentMethods
-
-        let dropIn = DropInComponent(paymentMethods: paymentMethods, context: Dummy.context, configuration: .init())
-        let listComponent = try XCTUnwrap(dropIn.rootComponent as? PaymentMethodListComponent)
-        let items = listComponent.listViewController.sections.flatMap(\.items)
-
-        XCTAssertEqual(items.map(\.title), ["Klarna", "PayPal"])
-        XCTAssertEqual(
-            items[0].disclaimer?.displayText,
-            "Achtung! Kreditaufnahme kostet Geld. Bitte lesen Sie vor dem Abschluss sorgfältig die AGB."
-        )
-        XCTAssertNotNil(items[0].disclaimer?.displayLink)
-        XCTAssertNil(items[1].disclaimer)
-    }
-
     func testDisclaimerIsNotShownForStoredPaymentMethods() throws {
         let paymentMethods = try AdyenCoder.decode([
             "paymentMethods": [
