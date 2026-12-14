@@ -94,6 +94,7 @@ public final class ListViewController: UITableViewController {
         
         tableView.separatorColor = .clear
         tableView.sectionHeaderHeight = UITableView.automaticDimension
+        tableView.estimatedSectionHeaderHeight = ListHeaderView.minimumHeight
         tableView.sectionFooterHeight = 0.0
         tableView.estimatedRowHeight = 56.0
         tableView.register(ListCell.self, forCellReuseIdentifier: dataSource.cellReuseIdentifier)
@@ -166,7 +167,7 @@ public final class ListViewController: UITableViewController {
     }
     
     override public func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
-        sections[section].header == nil ? 0 : 44.0
+        sections[section].header == nil ? 0 : UITableView.automaticDimension
     }
     
     override public func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {

@@ -1243,6 +1243,7 @@
 		F9FE25D62626CD49001874BB /* ReadyToSubmitPaymentComponentDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9FE25D52626CD49001874BB /* ReadyToSubmitPaymentComponentDelegate.swift */; };
 		F9FE39E32679E09200F02A9B /* LoadingViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9FE39E22679E09200F02A9B /* LoadingViewTests.swift */; };
 		524DEA16A1D1A2F796760CBC /* ListItemDisclaimerViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39AC1EE339AA16066C77CF46 /* ListItemDisclaimerViewTests.swift */; };
+		67F0DA2EE29BC329E35CB21D /* ListViewControllerTextSizeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58CD8634A481347EC7FC787 /* ListViewControllerTextSizeTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -2744,6 +2745,7 @@
 		F9FE25D52626CD49001874BB /* ReadyToSubmitPaymentComponentDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadyToSubmitPaymentComponentDelegate.swift; sourceTree = "<group>"; };
 		F9FE39E22679E09200F02A9B /* LoadingViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingViewTests.swift; sourceTree = "<group>"; };
 		39AC1EE339AA16066C77CF46 /* ListItemDisclaimerViewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListItemDisclaimerViewTests.swift; sourceTree = "<group>"; };
+		B58CD8634A481347EC7FC787 /* ListViewControllerTextSizeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListViewControllerTextSizeTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -3341,6 +3343,7 @@
 			children = (
 				F9FE39E22679E09200F02A9B /* LoadingViewTests.swift */,
 				39AC1EE339AA16066C77CF46 /* ListItemDisclaimerViewTests.swift */,
+				B58CD8634A481347EC7FC787 /* ListViewControllerTextSizeTests.swift */,
 				81A2E3BD2A5C453200CF5F9C /* LinkTextViewTests.swift */,
 				8128977D2CCA6FE400275487 /* SupportedPaymentMethodLogosViewTests.swift */,
 			);
@@ -7993,6 +7996,7 @@
 				21CBEF662D8B6B3A00178809 /* ThreeDSServiceProviderTests.swift in Sources */,
 				F9FE39E32679E09200F02A9B /* LoadingViewTests.swift in Sources */,
 				524DEA16A1D1A2F796760CBC /* ListItemDisclaimerViewTests.swift in Sources */,
+				67F0DA2EE29BC329E35CB21D /* ListViewControllerTextSizeTests.swift in Sources */,
 				B6EE0F3D2BBEBF5100B9810D /* AnalyticsProviderMock.swift in Sources */,
 				B60946132DA562FD00CEE6CF /* CardScannerProviderDispatchOnceTests.swift in Sources */,
 				A0290DF82C413056005BE269 /* StoredPaymentMethodDelegateMock.swift in Sources */,
