@@ -30,7 +30,8 @@ extension FormCardNumberItemView {
                 return
             }
         #endif
-        textField.inputAccessoryView?.subviews.first?.backgroundColor = backgroundColor
+        let scanButton = textField.inputAccessoryView?.subviews.first(where: { $0 is UIButton })
+        scanButton?.backgroundColor = backgroundColor
     }
 
     internal func makeCardScanAccessoryView(title: String, backgroundColor: UIColor, _ selector: Selector) -> UIView {
