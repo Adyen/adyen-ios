@@ -115,12 +115,7 @@
         }
       ],
       "name" : "Credit Card",
-      "type" : "scheme",
-      "configuration": {
-          "disclaimerMessage": "Testing long disclaimer linktext with %{linkText}.",
-          "disclaimerLinkText": "this is the link text area that is long",
-          "disclaimerLink": "https://www.klarna.com/de/agb/"
-        }
+      "type" : "scheme"
     },
     {
       "configuration" : {
@@ -277,11 +272,11 @@
       "name" : "Pay later with Klarna.",
       "supportsRecurring" : true,
       "type" : "klarna",
-      "configuration": {
-          "disclaimerMessage": "Achtung! Kreditaufnahme kostet Geld. Bitte lesen Sie vor dem Abschluss sorgfältig die %{linkText}.",
-          "disclaimerLinkText": "AGB",
-          "disclaimerLink": "https://www.klarna.com/de/agb/"
-        }
+      "configuration" : {
+        "disclaimerMessage" : "Achtung! Kreditaufnahme kostet Geld. Bitte lesen Sie vor dem Abschluss sorgfältig die %{linkText}.",
+        "disclaimerLinkText" : "AGB",
+        "disclaimerLink" : "https://www.klarna.com/de/agb/"
+      }
     },
     {
       "details" : [
