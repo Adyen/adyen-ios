@@ -16,6 +16,7 @@ public enum DelegatedAuthenticationData: Codable {
     
     /// Describes any error that occurs while decoding the `DelegatedAuthenticationData`.
     public enum DecodingError: LocalizedError {
+        /// The data contains neither or both of `sdkOutput` and `sdkInput`.
         case invalidDelegatedAuthenticationData
         
         public var errorDescription: String? {
@@ -23,7 +24,9 @@ public enum DelegatedAuthenticationData: Codable {
         }
     }
     
+    /// The output of the delegated authentication SDK.
     case sdkOutput(String)
+    /// The input for the delegated authentication SDK.
     case sdkInput(String)
     
     public init(from decoder: Decoder) throws {

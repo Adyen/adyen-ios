@@ -20,6 +20,10 @@ public enum BeforeSubmitResult: Sendable {
     case abort
 }
 
+/// The shopper details passed to the `onBeforeSubmit` callback before the payment is made.
+///
+/// Change the values you want to update and pass the data back in ``BeforeSubmitResult/proceed(data:sessionData:)``.
+/// Setting a field to `nil` keeps the value collected by the component.
 public struct BeforeSubmitData: Sendable {
 
     /// Billing address of the shopper.

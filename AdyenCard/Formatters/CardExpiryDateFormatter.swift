@@ -11,10 +11,18 @@ import Foundation
 /// The input is expected to be sanitized as "MMYY", which will result in "MM / YY".
 public final class CardExpiryDateFormatter: NumericFormatter {
     
+    /// Removes all characters that aren't digits and keeps the first four digits.
+    ///
+    /// - Parameter value: The value to sanitize.
+    /// - Returns: The expiry date in `MMYY` format.
     override public func sanitizedValue(for value: String) -> String {
         super.sanitizedValue(for: value).adyen.truncate(to: maxLength)
     }
     
+    /// Formats the value as `MM / YY`.
+    ///
+    /// - Parameter value: The value to format.
+    /// - Returns: The formatted expiry date, or an empty string when the month is invalid.
     override public func formattedValue(for value: String) -> String {
         let separator = " / "
         

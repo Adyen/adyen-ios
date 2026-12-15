@@ -42,10 +42,21 @@ public final class CardNumberValidator: Validator {
         self.panLength = panLength
     }
     
+    /// Returns whether the value is a valid card number.
+    ///
+    /// A valid card number has at least 12 digits, belongs to a supported brand,
+    /// and passes the Luhn check when the check is enabled.
+    ///
+    /// - Parameter value: The card number to validate.
+    /// - Returns: `true` if the card number is valid.
     public func isValid(_ value: String) -> Bool {
         validate(value).isValid
     }
     
+    /// Returns the PAN length when it's known, or `19` otherwise.
+    ///
+    /// - Parameter value: The value to validate.
+    /// - Returns: The maximum length of the card number.
     public func maximumLength(for value: String) -> Int {
         panLength ?? Constants.maxPanLength
     }

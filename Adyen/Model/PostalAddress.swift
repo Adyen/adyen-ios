@@ -83,6 +83,9 @@ public struct PostalAddress: Equatable, Encodable {
         case street
     }
 
+    /// Returns whether two addresses are equal.
+    ///
+    /// Leading and trailing whitespace is ignored, and empty fields are treated as missing.
     public static func == (lhs: PostalAddress, rhs: PostalAddress) -> Bool {
         let lhsFields = [
             lhs.city,
@@ -108,6 +111,7 @@ public struct PostalAddress: Equatable, Encodable {
         return zip(lhsFields, rhsFields).allSatisfy { $0 == $1 }
     }
     
+    /// Whether all fields of the address are empty or contain only whitespace.
     public var isEmpty: Bool {
         self == .init()
     }

@@ -6,7 +6,7 @@
 
 import Foundation
 
-/// Contains the result of a BIN lookup, provided to merchants via the `onBinLookup` callback.
+/// The result of a BIN lookup, passed to the `onBinLookup` callback.
 public struct BinLookupData: Decodable, Equatable {
 
     /// The issuing country code detected from the BIN, or `nil` if not available.
@@ -19,10 +19,10 @@ public struct BinLookupData: Decodable, Equatable {
 /// Describes a single card brand entry in a BIN lookup result.
 public struct BinLookupBrand: Decodable, Equatable {
 
-    /// The brand identifier, e.g. `"visa"`, `"mc"`.
+    /// The brand identifier, such as `"visa"` or `"mc"`.
     public let brand: String
 
-    /// Indicates whether the brand is supported by the merchant.
+    /// Whether your account supports the brand.
     public let supported: Bool
 
     /// The payment method variant, if provided by the backend.

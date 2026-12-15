@@ -9,8 +9,10 @@ import Adyen
 import Foundation
 
 /// Validates a card's expiration date.
-/// The input is expected to be sanitized as "MMYY".
-/// Validation will fail when the format is invalid or the date is in the past.
+///
+/// The input is expected to be sanitized as `MMYY`.
+/// Validation fails when the format is invalid, the card expired three or more months ago,
+/// or the date is more than 30 years in the future.
 public final class CardExpiryDateValidator: Validator {
     
     private enum Constants {
@@ -23,6 +25,7 @@ public final class CardExpiryDateValidator: Validator {
     
     private let referenceDate: Date
     
+    /// Creates an expiry date validator.
     public init() {
         self.referenceDate = Date()
     }
@@ -31,6 +34,10 @@ public final class CardExpiryDateValidator: Validator {
         self.referenceDate = referenceDate
     }
     
+    /// Returns whether the value is a valid expiry date in `MMYY` format.
+    ///
+    /// - Parameter string: The expiry date to validate.
+    /// - Returns: `true` if the expiry date is valid.
     public func isValid(_ string: String) -> Bool {
         validate(string).isValid
     }
@@ -51,6 +58,10 @@ public final class CardExpiryDateValidator: Validator {
         return endOfMonthDate
     }
     
+    /// Returns the length of an expiry date in `MMYY` format.
+    ///
+    /// - Parameter value: The value to validate.
+    /// - Returns: `4`.
     public func maximumLength(for value: String) -> Int {
         4
     }

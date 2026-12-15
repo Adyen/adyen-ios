@@ -34,6 +34,10 @@ open class LengthValidator: Validator {
         self.maximumLength = exactLength
     }
     
+    /// Returns whether the length of the value is within the minimum and maximum length.
+    ///
+    /// - Parameter value: The value to validate.
+    /// - Returns: `true` if the length is valid.
     open func isValid(_ value: String) -> Bool {
         let length = value.count
         
@@ -48,6 +52,10 @@ open class LengthValidator: Validator {
         return true
     }
     
+    /// Returns the maximum length, or `Int.max` when no maximum length is set.
+    ///
+    /// - Parameter value: The value to validate.
+    /// - Returns: The maximum length.
     public func maximumLength(for value: String) -> Int {
         maximumLength ?? .max
     }

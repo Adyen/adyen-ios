@@ -13,11 +13,19 @@ public final class IBANFormatter: Formatter {
     /// Initializes the IBAN formatter.
     public init() {}
     
+    /// Formats the value as an IBAN in groups of four characters.
+    ///
+    /// - Parameter value: The value to format.
+    /// - Returns: The formatted IBAN, such as `NL13 TEST 0123 4567 89`.
     public func formattedValue(for value: String) -> String {
         // Sanitize the string first, then group it into sets of 4.
         sanitizedValue(for: value).adyen.components(withLength: 4).joined(separator: " ")
     }
     
+    /// Removes all characters that aren't letters or digits and converts letters to uppercase.
+    ///
+    /// - Parameter value: The value to sanitize.
+    /// - Returns: The sanitized IBAN.
     public func sanitizedValue(for value: String) -> String {
         let alphanumerics = CharacterSet.alphanumerics
         let lowercaseLetters = CharacterSet.lowercaseLetters
