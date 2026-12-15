@@ -45,7 +45,7 @@ final class PaymentMethodDisclaimerTests: XCTestCase {
             "scheme", "bcmc", "ideal", "sepadirectdebit", "directdebit_GB", "ach", "paypal", "klarna",
             "bizum", "wechatpaySDK", "mbway", "blik", "doku_wallet", "econtext_seven_eleven", "econtext_stores",
             "boletobancario", "affirm", "atome", "upi", "twint", "paybybank_AIS_DD", "payto", "unknown_type",
-            "mealVoucher_FR_sodexo"
+            "mealVoucher_FR_sodexo", "qiwiwallet"
         ].map { paymentMethod(type: $0, configuration: fullConfiguration) } + [
             paymentMethod(type: "giftcard", configuration: fullConfiguration).merging(["brand": "genericgiftcard"]) { $1 },
             paymentMethod(type: "onlineBanking_CZ", configuration: fullConfiguration)
@@ -64,6 +64,7 @@ final class PaymentMethodDisclaimerTests: XCTestCase {
             storedBlik,
             storedACHDictionary,
             storedPayToDictionary,
+            paymentMethod(type: "paybybank_AIS_DD").merging(["id": "2", "supportedShopperInteractions": ["Ecommerce"]]) { $1 },
             paymentMethod(type: "unknown_type").merging(["id": "1", "supportedShopperInteractions": ["Ecommerce"]]) { $1 }
         ].map { $0.merging(["configuration": fullConfiguration]) { $1 } }
 
@@ -79,6 +80,7 @@ final class PaymentMethodDisclaimerTests: XCTestCase {
                 "StoredBLIKPaymentMethod",
                 "StoredACHDirectDebitPaymentMethod",
                 "StoredPayToPaymentMethod",
+                "StoredPayByBankUSPaymentMethod",
                 "StoredInstantPaymentMethod"
             ]
         )
