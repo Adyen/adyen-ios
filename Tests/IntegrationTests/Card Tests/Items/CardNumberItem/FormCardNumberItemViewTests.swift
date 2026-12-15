@@ -341,19 +341,21 @@ class FormCardNumberItemViewTests: XCTestCase {
         )
     }
 
-    func test_updateCardScanAccessoryViewBackgroundColor_shouldOnlyUpdateSolidBackgroundBeforeiOS26() {
+    func test_scanButton_beforeiOS26_afterEditingBegins_shouldKeepBackgroundThatFollowsAppearance() throws {
+        if #available(iOS 26.0, *) {
+            throw XCTSkip("The solid scan button is only used before iOS 26")
+        }
         let item = FormCardNumberItem(cardBrandLogos: [], scanCardHandler: {})
         let sut = FormCardNumberItemView(item: item)
 
-        sut.updateCardScanAccessoryViewBackgroundColor(.red)
+        sut.textField.delegate?.textFieldDidBeginEditing?(sut.textField)
 
-        let scanButton = sut.textField.inputAccessoryView?.subviews.last as? UIButton
-        XCTAssertNotNil(scanButton)
-        if #available(iOS 26.0, *) {
-            XCTAssertNil(scanButton?.backgroundColor)
-        } else {
-            XCTAssertEqual(scanButton?.backgroundColor, .red)
-        }
+        let scanButton = try XCTUnwrap(sut.textField.inputAccessoryView?.subviews.last as? UIButton)
+        let background = try XCTUnwrap(scanButton.backgroundColor)
+        let lightTraits = UITraitCollection(userInterfaceStyle: .light)
+        let darkTraits = UITraitCollection(userInterfaceStyle: .dark)
+        XCTAssertEqual(background.resolvedColor(with: lightTraits), sut.theme.colors.background.resolvedColor(with: lightTraits))
+        XCTAssertEqual(background.resolvedColor(with: darkTraits), sut.theme.colors.background.resolvedColor(with: darkTraits))
     }
 }
 

@@ -89,8 +89,6 @@ internal final class FormCardNumberItemView: FormTextItemView<FormCardNumberItem
             accessory = .customView(detectedBrandsView)
         }
         item.isActive = true
-
-        updateCardScanAccessoryViewBackgroundColor(theme.colors.background.resolvedColor(with: traitCollection))
     }
     
     override internal func textFieldDidEndEditing(_ text: UITextField) {
@@ -101,7 +99,7 @@ internal final class FormCardNumberItemView: FormTextItemView<FormCardNumberItem
         item.isActive = false
     }
     
-    // overridden to detect the touches on the clipped part of the dual brand view
+    /// overridden to detect the touches on the clipped part of the dual brand view
     override internal func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         let convertedPoint = convert(point, to: detectedBrandsView)
         if let hitView = detectedBrandsView.overflowHitTest(point: convertedPoint, with: event) {
