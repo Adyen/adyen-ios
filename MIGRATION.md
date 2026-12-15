@@ -33,6 +33,7 @@ This section lists every change since `6.0.0-alpha.1`. If you are migrating from
 - `CheckoutConfiguration.init` no longer takes `amount:`. The amount comes from the `/sessions` response. Remove the argument.
 - Callbacks are passed to `Checkout.setup` as a value instead of being chained on the returned checkout. All handlers are set before setup, and you can't change them on an active checkout.
 - The `presentationDelegate:` parameter of `Checkout.setup` is removed, together with the `PresentationDelegate` and `PresentableComponent` protocols. To present actions yourself, use [`onAction(_:)`](#action-presentation).
+- The `CheckoutConfiguration` content block supports `if` and `if`/`else`. Before, conditional entries didn't compile. For this, the `CheckoutConfigurationBuilder` methods take and return arrays of configurations, and `buildExpression(_:)` is added. You don't call these methods directly, so your code doesn't change.
 
 #### Session flow
 

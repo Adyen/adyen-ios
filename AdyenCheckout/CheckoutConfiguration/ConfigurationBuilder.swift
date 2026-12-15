@@ -12,29 +12,37 @@ import Foundation
 /// Builds the configurations passed to `CheckoutConfiguration`.
 ///
 /// List each configuration, such as `CardConfiguration` or `DropInConfiguration`, on its own line.
+/// Include configurations conditionally with `if` and `if`/`else`.
 /// When the same configuration type appears more than once, the last one is used.
 @resultBuilder
 public struct CheckoutConfigurationBuilder {
-    /// Collects the configurations of a builder block.
-    public static func buildBlock(_ components: CheckoutConfigurable...) -> [CheckoutConfigurable] {
+    /// Wraps a single configuration in the builder result.
+    public static func buildExpression(_ expression: CheckoutConfigurable) -> [CheckoutConfigurable] {
+        [expression]
+    }
+
+    /// Combines the configurations of a builder block.
+    public static func buildBlock(_ components: [CheckoutConfigurable]...) -> [CheckoutConfigurable] {
+        components.flatMap { $0 }
+    }
+
+    /// Builds the configurations of an `if` statement without an `else` branch.
+    ///
+    /// Returns no configurations when the condition is false.
+    public static func buildOptional(_ components: [CheckoutConfigurable]?) -> [CheckoutConfigurable] {
+        components ?? []
+    }
+
+    /// Builds the configurations of the `if` branch of an `if`/`else` statement.
+    public static func buildEither(first components: [CheckoutConfigurable]) -> [CheckoutConfigurable] {
         components
     }
-    
-    /// Builds the result of an optional branch.
-    public static func buildOptional(_ component: CheckoutConfigurable?) -> CheckoutConfigurable? {
-        component
+
+    /// Builds the configurations of the `else` branch of an `if`/`else` statement.
+    public static func buildEither(second components: [CheckoutConfigurable]) -> [CheckoutConfigurable] {
+        components
     }
-    
-    /// Builds the result of the first branch of a conditional statement.
-    public static func buildEither(first component: CheckoutConfigurable) -> CheckoutConfigurable {
-        component
-    }
-    
-    /// Builds the result of the second branch of a conditional statement.
-    public static func buildEither(second component: CheckoutConfigurable) -> CheckoutConfigurable {
-        component
-    }
-    
+
     /// Combines the collected configurations into the content of a `CheckoutConfiguration`.
     public static func buildFinalResult(_ components: [CheckoutConfigurable]) -> CheckoutConfigurable {
         CompositeCheckoutConfiguration(configurations: components)
