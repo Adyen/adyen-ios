@@ -24,11 +24,11 @@ Add `NSCameraUsageDescription` to your app's `Info.plist`:
 
 <img src="Images/plist-file-demo.png" width=800/>
 
-Without this key, `CardScanner.isAvailable` returns `false`, and the card component doesn't show the scan button. In debug builds, `CardScanner.createCardScanner(localizationBundle:completion:)` also stops with an assertion failure.
+`CardScanner.isAvailable` doesn't check this key, so add it before you show a scan button. Without it, `CardScanner.createCardScanner(localizationBundle:completion:)` stops with an assertion failure in debug builds, and iOS terminates the app when the scanner accesses the camera.
 
 ## Present the scanner
 
-1. Check `CardScanner.isAvailable`. It is `false` when the device has no camera or when `NSCameraUsageDescription` is missing.
+1. Check `CardScanner.isAvailable`. It is `false` when the device has no camera.
 2. Create the scanner view controller with `CardScanner.createCardScanner(localizationBundle:completion:)`. It returns `nil` when scanning is not available.
 3. Present the view controller.
 4. Handle the result in the completion closure, and dismiss the scanner yourself. The scanner keeps running until you dismiss it, so the completion closure can be called more than once. Handle the first result only.

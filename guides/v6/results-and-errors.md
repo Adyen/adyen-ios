@@ -41,9 +41,9 @@ When `sessionResult` is non-`nil`, send it and `sessionId` to your server. Your 
 
 ## Result codes
 
-`CheckoutResultCode` is a public enum, not an extensible struct. It preserves unrecognized server values in `.other(String)`. Use `rawValue` when you need the original server string.
+`CheckoutResultCode` is a `RawRepresentable` struct with static properties, not an enum, so Adyen can add result codes without breaking your code. A result code the SDK doesn't know keeps the server value in `rawValue`. Always include `default` in a `switch`.
 
-| Swift case | Server value | Meaning |
+| Static property | Server value | Meaning |
 | --- | --- | --- |
 | `.authorised` | `Authorised` | The payment is authorised. |
 | `.refused` | `Refused` | The payment is refused. |
@@ -57,7 +57,6 @@ When `sessionResult` is non-`nil`, send it and `sessionId` to your server. Your 
 | `.identifyShopper` | `IdentifyShopper` | Shopper identification is requested. |
 | `.challengeShopper` | `ChallengeShopper` | A shopper challenge is requested. |
 | `.presentToShopper` | `PresentToShopper` | Payment instructions or a document are presented. |
-| `.other(String)` | Any other string | A server result the SDK does not recognize. |
 
 Do not equate callback completion with authorisation. For example, closing a voucher or a BACS mandate in Drop-in completes the UI flow with the session's result code, typically `.presentToShopper`.
 
@@ -85,7 +84,7 @@ Catch thrown errors from configuration, setup and component creation as well as 
 | `.sessionSetupFailure` | Session establishment fails with an error that has no more specific mapping. Network errors during session setup still map to `.httpError`. |
 | `.cancelled` | A component or action reports cancellation, or the shopper cancels Drop-in. See the distinctions below. |
 | `.httpError` | A URL-loading or API error occurs. Checkout context setup also uses this as its fallback code when fetching setup data fails. |
-| `.paymentMethodFailure` | The requested type or stored identifier is missing, the regular method is unsupported, an issuer list is empty, or Apple Pay cannot be used or supplies an invalid token. Drop-in creation also uses this when no supported methods can be assembled, or as its fallback for unmapped creation errors. |
+| `.paymentMethodFailure` | The payment method isn't in the checkout's payment methods, the regular method is unsupported, an issuer list is empty, or Apple Pay cannot be used or supplies an invalid token. Drop-in creation also uses this when no supported methods can be assembled, or as its fallback for unmapped creation errors. |
 | `.invalidConfiguration` | Apple Pay payment-request validation fails, required Apple Pay configuration is missing, or card address lookup is enabled without `AddressCallbacks`. |
 
 `CheckoutError.Code` is an open-ended `RawRepresentable` struct with static constants, not an enum. Always include `default` in a switch:
@@ -109,8 +108,8 @@ Here, `error` is a `CheckoutError`. Do not expose raw diagnostic messages as you
 ## Cancellation and dismissal
 
 - Cancelling the Apple Pay sheet before authorisation calls `onFailure` with `.cancelled`.
-- Cancelling Drop-in through its SDK UI calls `onFailure` with `.cancelled`. Cancelling a payment component inside Drop-in can instead return to payment-method selection without ending checkout.
-- Closing a redirect browser or cancelling the Twint app chooser reports `.cancelled`. In Drop-in, action cancellation also closes Drop-in.
+- Closing Drop-in through its SDK UI, for example with the Cancel button of the payment method list or the preselected payment method screen, dismisses Drop-in and then calls `onFailure` with `.cancelled`. Cancelling a payment component inside Drop-in can instead return to payment-method selection without ending checkout.
+- Closing a redirect browser or cancelling the Twint app chooser reports `.cancelled`. In Drop-in, action cancellation also closes Drop-in, and `onFailure` is called after Drop-in is dismissed.
 - Closing a voucher or BACS mandate in Drop-in is an exception: it calls `onComplete` with the session's result code.
 - A 3DS2 challenge cancellation can be sent as additional details to the server. It is not always an immediate `.cancelled` SDK error.
 

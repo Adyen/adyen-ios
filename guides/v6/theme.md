@@ -45,22 +45,13 @@ let configuration = try CheckoutConfiguration(
 
 The same theme is used by the payment components, Drop-in and action handling created from that checkout flow.
 
-## Corner radius
-
-Use `cornerRadius(_:)` to change the corner radius of rounded elements, such as the Drop-in payment method list rows, form error messages and the 3D Secure 2 challenge screen. The default is 14 points.
-
-```swift
-let theme = CheckoutTheme()
-    .cornerRadius(8)
-```
-
-`cornerRadius(_:)` and `colors(_:)` return a modified copy of the theme, so you can chain them:
+To change the colors of an existing theme, use `colors(_:)`. It returns a modified copy of the theme:
 
 ```swift
 let theme = CheckoutTheme()
     .colors(CheckoutColors(primary: .black, textOnPrimary: .white))
-    .cornerRadius(8)
 ```
+
 ## Color overrides
 
 Pass only the tokens you want to change to `CheckoutColors(...)`. Every token you leave out keeps its value from `CheckoutColors.default`.
@@ -85,7 +76,7 @@ Pass only the tokens you want to change to `CheckoutColors(...)`. Every token yo
 
 - Configure the theme on `CheckoutConfiguration`, not on the `Checkout` flow instance.
 - Theme changes apply across payment components, Drop-in and action handling created from that checkout flow.
-- `CheckoutTheme` exposes the color palette through `CheckoutColors` and the corner radius through `cornerRadius(_:)`. Fonts are not configurable yet.
+- `CheckoutTheme` exposes the color palette through `CheckoutColors`. Fonts and corner radius are not configurable yet.
 - Localization is configured separately with `CheckoutConfiguration.localizationProvider(_:)`. See [localization.md](localization.md).
 
 ## Related docs

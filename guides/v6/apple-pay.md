@@ -151,9 +151,10 @@ let checkout = try await Checkout.setup(
 )
 self.checkout = checkout
 
-guard checkout.isPaymentMethodAvailable(for: .applePay) else { return }
+guard let applePay = checkout.paymentMethods.regular.first(where: { $0.type == .applePay }),
+      checkout.isPaymentMethodAvailable(for: applePay) else { return }
 
-let component = try checkout.createPaymentComponent(for: .applePay)
+let component = try checkout.createPaymentComponent(for: applePay)
 self.component = component
 present(component.viewController, animated: true)
 ```

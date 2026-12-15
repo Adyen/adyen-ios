@@ -108,9 +108,9 @@ Use your [localization provider](localization.md) to customize the stored paymen
 
 - `onComplete` receives `CheckoutResult` when the session returns a final result, or when the shopper closes a voucher.
 - `onFailure` receives `CheckoutError` for payment or action failures.
-- Cancelling from the payment method list or a payment form shown as Drop-in's root reports `onFailure` with `error.code == .cancelled`. Backing out of an individual payment form can instead return to payment method selection without ending checkout.
+- When the shopper closes Drop-in, Drop-in dismisses itself and then calls `onFailure` with `error.code == .cancelled`. This happens with the Cancel button of the payment method list, of the preselected payment method screen and of a payment form shown as Drop-in's root, and when the shopper closes the web page of a redirect. Backing out of an individual payment form instead returns to payment method selection without ending checkout.
 
-Dismiss any remaining Drop-in UI in your completion and failure handlers, as in the example above. Normal payment completion and failures do not automatically dismiss the entire Drop-in presentation. Drop-in dismisses itself on its own cancellation paths and when closing a voucher, so it may already be gone when your callback runs.
+Dismiss Drop-in in your completion and failure handlers, as in the example above. Drop-in doesn't dismiss itself after a payment result or a failure. It dismisses itself when the shopper closes it or closes a voucher, so it may already be gone when your callback runs. For a cancellation, `onFailure` runs after the dismissal has finished, so you can present your own UI from it.
 
 ## Next steps
 

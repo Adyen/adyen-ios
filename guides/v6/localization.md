@@ -107,7 +107,7 @@ The modifier returns a copy. Use that returned configuration for your checkout. 
 
 `CheckoutLocalizationKey` is a `Hashable` struct, not an enum. Compare it with its static members and always include a `default` branch when switching. Future versions can add keys.
 
-The main groups cover general controls, the country picker, card labels and validation messages, installments, Drop-in payment lists and stored payment management, await actions, MB WAY and BLIK. For the complete public catalog, see the [API reference](https://adyen.github.io/adyen-ios/6.0.0-alpha.2/documentation/adyen/checkoutlocalizationkey/).
+The main groups cover general controls, the country picker, card labels and validation messages, installments, Drop-in payment lists and stored payment management, await actions, issuer lists, MB WAY and BLIK. For the complete public catalog, see the [API reference](https://adyen.github.io/adyen-ios/6.0.0-alpha.2/documentation/adyen/checkoutlocalizationkey/).
 
 Keep format placeholders such as `%@` in translated strings that include dynamic values. The SDK substitutes those values after resolving the translation.
 

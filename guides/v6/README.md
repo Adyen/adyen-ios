@@ -206,16 +206,17 @@ Drop-in ignores `showsSubmitButton(_:)` and always shows its own submit buttons.
 
 ## Payment methods
 
-After setup, `checkout.paymentMethods` and `checkout.storedPaymentMethods` contain the payment methods of the session. Use `isPaymentMethodAvailable(for:)` to check whether a payment method can be used on the current device and with your configuration before you show it:
+After setup, `checkout.paymentMethods.regular` and `checkout.paymentMethods.stored` contain the payment methods of the session. Pass one of them to `createPaymentComponent(for:)`. Use `isPaymentMethodAvailable(for:)` to check whether a payment method can be used on the current device and with your configuration before you show it:
 
 ```swift
-if checkout.isPaymentMethodAvailable(for: .applePay) {
-    let component = try checkout.createPaymentComponent(for: .applePay)
+if let applePay = checkout.paymentMethods.regular.first(where: { $0.type == .applePay }),
+   checkout.isPaymentMethodAvailable(for: applePay) {
+    let component = try checkout.createPaymentComponent(for: applePay)
     present(UINavigationController(rootViewController: component.viewController), animated: true)
 }
 ```
 
-`createPaymentComponent(for:)` throws a `CheckoutError` with the `.paymentMethodFailure` code when the payment method is not in the session, is not supported yet, or can't be used on this device. See [payment methods](payment-methods.md) for the supported payment methods.
+`createPaymentComponent(for:)` throws a `CheckoutError` with the `.paymentMethodFailure` code when the payment method is not in this checkout, is not supported yet, or can't be used on this device. See [payment methods](payment-methods.md) for the supported payment methods.
 
 ## Drop-in
 

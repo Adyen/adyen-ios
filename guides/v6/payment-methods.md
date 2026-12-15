@@ -20,27 +20,33 @@ The examples below assume you have a session-based `checkout`. See [session setu
 
 ## List and check payment methods
 
-`checkout.paymentMethods` returns the regular methods in the current checkout. Each `PaymentMethod` exposes `type` and `name`. Check availability before showing a method in your own selection UI:
+`checkout.paymentMethods` returns the payment methods of the current checkout: `regular` contains the regular payment methods and `stored` the stored ones, in the order of the `/sessions` response. Each payment method has an `id`, a `type` and a `name`. Check availability before showing a payment method in your own selection UI:
 
 ```swift
-let availableMethods = checkout.paymentMethods.filter { method in
-    checkout.isPaymentMethodAvailable(for: method.type)
+let availableMethods = checkout.paymentMethods.regular.filter { paymentMethod in
+    checkout.isPaymentMethodAvailable(for: paymentMethod)
 }
 
-for method in availableMethods {
-    // Show `method.name` in your payment method list.
+for paymentMethod in availableMethods {
+    // Show `paymentMethod.name` in your payment method list.
 }
 ```
 
-`isPaymentMethodAvailable(for:)` returns `false` when the type is missing from the current checkout, is unsupported, or its device or configuration requirements are not met. Issuer-list methods need at least one issuer. Apple Pay also checks wallet and configuration requirements. Availability is a snapshot, so still handle errors when creating a component.
+`isPaymentMethodAvailable(for:)` returns `false` when the payment method isn't in the current checkout, is unsupported, or its device or configuration requirements are not met. Issuer-list methods need at least one issuer. Apple Pay also checks wallet and configuration requirements. Availability is a snapshot, so still handle errors when creating a component.
 
-Create a component with a `PaymentMethodType`, not a raw string. The `String` overload selects a stored method by identifier:
+Pass the payment method the shopper selects to `createPaymentComponent(for:)`:
 
 ```swift
-guard checkout.isPaymentMethodAvailable(for: .blik) else { return }
-let component = try checkout.createPaymentComponent(for: .blik)
+guard let blik = checkout.paymentMethods.regular.first(where: { $0.type == .blik }),
+      checkout.isPaymentMethodAvailable(for: blik) else { return }
+
+let component = try checkout.createPaymentComponent(for: blik)
 present(component.viewController, animated: true)
 ```
+
+Only pass payment methods taken from the same `Checkout`. The `id` of a regular payment method is generated for each `Checkout`, so don't store it. The `id` of a stored payment method is its stored payment method identifier. When the `id` isn't in the checkout's payment methods, `isPaymentMethodAvailable(for:)` returns `false`, and `createPaymentComponent(for:)` throws a `CheckoutError` with the `.paymentMethodFailure` code.
+
+To read card details, cast a payment method to `CardPaymentMethod`, which has `brands` and `fundingSource`, or to `StoredCardPaymentMethod`, which has `brand`, `lastFour`, `expiryMonth` and `expiryYear`. Other payment methods are only exposed as `any RegularPaymentMethod` or `any StoredPaymentMethod`. See the example in [card component: session flow](card-session-flow.md#example).
 
 Retain the checkout and any component you present for the duration of the flow.
 
@@ -107,20 +113,24 @@ The shopper uses the system Apple Pay sheet. For payment request configuration, 
 - Module: `AdyenComponents`.
 - Configuration: no public issuer-list configuration is needed.
 
-The shopper selects an issuer from the list. A method with no issuers is unavailable and cannot be created. Any redirect returned by the session is handled by `AdyenActions`. Forward incoming return URLs to `Checkout.handleReturn(url:)` from your app's URL entry points.
+The shopper selects an issuer from the list and confirms with the Continue button. Without a selection, the component shows an error. The title and the search bar are navigation bar items, so embed the component's `viewController` in a `UINavigationController` to show them. To use your own submit button, set `showsSubmitButton(false)` on `CheckoutConfiguration` and call `submit()` on the component. Drop-in always shows the Continue button.
+
+A method with no issuers is unavailable and cannot be created. Any redirect returned by the session is handled by `AdyenActions`. Forward incoming return URLs to `Checkout.handleReturn(url:)` from your app's URL entry points.
 
 ## Generic and instant methods
 
 - Examples: `.ideal`, `.payPal` and `.payByBank` without an issuer list.
-- Other types decoded as `GenericPaymentMethod` also use this component.
+- Other payment methods that collect no details also use this component.
 - Module: `AdyenUI`, with dispatch through `AdyenCheckout` and `AdyenComponents`.
 - Configuration: no method-specific public configuration is needed.
 
 These components collect no payment details. Their view controller shows a payment button, and `requiresUserInteraction` is `false`. You can skip that screen and submit directly. The session can still return an action such as a redirect, QR code, voucher or waiting screen. The initial submission is not necessarily the payment's final outcome.
 
 ```swift
-guard checkout.isPaymentMethodAvailable(for: .payPal) else { return }
-let component = try checkout.createPaymentComponent(for: .payPal)
+guard let payPal = checkout.paymentMethods.regular.first(where: { $0.type == .payPal }),
+      checkout.isPaymentMethodAvailable(for: payPal) else { return }
+
+let component = try checkout.createPaymentComponent(for: payPal)
 if component.requiresUserInteraction {
     present(component.viewController, animated: true)
 } else {
@@ -161,11 +171,11 @@ If you set a maximum below 39, the chooser can include apps above that maximum u
 
 ## Stored payment methods
 
-`checkout.storedPaymentMethods` returns the methods stored for the current checkout. Choose one from your own UI, then pass its `identifier` to the `String` overload:
+`checkout.paymentMethods.stored` returns the payment methods stored for the current checkout. Choose one from your own UI, then pass it to `createPaymentComponent(for:)`:
 
 ```swift
-guard let storedMethod = checkout.storedPaymentMethods.first else { return }
-let component = try checkout.createPaymentComponent(for: storedMethod.identifier)
+guard let storedMethod = checkout.paymentMethods.stored.first else { return }
+let component = try checkout.createPaymentComponent(for: storedMethod)
 if component.requiresUserInteraction {
     present(component.viewController, animated: true)
 } else {

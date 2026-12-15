@@ -207,20 +207,75 @@ The block is optional and supports conditional entries. When a callback type app
 
 - `ActionData.type` is an `ActionType`, a `RawRepresentable` struct with the known values `redirect`, `nativeRedirect`, `threeDS2`, `sdk`, `qrCode`, `await` and `voucher`. It is a struct rather than an enum, so new action types don't break `switch` statements in your code. Always handle unknown values. BACS Direct Debit mandates are `voucher` actions.
 - When no handler is set, the SDK presents the view controller on the payment component that started the flow.
+- `onAction(_:)` is only called when an action has a view controller for you to present. It isn't called when the SDK handles the action itself. For example, the SDK presents the 3D Secure 2 challenge itself, so the challenge doesn't call `onAction(_:)`.
 - Drop-in presents actions in its own navigation stack, so `onAction(_:)` is not called for actions inside Drop-in.
 
-### Payment methods on Checkout
+### Payment methods
 
-- `Checkout.paymentMethods` returns `[PaymentMethod]` instead of an optional `PaymentMethods`. Stored payment methods are in the new `Checkout.storedPaymentMethods` property. Replace `checkout.paymentMethods?.regular` with `checkout.paymentMethods`, and `checkout.paymentMethods?.stored` with `checkout.storedPaymentMethods`. Missing payment method data is an empty array.
-- The new `Checkout.isPaymentMethodAvailable(for:)` checks whether a payment method can be used before you create its component:
+You select a payment method by passing one of the payment methods of the checkout, instead of a `PaymentMethodType` or the identifier of a stored payment method:
+
+- `Checkout.paymentMethods` returns a `PaymentMethods` value instead of an optional. Its `regular` and `stored` arrays are in the order of the `/sessions` response. Missing payment method data is an empty array.
+- `createPaymentComponent(for:)` takes `any PaymentMethod` from `checkout.paymentMethods`. `createPaymentComponent(for: PaymentMethodType)` and `createPaymentComponent(for: String)` are removed.
+- The new `isPaymentMethodAvailable(for:)` checks whether a payment method can be used before you create its component.
+
+##### Before (6.0.0-alpha.1)
 
 ```swift
-if checkout.isPaymentMethodAvailable(for: .applePay) {
-    let component = try checkout.createPaymentComponent(for: .applePay)
+let cardComponent = try checkout.createPaymentComponent(for: .scheme)
+
+if let storedPaymentMethod = checkout.paymentMethods?.stored.first {
+    let storedComponent = try checkout.createPaymentComponent(for: storedPaymentMethod.identifier)
 }
 ```
 
-`isPaymentMethodAvailable(for:)` never throws. It returns `false` when the payment method isn't in the checkout's payment methods, or when the device or configuration doesn't meet its requirements, for example Apple Pay on a device that can't make Apple Pay payments. Payment methods without such requirements return `true`. Drop-in uses the same check to hide unavailable payment methods.
+##### After (6.0.0-alpha.2)
+
+```swift
+if let card = checkout.paymentMethods.regular.first(where: { $0.type == .scheme }),
+   checkout.isPaymentMethodAvailable(for: card) {
+    let cardComponent = try checkout.createPaymentComponent(for: card)
+}
+
+if let storedPaymentMethod = checkout.paymentMethods.stored.first {
+    let storedComponent = try checkout.createPaymentComponent(for: storedPaymentMethod)
+}
+```
+
+`isPaymentMethodAvailable(for:)` never throws. It returns `false` when the payment method isn't in the checkout's payment methods, when the SDK doesn't support it, or when the device or configuration doesn't meet its requirements, for example Apple Pay on a device that can't make Apple Pay payments. Drop-in uses the same check to hide unavailable payment methods.
+
+#### Payment method types
+
+`AdyenCheckout` has new public types that describe the payment methods of a checkout:
+
+- `PaymentMethod` is a protocol with `id`, `type` and `name`. `RegularPaymentMethod` and `StoredPaymentMethod` refine it. All three refine `Sendable`.
+- `PaymentMethods` holds `regular: [any RegularPaymentMethod]` and `stored: [any StoredPaymentMethod]`.
+- `CardPaymentMethod` is a regular payment method with `brands` and `fundingSource`. Regular Bancontact cards are also `CardPaymentMethod`. Check `type` (`.scheme` or `.bcmc`) to tell them apart.
+- `StoredCardPaymentMethod` is a stored payment method with `brand`, `lastFour`, `expiryMonth` and `expiryYear`. Stored Bancontact cards are `StoredCardPaymentMethod` with `brand` set to `.bcmc`.
+- Other payment methods are only exposed as `any RegularPaymentMethod` or `any StoredPaymentMethod`.
+- These types have no public initializers and don't conform to `Codable`.
+
+To read card details, cast to `CardPaymentMethod` or `StoredCardPaymentMethod`. For example, when the `/sessions` response lists debit and credit cards separately, select a card by its funding source:
+
+```swift
+let debitCard = checkout.paymentMethods.regular
+    .compactMap { $0 as? CardPaymentMethod }
+    .first { $0.fundingSource == .debit }
+
+if let debitCard, checkout.isPaymentMethodAvailable(for: debitCard) {
+    let component = try checkout.createPaymentComponent(for: debitCard)
+}
+```
+
+#### Payment method identifiers
+
+- Only pass payment methods taken from the same `Checkout`. The `id` of a regular payment method is generated for each `Checkout`, so don't store it. The `id` of a stored payment method is its stored payment method identifier.
+- When the `id` isn't in the checkout's payment methods, `isPaymentMethodAvailable(for:)` returns `false`, and `createPaymentComponent(for:)` throws a `CheckoutError` with the `.paymentMethodFailure` code.
+
+#### Payment method models
+
+- The payment method models of the `Adyen` module are no longer public, for example the previous `PaymentMethods`, `PaymentMethod`, `StoredPaymentMethod`, `CardPaymentMethod`, `StoredCardPaymentMethod`, `GenericPaymentMethod` and `StoredGenericPaymentMethod`. Some of their names are reused by the new types in `AdyenCheckout`, which have different properties. For example, use `id` instead of `identifier`.
+- `PaymentMethodType`, `CardBrand`, `CardFundingSource`, `Issuer` and `PhoneExtension` remain public.
+- The typealiases `DokuWalletPaymentMethod`, `AlfamartPaymentMethod` and `IndomaretPaymentMethod` are removed.
 
 ### Payment components
 
@@ -260,6 +315,7 @@ present(dropIn.viewController, animated: true)
 - `hideStoredPaymentMethods(_:)` only affects the payment method list. It is independent of `startWithLastStoredPaymentMethod(_:)`, so Drop-in can start with a stored payment method while the list hides the stored section.
 - Drop-in skips the payment method list when there is exactly one regular payment method it can show and no stored payment methods.
 - Shoppers can remove stored payment methods in Drop-in when the `/sessions` response allows it.
+- When the shopper closes Drop-in, for example with the Cancel button of the payment method list or the preselected payment method screen, or by closing the web page of a redirect, Drop-in dismisses itself and then calls `onFailure` with a `CheckoutError` with the `.cancelled` code. Drop-in is already dismissed when `onFailure` runs, so you can present your own UI from it. After a payment result or another failure, dismiss Drop-in yourself in `onComplete` or `onFailure`.
 - Closing a voucher in Drop-in with the Cancel button calls `onComplete`. `CheckoutResult.resultCode` holds the result code of the `/payments` response that returned the voucher, typically `presentToShopper`. BACS Direct Debit mandates behave the same way, because they are shown as vouchers.
 
 See the [Drop-in guide](guides/v6/drop-in.md).
@@ -332,20 +388,31 @@ try container.encode(data.details, forKey: .details)
 
 - The SDK doesn't support the following payment method types and leaves them out of the payment methods list, so they are no longer public: `bcmcMobileQR`, `weChatMiniProgram`, `weChatQR`, `weChatPayWeb`, `googlePay`, `afterpay`, `androidPay` and `amazonPay`. To check for one of them, compare the raw value, for example `type.rawValue == "wechatpayQR"`.
 
-### Generic payment models
+### Result codes
 
-The payment method models for payment methods that collect no details are renamed:
+- `CheckoutResultCode` is a struct instead of an enum, so Adyen can add result codes without breaking your code. Known result codes are static properties, for example `CheckoutResultCode.authorised`. A `switch` over a `CheckoutResultCode` needs a `default` case.
+- `CheckoutResultCode.other(_:)` is removed. Use `CheckoutResultCode(rawValue:)` instead, or compare `rawValue`.
+- `CheckoutResultCode` conforms to `Hashable` and `Sendable`.
 
-| Before | After |
-|---|---|
-| `InstantPaymentMethod` | `GenericPaymentMethod` |
-| `StoredInstantPaymentMethod` | `StoredGenericPaymentMethod` |
-| `InstantPaymentDetails` | `GenericPaymentDetails` |
+### Card brands
+
+- `CardBrand` is a struct instead of an enum, so Adyen can add card brands without breaking your code. Known brands are static properties, for example `CardBrand.visa`. A `switch` over a `CardBrand` needs a `default` case.
+- `CardBrand.other(named:)` is removed. Use `CardBrand(rawValue:)` instead, for example `CardBrand(rawValue: "eftpos_australia")`.
+- A `CardBrand` created from the raw value of a known brand is equal to the static property, for example `CardBrand(rawValue: "visa") == .visa`.
+- `CardBrand` conforms to `Sendable`.
+
+### Card funding source
+
+- `CardFundingSource` is a struct instead of an enum, so Adyen can add funding sources without breaking your code. Known funding sources are static properties: `CardFundingSource.debit` and `CardFundingSource.credit`. A `switch` over a `CardFundingSource` needs a `default` case.
+- `CardFundingSource(rawValue:)` no longer returns an optional.
+- A card payment method with a funding source the SDK doesn't know no longer fails to decode. Its `fundingSource` keeps the raw value.
+- `CardFundingSource` conforms to `Sendable`.
 
 ### Card component
 
-- The card scanner is bundled with `AdyenCard`. The new `CardConfiguration.showCardScanner(_:)` (default `true`) controls whether the scan button is shown in the card number field. To use the scanner, add `NSCameraUsageDescription` to your app's `Info.plist`. Without it, the scan button is hidden. See [Card scanner](guides/v6/card.md#card-scanner).
+- The card scanner is bundled with `AdyenCard`. The new `CardConfiguration.showCardScanner(_:)` (default `true`) controls whether the scan button is shown in the card number field. The button is shown on devices with a camera. Add `NSCameraUsageDescription` to your app's `Info.plist`, because the scanner uses the camera. Without it, opening the scanner stops with an assertion failure in debug builds. To hide the button, use `showCardScanner(false)`. See [Card scanner](guides/v6/card.md#card-scanner).
 - The `supportedCountryCodes` parameter of `BillingAddressMode.full(supportedCountryCodes:hideForCardBrands:)` is a `Set<String>` instead of `[String]`. Array literals still compile.
+- `hideForCardBrands` hides the billing address only for the brand the shopper selected, once the BIN lookup confirms it. Before, a brand guessed from the first digits hid the billing address, and on dual-brand cards the selected brand was ignored.
 
 #### Card callbacks
 
@@ -431,6 +498,7 @@ CardConfiguration()
 - The new optional `preselectedValue` sets the number of installments selected when the card form opens.
 - The `regularInstallmentMonths` property is renamed to `values`, and the `includesRevolving` property is replaced by `plans`.
 - The `InstallmentConfiguration` initializer parameters are reordered to `(defaultOptions:cardBasedOptions:showInstallmentAmount:)`, and `cardBasedOptions` is optional.
+- Installments are no longer shown for card payment methods with a `debit` funding source.
 
 In the session flow, installments come from the `/sessions` response. See [Card component: session flow](guides/v6/card-session-flow.md).
 
@@ -504,6 +572,16 @@ try ApplePayConfiguration(paymentRequest: paymentRequest)
 
 See the [Apple Pay guide](guides/v6/apple-pay.md).
 
+### Issuer list component
+
+Selecting an issuer in an issuer list, such as EPS or Online Banking Poland, no longer starts the payment right away. The shopper selects an issuer and confirms with the Continue button:
+
+- The payment starts when the shopper taps Continue. Without a selection, the component shows an error.
+- To use your own submit button, set `showsSubmitButton(false)` on `CheckoutConfiguration` and call `submit()` on the component when the shopper taps it. The Continue button is hidden, so the payment only starts when you call `submit()`.
+- The title and the search bar are navigation bar items. To show them, embed the component's `viewController` in a `UINavigationController`.
+- Drop-in always shows the Continue button.
+- Override the description above the list and the error shown without a selection with `CheckoutLocalizationKey.issuerListDescription` and `.issuerListErrorNoSelection` in your `CheckoutLocalizationProvider`.
+
 ### ACH Direct Debit component
 
 - The new `ACHDirectDebitConfiguration` configures the ACH Direct Debit component, with `shopperInformation(_:)`, `showStorePaymentMethod(_:)`, `showBillingAddress(_:)` and `billingAddressCountryCodes(_:)`. Add it to `CheckoutConfiguration`. See [ACH Direct Debit](guides/v6/payment-methods.md#ach-direct-debit).
@@ -514,56 +592,20 @@ The component has a single screen:
 
 - The shopper pays directly from the form. The confirmation screen is removed.
 - To use your own submit button, set `showsSubmitButton(false)` on `CheckoutConfiguration` and call `submit()` on the component when the shopper taps it.
-- Create the component with `checkout.createPaymentComponent(for: .bacsDirectDebit)`.
-- `BACSDirectDebitDetails` has a new `shopperEmail` property with the email address the shopper entered. The initializer has a matching `shopperEmail` parameter that defaults to `nil`, so existing code keeps compiling.
+- Create the component with the payment method whose `type` is `.bacsDirectDebit`.
 
 ### Twint
 
 - The new `TwintActionConfiguration(callbackAppScheme:)` configures the Twint app switch. Add it to `CheckoutConfiguration` to handle Twint actions, and set `maxIssuerNumber(_:)` to the highest issuer scheme your app lists. See [Twint](guides/v6/payment-methods.md#twint).
-- `TwintDetails`, the payment details of a Twint payment, is public.
-
-#### Selecting a payment method
-
-##### Before (v5)
-
-```swift
-guard let paymentMethod = paymentMethods.paymentMethod(ofType: CardPaymentMethod.self) else { return }
-
-let component = CardComponent(
-    paymentMethod: paymentMethod,
-    context: context,
-    configuration: cardConfiguration
-)
-```
-
-##### After (v6)
-
-```swift
-// Select a debit or credit card entry by fundingSource
-let cards = checkout.paymentMethods.regular
-    .compactMap { $0 as? CardPaymentMethod }
-    .filter { $0.type == .scheme }
-if let debitCard = cards.first(where: { $0.fundingSource == .debit }),
-   checkout.isPaymentMethodAvailable(for: debitCard) {
-    let component = try checkout.createPaymentComponent(for: debitCard)
-}
-
-// Select a stored card entry
-let storedCards = checkout.paymentMethods.stored.compactMap { $0 as? StoredCardPaymentMethod }
-if let storedCard = storedCards.first,
-   checkout.isPaymentMethodAvailable(for: storedCard) {
-    let component = try checkout.createPaymentComponent(for: storedCard)
-}
-```
-
-#### Payment method identifiers
-
-- Pass only payment methods taken from the same `Checkout` instance. The `id` of a regular payment method is regenerated for each `Checkout`, so don't store it. The `id` of a stored payment method is its stored payment method identifier.
-- `Checkout` looks up a payment method by `id`. If that `id` is absent from the current `Checkout` (as is expected for a regular payment method from another instance), `isPaymentMethodAvailable(for:)` returns `false` and `createPaymentComponent(for:)` throws `CheckoutError` with code `.paymentMethodFailure`.
 
 ### Colors
 
 - `UIColor.Adyen` is no longer public. Customize colors through `CheckoutTheme` and `CheckoutColors` instead, and pass the theme with `CheckoutConfiguration.theme(_:)`.
+
+### Theme
+
+- `CheckoutTheme.cornerRadius(_:)` is no longer public. The SDK uses its default corner radius. Remove the call.
+- `AdyenFonts` and `FontSize` are no longer public. Fonts are not configurable.
 
 ### Store payment method strings
 
@@ -688,11 +730,9 @@ The card models are renamed. Their properties are unchanged:
 | `Card` | `CheckoutCard` |
 | `EncryptedCard` | `CheckoutEncryptedCard` |
 
-The `encryptedCard` parameter of the `CardDetails`, `GiftCardDetails` and `MealVoucherDetails` initializers now takes a `CheckoutEncryptedCard`.
-
 Other changes:
 
-- `Card.holder` and the `holder` parameter of the initializer are removed. The holder name is never encrypted, so send it in plain text, for example as `holderName` of `CardDetails`.
+- `Card.holder` and the `holder` parameter of the initializer are removed. The holder name is never encrypted, so send it in plain text, for example as `holderName` in the `paymentMethod` object of your `/payments` request.
 - Every failure throws `CheckoutEncryptor.Error`. Check its `code`: `.invalidCard` when all fields of the card are `nil`, `.invalidPublicKey` when the public key is invalid, and `.encryptionFailed` for any other failure. The original error, if any, is in `underlyingError`. `CardEncryptor.Error` and `BankDetailsEncryptor.Error` are removed.
 - Values are no longer validated. Empty and non-numeric values are encrypted instead of throwing an error, so validate them before you encrypt them.
 - The public key must be a 2048-bit RSA key in the format `Exponent|Modulus`, in uppercase hexadecimal: 5 characters, `|`, then 512 characters, with nothing before or after. Any other key throws `.invalidPublicKey`.
@@ -735,6 +775,7 @@ For the full v6 reference, see the [v6 guides](guides/v6/README.md).
 | `AdyenSessionDelegate`, `PaymentComponentDelegate` and `ActionComponentDelegate` | `CheckoutCallbacks` and `ActionOnlyCheckoutCallbacks` |
 | `PresentationDelegate` | `onAction(_:)` on the callbacks value |
 | `DropInComponent(paymentMethods:context:configuration:title:)` | `checkout.createDropIn()` |
+| `PaymentMethods` and `paymentMethod(ofType:)` | `checkout.paymentMethods`, with `regular` and `stored` arrays |
 | `CardComponent(paymentMethod:context:configuration:)` and the other component initializers | `checkout.createPaymentComponent(for:)` |
 | `CardComponent.Configuration` and the other nested configuration types | `CardConfiguration`, `ApplePayConfiguration`, `ACHDirectDebitConfiguration`, `AuthenticationConfiguration`, `TwintActionConfiguration` and `DropInConfiguration` in the `CheckoutConfiguration` content block |
 | `AdyenActionComponent` | The action-only flow: `Checkout.setup(configuration:callbacks:)` and `handle(action:)` |
@@ -911,6 +952,7 @@ present(dropIn.viewController, animated: true)
 | `style` | `CheckoutConfiguration.theme(_:)` |
 
 - `DropInComponentDelegate` is replaced by `CheckoutCallbacks`. Drop-in reports the result through `onComplete` and `onFailure`, and doesn't call `onAction(_:)`.
+- When the shopper closes Drop-in, Drop-in dismisses itself and then calls `onFailure` with a `CheckoutError` with the `.cancelled` code. After a payment result or another failure, dismiss Drop-in yourself in `onComplete` or `onFailure`.
 - `DropInConfiguration.hideStoredPaymentMethods(_:)` hides stored payment methods from the list.
 - Shoppers can remove stored payment methods when the `/sessions` response allows it.
 
@@ -936,12 +978,16 @@ component.delegate = session
 ##### After (v6)
 
 ```swift
-let component = try checkout.createPaymentComponent(for: .scheme)
+guard let card = checkout.paymentMethods.regular.first(where: { $0.type == .scheme }),
+      checkout.isPaymentMethodAvailable(for: card) else { return }
+
+let component = try checkout.createPaymentComponent(for: card)
 present(component.viewController, animated: true)
 ```
 
-- Pass a `PaymentMethodType`, or the `identifier` of a stored payment method, to `createPaymentComponent(for:)`. The configuration for the component comes from `CheckoutConfiguration`.
-- `checkout.paymentMethods` and `checkout.storedPaymentMethods` list the available payment methods, and `checkout.isPaymentMethodAvailable(for:)` checks whether one can be used on the device. See [Payment methods on Checkout](#payment-methods-on-checkout).
+- `checkout.paymentMethods.regular` and `checkout.paymentMethods.stored` list the payment methods of the session. Pass one of them to `createPaymentComponent(for:)`. The configuration for the component comes from `CheckoutConfiguration`.
+- `checkout.isPaymentMethodAvailable(for:)` checks whether a payment method can be used on the device before you create its component.
+- The payment method models of v5, such as `PaymentMethods`, `CardPaymentMethod` and `StoredCardPaymentMethod`, are replaced by new types with some of the same names. See [Payment methods](#payment-methods).
 - Components are `CheckoutPaymentComponent` values with a `viewController`, `submit()` and `requiresUserInteraction`. The component classes, their delegates and `FinalizableComponent` are not public.
 - To use your own submit button, set `showsSubmitButton(false)` on `CheckoutConfiguration` and call `submit()`.
 
@@ -996,7 +1042,7 @@ In v5, Apple Pay's `viewController` was the Apple Pay sheet, the component could
 - `ApplePayComponent.Configuration` is replaced by `ApplePayConfiguration(paymentRequest:)`. Use `allowOnboarding(_:)` and `buttonAppearance(_:)` for the other options.
 - `ApplePayComponentDelegate` and `ApplePayAuthorizationDelegate` are replaced by `ApplePayCallbacks`. See [Apple Pay callbacks](#apple-pay-callbacks).
 - The component shows the Apple Pay button and can be reused. See [Apple Pay button](#apple-pay-button).
-- `ApplePayComponent.Error` is replaced by `CheckoutError`. Instead of handling `deviceDoesNotSupportApplyPay`, check `checkout.isPaymentMethodAvailable(for: .applePay)`. See [Apple Pay errors](#apple-pay-errors).
+- `ApplePayComponent.Error` is replaced by `CheckoutError`. Instead of handling `deviceDoesNotSupportApplyPay`, pass the Apple Pay payment method to `checkout.isPaymentMethodAvailable(for:)`. See [Apple Pay errors](#apple-pay-errors).
 
 See the [Apple Pay guide](guides/v6/apple-pay.md).
 
@@ -1005,12 +1051,12 @@ See the [Apple Pay guide](guides/v6/apple-pay.md).
 - ACH Direct Debit: `ACHDirectDebitComponent.Configuration` is replaced by `ACHDirectDebitConfiguration`. `showsStorePaymentMethodField`, `showsBillingAddress`, `billingAddressCountryCodes` and `shopperInformation` become the `showStorePaymentMethod(_:)`, `showBillingAddress(_:)`, `billingAddressCountryCodes(_:)` and `shopperInformation(_:)` builders.
 - BACS Direct Debit: the confirmation screen is removed. See [BACS Direct Debit component](#bacs-direct-debit-component).
 - Twint: `AdyenActionComponent.Configuration.Twint(callbackAppScheme:maxIssuerNumber:)` is replaced by `TwintActionConfiguration(callbackAppScheme:)` and `maxIssuerNumber(_:)`.
-- `InstantPaymentMethod`, `StoredInstantPaymentMethod` and `InstantPaymentDetails` are renamed. See [Generic payment models](#generic-payment-models).
+- `InstantPaymentMethod`, `StoredInstantPaymentMethod` and `InstantPaymentDetails` are no longer public. Payment methods that collect no details are exposed as `any RegularPaymentMethod` or `any StoredPaymentMethod`. See [Payment methods](#payment-methods).
 - `PaymentMethodType` is a struct with static properties, and some properties are renamed or removed. See [Payment method type](#payment-method-type).
 
 ### Styling
 
-Component styles, such as `FormComponentStyle`, `ListComponentStyle` and `DropInComponent.Style`, are replaced by one `CheckoutTheme` for the whole checkout. Set it with `CheckoutConfiguration.theme(_:)`. `UIColor.Adyen` is no longer public. See the [theme guide](guides/v6/theme.md).
+Component styles, such as `FormComponentStyle`, `ListComponentStyle` and `DropInComponent.Style`, are replaced by one `CheckoutTheme` for the whole checkout. Set it with `CheckoutConfiguration.theme(_:)`. The theme sets colors. Fonts and corner radius are not configurable. `UIColor.Adyen` is no longer public. See the [theme guide](guides/v6/theme.md).
 
 ### Localization
 

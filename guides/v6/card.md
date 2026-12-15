@@ -65,7 +65,7 @@ In the [session flow](card-session-flow.md), the session decides whether the “
 | `.full(supportedCountryCodes:hideForCardBrands:)` | A full address form. `supportedCountryCodes` is a `Set<String>` of ISO 3166-1 alpha-2 codes that limits the country picker. An empty set allows all countries. |
 | `.lookup(hideForCardBrands:)` | An address search backed by your own address service. See [Address lookup callbacks](#address-lookup-callbacks). |
 
-Use `hideForCardBrands` to hide the billing address fields when BIN lookup detects one of the given card brands:
+Use `hideForCardBrands` to hide the billing address fields for the given card brands. The fields are hidden once BIN lookup confirms the brand. On cards with more than one brand, they follow the brand the shopper selects:
 
 ```swift
 CardConfiguration()
@@ -98,7 +98,7 @@ CardConfiguration()
 
 The card component includes a card scanner from `AdyenCardScanner`. When scanning is available, the card number field shows a scan button, and the scanned card number and expiry date are filled in for the shopper.
 
-To use the scanner, add `NSCameraUsageDescription` to your app's `Info.plist`. Without it, or on a device without a camera, the button is hidden. To hide the button yourself, use `showCardScanner(false)`. The scanner is then not set up at all.
+The button is shown on devices with a camera. Add `NSCameraUsageDescription` to your app's `Info.plist`, because the scanner uses the camera. Without it, opening the scanner stops with an assertion failure in debug builds, and iOS terminates the app when the scanner accesses the camera. To hide the button, use `showCardScanner(false)`. The scanner is then not set up at all.
 
 For using the scanner in your own UI, see the [AdyenCardScanner README](../../AdyenCardScanner/README.md).
 ## Card callbacks
