@@ -248,7 +248,6 @@ class FormCardNumberItemViewTests: XCTestCase {
         // When
         let cardScanAccessoryView = sut.makeCardScanAccessoryView(
             title: "Scan card",
-            backgroundColor: .white,
             #selector(sut.scanButtonMockTapped)
         )
 
@@ -261,11 +260,10 @@ class FormCardNumberItemViewTests: XCTestCase {
     }
 
     func test_makeCardScanAccessoryView_shouldOnlyUseSolidBackgroundBeforeiOS26() {
-        let sut = setupSut()
+        let sut = setupSut(theme: CheckoutTheme(colors: CheckoutColors(background: .red)))
 
         let cardScanAccessoryView = sut.makeCardScanAccessoryView(
             title: "Scan card",
-            backgroundColor: .red,
             #selector(sut.scanButtonMockTapped)
         )
 
@@ -287,7 +285,6 @@ class FormCardNumberItemViewTests: XCTestCase {
 
         let cardScanAccessoryView = sut.makeCardScanAccessoryView(
             title: "Scan card",
-            backgroundColor: .red,
             #selector(sut.scanButtonMockTapped)
         )
         cardScanAccessoryView.widthAnchor.constraint(equalToConstant: 400).isActive = true
@@ -307,7 +304,6 @@ class FormCardNumberItemViewTests: XCTestCase {
 
         let cardScanAccessoryView = sut.makeCardScanAccessoryView(
             title: "Scan card",
-            backgroundColor: .red,
             #selector(sut.scanButtonMockTapped)
         )
 
@@ -325,7 +321,6 @@ class FormCardNumberItemViewTests: XCTestCase {
         let sut = setupSut()
         let cardScanAccessoryView = sut.makeCardScanAccessoryView(
             title: "Scan your card with the camera",
-            backgroundColor: .red,
             #selector(sut.scanButtonMockTapped)
         )
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 200))

@@ -17,7 +17,7 @@ extension FormCardNumberItemView {
         static let glassButtonHorizontalMargin: CGFloat = 16
     }
 
-    internal func makeCardScanAccessoryView(title: String, backgroundColor: UIColor, _ selector: Selector) -> UIView {
+    internal func makeCardScanAccessoryView(title: String, _ selector: Selector) -> UIView {
         let accessoryView = UIView(frame: .zero)
         accessoryView.translatesAutoresizingMaskIntoConstraints = false
 
@@ -44,19 +44,19 @@ extension FormCardNumberItemView {
 
         accessoryView.heightAnchor.constraint(equalToConstant: Constants.height).isActive = true
 
-        let scanButton = makeScanButton(title: title, backgroundColor: backgroundColor, selector: selector)
+        let scanButton = makeScanButton(title: title, selector: selector)
         accessoryView.addSubview(scanButton)
         scanButton.adyen.anchor(inside: accessoryView)
 
         return accessoryView
     }
 
-    private func makeScanButton(title: String, backgroundColor: UIColor, selector: Selector) -> UIButton {
+    private func makeScanButton(title: String, selector: Selector) -> UIButton {
         let scanButton = UIButton(type: .system)
         scanButton.translatesAutoresizingMaskIntoConstraints = false
         scanButton.setTitle(title, for: .normal)
         scanButton.tintColor = theme.colors.highlight
-        scanButton.backgroundColor = backgroundColor
+        scanButton.backgroundColor = theme.colors.background
 
         scanButton.setImage(.adyenCamera, for: .normal)
         

@@ -25,7 +25,6 @@ internal final class FormCardNumberItemView: FormTextItemView<FormCardNumberItem
         if item.supportsCardScanning {
             textField.inputAccessoryView = makeCardScanAccessoryView(
                 title: item.scanYourCardButtonTitle,
-                backgroundColor: theme.colors.background,
                 #selector(openCardScanner)
             )
         }
@@ -99,7 +98,7 @@ internal final class FormCardNumberItemView: FormTextItemView<FormCardNumberItem
         item.isActive = false
     }
     
-    /// overridden to detect the touches on the clipped part of the dual brand view
+    // overridden to detect the touches on the clipped part of the dual brand view
     override internal func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         let convertedPoint = convert(point, to: detectedBrandsView)
         if let hitView = detectedBrandsView.overflowHitTest(point: convertedPoint, with: event) {
