@@ -12,6 +12,10 @@ internal final class ListItemDisclaimerView: UIView {
     private enum Constants {
         static let topMargin: CGFloat = 2
         static let linkTouchOutset: CGFloat = 6
+        static let dynamicTypeStyles: Set<UIFont.TextStyle> = [
+            .largeTitle, .title1, .title2, .title3, .headline, .subheadline,
+            .body, .callout, .footnote, .caption1, .caption2
+        ]
     }
 
     /// The handler to invoke when the link of the disclaimer is selected.
@@ -72,7 +76,7 @@ internal final class ListItemDisclaimerView: UIView {
             ]
         )
 
-        if let linkRange = disclaimer.displayLink?.range, NSMaxRange(linkRange) <= attributedText.length {
+        if let linkRange = disclaimer.displayLink?.range {
             attributedText.addAttributes(
                 [
                     .foregroundColor: linkColor,
@@ -86,11 +90,14 @@ internal final class ListItemDisclaimerView: UIView {
         textView.backgroundColor = style.backgroundColor
     }
 
-    /// Resolves a text style font for the current content size category, like a label that adjusts its font does.
+    /// Resolves a Dynamic Type font for the current content size category, like a label that adjusts its font does.
+    /// Other fonts are returned unchanged.
     ///
     /// `adjustsFontForContentSizeCategory` doesn't rescale fonts set through attributed text, so the text is rendered again on changes.
     private func font(for font: UIFont) -> UIFont {
-        guard let textStyle = font.fontDescriptor.object(forKey: .textStyle) as? UIFont.TextStyle else { return font }
+        // System fonts also carry a text style attribute (such as `CTFontRegularUsage`), which isn't a Dynamic Type style.
+        guard let textStyle = font.fontDescriptor.object(forKey: .textStyle) as? UIFont.TextStyle,
+              Constants.dynamicTypeStyles.contains(textStyle) else { return font }
         let descriptor = UIFontDescriptor.preferredFontDescriptor(withTextStyle: textStyle, compatibleWith: traitCollection)
         let styledDescriptor = descriptor.withSymbolicTraits(font.fontDescriptor.symbolicTraits) ?? descriptor
         return UIFont(descriptor: styledDescriptor, size: 0)
@@ -104,11 +111,7 @@ internal final class ListItemDisclaimerView: UIView {
 
     /// The actions that make the link reachable for assistive technologies when the disclaimer is not an accessibility element itself.
     internal var linkAccessibilityActions: [UIAccessibilityCustomAction]? {
-        guard let disclaimer,
-              let link = disclaimer.displayLink,
-              NSMaxRange(link.range) <= (disclaimer.displayText as NSString).length else {
-            return nil
-        }
+        guard let disclaimer, let link = disclaimer.displayLink else { return nil }
 
         let linkText = (disclaimer.displayText as NSString).substring(with: link.range)
         return [UIAccessibilityCustomAction(name: linkText, target: self, selector: #selector(openLink))]
