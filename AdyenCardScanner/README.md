@@ -1,75 +1,94 @@
-# Adyen CardScanner iOS SDK
+# AdyenCardScanner
 
-The **AdyenCardScanner iOS SDK** provides an easy-to-use interface for integrating credit and debit card
-scanning into your iOS applications. With minimal setup, the SDK enables users to scan their cards using
-the device’s camera, improving the checkout experience by reducing manual input. This document covers setup
-requirements, integration steps, and a complete example to help you get started quickly.
+`AdyenCardScanner` reads the card number and expiry date from a credit or debit card with the device camera, so shoppers don't have to type them.
+
+The card component in `AdyenCard` already includes the scanner. When scanning is available, the card number field shows a scan button, and the scanned details are filled in for the shopper. To hide the button, use `CardConfiguration.showCardScanner(false)`. See the [card component guide](../guides/v6/card.md#card-scanner).
+
+Use this module directly only if you want to present the scanner in your own UI.
 
 ## Requirements
 
-- iOS 13.0 or higher
-- Swift 5.0 or higher
-- Xcode 15 or higher
+- iOS 16.0 or later
+- Xcode 15.0 or later
+- Swift 5.9 or later
+- A device with a camera
 
-## Integration
+## Set up camera permission
 
-1. Set up camera permission
+Add `NSCameraUsageDescription` to your app's `Info.plist`:
 
-    To access the camera, add the following key to your `Info.plist`. 
-    You can also edit your Into.plist file andd add it directly.
+```xml
+<key>NSCameraUsageDescription</key>
+<string>We need access to your camera to scan your card.</string>
+```
 
-    ```xml
-    <key>NSCameraUsageDescription</key>
-    <string>We need access to your camera to scan your card.</string>
-    ```
-   <img src="Images/plist-file-demo.png" width=800/>
+<img src="Images/plist-file-demo.png" width=800/>
 
+Without this key, `CardScanner.isAvailable` returns `false`, and the card component doesn't show the scan button. In debug builds, `CardScanner.createCardScanner(localizationBundle:completion:)` also stops with an assertion failure.
 
-2. Set Up and Present the Card Scanner
-    To initiate the card scanning flow:
+## Present the scanner
 
-    - Create the card scanner view controller.
-    - Implement your business logic in the scanner’s completion block (e.g., handling the scanned card data).
-    - Present the view controller where needed in your app.
-    - Once a card is successfully scanned, the scanner view controller will automatically dismiss, and your completion block will be triggered.
-
-### Example integration
+1. Check `CardScanner.isAvailable`. It is `false` when the device has no camera or when `NSCameraUsageDescription` is missing.
+2. Create the scanner view controller with `CardScanner.createCardScanner(localizationBundle:completion:)`. It returns `nil` when scanning is not available.
+3. Present the view controller.
+4. Handle the result in the completion closure, and dismiss the scanner yourself. The scanner keeps running until you dismiss it, so the completion closure can be called more than once. Handle the first result only.
 
 ```swift
-
-import UIKit
 import AdyenCardScanner
+import UIKit
 
-class ViewController: UIViewController {
+final class ScanCardViewController: UIViewController {
+
+    private var hasHandledScanResult = false
 
     func presentCardScanner() {
-        // Check if card scanning is supported on this device
         guard CardScanner.isAvailable else {
-            print("Card scanning is not available on this device.")
+            // Card scanning is not available on this device. Hide your scan button.
             return
         }
 
-        // Create the card scanner view controller
-        let scannerVC = CardScanner.createCardScanner(localizationBundle: .main) { result in
+        hasHandledScanResult = false
+        let scanner = CardScanner.createCardScanner(localizationBundle: .main) { [weak self] result in
+            guard let self, !self.hasHandledScanResult else { return }
+            self.hasHandledScanResult = true
+            self.dismiss(animated: true)
+
             switch result {
-            case .success(let details):
-                // The scanned card by the user. The result of the scan are in details.
-                print("Scanned card number: \(details.cardNumber)")
-            case .failure(let error):
-                // The card scan failed.
-                print("Scanning failed: \(error.localizedDescription)")
+            case let .success(details):
+                // Fill in your card form with `details.number` and `details.expirationDate`.
+                break
+            case let .failure(error):
+                // Handle the error here. `error.kind` describes the failure.
+                break
             }
         }
 
-        // Present the scanner if creation was successful
-        if let scannerVC {
-            present(scannerVC, animated: true)
+        if let scanner {
+            present(scanner, animated: true)
         }
     }
 }
 ```
 
+`CardScanDetails` is a tuple of `number: String?` and `expirationDate: Date?`. Either value can be `nil` when the scanner could not read it.
+
+A failure gives you a `CardScannerError`. Its `kind` is `.cameraSetup`, `.photoProcessing`, `.authorizationDenied` or `.capture`, and `underlyingError` holds the system error, if there is one.
+
+Never log or store the scanned card number.
+
+## Camera access
+
+The scanner asks for camera access the first time it opens. If the shopper denied access earlier, the scanner shows an alert with a button that opens the Settings app.
+
+The alert texts are read from the `Localizable.strings` table of the bundle you pass as `localizationBundle`. Add these keys to that table:
+
+| Key | Text in the SDK's English strings |
+| --- | --- |
+| `adyen.card.scanner.camera.access.denied.alert.title` | Allow camera access |
+| `adyen.card.scanner.camera.access.denied.alert.message` | Access was previously denied. To scan cards, please grant access from Settings. |
+| `adyen.card.scanner.camera.access.denied.alert.settingsButton.title` | Open Settings |
+| `adyen.cancelButton` | Cancel |
+
 ## License
 
 This repository is open source and available under the MIT license. For more information, see the LICENSE file.
-

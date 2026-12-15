@@ -44,6 +44,7 @@ let configuration = try CheckoutConfiguration(
 | `showStorePaymentMethod(_:)` | Show or hide the “store payment method” toggle. |
 | `showSecurityCode(_:)` | Show or hide the security code field for regular cards. |
 | `showSecurityCodeForStoredCard(_:)` | Show or hide the security code field for stored cards. |
+| `showCardScanner(_:)` | Show or hide the card scanner button in the card number field. Defaults to `true`. |
 | `koreanAuthenticationVisibility(_:)` | Configure Korean card authentication field visibility. |
 | `socialSecurityNumberVisibility(_:)` | Configure CPF/CNPJ visibility for Brazilian cards. |
 | `supportedCardBrands(_:)` | Override the card brands exposed by the payment method response. |
@@ -51,8 +52,55 @@ let configuration = try CheckoutConfiguration(
 | `billingAddressMode(_:)` | Control billing address collection. |
 | `shopperInformation(_:)` | Prefill shopper details. |
 
-When you use [session flow](card-session-flow.md), some card settings, including `showStorePaymentMethod(_:)`, `installmentConfiguration(_:)`, and `showInstallmentAmount`, are determined by the session instead of component-level overrides. For details, see [card-session-flow.md](card-session-flow.md).
+In the [session flow](card-session-flow.md), the session decides whether the “store payment method” toggle and installments are shown. `showStorePaymentMethod(_:)` and `installmentConfiguration(_:)` are replaced by the values of the session. For details, see [card-session-flow.md](card-session-flow.md).
 
+## Billing address
+
+`billingAddressMode(_:)` takes a `BillingAddressMode`:
+
+| Mode | Behavior |
+| --- | --- |
+| `.none` | No billing address fields. This is the default. |
+| `.postalCode(hideForCardBrands:)` | Only a postal code field. |
+| `.full(supportedCountryCodes:hideForCardBrands:)` | A full address form. `supportedCountryCodes` is a `Set<String>` of ISO 3166-1 alpha-2 codes that limits the country picker. An empty set allows all countries. |
+| `.lookup(hideForCardBrands:)` | An address search backed by your own address service. See [Address lookup callbacks](#address-lookup-callbacks). |
+
+Use `hideForCardBrands` to hide the billing address fields when BIN lookup detects one of the given card brands:
+
+```swift
+CardConfiguration()
+    .billingAddressMode(.full(supportedCountryCodes: ["NL", "BE"], hideForCardBrands: [.americanExpress]))
+```
+
+## Prefill shopper details
+
+Use `shopperInformation(_:)` to prefill fields you already know. The card component uses the billing address, the cardholder name and the social security number:
+
+```swift
+let shopperInformation = PrefilledShopperInformation(
+    billingAddress: PostalAddress(
+        city: "Amsterdam",
+        country: "NL",
+        houseNumberOrName: "6-50",
+        postalCode: "1011 DJ",
+        street: "Simon Carmiggeltstraat"
+    ),
+    socialSecurityNumber: "12345678901",
+    card: .init(holderName: "J. Smith")
+)
+
+CardConfiguration()
+    .showCardholderName(true)
+    .shopperInformation(shopperInformation)
+```
+
+## Card scanner
+
+The card component includes a card scanner from `AdyenCardScanner`. When scanning is available, the card number field shows a scan button, and the scanned card number and expiry date are filled in for the shopper.
+
+To use the scanner, add `NSCameraUsageDescription` to your app's `Info.plist`. Without it, or on a device without a camera, the button is hidden. To hide the button yourself, use `showCardScanner(false)`. The scanner is then not set up at all.
+
+For using the scanner in your own UI, see the [AdyenCardScanner README](../../AdyenCardScanner/README.md).
 ## Card callbacks
 
 Keep component configuration in `CardConfiguration`. Put event handlers in `CardCallbacks`, inside the
@@ -61,18 +109,18 @@ trailing additional callbacks block of `CheckoutCallbacks`:
 ```swift
 let callbacks = CheckoutCallbacks(
     onComplete: { result in
-        print(result.resultCode)
+        // Handle the payment result here.
     },
     onFailure: { error in
-        print(error.localizedDescription)
+        // Handle the error here.
     }
 ) {
     CardCallbacks()
         .onBinChange { bin in
-            print(bin)
+            // Handle the new BIN here.
         }
         .onBinLookup { data in
-            print(data.issuingCountryCode, data.brands)
+            // Handle the BIN lookup result here.
         }
 }
 ```
@@ -94,23 +142,24 @@ CardConfiguration()
     .billingAddressMode(.lookup())
 ```
 
-Then include `AddressCallbacks` in the same checkout callbacks block. Replace `searchAddresses` and
-`fetchAddress` below with your address service calls:
+Then include `AddressCallbacks` in the same checkout callbacks block:
 
 ```swift
 let callbacks = CheckoutCallbacks(
     onComplete: { result in
-        print(result.resultCode)
+        // Handle the payment result here.
     },
     onFailure: { error in
-        print(error.localizedDescription)
+        // Handle the error here.
     }
 ) {
     AddressCallbacks(onAddressLookup: { query in
-        await searchAddresses(matching: query)
+        // Search your address service for `query` and return the matches.
+        return []
     })
     .onAddressSelected { result in
-        try await fetchAddress(for: result)
+        // Optionally fetch the complete address for `result` from your address service.
+        return result.postalAddress
     }
 }
 ```
@@ -143,6 +192,7 @@ let configuration = try CheckoutConfiguration(
 ## Flow guides
 
 - Use [card-session-flow.md](card-session-flow.md) when your backend starts checkout with `/sessions`.
+- Use [drop-in.md](drop-in.md) to show the card form together with the other payment methods.
 
 ## Stored cards
 
@@ -161,11 +211,13 @@ For stored cards:
 - `createPaymentComponent(for: identifier)` looks up the stored card you selected from the current checkout flow.
 - `showSecurityCodeForStoredCard(_:)` controls whether the shopper should enter CVC again.
 - theme settings configured on `CheckoutConfiguration` still apply. See [theme.md](theme.md).
-- localization settings configured on `CheckoutConfiguration` still apply. See [README.md](README.md#localization).
+- localization settings configured on `CheckoutConfiguration` still apply. See [localization.md](localization.md).
 
 ## Related docs
 
 - [v6 foundations](README.md)
 - [Card component: session flow](card-session-flow.md)
 - [Checkout theme](theme.md)
+- [Results and errors](results-and-errors.md)
+- [Client-side encryption](encryption.md), if you build your own card form
 - [Migration notes](../../MIGRATION.md)

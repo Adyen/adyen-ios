@@ -4,9 +4,7 @@ Sample project to try out iOS Components integrations.
 
 ![DropIn preview](Screenshots/dropin-ios.jpg)
 
-> **Note:** The Drop-in examples in this project are **not** a supported v6 integration path. Drop-in is not part of the public v6 API yet, and these samples build only because the demo targets have `package` access to the SDK. Use the Components examples as the reference for a v6 integration.
-
-> **Advanced flow:** SDK development only. The advanced flow is unavailable in the public v6 API. These examples remain runnable because the demo targets have `package` access to the SDK. Use the session-flow examples as the reference for a merchant integration.
+> **Advanced flow:** SDK development only. The advanced flow is unavailable in the public v6 API. These examples remain runnable because the demo targets have `package` access to the SDK. Use the session flow and action-only examples as the reference for your integration.
 
 ---
 
@@ -31,10 +29,10 @@ The demo app uses `.xcconfig` files for secret management and environment config
    |---------------|-------------|
    | `MERCHANT_CLIENT_KEY` | Your Adyen client key. [How to obtain it →](https://docs.adyen.com/development-resources/client-side-authentication#get-your-client-key) |
    | `MERCHANT_SERVER_HOST` | Your backend server address (e.g., `your-server.com` or `checkout-test.adyen.com/{VERSION}`), without the `https://` scheme. |
-   | `MERCHANT_ACCOUNT` | Your Adyen merchant account identifier. |
+   | `MERCHANT_ACCOUNT` | The name of your Adyen account, sent as `merchantAccount` in API requests. |
    | `ADYEN_SERVER_API_KEY` | API key used **only when connecting directly to Adyen for testing**. Leave empty when using your own backend. |
    | `APPLE_TEAM_IDENTIFIER` | Your Apple Developer Team Identifier. |
-   | `APPLE_PAY_MERCHANT_IDENTIFIER` | Your Apple Pay merchant identifier. |
+   | `APPLE_PAY_MERCHANT_IDENTIFIER` | The Apple Pay identifier registered in your Apple Developer account. |
 
 3. **Update the `Secrets.xcconfig` file** to import your chosen environment:
 ```xcconfig
@@ -87,11 +85,11 @@ The [`Common/`](Common/) folder contains all basic code necessary to handle UI, 
 
 #### Session Flow
 
-##### Drop-in (not a supported v6 path)
+##### Drop-in
 
 [`Common/IntegrationExamples/Session/DropIn/DropInExample.swift`](Common/IntegrationExamples/Session/DropIn/DropInExample.swift)
 
-Example setup for Drop-in integration with UI customization and component configurations.
+Example setup for Drop-in integration with UI customization and component configurations. See the [Drop-in guide](../guides/v6/drop-in.md).
 
 ##### Components
 
@@ -99,16 +97,26 @@ Located in [`Common/IntegrationExamples/Session/Components/`](Common/Integration
 
 - **[`CardComponentExample.swift`](Common/IntegrationExamples/Session/Components/CardComponentExample.swift)** – Card payments
 - **[`ApplePayComponentExample.swift`](Common/IntegrationExamples/Session/Components/ApplePayComponentExample.swift)** – Apple Pay integration
+- **[`BLIKComponentExample.swift`](Common/IntegrationExamples/Session/Components/BLIKComponentExample.swift)** – BLIK payments
 - **[`GenericPaymentComponentExample.swift`](Common/IntegrationExamples/Session/Components/GenericPaymentComponentExample.swift)** – Generic payment methods
+- **[`GenericPaymentComponentWithUIExample.swift`](Common/IntegrationExamples/Session/Components/GenericPaymentComponentWithUIExample.swift)** – Generic payment methods that show a form
 - **[`IssuerListComponentExample.swift`](Common/IntegrationExamples/Session/Components/IssuerListComponentExample.swift)** – Issuer list payments
+
+---
+
+#### Action-only flow
+
+[`Common/IntegrationExamples/Actions/ActionComponentExample.swift`](Common/IntegrationExamples/Actions/ActionComponentExample.swift)
+
+Presents a sample action with `ActionOnlyCheckout` and `ActionOnlyCheckoutCallbacks`, the same way you handle an action that your server receives from `/payments`. See the [action-only flow](../guides/v6/README.md#action-only-flow).
 
 ---
 
 #### Advanced Flow (SDK development only)
 
-These examples are for internal SDK development and testing, not merchant integrations. The advanced flow is unavailable in the public v6 API. In either demo app, turn off **Using Session** to test it using the demo targets' `package` access.
+These examples are for internal SDK development and testing, not for your integration. The advanced flow is unavailable in the public v6 API. In either demo app, turn off **Using Session** to test it using the demo targets' `package` access.
 
-##### Drop-in (with partial payments support, not a supported v6 path)
+##### Drop-in (with partial payments support)
 
 [`Common/IntegrationExamples/AdvancedFlow/DropIn/DropInAdvancedFlowExample.swift`](Common/IntegrationExamples/AdvancedFlow/DropIn/DropInAdvancedFlowExample.swift)
 
@@ -122,6 +130,7 @@ Located in [`Common/IntegrationExamples/AdvancedFlow/Components/`](Common/Integr
 
 - **[`CardComponentAdvancedFlowExample.swift`](Common/IntegrationExamples/AdvancedFlow/Components/CardComponentAdvancedFlowExample.swift)**
 - **[`ApplePayComponentAdvancedFlowExample.swift`](Common/IntegrationExamples/AdvancedFlow/Components/ApplePayComponentAdvancedFlowExample.swift)**
+- **[`BLIKComponentAdvancedFlowExample.swift`](Common/IntegrationExamples/AdvancedFlow/Components/BLIKComponentAdvancedFlowExample.swift)**
 - **[`GenericPaymentComponentAdvancedFlowExample.swift`](Common/IntegrationExamples/AdvancedFlow/Components/GenericPaymentComponentAdvancedFlowExample.swift)**
 - **[`IssuerListComponentAdvancedFlowExample.swift`](Common/IntegrationExamples/AdvancedFlow/Components/IssuerListComponentAdvancedFlowExample.swift)**
 

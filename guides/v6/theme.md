@@ -43,11 +43,27 @@ let configuration = try CheckoutConfiguration(
 .theme(theme)
 ```
 
-The same theme is used by the payment components and action handling created from that checkout flow.
+The same theme is used by the payment components, Drop-in and action handling created from that checkout flow.
 
+## Corner radius
+
+Use `cornerRadius(_:)` to change the corner radius of rounded elements, such as the Drop-in payment method list rows, form error messages and the 3D Secure 2 challenge screen. The default is 14 points.
+
+```swift
+let theme = CheckoutTheme()
+    .cornerRadius(8)
+```
+
+`cornerRadius(_:)` and `colors(_:)` return a modified copy of the theme, so you can chain them:
+
+```swift
+let theme = CheckoutTheme()
+    .colors(CheckoutColors(primary: .black, textOnPrimary: .white))
+    .cornerRadius(8)
+```
 ## Color overrides
 
-Start from `CheckoutColors.default` and override only the tokens you need.
+Pass only the tokens you want to change to `CheckoutColors(...)`. Every token you leave out keeps its value from `CheckoutColors.default`.
 
 | API | Purpose |
 | --- | --- |
@@ -68,13 +84,15 @@ Start from `CheckoutColors.default` and override only the tokens you need.
 ## Scope
 
 - Configure the theme on `CheckoutConfiguration`, not on the `Checkout` flow instance.
-- Theme changes apply across payment components and action handling created from that checkout flow.
-- `CheckoutTheme` currently exposes shared color palette overrides through `CheckoutColors`.
-- Localization is configured separately with `CheckoutConfiguration.localizationProvider(_:)`. See [README.md](README.md#localization).
+- Theme changes apply across payment components, Drop-in and action handling created from that checkout flow.
+- `CheckoutTheme` exposes the color palette through `CheckoutColors` and the corner radius through `cornerRadius(_:)`. Fonts are not configurable yet.
+- Localization is configured separately with `CheckoutConfiguration.localizationProvider(_:)`. See [localization.md](localization.md).
 
 ## Related docs
 
 - [v6 foundations](README.md)
 - [Card component overview](card.md)
 - [Card component: session flow](card-session-flow.md)
+- [Drop-in](drop-in.md)
+- [Localization](localization.md)
 - [Migration notes](../../MIGRATION.md)
