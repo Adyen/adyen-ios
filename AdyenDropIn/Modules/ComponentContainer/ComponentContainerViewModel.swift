@@ -72,8 +72,7 @@ internal class ComponentContainerViewModel: ComponentContainerViewModelProtocol 
     }
 
     internal func cancelDropIn() {
-        dropInFlowManager.cancelDropIn()
-        dropInFlowManager.dismissDropIn()
+        dropInFlowManager.cancelAndDismissDropIn()
     }
 
     // MARK: - Private

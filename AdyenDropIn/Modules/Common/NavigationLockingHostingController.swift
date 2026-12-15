@@ -64,6 +64,8 @@ internal final class NavigationLockingHostingController<Content: View>: UIHostin
     }
 
     private func setupNavigationItem() {
+        // The screen has no navigation title, so the bar stays inline and never inherits a large title from the screen below.
+        navigationItem.largeTitleDisplayMode = .never
         guard onCancel != nil else { return }
         navigationItem.leftBarButtonItem = cancelButtonItem
     }

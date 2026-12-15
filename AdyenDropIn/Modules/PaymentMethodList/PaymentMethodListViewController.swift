@@ -14,6 +14,7 @@ internal class PaymentMethodListViewController: UIViewController {
 
     private enum Layout {
         static let headerViewBottomMargin: CGFloat = 32
+        static let contentHorizontalMargin: CGFloat = 16
     }
 
     // MARK: - UI Elements
@@ -30,13 +31,17 @@ internal class PaymentMethodListViewController: UIViewController {
         stackView.spacing = 24
         stackView.translatesAutoresizingMaskIntoConstraints = false
         stackView.isLayoutMarginsRelativeArrangement = true
-        stackView.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16)
+        stackView.directionalLayoutMargins = NSDirectionalEdgeInsets(
+            top: 0,
+            leading: Layout.contentHorizontalMargin,
+            bottom: 16,
+            trailing: Layout.contentHorizontalMargin
+        )
         return stackView
     }()
     
     private lazy var headerView: PaymentMethodListHeaderView = {
         let headerViewModel = PaymentMethodListHeaderViewModel(
-            title: viewModel.headerTitle,
             subtitle: viewModel.subtitle,
             applePayView: embedApplePayViewController(),
             theme: viewModel.theme
@@ -92,6 +97,11 @@ internal class PaymentMethodListViewController: UIViewController {
         observeState()
     }
 
+    override internal func viewLayoutMarginsDidChange() {
+        super.viewLayoutMarginsDidChange()
+        alignLargeTitleWithContent()
+    }
+
     // MARK: - Private
 
     private func setupScrollView() {
@@ -99,7 +109,7 @@ internal class PaymentMethodListViewController: UIViewController {
         scrollView.addSubview(contentStackView)
         
         NSLayoutConstraint.activate([
-            scrollView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            scrollView.topAnchor.constraint(equalTo: view.topAnchor),
             scrollView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
             scrollView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
             scrollView.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
@@ -138,9 +148,32 @@ internal class PaymentMethodListViewController: UIViewController {
     }
 
     private func setupNavigationItem() {
-        navigationItem.title = viewModel.title
-        navigationItem.largeTitleDisplayMode = .never
+        navigationItem.title = viewModel.headerTitle
+        navigationItem.largeTitleDisplayMode = .always
+        navigationController?.navigationBar.prefersLargeTitles = true
+        alignLargeTitleWithContent()
+        // The title is the amount, so it must not end up in the back button of the screens pushed from here.
+        navigationItem.backButtonDisplayMode = .generic
         setupCancelButton()
+    }
+
+    /// Indents the large title, which the bar places at the system margin, to line it up with the header subtitle and the item titles.
+    private func alignLargeTitleWithContent() {
+        guard let navigationBar = navigationController?.navigationBar else { return }
+
+        let contentLeading = Layout.contentHorizontalMargin + PaymentMethodItemView.contentHorizontalInset
+        let paragraphStyle = NSMutableParagraphStyle()
+        paragraphStyle.firstLineHeadIndent = max(0, contentLeading - systemMinimumLayoutMargins.leading)
+
+        let standardAppearance = navigationBar.standardAppearance.copy()
+        standardAppearance.largeTitleTextAttributes[.paragraphStyle] = paragraphStyle
+        navigationItem.standardAppearance = standardAppearance
+
+        // The bar only has a scroll edge appearance when the app sets one for all its navigation bars.
+        if let scrollEdgeAppearance = navigationBar.scrollEdgeAppearance?.copy() {
+            scrollEdgeAppearance.largeTitleTextAttributes[.paragraphStyle] = paragraphStyle
+            navigationItem.scrollEdgeAppearance = scrollEdgeAppearance
+        }
     }
 
     private func setupCancelButton() {

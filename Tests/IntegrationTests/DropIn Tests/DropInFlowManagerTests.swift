@@ -115,12 +115,12 @@ struct DropInFlowManagerTests {
     // MARK: - Cancellation Tests
 
     @Test
-    func cancelDropIn_shouldNotifyTheMerchantWithACancellationError() {
+    func cancelDismissedDropIn_shouldNotifyTheMerchantWithACancellationError() {
         // Given
         let environment = makeSUT()
 
         // When
-        environment.sut.cancelDropIn()
+        environment.sut.cancelDismissedDropIn()
 
         // Then
         #expect(environment.dropInComponentDelegate.didFailWithFromCallsCount == 1)
@@ -128,12 +128,12 @@ struct DropInFlowManagerTests {
     }
 
     @Test
-    func cancelDropIn_shouldSendAClosedAnalyticsEvent() throws {
+    func cancelDismissedDropIn_shouldSendAClosedAnalyticsEvent() throws {
         // Given
         let environment = makeSUT()
 
         // When
-        environment.sut.cancelDropIn()
+        environment.sut.cancelDismissedDropIn()
 
         // Then
         let log = try #require(environment.analyticsProvider.logs.first)
@@ -142,33 +142,33 @@ struct DropInFlowManagerTests {
     }
 
     @Test("The drop in can be cancelled from several places at once, for example by a swipe that also dismisses an action.")
-    func cancelDropIn_whenCalledRepeatedly_shouldOnlyNotifyTheMerchantOnce() {
+    func cancelDismissedDropIn_whenCalledRepeatedly_shouldOnlyNotifyTheMerchantOnce() {
         // Given
         let environment = makeSUT()
 
         // When
-        environment.sut.cancelDropIn()
-        environment.sut.cancelDropIn()
+        environment.sut.cancelDismissedDropIn()
+        environment.sut.cancelDismissedDropIn()
 
         // Then
         #expect(environment.dropInComponentDelegate.didFailWithFromCallsCount == 1)
         #expect(environment.analyticsProvider.logs.count == 1)
     }
 
-    @Test("Cancelling the drop in only notifies the merchant, so the drop in is dismissed separately.")
-    func cancelDropIn_shouldNotDismissTheDropIn() {
+    @Test("The drop in was already dismissed by the action module, so cancelling it only notifies the merchant.")
+    func cancelDismissedDropIn_shouldNotDismissTheDropIn() {
         // Given
         let environment = makeSUT()
 
         // When
-        environment.sut.cancelDropIn()
+        environment.sut.cancelDismissedDropIn()
 
         // Then
         #expect(environment.dropInFlowRouter.dismissDropInCompletionCallsCount == 0)
     }
 
     @Test("Cancelling the drop in stops the action in progress, for example the polling of an await action.")
-    func cancelDropIn_shouldCancelTheActionInProgress() {
+    func cancelDismissedDropIn_shouldCancelTheActionInProgress() {
         // Given
         let environment = makeSUT()
         environment.sut.submit(makePaymentComponentData(), from: makePaymentComponent())
@@ -177,34 +177,106 @@ struct DropInFlowManagerTests {
         environment.sut.actionComponent?.currentActionComponent = actionComponent
 
         // When
-        environment.sut.cancelDropIn()
+        environment.sut.cancelDismissedDropIn()
 
         // Then
         #expect(actionComponent.didCancelCallsCount == 1)
     }
 
     @Test
-    func cancelDropIn_beforeAnyAction_shouldNotCreateTheActionComponent() {
+    func cancelDismissedDropIn_beforeAnyAction_shouldNotCreateTheActionComponent() {
         // Given
         let environment = makeSUT()
 
         // When
-        environment.sut.cancelDropIn()
+        environment.sut.cancelDismissedDropIn()
 
         // Then
         #expect(environment.sut.actionComponent == nil)
     }
 
     @Test
-    func dismissDropIn_shouldDismissThroughTheRouter() {
+    func cancelAndDismissDropIn_shouldDismissThroughTheRouter() {
         // Given
         let environment = makeSUT()
 
         // When
-        environment.sut.dismissDropIn()
+        environment.sut.cancelAndDismissDropIn()
 
         // Then
         #expect(environment.dropInFlowRouter.dismissDropInCompletionCallsCount == 1)
+    }
+
+    @Test("The merchant reacts to the cancellation, for example by presenting a screen, so it is only notified once the drop in is gone.")
+    func cancelAndDismissDropIn_shouldOnlyNotifyTheMerchantOnceTheDismissalCompletes() {
+        // Given
+        let environment = makeSUT()
+        var completeDismissal: (() -> Void)?
+        environment.dropInFlowRouter.dismissDropInCompletionClosure = { completeDismissal = $0 }
+
+        // When
+        environment.sut.cancelAndDismissDropIn()
+
+        // Then
+        #expect(environment.dropInComponentDelegate.didFailWithFromCallsCount == 0)
+        completeDismissal?()
+        #expect(environment.dropInComponentDelegate.didFailWithFromCallsCount == 1)
+        #expect(isCancellation(environment.dropInComponentDelegate.didFailWithFromReceivedArguments?.error))
+    }
+
+    @Test("The payment ends as soon as the shopper closes the drop in, so an action that arrives during the dismissal is ignored.")
+    func cancelAndDismissDropIn_shouldEndTheSubmissionBeforeTheDismissalCompletes() {
+        // Given
+        let environment = makeSUT()
+        environment.sut.submit(makePaymentComponentData(), from: makePaymentComponent())
+
+        // When
+        environment.sut.cancelAndDismissDropIn()
+        environment.sut.receive(action: makeAction())
+
+        // Then
+        #expect(environment.dropInFlowRouter.presentPaymentActionRouterCallsCount == 0)
+    }
+
+    @Test("The payment session stops waiting for results as soon as the shopper closes the drop in, so it is told before the dismissal completes.")
+    func cancelAndDismissDropIn_shouldAnnounceTheCancellationBeforeTheDismissalCompletes() {
+        // Given
+        let environment = makeSUT()
+
+        // When
+        environment.sut.cancelAndDismissDropIn()
+
+        // Then
+        #expect(environment.dropInComponentDelegate.willCancelCallsCount == 1)
+        #expect(environment.dropInComponentDelegate.didFailWithFromCallsCount == 0)
+    }
+
+    @Test("Without a router there is no dismissal to wait for, and the cancellation must still be reported.")
+    func cancelAndDismissDropIn_withoutARouter_shouldNotifyTheMerchantRightAway() {
+        // Given
+        let environment = makeSUT()
+        environment.sut.dropInFlowRouter = nil
+
+        // When
+        environment.sut.cancelAndDismissDropIn()
+
+        // Then
+        #expect(environment.dropInComponentDelegate.didFailWithFromCallsCount == 1)
+    }
+
+    @Test("A drop in that was already cancelled is still dismissed, without notifying the merchant again.")
+    func cancelAndDismissDropIn_afterTheDropInWasCancelled_shouldDismissWithoutNotifyingTheMerchantAgain() {
+        // Given
+        let environment = makeSUT()
+        environment.sut.cancelDismissedDropIn()
+        environment.dropInFlowRouter.dismissDropInCompletionClosure = { $0?() }
+
+        // When
+        environment.sut.cancelAndDismissDropIn()
+
+        // Then
+        #expect(environment.dropInFlowRouter.dismissDropInCompletionCallsCount == 1)
+        #expect(environment.dropInComponentDelegate.didFailWithFromCallsCount == 1)
     }
 
     // MARK: - ActionComponentDelegate Tests
@@ -224,6 +296,20 @@ struct DropInFlowManagerTests {
         #expect(environment.dropInComponentDelegate.didProvideFromInReceivedArguments?.component === actionComponent)
     }
 
+    @Test("Details provided after the shopper closed the drop in would start a payment call for a cancelled payment.")
+    func didProvide_afterTheDropInWasCancelled_shouldNotNotifyTheMerchantOfTheActionDetails() throws {
+        // Given
+        let environment = makeSUT()
+        let data = try ActionComponentData(details: makeActionDetails(), paymentData: "payment_data")
+        environment.sut.cancelAndDismissDropIn()
+
+        // When
+        environment.sut.didProvide(data, from: ActionComponentMock())
+
+        // Then
+        #expect(environment.dropInComponentDelegate.didProvideFromInCallsCount == 0)
+    }
+
     @Test
     func didFailAction_givenAnError_shouldNotifyTheMerchantWithoutDismissingTheDropIn() {
         // Given
@@ -239,10 +325,24 @@ struct DropInFlowManagerTests {
         #expect(environment.dropInFlowRouter.dismissDropInCompletionCallsCount == 0)
     }
 
+    @Test("A failure that an action reports after the shopper closed the drop in is not reported on top of the cancellation.")
+    func didFailAction_givenAnErrorAfterTheDropInWasCancelled_shouldNotNotifyTheMerchantOfTheFailure() {
+        // Given
+        let environment = makeSUT()
+        environment.sut.cancelAndDismissDropIn()
+
+        // When
+        environment.sut.didFail(with: ErrorMock(errorDescription: "Action component's error"), from: ActionComponentMock())
+
+        // Then
+        #expect(environment.dropInComponentDelegate.didFailActionWithFromInCallsCount == 0)
+    }
+
     @Test("Dismissing an action, for example by closing the web page of a redirect, dismisses the drop in.")
     func didFailAction_givenACancellation_shouldCancelAndDismissTheDropIn() {
         // Given
         let environment = makeSUT()
+        environment.dropInFlowRouter.dismissDropInCompletionClosure = { $0?() }
 
         // When
         environment.sut.didFail(with: ComponentError.cancelled, from: ActionComponentMock())
@@ -253,11 +353,27 @@ struct DropInFlowManagerTests {
         #expect(environment.dropInFlowRouter.dismissDropInCompletionCallsCount == 1)
     }
 
+    @Test("The merchant reacts to the cancellation, for example by presenting a screen, so it is only notified once the drop in is gone.")
+    func didFailAction_givenACancellation_shouldOnlyNotifyTheMerchantOnceTheDismissalCompletes() {
+        // Given
+        let environment = makeSUT()
+        var completeDismissal: (() -> Void)?
+        environment.dropInFlowRouter.dismissDropInCompletionClosure = { completeDismissal = $0 }
+
+        // When
+        environment.sut.didFail(with: ComponentError.cancelled, from: ActionComponentMock())
+
+        // Then
+        #expect(environment.dropInComponentDelegate.didFailWithFromCallsCount == 0)
+        completeDismissal?()
+        #expect(environment.dropInComponentDelegate.didFailWithFromCallsCount == 1)
+    }
+
     @Test("A cancelled action reports its cancellation after the drop in was already cancelled and dismissed, which must not dismiss it again.")
     func didFailAction_givenACancellationAfterTheDropInWasCancelled_shouldNotDismissTheDropInAgain() {
         // Given
         let environment = makeSUT()
-        environment.sut.cancelDropIn()
+        environment.sut.cancelDismissedDropIn()
 
         // When
         environment.sut.didFail(with: ComponentError.cancelled, from: ActionComponentMock())
@@ -363,14 +479,14 @@ struct DropInFlowManagerTests {
     }
 
     @Test("Cancelling the drop in after its voucher was closed must not turn the completed payment into a cancellation.")
-    func cancelDropIn_afterAVoucherActionWasDismissed_shouldNotNotifyTheMerchantOfACancellation() throws {
+    func cancelDismissedDropIn_afterAVoucherActionWasDismissed_shouldNotNotifyTheMerchantOfACancellation() throws {
         // Given
         let environment = makeSUT()
         let onDismiss = try presentAction(ofType: .voucher, in: environment)
         onDismiss()
 
         // When
-        environment.sut.cancelDropIn()
+        environment.sut.cancelDismissedDropIn()
 
         // Then
         #expect(environment.dropInComponentDelegate.didFailWithFromCallsCount == 0)

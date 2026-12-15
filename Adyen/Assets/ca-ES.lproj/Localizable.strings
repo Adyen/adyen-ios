@@ -119,7 +119,6 @@
 "adyen.paymentMethods.otherMethods" = "Altres";
 "adyen.paymentMethods.storedMethods" = "Emmagatzemat";
 "adyen.paymentMethods.paidMethods" = "Aplicat";
-"adyen.paymentMethods.title" = "Mètodes de pagament";
 "adyen.payment.refused.message" = "S'ha rebutjat el pagament. Torneu-ho a provar.";
 "adyen.sepa.ibanItem.title" = "Número de compte (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "El número de compte no és vàlid";

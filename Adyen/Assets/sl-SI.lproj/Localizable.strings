@@ -119,7 +119,6 @@
 "adyen.paymentMethods.otherMethods" = "Drugo";
 "adyen.paymentMethods.storedMethods" = "Shranjeno";
 "adyen.paymentMethods.paidMethods" = "Uporabljeno";
-"adyen.paymentMethods.title" = "Načini plačila";
 "adyen.payment.refused.message" = "Plačilo je bilo zavrnjeno. Poskusite znova.";
 "adyen.sepa.ibanItem.title" = "Številka računa (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "Neveljavna številka računa";

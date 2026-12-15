@@ -414,4 +414,81 @@ class RedirectComponentTests: XCTestCase {
         XCTAssertTrue(try RedirectComponent.applicationDidOpen(from: XCTUnwrap(URL(string: "url://?queryParam=value"))))
         waitForExpectations(timeout: 10)
     }
+
+    // MARK: - Cancel Button
+
+    func test_safariViewControllerDidFinish_whenTheAppStaysInTheForeground_shouldFailWithACancellation() throws {
+        // Given
+        let sut = RedirectComponent(context: Dummy.context)
+        let delegate = ActionComponentDelegateMock()
+        sut.delegate = delegate
+        var errors = [Error]()
+        delegate.onDidFail = { error, _ in errors.append(error) }
+        let safariViewController = try presentInAppBrowser(from: sut)
+
+        // When
+        tapCancel(on: safariViewController, didOpenExternalApp: false)
+
+        // Then
+        XCTAssertEqual(errors.count, 1)
+        XCTAssertEqual(errors.first as? ComponentError, .cancelled)
+    }
+
+    func test_safariViewControllerDidFinish_whenCalledRepeatedly_shouldOnlyFailOnce() throws {
+        // Given
+        let sut = RedirectComponent(context: Dummy.context)
+        let delegate = ActionComponentDelegateMock()
+        sut.delegate = delegate
+        var didFailCallsCount = 0
+        delegate.onDidFail = { _, _ in didFailCallsCount += 1 }
+        let safariViewController = try presentInAppBrowser(from: sut)
+
+        // When
+        tapCancel(on: safariViewController, didOpenExternalApp: false)
+        tapCancel(on: safariViewController, didOpenExternalApp: false)
+
+        // Then
+        XCTAssertEqual(didFailCallsCount, 1)
+    }
+
+    func test_safariViewControllerDidFinish_whenAnExternalAppDidOpen_shouldNotFail() throws {
+        // Given
+        let sut = RedirectComponent(context: Dummy.context)
+        let delegate = ActionComponentDelegateMock()
+        sut.delegate = delegate
+        var didFailCallsCount = 0
+        delegate.onDidFail = { _, _ in didFailCallsCount += 1 }
+        let safariViewController = try presentInAppBrowser(from: sut)
+
+        // When
+        tapCancel(on: safariViewController, didOpenExternalApp: true)
+
+        // Then
+        XCTAssertEqual(didFailCallsCount, 0)
+    }
+
+    // MARK: - Helpers
+
+    private func presentInAppBrowser(from sut: RedirectComponent) throws -> SFSafariViewController {
+        let actionPresentationDelegate = ActionPresentationDelegateMock()
+        sut.actionPresentationDelegate = actionPresentationDelegate
+        let appLauncher = AppLauncherMock()
+        appLauncher.onOpenUniversalAppUrl = { _, completion in completion?(false) }
+        sut.appLauncher = appLauncher
+
+        let action = try RedirectAction(url: XCTUnwrap(URL(string: "https://www.adyen.com")), paymentData: "test_data")
+        sut.handle(action)
+
+        return try XCTUnwrap(actionPresentationDelegate.presentComponentReceivedViewController as? SFSafariViewController)
+    }
+
+    /// The in app browser reports its Cancel button through `safariViewControllerDidFinish`,
+    /// and only treats it as a cancellation when no external app was opened.
+    private func tapCancel(on safariViewController: SFSafariViewController, didOpenExternalApp: Bool) {
+        AdyenDependencyValues.runTestWithValues {
+            $0.openAppDetector = MockOpenExternalAppDetector(didOpenExternalApp: didOpenExternalApp)
+        } perform: {
+            safariViewController.delegate?.safariViewControllerDidFinish?(safariViewController)
+        }
+    }
 }
