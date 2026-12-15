@@ -522,6 +522,45 @@ The component has a single screen:
 - The new `TwintActionConfiguration(callbackAppScheme:)` configures the Twint app switch. Add it to `CheckoutConfiguration` to handle Twint actions, and set `maxIssuerNumber(_:)` to the highest issuer scheme your app lists. See [Twint](guides/v6/payment-methods.md#twint).
 - `TwintDetails`, the payment details of a Twint payment, is public.
 
+#### Selecting a payment method
+
+##### Before (v5)
+
+```swift
+guard let paymentMethod = paymentMethods.paymentMethod(ofType: CardPaymentMethod.self) else { return }
+
+let component = CardComponent(
+    paymentMethod: paymentMethod,
+    context: context,
+    configuration: cardConfiguration
+)
+```
+
+##### After (v6)
+
+```swift
+// Select a debit or credit card entry by fundingSource
+let cards = checkout.paymentMethods.regular
+    .compactMap { $0 as? CardPaymentMethod }
+    .filter { $0.type == .scheme }
+if let debitCard = cards.first(where: { $0.fundingSource == .debit }),
+   checkout.isPaymentMethodAvailable(for: debitCard) {
+    let component = try checkout.createPaymentComponent(for: debitCard)
+}
+
+// Select a stored card entry
+let storedCards = checkout.paymentMethods.stored.compactMap { $0 as? StoredCardPaymentMethod }
+if let storedCard = storedCards.first,
+   checkout.isPaymentMethodAvailable(for: storedCard) {
+    let component = try checkout.createPaymentComponent(for: storedCard)
+}
+```
+
+#### Payment method identifiers
+
+- Pass only payment methods taken from the same `Checkout` instance. The `id` of a regular payment method is regenerated for each `Checkout`, so don't store it. The `id` of a stored payment method is its stored payment method identifier.
+- `Checkout` looks up a payment method by `id`. If that `id` is absent from the current `Checkout` (as is expected for a regular payment method from another instance), `isPaymentMethodAvailable(for:)` returns `false` and `createPaymentComponent(for:)` throws `CheckoutError` with code `.paymentMethodFailure`.
+
 ### Colors
 
 - `UIColor.Adyen` is no longer public. Customize colors through `CheckoutTheme` and `CheckoutColors` instead, and pass the theme with `CheckoutConfiguration.theme(_:)`.
