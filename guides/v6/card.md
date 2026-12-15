@@ -98,7 +98,7 @@ CardConfiguration()
 
 The card component includes a card scanner from `AdyenCardScanner`. When scanning is available, the card number field shows a scan button, and the scanned card number and expiry date are filled in for the shopper.
 
-The button is shown on devices with a camera. Add `NSCameraUsageDescription` to your app's `Info.plist`, because the scanner uses the camera. Without it, opening the scanner stops with an assertion failure in debug builds, and iOS terminates the app when the scanner accesses the camera. To hide the button, use `showCardScanner(false)`. The scanner is then not set up at all.
+The button is shown on devices with a camera. Add `NSCameraUsageDescription` to your app's `Info.plist`, because the scanner uses the camera. Without it, opening the scanner stops with an assertion failure in debug builds. In release builds, iOS terminates the app when the scanner requests camera access. To hide the button, use `showCardScanner(false)`. The scanner is then not set up at all.
 
 For using the scanner in your own UI, see the [AdyenCardScanner README](../../AdyenCardScanner/README.md).
 ## Card callbacks

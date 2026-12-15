@@ -411,7 +411,7 @@ try container.encode(data.details, forKey: .details)
 
 ### Card component
 
-- The card scanner is bundled with `AdyenCard`. The new `CardConfiguration.showCardScanner(_:)` (default `true`) controls whether the scan button is shown in the card number field. The button is shown on devices with a camera. Add `NSCameraUsageDescription` to your app's `Info.plist`, because the scanner uses the camera. Without it, opening the scanner stops with an assertion failure in debug builds. To hide the button, use `showCardScanner(false)`. See [Card scanner](guides/v6/card.md#card-scanner).
+- The card scanner is bundled with `AdyenCard`. The new `CardConfiguration.showCardScanner(_:)` (default `true`) controls whether the scan button is shown in the card number field. The button is shown on devices with a camera. Add `NSCameraUsageDescription` to your app's `Info.plist`, because the scanner uses the camera. Without it, opening the scanner stops with an assertion failure in debug builds. In release builds, iOS terminates the app when the scanner requests camera access. To hide the button, use `showCardScanner(false)`. See [Card scanner](guides/v6/card.md#card-scanner).
 - The `supportedCountryCodes` parameter of `BillingAddressMode.full(supportedCountryCodes:hideForCardBrands:)` is a `Set<String>` instead of `[String]`. Array literals still compile.
 - `hideForCardBrands` hides the billing address only for the brand the shopper selected, once the BIN lookup confirms it. Before, a brand guessed from the first digits hid the billing address, and on dual-brand cards the selected brand was ignored.
 

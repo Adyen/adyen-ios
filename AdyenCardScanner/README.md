@@ -24,7 +24,7 @@ Add `NSCameraUsageDescription` to your app's `Info.plist`:
 
 <img src="Images/plist-file-demo.png" width=800/>
 
-`CardScanner.isAvailable` doesn't check this key, so add it before you show a scan button. Without it, `CardScanner.createCardScanner(localizationBundle:completion:)` stops with an assertion failure in debug builds, and iOS terminates the app when the scanner accesses the camera.
+`CardScanner.isAvailable` doesn't check this key, so add it before you show a scan button. Without it, `CardScanner.createCardScanner(localizationBundle:completion:)` stops with an assertion failure in debug builds. In release builds, iOS terminates the app when the scanner requests camera access.
 
 ## Present the scanner
 
