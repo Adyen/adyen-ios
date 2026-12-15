@@ -1,6 +1,6 @@
 # Drop-in
 
-Drop-in provides payment method selection, payment forms, and action screens in one UI. In v6, create it from a session-backed `Checkout`. Your app presents Drop-in and receives the payment outcome through `CheckoutCallbacks`. This guide targets 6.0.0-alpha.2. Start with [v6 foundations](README.md) for installation and session setup.
+Drop-in provides payment method selection, payment forms, and action screens in one UI. In v6, create it from a session-backed `Checkout`. Your app presents Drop-in and receives the payment outcome through `CheckoutCallbacks`. Start with [v6 foundations](README.md) for installation and session setup.
 
 ## Imports
 

@@ -1,9 +1,18 @@
 # ``AdyenUI``
 
-This module contains UI related code for our SDK v6 version. 
-
+Style the checkout UI.
 
 ## Overview
 
-This module mainly contains new styling, UI elements for our new v6 version.
+`AdyenUI` contains the shared UI of Drop-in and the payment components. Use `CheckoutTheme` and `CheckoutColors` to change the colors of the checkout UI, and set the theme with `CheckoutConfiguration.theme(_:)`.
 
+## Topics
+
+### Theme
+
+- ``CheckoutTheme``
+- ``CheckoutColors``
+
+### Configuration
+
+- ``CheckoutConfigurable``

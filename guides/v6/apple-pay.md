@@ -1,6 +1,6 @@
 # Apple Pay
 
-Use Apple Pay with a session-backed `Checkout` to present Apple's payment sheet and submit the authorised token through the SDK. Your app supplies a payment request and can update the sheet through optional callbacks. This guide targets 6.0.0-alpha.2. Start with [v6 foundations](README.md) for installation and session setup.
+Use Apple Pay with a session-backed `Checkout` to present Apple's payment sheet and submit the authorised token through the SDK. Your app supplies a payment request and can update the sheet through optional callbacks. Start with [v6 foundations](README.md) for installation and session setup.
 
 ## Prerequisites
 

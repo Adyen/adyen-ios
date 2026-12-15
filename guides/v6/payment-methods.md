@@ -1,6 +1,6 @@
 # Payment methods
 
-Use `Checkout` to create individual payment components from your session's payment methods, or let [Drop-in](drop-in.md) show the supported methods for you. This guide covers the non-card methods available in v6.0.0-alpha.2. Other payment methods are still being migrated. A `PaymentMethodType` constant alone does not mean that a payment component is supported.
+Use `Checkout` to create individual payment components from your session's payment methods, or let [Drop-in](drop-in.md) show the supported methods for you. This guide covers the non-card methods supported so far. Other payment methods are still being migrated. A `PaymentMethodType` constant alone does not mean that a payment component is supported.
 
 ## Imports and modules
 

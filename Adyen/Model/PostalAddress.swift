@@ -115,7 +115,7 @@ public struct PostalAddress: Equatable, Encodable {
 
 /// Represents an address returned from a lookup search.
 ///
-/// Use this type to return results from the `onLookup` closure in ``BillingAddressMode/lookup(onLookup:onAddressSelected:)``.
+/// Return this type from the `onAddressLookup` closure of ``AddressCallbacks``.
 /// The result may contain partial address data. When the shopper selects a result,
 /// use the `identifier` in `onAddressSelected` to fetch the complete address from your service.
 public struct AddressLookupResult {

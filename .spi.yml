@@ -1,5 +1,5 @@
 version: 1
 builder:
   configs:
-    - documentation_targets: [Adyen, AdyenActions, AdyenCard, AdyenComponents, AdyenSession, AdyenDropIn, AdyenEncryption, AdyenWeChatPay, AdyenCashAppPay, AdyenTwint]
+    - documentation_targets: [Adyen, AdyenCheckout, AdyenUI, AdyenCard, AdyenComponents, AdyenActions, AdyenDropIn, AdyenEncryption, AdyenCardScanner, AdyenCashAppPay, AdyenTwint]
       platform: ios

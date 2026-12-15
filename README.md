@@ -69,7 +69,7 @@ Adyen iOS is available through [Swift Package Manager](https://swift.org/package
 
 1. Follow Apple's [Adding Package Dependencies to Your App](https://developer.apple.com/documentation/xcode/adding_package_dependencies_to_your_app) guide on how to add a Swift Package dependency.
 2. Use `https://github.com/Adyen/adyen-ios` as the repository URL.
-3. Specify the version to be at least `6.0.0-alpha.2`.
+3. Specify the version to be at least `6.0.0-alpha.1`.
 
 You can add all modules or select individual modules to add to your integration.
 
