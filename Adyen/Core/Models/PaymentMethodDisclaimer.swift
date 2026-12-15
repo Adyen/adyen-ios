@@ -35,6 +35,11 @@ public struct PaymentMethodDisclaimer: Equatable {
         self.link = link.flatMap(URL.init(string:))
 
         guard !displayText.isBlank else { return nil }
+
+        if message.contains(Constants.linkPlaceholder), displayLinkText != nil, displayLink == nil {
+            let reason = link.map { "\"\($0)\" is not an http or https URL with a host" } ?? "is missing"
+            adyenPrint("The payment method disclaimer link \(reason). Showing the disclaimer as plain text.")
+        }
     }
 
     private enum Constants {
