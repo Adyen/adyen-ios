@@ -99,8 +99,10 @@ extension FormCardNumberItemView {
             configuration.imagePadding = Constants.buttonSpacing
             configuration.baseForegroundColor = tintColor
             configuration.cornerStyle = .capsule
+            configuration.titleLineBreakMode = .byTruncatingTail
 
             let scanButton = UIButton(configuration: configuration)
+            scanButton.maximumContentSizeCategory = .accessibilityLarge
             scanButton.translatesAutoresizingMaskIntoConstraints = false
             scanButton.addTarget(self, action: selector, for: .touchUpInside)
             return scanButton

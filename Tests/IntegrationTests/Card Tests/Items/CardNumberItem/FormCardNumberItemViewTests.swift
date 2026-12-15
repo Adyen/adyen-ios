@@ -315,6 +315,32 @@ class FormCardNumberItemViewTests: XCTestCase {
         XCTAssertEqual(scanButton.configuration?.baseForegroundColor, sut.theme.colors.highlight)
     }
 
+    func test_makeCardScanAccessoryView_fromiOS26_withLargestTextSize_shouldKeepScanButtonTitleInsideButton() throws {
+        guard #available(iOS 26.0, *) else {
+            throw XCTSkip("The glass scan button is only used from iOS 26")
+        }
+        let sut = setupSut()
+        let cardScanAccessoryView = sut.makeCardScanAccessoryView(
+            title: "Scan your card with the camera",
+            backgroundColor: .red,
+            #selector(sut.scanButtonMockTapped)
+        )
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 200))
+        window.traitOverrides.preferredContentSizeCategory = .accessibilityExtraExtraExtraLarge
+        window.addSubview(cardScanAccessoryView)
+        window.isHidden = false
+
+        cardScanAccessoryView.widthAnchor.constraint(equalToConstant: 400).isActive = true
+        window.layoutIfNeeded()
+
+        let scanButton = try XCTUnwrap(cardScanAccessoryView.subviews.last as? UIButton)
+        let titleLabel = try XCTUnwrap(scanButton.titleLabel)
+        XCTAssertTrue(
+            scanButton.bounds.contains(titleLabel.frame),
+            "The title \(titleLabel.frame) should stay inside the button \(scanButton.bounds)"
+        )
+    }
+
     func test_updateCardScanAccessoryViewBackgroundColor_shouldOnlyUpdateSolidBackgroundBeforeiOS26() {
         let item = FormCardNumberItem(cardBrandLogos: [], scanCardHandler: {})
         let sut = FormCardNumberItemView(item: item)
