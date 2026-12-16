@@ -10,8 +10,8 @@ Adyen iOS is a modular payment SDK providing both Drop-in (all-in-one) and Compo
 
 **Minimum Requirements:**
 - iOS 16.0+
-- Xcode 15.0+
-- Swift 5.7+
+- Xcode 27.0+
+- Swift 6.4+
 
 **Main Branch for v6 PRs:** `develop`
 
@@ -198,7 +198,7 @@ Skills live in `.agents/skills/<name>/SKILL.md`.
 ## CI/CD
 
 The project uses GitHub Actions for CI with the following key workflows:
-- **verify-os-compatibility.yml**: Runs tests on multiple iOS versions (iOS 16, 17, 18)
+- **verify-os-compatibility.yml**: Runs tests on multiple iOS versions (iOS 17, 18, 26)
 - **pr_scan.yml**: Runs linting and validation on pull requests
 - **test-SPM-integration.yml**: Validates Swift Package Manager integration
 

@@ -764,7 +764,7 @@ For the full v6 reference, see the [v6 guides](guides/v6/README.md).
 
 ### Requirements and installation
 
-- v6 requires iOS 16.0, Xcode 15.0 and Swift 5.9.
+- v6 requires iOS 16.0, Xcode 27.0 and Swift 6.4.
 - v6 is only available with Swift Package Manager. If you use CocoaPods, see [CocoaPods](#cocoapods) for the products that replace each pod.
 - Each Swift Package Manager product is its own module. Import the modules whose types you use, as listed in [Imports](README.md#imports).
 

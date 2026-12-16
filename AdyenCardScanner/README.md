@@ -9,8 +9,8 @@ Use this module directly only if you want to present the scanner in your own UI.
 ## Requirements
 
 - iOS 16.0 or later
-- Xcode 15.0 or later
-- Swift 5.9 or later
+- Xcode 27.0 or later
+- Swift 6.4 or later
 - A device with a camera
 
 ## Set up camera permission
