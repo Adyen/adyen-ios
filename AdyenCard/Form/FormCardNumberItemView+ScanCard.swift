@@ -20,19 +20,17 @@ extension FormCardNumberItemView {
     internal func makeCardScanAccessoryView(title: String, _ selector: Selector) -> UIView {
         let accessoryView = UIView(frame: .zero)
         accessoryView.translatesAutoresizingMaskIntoConstraints = false
-
-        #if compiler(>=6.2)
-            if #available(iOS 26.0, *) {
-                addGlassScanButton(to: accessoryView, title: title, selector: selector)
-                return accessoryView
-            }
-        #endif
-
         addScanButton(to: accessoryView, title: title, selector: selector)
         return accessoryView
     }
 
     private func addScanButton(to accessoryView: UIView, title: String, selector: Selector) {
+        #if compiler(>=6.2)
+            if #available(iOS 26.0, *) {
+                return addGlassScanButton(to: accessoryView, title: title, selector: selector)
+            }
+        #endif
+
         let scanButton = makeScanButton(title: title, selector: selector)
         accessoryView.addSubview(scanButton)
         accessoryView.heightAnchor.constraint(equalToConstant: Constants.height).isActive = true
