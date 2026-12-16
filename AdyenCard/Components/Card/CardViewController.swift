@@ -488,7 +488,7 @@ extension CardViewController: CardViewControllerProtocol {
 // MARK: - Card scanner
 
 extension CardViewController {
-    private func handleCardScanningResult(_ result: Result<CardScannerCardDetails, Error>) {
+    private func handleCardScanningResult(_ result: Result<CardScannerCardDetails, CheckoutError>) {
         switch result {
         case let .success((number, expiryDate)):
             if let number {

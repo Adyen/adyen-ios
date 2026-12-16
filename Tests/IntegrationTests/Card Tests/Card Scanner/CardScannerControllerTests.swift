@@ -114,16 +114,19 @@ class CardScannerControllerTests: XCTestCase {
         wait(for: [expectation], timeout: 1.0)
     }
 
-    func test_controller_returnsSimplifiedScannerError() {
+    func test_controller_returnsCheckoutErrorOnScannerFailure() {
         // Given
         let expectation = XCTestExpectation(description: "Card scanner should complete the flow")
         let mockError = AdyenCardScanner.CardScannerError(kind: .authorizationDenied)
-        let expectedError = CardScannerController.CardScannerError.scanningError
+        let expectedError = CheckoutError(code: .cardScannerFailure, message: "The card could not be scanned.")
         let (sut, _, cardScanner) = makeSUT()
 
         sut.onScanComplete = { result in
             // Then
             self.expect(result, toMatch: .failure(expectedError))
+            if case let .failure(error) = result {
+                XCTAssertEqual((error.underlyingError as? AdyenCardScanner.CardScannerError)?.kind, .authorizationDenied)
+            }
             XCTAssertEqual(self.currentEventSubtype, .cardScannerFailure)
             expectation.fulfill()
         }
@@ -155,8 +158,8 @@ class CardScannerControllerTests: XCTestCase {
     }
 
     private func expect(
-        _ result: Result<CardScannerCardDetails, Error>,
-        toMatch expectedResult: Result<CardScannerCardDetails, Error>,
+        _ result: Result<CardScannerCardDetails, CheckoutError>,
+        toMatch expectedResult: Result<CardScannerCardDetails, CheckoutError>,
         file: StaticString = #file,
         line: UInt = #line
     ) {
@@ -164,8 +167,9 @@ class CardScannerControllerTests: XCTestCase {
         case (.success(let (receivedCard, receivedDate)), .success(let (expectedCard, expectedDate))):
             XCTAssertEqual(receivedCard, expectedCard, file: file, line: line)
             XCTAssertEqual(receivedDate, expectedDate, file: file, line: line)
-        case let (.failure(receivedError as NSError), .failure(expectedError as NSError)):
-            XCTAssertEqual(receivedError, expectedError, file: file, line: line)
+        case let (.failure(receivedError), .failure(expectedError)):
+            XCTAssertEqual(receivedError.code, expectedError.code, file: file, line: line)
+            XCTAssertEqual(receivedError.message, expectedError.message, file: file, line: line)
         default:
             XCTFail()
         }

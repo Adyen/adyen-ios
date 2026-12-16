@@ -68,5 +68,7 @@ public extension CheckoutError {
         public static let paymentMethodFailure = Code(rawValue: "PaymentMethodFailure")
         /// The component configuration contains invalid or missing values.
         public static let invalidConfiguration = Code(rawValue: "InvalidConfiguration")
+        /// The card scanner could not scan the card.
+        public static let cardScannerFailure = Code(rawValue: "CardScannerFailure")
     }
 }
