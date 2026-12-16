@@ -34,7 +34,7 @@ internal struct ApplePaySettingsView: View {
                     }
                     Toggle(isOn: $viewModel.applePayPlainPaymentSheet) {
                         Text("Plain payment sheet")
-                        Text("Shows the sheet without shipping fields or update callbacks. A launch argument overrides this setting.")
+                        Text("Shows the sheet without shipping fields or update callbacks.")
                             .foregroundColor(.gray)
                             .font(.footnote)
                     }

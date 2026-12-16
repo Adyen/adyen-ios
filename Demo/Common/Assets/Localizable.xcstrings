@@ -154,7 +154,7 @@
     "Set to country currency" : {
 
     },
-    "Shows the sheet without shipping fields or update callbacks. A launch argument overrides this setting." : {
+    "Shows the sheet without shipping fields or update callbacks." : {
 
     },
     "Social Security Number Mode" : {

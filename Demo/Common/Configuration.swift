@@ -177,11 +177,10 @@ internal struct ApplePaySettings: Codable {
     internal var allowOnboarding: Bool = false
     internal var didAuthorizeSuccessful: Bool = true
     internal var onBeforeSubmitMode: OnBeforeSubmitMode = .updateData
-    /// Optional so that settings saved before this property existed still decode.
+
+    // The properties below are optional so that settings saved before they existed still decode.
     internal var supports3DS: Bool?
-    /// Optional so that settings saved before this property existed still decode.
     internal var supportsEMV: Bool?
-    /// Optional so that settings saved before this property existed still decode.
     internal var plainPaymentSheet: Bool?
 
     /// The merchant capabilities used by the demo payment requests.
