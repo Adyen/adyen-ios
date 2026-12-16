@@ -36,6 +36,19 @@ final class PKPaymentNetworkExtensionsTests: XCTestCase {
         XCTAssertEqual(expectedVariantName, receivedVariantName)
     }
 
+    /// Note: Edge case where we transform `chinaUnionPay` into `cup`
+    func test_txVariantName_givenChinaUnionPay_shouldReturnCup() {
+        // Given
+        let expectedVariantName = "cup"
+        let sut = PKPaymentNetwork.chinaUnionPay
+
+        // When
+        let receivedVariantName = sut.txVariantName
+
+        // Then
+        XCTAssertEqual(expectedVariantName, receivedVariantName)
+    }
+
     func test_txVariantName_givenUppercasedNetwork_shouldReturnVariantNameLowercased() {
         // Given
         let sut = PKPaymentNetwork.JCB

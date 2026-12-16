@@ -200,6 +200,7 @@ extension PKPaymentNetwork {
     internal var txVariantName: String {
         if self == .masterCard { return "mc" }
         if self == .cartesBancaires { return "cartebancaire" }
+        if self == .chinaUnionPay { return "cup" }
         return self.rawValue.lowercased()
     }
 
