@@ -177,18 +177,16 @@ internal struct ApplePaySettings: Codable {
     internal var allowOnboarding: Bool = false
     internal var didAuthorizeSuccessful: Bool = true
     internal var onBeforeSubmitMode: OnBeforeSubmitMode = .updateData
-    /// Optional so that settings saved before this property existed still decode.
-    internal var supports3DS: Bool?
-    /// Optional so that settings saved before this property existed still decode.
-    internal var supportsEMV: Bool?
+    internal var supports3DS: Bool = true
+    internal var supportsEMV: Bool = false
 
     /// The merchant capabilities used by the demo payment requests.
     internal var merchantCapabilities: PKMerchantCapability {
         var capabilities: PKMerchantCapability = [.credit, .debit]
-        if supports3DS ?? true {
+        if supports3DS {
             capabilities.insert(.capability3DS)
         }
-        if supportsEMV ?? false {
+        if supportsEMV {
             capabilities.insert(.emv)
         }
         return capabilities
