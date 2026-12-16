@@ -146,7 +146,7 @@ internal final class CardScannerController: CardScannerControlling {
             return .success(cardScanDetails)
         case let .failure(error):
             sendLogEvent(.cardScannerFailure)
-            return .failure(CheckoutError(code: .cardScannerFailure, message: "The card could not be scanned.", underlyingError: error))
+            return .failure(CheckoutError(code: .generic, message: "The card could not be scanned.", underlyingError: error))
         }
     }
 

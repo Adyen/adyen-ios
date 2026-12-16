@@ -85,7 +85,6 @@ Catch thrown errors from configuration, setup and component creation as well as 
 | `.httpError` | A URL-loading or API error occurs. Checkout context setup also uses this as its fallback code when fetching setup data fails. |
 | `.paymentMethodFailure` | The payment method isn't in the checkout's payment methods, the regular method is unsupported, an issuer list is empty, or Apple Pay cannot be used or supplies an invalid token. Drop-in creation also uses this when no supported methods can be assembled, or as its fallback for unmapped creation errors. |
 | `.invalidConfiguration` | Apple Pay payment-request validation fails, required Apple Pay configuration is missing, or card address lookup is enabled without `AddressCallbacks`. |
-| `.cardScannerFailure` | Identifies a card scanner failure. Not reported by the SDK in this release. |
 
 `CheckoutError.Code` is an open-ended `RawRepresentable` struct with static constants, not an enum. Always include `default` in a switch:
 

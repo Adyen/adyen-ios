@@ -118,7 +118,7 @@ class CardScannerControllerTests: XCTestCase {
         // Given
         let expectation = XCTestExpectation(description: "Card scanner should complete the flow")
         let mockError = AdyenCardScanner.CardScannerError(kind: .authorizationDenied)
-        let expectedError = CheckoutError(code: .cardScannerFailure, message: "The card could not be scanned.")
+        let expectedError = CheckoutError(code: .generic, message: "The card could not be scanned.")
         let (sut, _, cardScanner) = makeSUT()
 
         sut.onScanComplete = { result in
