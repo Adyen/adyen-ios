@@ -15,6 +15,8 @@ public struct StoredPayPalPaymentMethod: StoredPaymentMethod {
     
     public var merchantProvidedDisplayInformation: MerchantCustomDisplayInformation?
 
+    internal var sharedConfiguration = PaymentMethodConfiguration()
+
     public let identifier: String
 
     public let supportedShopperInteractions: [ShopperInteraction]

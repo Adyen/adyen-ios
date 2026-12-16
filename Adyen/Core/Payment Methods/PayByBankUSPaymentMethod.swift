@@ -14,6 +14,8 @@ public struct PayByBankUSPaymentMethod: PaymentMethod {
     
     public var merchantProvidedDisplayInformation: MerchantCustomDisplayInformation?
     
+    internal var sharedConfiguration = PaymentMethodConfiguration()
+    
     @_spi(AdyenInternal)
     public static var logoNames: [String] {
         ["US-1", "US-2", "US-3", "US-4"]

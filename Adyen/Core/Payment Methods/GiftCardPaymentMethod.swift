@@ -15,6 +15,8 @@ public struct GiftCardPaymentMethod: PartialPaymentMethod {
     
     public var merchantProvidedDisplayInformation: MerchantCustomDisplayInformation?
 
+    internal var sharedConfiguration = PaymentMethodConfiguration()
+
     /// The brand of the gift card.
     public let brand: String
 
