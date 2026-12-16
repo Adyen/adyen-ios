@@ -68,10 +68,10 @@ let configuration = try CheckoutConfiguration(
 
 let callbacks = CheckoutCallbacks(
     onComplete: { result in
-        // Handle the payment result here.
+        // Handle the `CheckoutResult` here.
     },
     onFailure: { error in
-        // Handle the error here.
+        // Handle the `CheckoutError` here.
     }
 )
 .onBeforeSubmit { data in
@@ -113,14 +113,14 @@ let callbacks = ActionOnlyCheckoutCallbacks(
         return .completion(resultCode: resultCode)
     },
     onFailure: { error in
-        // Handle the error here.
+        // Handle the `CheckoutError` here.
     }
 )
 .onAction { [weak self] actionData, actionViewController in
     self?.present(actionViewController, animated: true)
 }
 .onComplete { result in
-    // Handle the payment result here.
+    // Handle the `AdvancedCheckoutResult` here.
 }
 
 let checkout = try await Checkout.setup(

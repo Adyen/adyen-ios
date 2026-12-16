@@ -17,7 +17,6 @@ Add the SDK to your app with Swift Package Manager.
 Add `AdyenCheckout`, the v6 entry point. It includes `Adyen`, `AdyenUI`, `AdyenCard`, `AdyenComponents`, `AdyenActions`, `AdyenDropIn`, `AdyenSession`, `AdyenEncryption` and `AdyenTwint`. Add these products separately when you need them:
 
 - `AdyenWeChatPay`: WeChat Pay.
-- `AdyenDelegatedAuthentication`: delegated authentication support for 3D Secure 2.
 - `AdyenSwiftUI`: helpers for SwiftUI apps.
 
 `AdyenCard` includes `AdyenCardScanner`. To use only client-side encryption, add `AdyenEncryption` on its own.

@@ -85,7 +85,6 @@ You can add all modules or select individual modules to add to your integration.
 * `AdyenCardScanner`: card scanning with the camera.
 * `AdyenTwint`: Twint native flow.
 * `AdyenWeChatPay`: WeChat Pay. Add it explicitly to support WeChat Pay.
-* `AdyenDelegatedAuthentication`: delegated authentication support for 3D Secure 2.
 * `AdyenSwiftUI`: helpers for SwiftUI apps. Add it explicitly to use them.
 
 :warning: _`AdyenWeChatPay` and `AdyenWeChatPayInternal` modules don't support any simulators and can only be tested on a real device._
@@ -134,10 +133,10 @@ let configuration = try CheckoutConfiguration(
 
 let callbacks = CheckoutCallbacks(
     onComplete: { result in
-        // Handle the payment result here.
+        // Handle the `CheckoutResult` here.
     },
     onFailure: { error in
-        // Handle the error here.
+        // Handle the `CheckoutError` here.
     }
 )
 
@@ -165,14 +164,14 @@ let callbacks = ActionOnlyCheckoutCallbacks(
         return .completion(resultCode: resultCode)
     },
     onFailure: { error in
-        // Handle the error here.
+        // Handle the `CheckoutError` here.
     }
 )
 .onAction { [weak self] actionData, actionViewController in
     self?.present(actionViewController, animated: true)
 }
 .onComplete { result in
-    // Handle the payment result here.
+    // Handle the `AdvancedCheckoutResult` here.
 }
 
 let checkout = try await Checkout.setup(

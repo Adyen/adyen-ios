@@ -19,11 +19,11 @@ Provide `onComplete` and `onFailure` when constructing `CheckoutCallbacks`:
 ```swift
 let callbacks = CheckoutCallbacks(
     onComplete: { result in
-        // Handle the payment result here, based on `result.resultCode`.
+        // Handle the `CheckoutResult` here, based on `result.resultCode`.
         // Send `result.sessionId` and `result.sessionResult` to your server to confirm the outcome.
     },
     onFailure: { error in
-        // Handle the error here.
+        // Handle the `CheckoutError` here.
     }
 )
 ```
@@ -130,10 +130,10 @@ For example, require an email, update your session through your server, and use 
 ```swift
 let callbacks = CheckoutCallbacks(
     onComplete: { result in
-        // Handle the payment result here.
+        // Handle the `CheckoutResult` here.
     },
     onFailure: { error in
-        // Handle the error here.
+        // Handle the `CheckoutError` here.
     }
 )
 .onBeforeSubmit { data in
@@ -173,14 +173,14 @@ let callbacks = ActionOnlyCheckoutCallbacks(
         return .completion(resultCode: resultCode)
     },
     onFailure: { error in
-        // Handle the error here.
+        // Handle the `CheckoutError` here.
     }
 )
 .onAction { [weak self] _, actionViewController in
     self?.present(actionViewController, animated: true)
 }
 .onComplete { result in
-    // Handle the payment result here.
+    // Handle the `AdvancedCheckoutResult` here.
 }
 
 let actionCheckout = try await Checkout.setup(

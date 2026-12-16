@@ -19,10 +19,10 @@ let configuration = try CheckoutConfiguration(
 
 let callbacks = CheckoutCallbacks(
     onComplete: { result in
-        // Handle the payment result here.
+        // Handle the `CheckoutResult` here.
     },
     onFailure: { error in
-        // Handle the error here.
+        // Handle the `CheckoutError` here.
     }
 ) {
     AddressCallbacks(onAddressLookup: { searchTerm in

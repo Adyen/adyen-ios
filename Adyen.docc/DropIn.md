@@ -25,11 +25,11 @@ let configuration = try CheckoutConfiguration(
 let callbacks = CheckoutCallbacks(
     onComplete: { [weak self] result in
         self?.dropIn?.viewController.dismiss(animated: true)
-        // Handle the payment result here.
+        // Handle the `CheckoutResult` here.
     },
     onFailure: { [weak self] error in
         self?.dropIn?.viewController.dismiss(animated: true)
-        // Handle the error here.
+        // Handle the `CheckoutError` here.
     }
 )
 

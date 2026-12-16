@@ -84,11 +84,11 @@ Add `ApplePayCallbacks` to the additional-callbacks builder of `CheckoutCallback
 let callbacks = CheckoutCallbacks(
     onComplete: { [weak self] result in
         self?.dismiss(animated: true)
-        // Handle the payment result here.
+        // Handle the `CheckoutResult` here.
     },
     onFailure: { [weak self] error in
         self?.dismiss(animated: true)
-        // Handle the error here.
+        // Handle the `CheckoutError` here.
     }
 ) {
     ApplePayCallbacks()

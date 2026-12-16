@@ -49,11 +49,11 @@ Use the configuration above and the `SessionResponse` returned by your server. R
 let callbacks = CheckoutCallbacks(
     onComplete: { [weak self] result in
         self?.dropIn?.viewController.dismiss(animated: true)
-        // Handle the payment result here.
+        // Handle the `CheckoutResult` here.
     },
     onFailure: { [weak self] error in
         self?.dropIn?.viewController.dismiss(animated: true)
-        // Handle the error here. `error.code` is `.cancelled` when the shopper cancels Drop-in.
+        // Handle the `CheckoutError` here. `error.code` is `.cancelled` when the shopper cancels Drop-in.
     }
 )
 

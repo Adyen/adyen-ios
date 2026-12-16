@@ -22,7 +22,6 @@ This section lists every change since `6.0.0-alpha.1`. If you are migrating from
 | `pod 'Adyen/WeChatPay'` | `AdyenWeChatPay` |
 | `pod 'Adyen/AdyenTwint'` | `AdyenTwint` |
 | `pod 'Adyen/SwiftUI'` | `AdyenSwiftUI` |
-| `pod 'Adyen/DelegatedAuthentication'` | `AdyenDelegatedAuthentication` |
 | `pod 'Adyen/CardScanner'`, `pod 'AdyenCardScanner'` | `AdyenCardScanner` |
 
 - With CocoaPods, all subspecs are compiled into a single `Adyen` module. With Swift Package Manager, each product is its own module, so import the modules you use (for example `import AdyenCheckout`, `import AdyenUI`, `import AdyenCard`) next to `import Adyen`. See [Imports](README.md#imports).
@@ -58,10 +57,10 @@ let checkout = try await Checkout.setup(
     .proceed(data: data, sessionData: nil)
 }
 .onComplete { result in
-    // Handle the payment result here.
+    // Handle the `SessionCheckoutResult` here.
 }
 .onFailure { error in
-    // Handle the error here.
+    // Handle the `CheckoutError` here.
 }
 ```
 
@@ -77,10 +76,10 @@ let configuration = try CheckoutConfiguration(
 
 let callbacks = CheckoutCallbacks(
     onComplete: { result in
-        // Handle the payment result here.
+        // Handle the `CheckoutResult` here.
     },
     onFailure: { error in
-        // Handle the error here.
+        // Handle the `CheckoutError` here.
     }
 )
 .onBeforeSubmit { data in
@@ -117,10 +116,10 @@ let checkout = try await Checkout.setup(
     return .completion(resultCode: resultCode)
 }
 .onComplete { result in
-    // Handle the payment result here.
+    // Handle the `AdvancedCheckoutResult` here.
 }
 .onFailure { error in
-    // Handle the error here.
+    // Handle the `CheckoutError` here.
 }
 ```
 
@@ -134,14 +133,14 @@ let callbacks = ActionOnlyCheckoutCallbacks(
         return .completion(resultCode: resultCode)
     },
     onFailure: { error in
-        // Handle the error here.
+        // Handle the `CheckoutError` here.
     }
 )
 .onAction { [weak self] actionData, actionViewController in
     self?.present(actionViewController, animated: true)
 }
 .onComplete { result in
-    // Handle the payment result here.
+    // Handle the `AdvancedCheckoutResult` here.
 }
 
 let checkout = try await Checkout.setup(
@@ -179,10 +178,10 @@ Callbacks that belong to a payment method are passed in the trailing additional 
 ```swift
 let callbacks = CheckoutCallbacks(
     onComplete: { result in
-        // Handle the payment result here.
+        // Handle the `CheckoutResult` here.
     },
     onFailure: { error in
-        // Handle the error here.
+        // Handle the `CheckoutError` here.
     }
 ) {
     CardCallbacks()
@@ -435,10 +434,10 @@ CardConfiguration()
 ```swift
 let callbacks = CheckoutCallbacks(
     onComplete: { result in
-        // Handle the payment result here.
+        // Handle the `CheckoutResult` here.
     },
     onFailure: { error in
-        // Handle the error here.
+        // Handle the `CheckoutError` here.
     }
 ) {
     CardCallbacks()
@@ -531,10 +530,10 @@ let configuration = try CheckoutConfiguration(environment: .test, clientKey: cli
 
 let callbacks = CheckoutCallbacks(
     onComplete: { result in
-        // Handle the payment result here.
+        // Handle the `CheckoutResult` here.
     },
     onFailure: { error in
-        // Handle the error here.
+        // Handle the `CheckoutError` here.
     }
 ) {
     ApplePayCallbacks()
@@ -822,10 +821,10 @@ let configuration = try CheckoutConfiguration(
 
 let callbacks = CheckoutCallbacks(
     onComplete: { result in
-        // Handle the payment result here.
+        // Handle the `CheckoutResult` here.
     },
     onFailure: { error in
-        // Handle the error here.
+        // Handle the `CheckoutError` here.
     }
 )
 
@@ -875,14 +874,14 @@ let callbacks = ActionOnlyCheckoutCallbacks(
         return .completion(resultCode: resultCode)
     },
     onFailure: { error in
-        // Handle the error here.
+        // Handle the `CheckoutError` here.
     }
 )
 .onAction { [weak self] actionData, actionViewController in
     self?.present(actionViewController, animated: true)
 }
 .onComplete { result in
-    // Handle the payment result here.
+    // Handle the `AdvancedCheckoutResult` here.
 }
 
 let checkout = try await Checkout.setup(
