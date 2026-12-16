@@ -80,9 +80,9 @@ internal final class ConfigurationViewModel: ObservableObject {
         self.allowOnboarding = configuration.applePaySettings.allowOnboarding
         self.applePayDidAuthorizeSuccessful = configuration.applePaySettings.didAuthorizeSuccessful
         self.applePayOnBeforeSubmitMode = configuration.applePaySettings.onBeforeSubmitMode
-        self.applePaySupports3DS = configuration.applePaySettings.supports3DS ?? true
-        self.applePaySupportsEMV = configuration.applePaySettings.supportsEMV ?? false
-        self.applePayPlainPaymentSheet = configuration.applePaySettings.plainPaymentSheet ?? false
+        self.applePaySupports3DS = configuration.applePaySettings.supports3DS
+        self.applePaySupportsEMV = configuration.applePaySettings.supportsEMV
+        self.applePayPlainPaymentSheet = configuration.applePaySettings.plainPaymentSheet
         self.analyticsIsEnabled = configuration.analyticsSettings.isEnabled
         self.installmentOptionsMode = configuration.cardSettings.resolvedInstallmentOptionsMode
         self.showInstallmentAmount = configuration.cardSettings.showsInstallmentAmount
