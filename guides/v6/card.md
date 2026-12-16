@@ -48,11 +48,10 @@ let configuration = try CheckoutConfiguration(
 | `koreanAuthenticationVisibility(_:)` | Configure Korean card authentication field visibility. |
 | `socialSecurityNumberVisibility(_:)` | Configure CPF/CNPJ visibility for Brazilian cards. |
 | `supportedCardBrands(_:)` | Override the card brands exposed by the payment method response. |
-| `installmentConfiguration(_:)` | Configure installments. Not shown for debit card payment methods. |
 | `billingAddressMode(_:)` | Control billing address collection. |
 | `shopperInformation(_:)` | Prefill shopper details. |
 
-In the [session flow](card-session-flow.md), the session decides whether the “store payment method” toggle and installments are shown. `showStorePaymentMethod(_:)` and `installmentConfiguration(_:)` are replaced by the values of the session. For details, see [card-session-flow.md](card-session-flow.md).
+In the [session flow](card-session-flow.md), the session decides whether the “store payment method” toggle and installments are shown. `showStorePaymentMethod(_:)` is replaced by the value of the session, and installments are set in the `/sessions` request. For details, see [card-session-flow.md](card-session-flow.md).
 
 ## Billing address
 

@@ -24,9 +24,6 @@ The entry points for integrating the SDK.
 - ``ACHDirectDebitConfiguration``
 - ``AuthenticationConfiguration``
 - ``TwintActionConfiguration``
-- ``InstallmentConfiguration``
-- ``InstallmentOptions``
-- ``Installments``
 - ``BillingAddressMode``
 - ``CheckoutFieldVisibility``
 

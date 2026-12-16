@@ -465,7 +465,7 @@ See [Address lookup callbacks](guides/v6/card.md#address-lookup-callbacks).
 
 #### Installments configuration
 
-The installments API is aligned across the Adyen SDKs. `InstallmentOptions` takes `values` and a list of `plans` instead of `monthValues` and an `includesRevolving` flag, and has an optional `preselectedValue`.
+`CardConfiguration.installmentConfiguration(_:)`, `InstallmentConfiguration`, `InstallmentOptions` and `Installments` are no longer public. Installments are set on the session, so remove the `installmentConfiguration(_:)` call and set `installmentOptions` and `showInstallmentAmount` in your `/sessions` request.
 
 ##### Before (6.0.0-alpha.1)
 
@@ -483,23 +483,25 @@ CardConfiguration()
 
 ```swift
 CardConfiguration()
-    .installmentConfiguration(
-        InstallmentConfiguration(
-            defaultOptions: InstallmentOptions(values: [2, 3]),
-            cardBasedOptions: [.visa: InstallmentOptions(maxInstallments: 8, plans: [.regular, .revolving])]
-        )
-    )
 ```
 
-- `monthValues` is renamed to `values`, and the values are `Int` instead of `UInt`.
-- `maxInstallmentMonth` is renamed to `maxInstallments`.
-- `includesRevolving: Bool` is replaced by `plans: [InstallmentOptions.Plan]`, which defaults to `[.regular]`.
-- The new optional `preselectedValue` sets the number of installments selected when the card form opens.
-- The `regularInstallmentMonths` property is renamed to `values`, and the `includesRevolving` property is replaced by `plans`.
-- The `InstallmentConfiguration` initializer parameters are reordered to `(defaultOptions:cardBasedOptions:showInstallmentAmount:)`, and `cardBasedOptions` is optional.
+Set the installment options in your `/sessions` request:
+
+```json
+{
+    "installmentOptions": {
+        "card": { "plans": ["regular"], "values": [2, 3] },
+        "visa": { "plans": ["regular", "revolving"], "values": [2, 3, 4, 5, 6, 7, 8] }
+    },
+    "showInstallmentAmount": false
+}
+```
+
+- The `card` key sets the options for all card brands. A card brand key, such as `visa`, sets the options for that brand.
+- The optional `preselectedValue` of an entry sets the number of installments selected when the card form opens.
 - Installments are no longer shown for card payment methods with a `debit` funding source.
 
-In the session flow, installments come from the `/sessions` response. See [Card component: session flow](guides/v6/card-session-flow.md).
+The SDK reads the installment options from the session and submits the installments the shopper selects. See [Card component: session flow](guides/v6/card-session-flow.md).
 
 ### Apple Pay
 
@@ -1020,7 +1022,7 @@ let configuration = CardConfiguration()
 
 - `CardComponentDelegate.didChangeBIN(_:component:)` becomes `CardCallbacks.onBinChange(_:)`, and `didChangeCardBrand(_:component:)` becomes `CardCallbacks.onBinLookup(_:)`. See [Card callbacks](#card-callbacks).
 - Address lookup uses `BillingAddressMode.lookup` and `AddressCallbacks`. See [Address lookup callbacks](#address-lookup-callbacks).
-- Installments use `values` and `plans`. See [Installments configuration](#installments-configuration).
+- `installmentConfiguration` is removed. Installments are set in the `/sessions` request. See [Installments configuration](#installments-configuration).
 - The card scanner is bundled with `AdyenCard`. See [Card scanner](guides/v6/card.md#card-scanner).
 
 See the [card component guide](guides/v6/card.md).
