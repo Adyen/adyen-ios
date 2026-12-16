@@ -138,13 +138,13 @@ Create a factory file following this pattern:
 /// Factory for creating YourComponent instances.
 package struct YourComponentFactory: PaymentComponentFactory {
     package typealias Configuration = YourComponentConfiguration
-    package typealias Method = YourPaymentMethod
+    package typealias Method = YourPaymentMethodModel
     package typealias Component = YourComponent
 
     package init() {}
 
     package func create(
-        with paymentMethod: YourPaymentMethod,
+        with paymentMethod: YourPaymentMethodModel,
         context: AdyenContext,
         configuration: YourComponentConfiguration
     ) -> YourComponent {
@@ -173,7 +173,7 @@ Add your component to `CheckoutComponentBuilder.swift`:
 switch paymentMethod {
 
 #if canImport(AdyenComponents)
-    case let blikPaymentMethod as BLIKPaymentMethod:
+    case let blikPaymentMethod as BLIKPaymentMethodModel:
         return createComponent(
             using: BLIKComponentFactory(),
             paymentMethod: blikPaymentMethod,
@@ -181,7 +181,7 @@ switch paymentMethod {
         )
 
     // Add your component here
-    case let yourPaymentMethod as YourPaymentMethod:
+    case let yourPaymentMethod as YourPaymentMethodModel:
         return createComponent(
             using: YourComponentFactory(),
             paymentMethod: yourPaymentMethod,
@@ -230,6 +230,10 @@ let config = YourComponentConfiguration()
 ```
 
 This avoids struct copying overhead in internal code while providing a fluent API for SDK users.
+
+### Step 7: Decide Whether a Dedicated Public Payment Method Is Needed
+
+`PaymentMethodMapper` maps decoded models without a dedicated case to `GenericPaymentMethod` (regular) or `GenericStoredPaymentMethod` (stored), which expose `id`, `type` and `name`. Rely on this fallback unless integrators need extra fields to choose an entry, as with `CardPaymentMethod.fundingSource`. In that case, add a public `PaymentMethod` type and a mapper case, with tests in `Tests/UnitTests/AdyenCheckout/PaymentMethodMapperTests.swift` and an entry in `MIGRATION.md`. The `*PaymentMethodModel` type stays `package` either way.
 
 ---
 
@@ -312,12 +316,12 @@ final class YourComponentFactoryTests: XCTestCase {
 
     // MARK: - Helper
 
-    private func createPaymentMethod() -> YourPaymentMethod? {
+    private func createPaymentMethod() -> YourPaymentMethodModel? {
         let dict: [String: Any] = [
             "type": "your_type",
             "name": "Your Payment Method"
         ]
-        return try? AdyenCoder.decode(dict) as YourPaymentMethod
+        return try? AdyenCoder.decode(dict) as YourPaymentMethodModel
     }
 }
 ```
@@ -499,7 +503,7 @@ func testUIConfiguration() {
     var configuration = YourComponentConfiguration()
     configuration.theme = TestTheme.distinctive()
 
-    let paymentMethod = YourPaymentMethod(type: .yourPaymentType, name: "Test")
+    let paymentMethod = YourPaymentMethodModel(type: .yourPaymentType, name: "Test")
     let sut = YourComponent(
         paymentMethod: paymentMethod,
         context: context,
@@ -561,6 +565,7 @@ func testUIConfiguration() {
 - [ ] ComponentManager uses direct property assignment (not builder methods)
 - [ ] Replace `@_spi(AdyenInternal) public` with `package` on component members
 - [ ] Remove `@_spi(AdyenInternal)` from extension conformances
+- [ ] Public `PaymentMethod` type and `PaymentMethodMapper` case added only if integrators need extra fields; `*PaymentMethodModel` stays `package`
 
 ### Testing
 - [ ] Factory unit tests created
@@ -600,4 +605,6 @@ var sut: YourComponentFactory!
 - **BLIK Factory:** `AdyenComponents/BLIK/BLIKComponentFactory.swift`
 - **BLIK Factory Tests:** `Tests/UnitTests/AdyenCheckout/Component Factory Tests/BLIKComponentFactoryTests.swift`
 - **Builder Tests:** `Tests/UnitTests/AdyenCheckout/CheckoutComponentBuilderTests.swift`
+- **Public Payment Methods:** `AdyenCheckout/PaymentMethods/PaymentMethod.swift`
+- **Payment Method Mapper:** `AdyenCheckout/PaymentMethods/PaymentMethodMapper.swift`
 - **Test Helpers:** `Tests/IntegrationTests/Helpers/TestTheme.swift`, `FormViewExtractor.swift`

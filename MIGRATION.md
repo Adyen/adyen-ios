@@ -135,10 +135,16 @@ Now the shopper selects an issuer and confirms with the Continue button:
 
 ### Payment methods
 
-- The payment method model types in `Adyen` are renamed with a `Model` suffix (for example, `PaymentMethod` → `PaymentMethodModel`, `PaymentMethods` → `PaymentMethodsModel`, `CardPaymentMethod` → `CardPaymentMethodModel`, `StoredCardPaymentMethod` → `StoredCardPaymentMethodModel`).
+In v5, you decoded `PaymentMethods` from the `/paymentMethods` or `/sessions` response, picked a payment method with `paymentMethod(ofType:)` or from `regular`/`stored`, and passed it to a component initializer. In v6, `Checkout` decodes the response and lists its payment methods in `checkout.paymentMethods`. You pick one of those values and create its component with `checkout.createPaymentComponent(for:)`.
+
+- The v5 payment method model types in `Adyen` are no longer public, including `PaymentMethods`, `PaymentMethod`, `StoredPaymentMethod`, `PartialPaymentMethod`, `InstantPaymentMethod`, `StoredInstantPaymentMethod` and all other `*PaymentMethod` types. Their `paymentMethod(ofType:)` and `overrideDisplayInformation(...)` helpers are removed with them.
+- `AdyenCheckout` reuses the names `PaymentMethods`, `PaymentMethod`, `CardPaymentMethod` and `StoredCardPaymentMethod` for new, lighter types. See [New public types in `AdyenCheckout`](#new-public-types-in-adyencheckout).
+- `PaymentMethodType`, `CardFundingSource`, `Issuer` and `PhoneExtension` remain public in `Adyen`.
 - The unused typealiases `DokuWalletPaymentMethod`, `AlfamartPaymentMethod` and `IndomaretPaymentMethod` are removed.
 
 #### New public types in `AdyenCheckout`
+
+These replace the v5 types with the same names.
 
 - `PaymentMethod`: protocol refining `Sendable` (so `RegularPaymentMethod`, `StoredPaymentMethod`, and all conforming types are `Sendable`) with get-only `id: String`, `type: PaymentMethodType`, and `name: String`.
 - `RegularPaymentMethod`: protocol refining `PaymentMethod` for regular (non-stored) payment methods.
@@ -148,6 +154,45 @@ Now the shopper selects an issuer and confirms with the Continue button:
 - `PaymentMethods`: `Sendable` struct with `regular: [any RegularPaymentMethod]` and `stored: [any StoredPaymentMethod]`, in response order.
 
 These structs have no public initializers and do not conform to `Codable`. Card-like methods such as regular Bancontact are exposed as `CardPaymentMethod`; check `type` (`.scheme` or `.bcmc`) to distinguish them. Non-card payment methods are exposed through `any RegularPaymentMethod` and `any StoredPaymentMethod`.
+
+#### Selecting a payment method
+
+##### Before (v5)
+
+```swift
+guard let paymentMethod = paymentMethods.paymentMethod(ofType: CardPaymentMethod.self) else { return }
+
+let component = CardComponent(
+    paymentMethod: paymentMethod,
+    context: context,
+    configuration: cardConfiguration
+)
+```
+
+##### After (v6)
+
+```swift
+// Select a debit or credit card entry by fundingSource
+let cards = checkout.paymentMethods.regular
+    .compactMap { $0 as? CardPaymentMethod }
+    .filter { $0.type == .scheme }
+if let debitCard = cards.first(where: { $0.fundingSource == .debit }),
+   checkout.isPaymentMethodAvailable(for: debitCard) {
+    let component = try checkout.createPaymentComponent(for: debitCard)
+}
+
+// Select a stored card entry
+let storedCards = checkout.paymentMethods.stored.compactMap { $0 as? StoredCardPaymentMethod }
+if let storedCard = storedCards.first,
+   checkout.isPaymentMethodAvailable(for: storedCard) {
+    let component = try checkout.createPaymentComponent(for: storedCard)
+}
+```
+
+#### Payment method identifiers
+
+- Pass only payment methods taken from the same `Checkout` instance. The `id` of a regular payment method is regenerated for each `Checkout`, so don't store it. The `id` of a stored payment method is its stored payment method identifier.
+- `Checkout` looks up a payment method by `id`. If that `id` is absent from the current `Checkout` (as is expected for a regular payment method from another instance), `isPaymentMethodAvailable(for:)` returns `false` and `createPaymentComponent(for:)` throws `CheckoutError` with code `.paymentMethodFailure`.
 
 ### Colors
 
@@ -368,16 +413,6 @@ not part of the v6 public API.
 
 ### Core objects
 
-#### Generic payment models
-
-The following public models have been renamed:
-
-| Before | After |
-|---|---|
-| `InstantPaymentMethod` | `GenericPaymentMethod` |
-| `StoredInstantPaymentMethod` | `StoredGenericPaymentMethod` |
-| `InstantPaymentDetails` | `GenericPaymentDetails` |
-
 #### Sessions flow
 
 ##### Before (v5)
@@ -470,22 +505,23 @@ requirements remain unchanged.
 
 #### Available payment methods
 
-`Checkout` exposes non-optional regular and stored payment-method arrays:
+`checkout.paymentMethods` returns a `PaymentMethods` value with `regular: [any RegularPaymentMethod]` and `stored: [any StoredPaymentMethod]`, in response order:
 
 ```swift
-let paymentMethods = checkout.paymentMethods
-let storedPaymentMethods = checkout.storedPaymentMethods
+let paymentMethods = checkout.paymentMethods.regular
+let storedPaymentMethods = checkout.paymentMethods.stored
 ```
 
-These replace the interim `checkout.paymentMethods?.regular` and `checkout.paymentMethods?.stored` access paths. Missing payment-method data is represented by an empty array.
+Both arrays are empty when no payment methods are returned. See [Selecting a payment method](#selecting-a-payment-method) for how to choose an entry and create its component.
 
 #### Payment method availability
 
 In v5, a payment method that couldn't be used on the device only failed when you created its component, for example `ApplePayComponent` throwing `deviceDoesNotSupportApplePay`. In v6, `Checkout` lets you check first:
 
 ```swift
-if checkout.isPaymentMethodAvailable(for: .applePay) {
-    let component = try checkout.createPaymentComponent(for: .applePay)
+if let applePay = checkout.paymentMethods.regular.first(where: { $0.type == .applePay }),
+   checkout.isPaymentMethodAvailable(for: applePay) {
+    let component = try checkout.createPaymentComponent(for: applePay)
 }
 ```
 
@@ -589,7 +625,8 @@ let checkout = try await Checkout.setup(
     callbacks: callbacks
 )
 
-let component = try checkout.createPaymentComponent(for: .scheme)
+guard let paymentMethod = checkout.paymentMethods.regular.first(where: { $0.type == .scheme }) else { return }
+let component = try checkout.createPaymentComponent(for: paymentMethod)
 ```
 
 #### Callback migration
@@ -768,7 +805,8 @@ In v6, the component has a single screen:
 - The shopper pays directly from the form. The confirmation screen is removed.
 - To use your own submit button, set `showsSubmitButton(false)` on `CheckoutConfiguration` and call `submit()` on the
   component when the shopper taps it.
-- Create the component with `checkout.createPaymentComponent(for: .bacsDirectDebit)`.
+- Create the component by picking the `.bacsDirectDebit` entry from `checkout.paymentMethods.regular` and passing it to
+  `checkout.createPaymentComponent(for:)`.
 - `BACSDirectDebitDetails` has a new `shopperEmail` property containing the email address the shopper entered. The
   initializer has a matching `shopperEmail` parameter that defaults to `nil`, so existing code keeps compiling.
 

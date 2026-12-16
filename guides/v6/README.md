@@ -82,7 +82,8 @@ let checkout = try await Checkout.setup(
     callbacks: callbacks
 )
 
-let component = try checkout.createPaymentComponent(for: .scheme)
+guard let card = checkout.paymentMethods.regular.first(where: { $0.type == .scheme }) else { return }
+let component = try checkout.createPaymentComponent(for: card)
 ```
 
 The callbacks value requires `onComplete` and `onFailure`; `.onBeforeSubmit` and `.onAction` are optional modifiers.
@@ -94,7 +95,7 @@ For card-specific session-controlled settings such as `showStorePaymentMethod(_:
 
 `Checkout` can:
 
-- create an individual payment component with `createPaymentComponent(for:)`
+- inspect available regular and stored payment methods with `checkout.paymentMethods`, check availability with `isPaymentMethodAvailable(for:)`, and create an individual payment component with `createPaymentComponent(for:)`
 - use `CheckoutCallbacks.onBeforeSubmit(_:)` to inspect or patch shopper data before submit
 
 ## Action-only flow

@@ -146,19 +146,19 @@ let configuration = try CheckoutConfiguration(
 
 ## Stored cards
 
-If your checkout flow returns stored payment methods, first select a stored card explicitly:
+If your checkout flow returns stored payment methods, select a stored card from `checkout.paymentMethods.stored` and pass it to `createPaymentComponent(for:)`:
 
 ```swift
-guard let storedCard = checkout.storedPaymentMethods
+guard let storedCard = checkout.paymentMethods.stored
     .compactMap({ $0 as? StoredCardPaymentMethod })
     .first else { return }
 
-let component = try checkout.createPaymentComponent(for: storedCard.identifier)
+let component = try checkout.createPaymentComponent(for: storedCard)
 ```
 
 For stored cards:
 
-- `createPaymentComponent(for: identifier)` looks up the stored card you selected from the current checkout flow.
+- `createPaymentComponent(for:)` looks up the stored card you selected from the current checkout flow by its `id`.
 - `showSecurityCodeForStoredCard(_:)` controls whether the shopper should enter CVC again.
 - theme settings configured on `CheckoutConfiguration` still apply. See [theme.md](theme.md).
 - localization settings configured on `CheckoutConfiguration` still apply. See [README.md](README.md#localization).
