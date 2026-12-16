@@ -72,7 +72,7 @@ package struct InstallmentOptions: Equatable, Codable {
     package func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
 
-        try container.encode(plans.map(\.rawValue), forKey: .plans)
+        try container.encode(plans, forKey: .plans)
         try container.encode(values, forKey: .values)
         try container.encodeIfPresent(preselectedValue, forKey: .preselectedValue)
     }

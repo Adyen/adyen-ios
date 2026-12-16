@@ -5,7 +5,7 @@
 //
 
 /// An installment plan type.
-package enum InstallmentPlan: String {
+package enum InstallmentPlan: String, Codable {
     /// Regular, monthly installment payments.
     case regular
 

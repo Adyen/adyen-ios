@@ -19,7 +19,7 @@ package struct Installments: Encodable, Equatable {
         var container = encoder.container(keyedBy: CodingKeys.self)
         
         try container.encode(totalMonths, forKey: .totalMonths)
-        try container.encode(plan.rawValue, forKey: .plan)
+        try container.encode(plan, forKey: .plan)
     }
     
     private enum CodingKeys: String, CodingKey {
