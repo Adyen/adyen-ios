@@ -90,11 +90,9 @@ extension SearchViewController {
             // Pin the search bar below the title. From iOS 26, iPhone otherwise places it in the bottom toolbar.
             navigationItem.preferredSearchBarPlacement = .stacked
             navigationItem.hidesSearchBarWhenScrolling = false
-            #if compiler(>=6.2)
-                if #available(iOS 26.0, *) {
-                    navigationItem.searchBarPlacementAllowsToolbarIntegration = false
-                }
-            #endif
+            if #available(iOS 26.0, *) {
+                navigationItem.searchBarPlacementAllowsToolbarIntegration = false
+            }
             definesPresentationContext = true
         }
 

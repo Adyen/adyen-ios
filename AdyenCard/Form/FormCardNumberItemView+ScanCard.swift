@@ -25,11 +25,9 @@ extension FormCardNumberItemView {
     }
 
     private func addScanButton(to accessoryView: UIView, title: String, selector: Selector) {
-        #if compiler(>=6.2)
-            if #available(iOS 26.0, *) {
-                return addGlassScanButton(to: accessoryView, title: title, selector: selector)
-            }
-        #endif
+        if #available(iOS 26.0, *) {
+            return addGlassScanButton(to: accessoryView, title: title, selector: selector)
+        }
 
         let scanButton = makeScanButton(title: title, selector: selector)
         accessoryView.addSubview(scanButton)
@@ -58,42 +56,40 @@ extension FormCardNumberItemView {
         return scanButton
     }
 
-    #if compiler(>=6.2)
-        @available(iOS 26.0, *)
-        private func addGlassScanButton(to accessoryView: UIView, title: String, selector: Selector) {
-            let scanButton = makeGlassScanButton(title: title, selector: selector)
-            accessoryView.addSubview(scanButton)
-            NSLayoutConstraint.activate([
-                accessoryView.heightAnchor.constraint(equalToConstant: Constants.height + Constants.glassButtonBottomSpacing),
-                scanButton.topAnchor.constraint(equalTo: accessoryView.topAnchor),
-                scanButton.heightAnchor.constraint(equalToConstant: Constants.height),
-                scanButton.leadingAnchor.constraint(
-                    equalTo: accessoryView.safeAreaLayoutGuide.leadingAnchor,
-                    constant: Constants.glassButtonHorizontalMargin
-                ),
-                scanButton.trailingAnchor.constraint(
-                    equalTo: accessoryView.safeAreaLayoutGuide.trailingAnchor,
-                    constant: -Constants.glassButtonHorizontalMargin
-                )
-            ])
-        }
+    @available(iOS 26.0, *)
+    private func addGlassScanButton(to accessoryView: UIView, title: String, selector: Selector) {
+        let scanButton = makeGlassScanButton(title: title, selector: selector)
+        accessoryView.addSubview(scanButton)
+        NSLayoutConstraint.activate([
+            accessoryView.heightAnchor.constraint(equalToConstant: Constants.height + Constants.glassButtonBottomSpacing),
+            scanButton.topAnchor.constraint(equalTo: accessoryView.topAnchor),
+            scanButton.heightAnchor.constraint(equalToConstant: Constants.height),
+            scanButton.leadingAnchor.constraint(
+                equalTo: accessoryView.safeAreaLayoutGuide.leadingAnchor,
+                constant: Constants.glassButtonHorizontalMargin
+            ),
+            scanButton.trailingAnchor.constraint(
+                equalTo: accessoryView.safeAreaLayoutGuide.trailingAnchor,
+                constant: -Constants.glassButtonHorizontalMargin
+            )
+        ])
+    }
 
-        @available(iOS 26.0, *)
-        private func makeGlassScanButton(title: String, selector: Selector) -> UIButton {
-            let tintColor = theme.colors.highlight
-            var configuration = UIButton.Configuration.glass()
-            configuration.title = title
-            configuration.image = UIImage.adyenCamera?.withTintColor(tintColor, renderingMode: .alwaysOriginal)
-            configuration.imagePadding = Constants.buttonSpacing
-            configuration.baseForegroundColor = tintColor
-            configuration.cornerStyle = .capsule
-            configuration.titleLineBreakMode = .byTruncatingTail
+    @available(iOS 26.0, *)
+    private func makeGlassScanButton(title: String, selector: Selector) -> UIButton {
+        let tintColor = theme.colors.highlight
+        var configuration = UIButton.Configuration.glass()
+        configuration.title = title
+        configuration.image = UIImage.adyenCamera?.withTintColor(tintColor, renderingMode: .alwaysOriginal)
+        configuration.imagePadding = Constants.buttonSpacing
+        configuration.baseForegroundColor = tintColor
+        configuration.cornerStyle = .capsule
+        configuration.titleLineBreakMode = .byTruncatingTail
 
-            let scanButton = UIButton(configuration: configuration)
-            scanButton.maximumContentSizeCategory = .accessibilityLarge
-            scanButton.translatesAutoresizingMaskIntoConstraints = false
-            scanButton.addTarget(self, action: selector, for: .touchUpInside)
-            return scanButton
-        }
-    #endif
+        let scanButton = UIButton(configuration: configuration)
+        scanButton.maximumContentSizeCategory = .accessibilityLarge
+        scanButton.translatesAutoresizingMaskIntoConstraints = false
+        scanButton.addTarget(self, action: selector, for: .touchUpInside)
+        return scanButton
+    }
 }
