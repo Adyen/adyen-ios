@@ -40,6 +40,7 @@ open class AdyenObservable<ValueType: Equatable>: EventPublisher {
     /// The event handlers attached to the observable.
     package var eventHandlers = [EventHandlerToken: EventHandler<Event>]()
 
+    /// The observable itself, accessed with the `$` prefix.
     open var projectedValue: AdyenObservable {
         self
     }

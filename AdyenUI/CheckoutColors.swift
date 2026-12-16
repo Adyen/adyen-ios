@@ -42,26 +42,44 @@ internal enum DefaultColorsDark {
     internal static let supportShadow = UIColor.color(hex: 0x070707)
 }
 
+/// The color palette of the checkout UI.
+///
+/// The default colors adapt to light and dark mode. To keep that behavior for the colors you override,
+/// pass dynamic colors, such as system colors or colors created with `UIColor(dynamicProvider:)`.
 public struct CheckoutColors: Equatable {
 
+    /// The background color of checkout screens.
     public var background: UIColor
+    /// The background color of containers, such as text fields and secondary buttons.
     public var container: UIColor
+    /// The outline color of bordered containers, such as text fields.
     public var containerOutline: UIColor
+    /// The background color of primary buttons and the color of active elements, such as the border of the focused text field.
     public var primary: UIColor
+    /// The text color on primary buttons.
     public var textOnPrimary: UIColor
+    /// The accent color of interactive text, such as text buttons.
     public var highlight: UIColor
+    /// The background color of destructive buttons and the color of error messages.
     public var destructive: UIColor
+    /// The text color on destructive buttons.
     public var textOnDestructive: UIColor
+    /// The background color of disabled controls.
     public var disabled: UIColor
+    /// The text color on disabled controls.
     public var textOnDisabled: UIColor
+    /// The color of separators.
     public var separator: UIColor
+    /// The primary text color.
     public var text: UIColor
+    /// The secondary text color, used for subtitles, placeholders and section headers.
     public var textSecondary: UIColor
 
     package var supportShadow: UIColor
 
     // MARK: - Initializers
 
+    /// The default color palette, which adapts to light and dark mode.
     public static let `default` = CheckoutColors()
 
     private init() {
@@ -82,6 +100,9 @@ public struct CheckoutColors: Equatable {
         self.supportShadow = .dynamic(light: DefaultColorsLight.supportShadow, dark: DefaultColorsDark.supportShadow)
     }
 
+    /// Creates a color palette.
+    ///
+    /// Every color you leave out or set to `nil` keeps its value from ``default``.
     public init(
         background: UIColor? = nil,
         container: UIColor? = nil,

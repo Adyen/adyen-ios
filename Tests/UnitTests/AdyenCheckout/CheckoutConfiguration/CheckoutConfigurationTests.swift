@@ -190,6 +190,59 @@ final class CheckoutConfigurationTests: XCTestCase {
         }
     }
 
+    // MARK: - Configuration Builder Tests
+
+    func test_init_withIfStatement_shouldIncludeConfigurationOnlyWhenConditionIsTrue() throws {
+        for condition in [true, false] {
+            let sut = try CheckoutConfiguration(
+                environment: .test,
+                clientKey: Dummy.apiContext.clientKey
+            ) {
+                ACHDirectDebitConfiguration()
+                if condition {
+                    DropInConfiguration().hideStoredPaymentMethods(true)
+                }
+            }
+
+            XCTAssertEqual(sut.dropInConfiguration.hideStoredPaymentMethods, condition)
+            XCTAssertNotNil(sut.configurations[.payment(.achDirectDebit)] as? ACHDirectDebitConfiguration)
+        }
+    }
+
+    func test_init_withIfElseStatement_shouldUseConfigurationOfTakenBranch() throws {
+        for condition in [true, false] {
+            let sut = try CheckoutConfiguration(
+                environment: .test,
+                clientKey: Dummy.apiContext.clientKey
+            ) {
+                if condition {
+                    DropInConfiguration().hideStoredPaymentMethods(true)
+                } else {
+                    DropInConfiguration().startWithLastStoredPaymentMethod(false)
+                }
+            }
+
+            XCTAssertEqual(sut.dropInConfiguration.hideStoredPaymentMethods, condition)
+            XCTAssertEqual(sut.dropInConfiguration.startWithLastStoredPaymentMethod, condition)
+        }
+    }
+
+    func test_init_withMultipleConfigurationsInIfStatement_shouldIncludeAllOfThem() throws {
+        let condition = true
+        let sut = try CheckoutConfiguration(
+            environment: .test,
+            clientKey: Dummy.apiContext.clientKey
+        ) {
+            if condition {
+                DropInConfiguration().hideStoredPaymentMethods(true)
+                ACHDirectDebitConfiguration()
+            }
+        }
+
+        XCTAssertTrue(sut.dropInConfiguration.hideStoredPaymentMethods)
+        XCTAssertNotNil(sut.configurations[.payment(.achDirectDebit)] as? ACHDirectDebitConfiguration)
+    }
+
     // MARK: - Legacy componentConfiguration Tests
     
     func testComponentConfiguration_WithExistingConfiguration_ReturnsConfiguration() throws {

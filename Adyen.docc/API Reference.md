@@ -9,6 +9,7 @@ The entry points for integrating the SDK.
 - ``Checkout``
 - ``ActionOnlyCheckout``
 - ``CheckoutPaymentComponent``
+- ``CheckoutDropInComponent``
 
 ## Configuration
 
@@ -16,14 +17,28 @@ The entry points for integrating the SDK.
 - ``CheckoutConfigurationBuilder``
 - ``APIContext``
 - ``AnalyticsConfiguration``
+- ``DropInConfiguration``
 - ``CardConfiguration``
 - ``ApplePayConfiguration``
+- ``ApplePayButtonAppearance``
+- ``ACHDirectDebitConfiguration``
 - ``AuthenticationConfiguration``
+- ``TwintActionConfiguration``
 - ``InstallmentConfiguration``
 - ``InstallmentOptions``
 - ``Installments``
 - ``BillingAddressMode``
 - ``CheckoutFieldVisibility``
+
+## Payment Methods
+
+- ``PaymentMethods``
+- ``PaymentMethod``
+- ``RegularPaymentMethod``
+- ``StoredPaymentMethod``
+- ``CardPaymentMethod``
+- ``StoredCardPaymentMethod``
+- ``PaymentMethodType``
 
 ## Checkout Results and Callbacks
 
@@ -44,93 +59,13 @@ The entry points for integrating the SDK.
 - ``AdditionalDetailsResult``
 - ``DelegatedAuthenticationData``
 
-## Payment Methods
-
-- ``PaymentMethodsModel``
-
-### Abstract payment methods
-
-- ``PaymentMethodModel``
-- ``StoredPaymentMethodModel``
-- ``AnyCardPaymentMethodModel``
-- ``PartialPaymentMethodModel``
-- ``IssuerListPaymentMethodModel``
-- ``GenericPaymentMethodModel``
-
-### Card payment methods
-
-- ``CardPaymentMethodModel``
-- ``BCMCPaymentMethodModel``
-- ``StoredCardPaymentMethodModel``
-- ``StoredBCMCPaymentMethodModel``
-
-### Other payment methods
-
-- ``ACHDirectDebitPaymentMethodModel``
-- ``AffirmPaymentMethodModel``
-- ``ApplePayPaymentMethodModel``
-- ``AtomePaymentMethodModel``
-- ``BACSDirectDebitPaymentMethodModel``
-- ``BLIKPaymentMethodModel``
-- ``BoletoPaymentMethodModel``
-- ``CashAppPayPaymentMethodModel``
-- ``DokuPaymentMethodModel``
-- ``EContextPaymentMethodModel``
-- ``GiftCardPaymentMethodModel``
-- ``MBWayPaymentMethodModel``
-- ``MealVoucherPaymentMethodModel``
-- ``OnlineBankingPaymentMethodModel``
-- ``PayByBankUSPaymentMethodModel``
-- ``PayToPaymentMethodModel``
-- ``QiwiWalletPaymentMethodModel``
-- ``SEPADirectDebitPaymentMethodModel``
-- ``SevenElevenPaymentMethodModel``
-- ``TwintPaymentMethodModel``
-- ``UPIPaymentMethodModel``
-- ``WeChatPayPaymentMethodModel``
-
-### Stored payment methods
-
-- ``StoredPayPalPaymentMethodModel``
-- ``StoredACHDirectDebitPaymentMethodModel``
-- ``StoredBLIKPaymentMethodModel``
-- ``StoredCashAppPayPaymentMethodModel``
-- ``StoredTwintPaymentMethodModel``
-- ``StoredGenericPaymentMethodModel``
-- ``StoredPayByBankUSPaymentMethodModel``
-- ``StoredPayToPaymentMethodModel``
-
 ## Actions
 
 - ``Action``
-- ``RedirectAction``
-- ``AwaitAction``
-- ``RedirectableAwaitAction``
-- ``QRCodeAction``
-- ``SDKAction``
-- ``DocumentAction``
-- ``TwintSDKAction``
-- ``TwintSDKData``
-- ``WeChatPaySDKAction``
-- ``WeChatPaySDKData``
-
-### Voucher actions
-
-- ``AnyVoucherAction``
-- ``VoucherAction``
-- ``GenericVoucherAction``
-- ``BoletoVoucherAction``
-- ``DokuVoucherAction``
-- ``MultibancoVoucherAction``
-- ``OXXOVoucherAction``
-- ``EContextATMVoucherAction``
-- ``EContextStoresVoucherAction``
-
-### 3D Secure 2
-
-- ``ThreeDS2Action``
-- ``ThreeDS2FingerprintAction``
-- ``ThreeDS2ChallengeAction``
+- ``ActionData``
+- ``ActionType``
+- ``ActionComponentData``
+- ``AdditionalDetails``
 
 ## Card Utilities
 
@@ -145,6 +80,12 @@ The entry points for integrating the SDK.
 - ``BinLookupData``
 - ``BinLookupBrand``
 - ``threeDS2SdkVersion``
+
+## Card Scanner
+
+- ``CardScanner``
+- ``CardScanDetails``
+- ``CardScannerError``
 
 ## Encryption
 
@@ -162,17 +103,10 @@ The entry points for integrating the SDK.
 - ``ContainerView``
 - ``RedirectComponentStyle``
 
-## Public Protocols
-
-- ``Component``
-- ``AdditionalDetails``
-- ``PresentationDelegate``
-
 ## Models
 
 - ``Amount``
 - ``Environment``
-- ``ActionComponentData``
 - ``PostalAddress``
 - ``AddressLookupResult``
 - ``ShopperName``
@@ -181,7 +115,6 @@ The entry points for integrating the SDK.
 - ``Issuer``
 - ``PhoneNumber``
 - ``PhoneExtension``
-- ``PaymentMethodType``
 
 ## Utilities
 

@@ -15,6 +15,11 @@ public struct PhoneNumber {
     /// The country calling code in E.123 international notation (ex. +22).
     public let callingCode: String?
 
+    /// Creates a phone number.
+    ///
+    /// - Parameters:
+    ///   - value: The phone number without the calling code.
+    ///   - callingCode: The country calling code, such as `+31`.
     public init(value: String, callingCode: String?) {
         self.value = value
         self.callingCode = callingCode

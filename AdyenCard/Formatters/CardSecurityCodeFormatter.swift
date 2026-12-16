@@ -15,29 +15,39 @@ public final class CardSecurityCodeFormatter: NumericFormatter {
         cardBrand.expectedSecurityCodeLength
     }
     
-    /// Initiate new instance of CardSecurityCodeFormatter
+    /// Creates a security code formatter.
     override public init() {
         super.init()
     }
     
-    /// Initiate new instance of CardSecurityCodeFormatter
-    /// - Parameter publisher: observer of a card type.
+    /// Creates a security code formatter that follows the card brand of an observable.
+    ///
+    /// - Parameter publisher: The observable card brand.
     public init(publisher: AdyenObservable<CardBrand?>) {
         super.init()
         bind(publisher, to: self, at: \.cardBrand)
     }
     
-    /// Initiate new instance of CardSecurityCodeFormatter with a fixed ``CardBrand``
-    /// - Parameter cardBrand: The card brand to format the security code for
+    /// Creates a security code formatter for a fixed card brand.
+    ///
+    /// - Parameter cardBrand: The card brand to format the security code for.
     public init(cardBrand: CardBrand) {
         super.init()
         self.cardBrand = cardBrand
     }
     
+    /// Returns the sanitized value, because security codes have no formatting.
+    ///
+    /// - Parameter value: The value to format.
+    /// - Returns: The security code.
     override public func formattedValue(for value: String) -> String {
         sanitizedValue(for: value)
     }
     
+    /// Removes all characters that aren't digits and limits the result to the security code length of the card brand.
+    ///
+    /// - Parameter value: The value to sanitize.
+    /// - Returns: The security code.
     override public func sanitizedValue(for value: String) -> String {
         let value = super.sanitizedValue(for: value)
         

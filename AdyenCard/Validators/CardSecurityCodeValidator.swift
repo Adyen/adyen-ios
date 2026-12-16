@@ -13,13 +13,14 @@ public final class CardSecurityCodeValidator: NumericStringValidator, AdyenObser
 
     private var cardBrandPublisher: AdyenObservable<CardBrand?>?
     
-    /// Initiate new instance of CardSecurityCodeValidator
+    /// Creates a security code validator.
     public init() {
         super.init(minimumLength: 3, maximumLength: 4)
     }
     
-    /// Initiate new instance of CardSecurityCodeValidator
-    /// - Parameter publisher: Observable of a card type
+    /// Creates a security code validator that follows the card brand of an observable.
+    ///
+    /// - Parameter publisher: The observable card brand.
     public init(publisher: AdyenObservable<CardBrand?>) {
         super.init(minimumLength: 3, maximumLength: 4)
         
@@ -31,8 +32,9 @@ public final class CardSecurityCodeValidator: NumericStringValidator, AdyenObser
         }
     }
     
-    /// Initiate new instance of CardSecurityCodeValidator with a fixed ``CardBrand``
-    /// - Parameter cardBrand: The card brand to validate the security code for
+    /// Creates a security code validator for a fixed card brand.
+    ///
+    /// - Parameter cardBrand: The card brand to validate the security code for.
     public init(cardBrand: CardBrand) {
         super.init(minimumLength: 3, maximumLength: 4)
         
@@ -45,6 +47,10 @@ public final class CardSecurityCodeValidator: NumericStringValidator, AdyenObser
         minimumLength = length
     }
     
+    /// Returns whether the value only contains digits and matches the security code length of the card brand.
+    ///
+    /// - Parameter value: The security code to validate.
+    /// - Returns: `true` if the security code is valid.
     override public func isValid(_ value: String) -> Bool {
         validate(value).isValid
     }
