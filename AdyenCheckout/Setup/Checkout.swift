@@ -9,7 +9,7 @@ import AdyenActions
 import AdyenSession
 import Foundation
 
-/// A checkout that creates payment components and handles payment actions.
+/// A checkout that creates Drop-in and payment components and handles payment actions.
 ///
 /// Use `Checkout.setup` to create a checkout or an `ActionOnlyCheckout`, and `Checkout.setLogLevel(_:)` to set the SDK log level.
 @MainActor

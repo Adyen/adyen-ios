@@ -53,6 +53,17 @@ rsync -r AdyenCashAppPay "$TEMP_PROJECT_PATH/Sources/$FRAMEWORK_NAME"
 rsync -r AdyenTwint "$TEMP_PROJECT_PATH/Sources/$FRAMEWORK_NAME"
 rsync -r AdyenUI "$TEMP_PROJECT_PATH/Sources/$FRAMEWORK_NAME"
 rsync -r AdyenCheckout "$TEMP_PROJECT_PATH/Sources/$FRAMEWORK_NAME"
+rsync -r AdyenCardScanner "$TEMP_PROJECT_PATH/Sources/$FRAMEWORK_NAME"
+
+# All modules are compiled as the single module "Adyen", so imports of the other SDK modules
+# and references qualified with their module names can't be resolved and are removed.
+# Code behind `#if canImport(<SDK module>)` is kept, as in a build of the real modules.
+SDK_MODULES="AdyenActions|AdyenCard|AdyenCardScanner|AdyenCashAppPay|AdyenCheckout|AdyenComponents|AdyenDropIn|AdyenEncryption|AdyenSession|AdyenSwiftUI|AdyenTwint|AdyenUI|AdyenWeChatPay"
+find "$TEMP_PROJECT_PATH/Sources/$FRAMEWORK_NAME" -name '*.swift' -exec sed -i '' -E \
+    -e "/^[[:space:]]*(@[^[:space:]]+[[:space:]]+)*import[[:space:]]+((struct|class|enum|protocol|func|var|let|typealias)[[:space:]]+)?($SDK_MODULES)(\..*)?[[:space:]]*$/d" \
+    -e "s/([^[:alnum:]_.]|^)($SDK_MODULES)\.([A-Z])/\1\3/g" \
+    -e "s/canImport\(($SDK_MODULES)\)/true/g" \
+    {} +
 
 # Copy the Adyen.docc folder to the temp package source folder
 cp -a "$FRAMEWORK_NAME.docc" "$TEMP_PROJECT_PATH/Sources/$FRAMEWORK_NAME/$FRAMEWORK_NAME.docc"
@@ -86,7 +97,7 @@ let package = Package(
         .package(
             name: \"AdyenNetworking\",
             url: \"https://github.com/Adyen/adyen-networking-ios\",
-            .exact(Version(3, 0, 1))
+            .exact(Version(3, 1, 0))
         ),
         .package(
             name: \"AdyenWeChatPayInternal\",
@@ -129,7 +140,10 @@ let package = Package(
                 \"AdyenUI/AdyenUI.docc\",
                 \"AdyenCheckout/Info.plist\",
                 \"AdyenCheckout/AdyenCheckout.docc\",
-                \"AdyenCheckout/AdyenCheckout.h\"
+                \"AdyenCheckout/AdyenCheckout.h\",
+                \"AdyenCardScanner/Info.plist\",
+                \"AdyenCardScanner/README.md\",
+                \"AdyenCardScanner/Images\"
             ]
         ),
     ]

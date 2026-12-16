@@ -83,6 +83,9 @@ public struct PostalAddress: Equatable, Encodable {
         case street
     }
 
+    /// Returns whether two addresses are equal.
+    ///
+    /// Leading and trailing whitespace is ignored, and empty fields are treated as missing.
     public static func == (lhs: PostalAddress, rhs: PostalAddress) -> Bool {
         let lhsFields = [
             lhs.city,
@@ -108,6 +111,7 @@ public struct PostalAddress: Equatable, Encodable {
         return zip(lhsFields, rhsFields).allSatisfy { $0 == $1 }
     }
     
+    /// Whether all fields of the address are empty or contain only whitespace.
     public var isEmpty: Bool {
         self == .init()
     }
@@ -115,7 +119,7 @@ public struct PostalAddress: Equatable, Encodable {
 
 /// Represents an address returned from a lookup search.
 ///
-/// Use this type to return results from the `onLookup` closure in ``BillingAddressMode/lookup(onLookup:onAddressSelected:)``.
+/// Return this type from the `onAddressLookup` closure of ``AddressCallbacks``.
 /// The result may contain partial address data. When the shopper selects a result,
 /// use the `identifier` in `onAddressSelected` to fetch the complete address from your service.
 public struct AddressLookupResult {

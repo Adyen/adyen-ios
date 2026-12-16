@@ -13,22 +13,29 @@ import Adyen
 @resultBuilder
 public enum CheckoutAdditionalCallbacksBuilder {
 
+    /// Wraps a single callbacks value in the builder result.
     public static func buildExpression(_ expression: any CheckoutAdditionalCallbacks) -> [any CheckoutAdditionalCallbacks] {
         [expression]
     }
 
+    /// Combines the callbacks of a builder block.
     public static func buildBlock(_ callbacks: [any CheckoutAdditionalCallbacks]...) -> [any CheckoutAdditionalCallbacks] {
         callbacks.flatMap { $0 }
     }
 
+    /// Builds the callbacks of an `if` statement without an `else` branch.
+    ///
+    /// Returns no callbacks when the condition is false.
     public static func buildOptional(_ callbacks: [any CheckoutAdditionalCallbacks]?) -> [any CheckoutAdditionalCallbacks] {
         callbacks ?? []
     }
 
+    /// Builds the callbacks of the `if` branch of an `if`/`else` statement.
     public static func buildEither(first callbacks: [any CheckoutAdditionalCallbacks]) -> [any CheckoutAdditionalCallbacks] {
         callbacks
     }
 
+    /// Builds the callbacks of the `else` branch of an `if`/`else` statement.
     public static func buildEither(second callbacks: [any CheckoutAdditionalCallbacks]) -> [any CheckoutAdditionalCallbacks] {
         callbacks
     }

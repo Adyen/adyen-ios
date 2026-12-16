@@ -1,6 +1,6 @@
 # ``Checkout``
 
-A checkout that creates payment components and handles payment actions.
+A checkout that creates Drop-in and payment components and handles payment actions.
 
 ## Overview
 
@@ -67,6 +67,11 @@ if let storedCard = storedCards.first,
 
 - ``CheckoutConfiguration``
 - ``CheckoutConfigurationBuilder``
+
+### Drop-in
+
+- ``Checkout/createDropIn()``
+- ``CheckoutDropInComponent``
 
 ### Components
 

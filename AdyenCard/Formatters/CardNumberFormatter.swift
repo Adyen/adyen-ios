@@ -14,6 +14,10 @@ public final class CardNumberFormatter: NumericFormatter {
     /// For example, setting this to `americanExpress` will change the number grouping accordingly.
     public var cardBrand: CardBrand?
     
+    /// Formats the value as a card number, grouping the digits based on ``cardBrand``.
+    ///
+    /// - Parameter value: The value to format.
+    /// - Returns: The formatted card number, such as `4111 1111 1111 1111`.
     override public func formattedValue(for value: String) -> String {
         let sanitizedCardNumber = sanitizedValue(for: value)
         let grouping = cardFormatGrouping(for: sanitizedCardNumber.count)

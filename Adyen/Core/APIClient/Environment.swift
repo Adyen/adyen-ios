@@ -10,6 +10,7 @@ import Foundation
 /// Struct that defines the environment to retrieve resources from.
 public struct Environment: AnyAPIEnvironment {
     
+    /// The base URL of the environment.
     public var baseURL: URL
 
     /// Adyen's test environment.
@@ -28,13 +29,13 @@ public struct Environment: AnyAPIEnvironment {
     /// Adyen's United States live environment.
     public static let liveUnitedStates = Environment(baseURL: URL(string: "https://checkoutshopper-live-us.adyen.com/")!)
 
-    /// Adyen's apse live  environment.
+    /// Adyen's Asia Pacific South East live environment.
     public static let liveApse = Environment(baseURL: URL(string: "https://checkoutshopper-live-apse.adyen.com/")!)
 
-    /// Adyen's India live  environment.
+    /// Adyen's India live environment.
     public static let liveIndia = Environment(baseURL: URL(string: "https://checkoutshopper-live-in.adyen.com/")!)
 
-    /// Adyen's Nea live environment.
+    /// Adyen's North East Asia live environment.
     public static let liveNea = Environment(baseURL: URL(string: "https://checkoutshopper-live-nea.adyen.com/")!)
     
     /// Determines if the environment is one of Adyen's live environments.
