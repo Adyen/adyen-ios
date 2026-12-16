@@ -7,10 +7,10 @@
 import Foundation
 
 /// An error that occurs while scanning a card.
-public struct CardScannerError: LocalizedError {
+package struct CardScannerError: LocalizedError {
 
     /// The kind of card scanner error.
-    public enum Kind {
+    package enum Kind {
         /// The camera couldn't be set up.
         case cameraSetup
         /// The captured image couldn't be processed.
@@ -24,10 +24,10 @@ public struct CardScannerError: LocalizedError {
     // MARK: - Properties
 
     /// The kind of error.
-    public var kind: Kind
+    package var kind: Kind
     /// The system error that caused this error, if any.
-    public var underlyingError: Error?
-    public var errorDescription: String? {
+    package var underlyingError: Error?
+    package var errorDescription: String? {
         (underlyingError as? LocalizedError)?.errorDescription
     }
 }

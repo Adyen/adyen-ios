@@ -9,25 +9,16 @@ import Foundation
 /// Defines the installment options available for a specific card brand or as a default.
 ///
 /// All values in `values` must be greater than 1.
-public struct InstallmentOptions: Equatable, Codable {
-
-    /// An installment plan type.
-    public enum Plan: String {
-        /// Regular installment payments.
-        case regular
-
-        /// Revolving plan, specific to some countries.
-        case revolving
-    }
+package struct InstallmentOptions: Equatable, Codable {
 
     /// List of available installment counts (e.g. [2, 3, 6]).
-    public let values: [Int]
+    package let values: [Int]
 
     /// The plan types to offer. Defaults to `[.regular]`.
-    public let plans: [Plan]
+    package let plans: [InstallmentPlan]
 
     /// The installment count pre-selected in the UI.
-    public let preselectedValue: Int?
+    package let preselectedValue: Int?
 
     /// Creates a new instance of installment options.
     /// - Parameters:
@@ -35,9 +26,9 @@ public struct InstallmentOptions: Equatable, Codable {
     ///   Must not be empty and values must be greater than 1.
     ///   - plans: The plan types to offer. Defaults to `[.regular]`.
     ///   - preselectedValue: The installment count pre-selected in the UI.
-    public init(
+    package init(
         values: [Int],
-        plans: [Plan] = [.regular],
+        plans: [InstallmentPlan] = [.regular],
         preselectedValue: Int? = nil
     ) {
         let values = values.filter { $0 > 1 }
@@ -53,9 +44,9 @@ public struct InstallmentOptions: Equatable, Codable {
     ///   Resulting `values` array will be `[2 , 3...maxInstallments]`. Must be greater than 1.
     ///   - plans: The plan types to offer. Defaults to `[.regular]`.
     ///   - preselectedValue: The installment count pre-selected in the UI.
-    public init(
+    package init(
         maxInstallments: Int,
-        plans: [Plan] = [.regular],
+        plans: [InstallmentPlan] = [.regular],
         preselectedValue: Int? = nil
     ) {
         assert(maxInstallments > 1, "Must provide a valid max amount greater than 1.")
@@ -63,13 +54,12 @@ public struct InstallmentOptions: Equatable, Codable {
         self.init(values: values, plans: plans, preselectedValue: preselectedValue)
     }
 
-    @_spi(AdyenInternal)
-    public init(from decoder: Decoder) throws {
+    package init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let values = try container.decodeIfPresent([Int].self, forKey: .values) ?? []
         self.values = values.filter { $0 > 1 }
         let planStrings = try container.decode([String].self, forKey: .plans)
-        self.plans = planStrings.compactMap { Plan(rawValue: $0) }
+        self.plans = planStrings.compactMap { InstallmentPlan(rawValue: $0) }
         self.preselectedValue = try container.decodeIfPresent(Int.self, forKey: .preselectedValue)
     }
 
@@ -79,10 +69,10 @@ public struct InstallmentOptions: Equatable, Codable {
         case preselectedValue
     }
 
-    public func encode(to encoder: Encoder) throws {
+    package func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
 
-        try container.encode(plans.map(\.rawValue), forKey: .plans)
+        try container.encode(plans, forKey: .plans)
         try container.encode(values, forKey: .values)
         try container.encodeIfPresent(preselectedValue, forKey: .preselectedValue)
     }
@@ -92,7 +82,7 @@ public struct InstallmentOptions: Equatable, Codable {
 /// to the shopper.
 ///
 /// `defaultOptions` applies to all card brands unless overridden by `cardBasedOptions`.
-public struct InstallmentConfiguration: Decodable, Equatable {
+package struct InstallmentConfiguration: Decodable, Equatable {
 
     /// Options applied to all card brands not present in `cardBasedOptions`.
     package let defaultOptions: InstallmentOptions?
@@ -111,7 +101,7 @@ public struct InstallmentConfiguration: Decodable, Equatable {
     ///   - defaultOptions: Default options for cards that are not specified in `cardBasedOptions`.
     ///   - cardBasedOptions: Options based on the card brand.
     ///   - showInstallmentAmount: Determines whether to show the amount next to the installment value.
-    public init(
+    package init(
         defaultOptions: InstallmentOptions,
         cardBasedOptions: [CardBrand: InstallmentOptions]? = nil,
         showInstallmentAmount: Bool = false
@@ -126,7 +116,7 @@ public struct InstallmentConfiguration: Decodable, Equatable {
     /// - Parameters:
     ///   - cardBasedOptions: Options based on the card brand. Must not be empty.
     ///   - showInstallmentAmount: Determines whether to show the amount next to the installment value.
-    public init(
+    package init(
         cardBasedOptions: [CardBrand: InstallmentOptions],
         showInstallmentAmount: Bool = false
     ) {
@@ -136,8 +126,7 @@ public struct InstallmentConfiguration: Decodable, Equatable {
         self.showInstallmentAmount = showInstallmentAmount
     }
 
-    @_spi(AdyenInternal)
-    public init(from decoder: Decoder) throws {
+    package init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: DynamicKey.self)
         var defaultOptions: InstallmentOptions?
         var cardBased = [CardBrand: InstallmentOptions]()

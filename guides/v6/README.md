@@ -92,8 +92,8 @@ The callbacks value requires `onComplete` and `onFailure`; `.onBeforeSubmit` and
 Modifiers return a copy. Pass the returned value to setup; callbacks cannot be changed on an active checkout.
 
 In session flow, the SDK gets the `amount` from the `/sessions` response.
-For card-specific session-controlled settings such as `showStorePaymentMethod(_:)`, `installmentConfiguration(_:)`, and
-`showInstallmentAmount`, see [card-session-flow.md](card-session-flow.md).
+For card-specific session-controlled settings such as `showStorePaymentMethod(_:)` and installments, see
+[card-session-flow.md](card-session-flow.md).
 
 `Checkout` can:
 
