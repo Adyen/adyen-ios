@@ -33,6 +33,17 @@ internal struct ApplePaySettingsView: View {
                             .font(.footnote)
                     }
                 }
+                Section(
+                    header: Text("Merchant Capabilities"),
+                    footer: Text("Apple Pay requires 3D Secure support. Turning it off may cause the payment sheet to fail.")
+                ) {
+                    Toggle(isOn: $viewModel.applePaySupports3DS) {
+                        Text("3D Secure")
+                    }
+                    Toggle(isOn: $viewModel.applePaySupportsEMV) {
+                        Text("EMV")
+                    }
+                }
                 Section(header: Text("Session Callbacks")) {
                     Picker("onBeforeSubmit", selection: $viewModel.applePayOnBeforeSubmitMode) {
                         ForEach(ApplePaySettings.OnBeforeSubmitMode.allCases, id: \.self) {

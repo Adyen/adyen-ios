@@ -177,6 +177,22 @@ internal struct ApplePaySettings: Codable {
     internal var allowOnboarding: Bool = false
     internal var didAuthorizeSuccessful: Bool = true
     internal var onBeforeSubmitMode: OnBeforeSubmitMode = .updateData
+    /// Optional so that settings saved before this property existed still decode.
+    internal var supports3DS: Bool?
+    /// Optional so that settings saved before this property existed still decode.
+    internal var supportsEMV: Bool?
+
+    /// The merchant capabilities used by the demo payment requests.
+    internal var merchantCapabilities: PKMerchantCapability {
+        var capabilities: PKMerchantCapability = [.credit, .debit]
+        if supports3DS ?? true {
+            capabilities.insert(.capability3DS)
+        }
+        if supportsEMV ?? false {
+            capabilities.insert(.emv)
+        }
+        return capabilities
+    }
 
     internal enum OnBeforeSubmitMode: String, Codable, CaseIterable {
         case updateData
@@ -292,7 +308,9 @@ internal struct DemoAppSettings: Codable {
         merchantIdentifier: ConfigurationConstants.applePayMerchantIdentifier,
         allowOnboarding: false,
         didAuthorizeSuccessful: true,
-        onBeforeSubmitMode: .updateData
+        onBeforeSubmitMode: .updateData,
+        supports3DS: true,
+        supportsEMV: false
     )
 
     internal static let defaultAnalyticsSettings = AnalyticsSettings(isEnabled: true)
@@ -432,7 +450,7 @@ internal extension PKPaymentRequest {
         paymentRequest.paymentSummaryItems = [
             PKPaymentSummaryItem(label: ConfigurationConstants.appName, amount: decimalAmount)
         ]
-        paymentRequest.merchantCapabilities = [.capability3DS, .credit, .debit]
+        paymentRequest.merchantCapabilities = ConfigurationConstants.current.applePaySettings.merchantCapabilities
         return paymentRequest
     }
     
@@ -450,7 +468,7 @@ internal extension PKPaymentRequest {
         paymentRequest.paymentSummaryItems = [
             PKPaymentSummaryItem(label: ConfigurationConstants.appName, amount: decimalAmount)
         ]
-        paymentRequest.merchantCapabilities = [.capability3DS, .credit, .debit]
+        paymentRequest.merchantCapabilities = ConfigurationConstants.current.applePaySettings.merchantCapabilities
         paymentRequest.shippingType = .delivery
         paymentRequest.requiredShippingContactFields = [.postalAddress]
         paymentRequest.requiredBillingContactFields = [.postalAddress]
