@@ -61,7 +61,7 @@
     "Apple Pay" : {
 
     },
-    "Apple Pay requires 3D Secure support. Turning it off may cause the payment sheet to fail." : {
+    "Apple Pay requires at least one of 3D Secure or EMV. Use EMV to test China UnionPay cards." : {
 
     },
     "Billing Address" : {

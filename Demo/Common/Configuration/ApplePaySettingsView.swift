@@ -35,7 +35,7 @@ internal struct ApplePaySettingsView: View {
                 }
                 Section(
                     header: Text("Merchant Capabilities"),
-                    footer: Text("Apple Pay requires 3D Secure support. Turning it off may cause the payment sheet to fail.")
+                    footer: Text("Apple Pay requires at least one of 3D Secure or EMV. Use EMV to test China UnionPay cards.")
                 ) {
                     Toggle(isOn: $viewModel.applePaySupports3DS) {
                         Text("3D Secure")
