@@ -24,7 +24,7 @@ internal protocol CardScannerControlling: CardScannerAvailability {
     func openCardScanner()
     func dismiss(completion: (() -> Void)?)
     var title: String? { get set }
-    var onScanComplete: ((Result<CardScannerCardDetails, Error>) -> Void)? { get set }
+    var onScanComplete: ((Result<CardScannerCardDetails, CheckoutError>) -> Void)? { get set }
 }
 
 private struct CardScannerAvailabilityWrapper: CardScannerAvailability {
@@ -70,10 +70,6 @@ internal struct CardScannerProviderWrapper: CardScannerProviding {
 }
 
 internal final class CardScannerController: CardScannerControlling {
-    internal enum CardScannerError: Error {
-        case scanningError
-    }
-
     private weak var presenter: UIViewController?
     private let availabilityProvider: CardScannerAvailability
     private let cardScannerProvider: CardScannerProviding
@@ -92,7 +88,7 @@ internal final class CardScannerController: CardScannerControlling {
         return navigationController
     }()
 
-    internal var onScanComplete: ((Result<CardScannerCardDetails, Error>) -> Void)?
+    internal var onScanComplete: ((Result<CardScannerCardDetails, CheckoutError>) -> Void)?
 
     internal init(
         presenter: UIViewController,
@@ -143,14 +139,14 @@ internal final class CardScannerController: CardScannerControlling {
 
     // MARK: - Private
 
-    private func map(_ result: Result<CardScannerCardDetails, Error>) -> Result<CardScannerCardDetails, Error> {
+    private func map(_ result: Result<CardScannerCardDetails, Error>) -> Result<CardScannerCardDetails, CheckoutError> {
         switch result {
         case let .success(cardScanDetails):
             sendLogEvent(.cardScannerSuccess)
             return .success(cardScanDetails)
-        case .failure:
+        case let .failure(error):
             sendLogEvent(.cardScannerFailure)
-            return .failure(CardScannerError.scanningError)
+            return .failure(CheckoutError(code: .generic, message: "The card could not be scanned.", underlyingError: error))
         }
     }
 

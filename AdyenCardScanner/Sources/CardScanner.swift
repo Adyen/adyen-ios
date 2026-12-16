@@ -28,17 +28,17 @@ public enum CardScanner {
     /// - Parameters:
     ///   - localizationBundle: A bundle containing localized strings used in the scanner UI.
     ///   - completion: A closure called when the scan completes, with either a `CardScanDetails` object
-    ///     on success or a `CardScannerError` on failure.
+    ///     on success or an error on failure.
     ///
     /// - Returns: A `UIViewController` that presents the card scanner, or `nil` if scanning is not available.
     public static func createCardScanner(
         localizationBundle: Bundle,
-        completion: @escaping (Result<CardScanDetails, CardScannerError>) -> Void
+        completion: @escaping (Result<CardScanDetails, Error>) -> Void
     ) -> UIViewController? {
         assertCameraUsageDescription()
         return cardScannerAssembler.resolveCardScannerViewController(
             localizationBundle: localizationBundle,
-            completion: completion
+            completion: { completion($0.mapError { $0 as Error }) }
         )
     }
 

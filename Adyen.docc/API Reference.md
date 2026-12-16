@@ -82,7 +82,6 @@ The entry points for integrating the SDK.
 
 - ``CardScanner``
 - ``CardScanDetails``
-- ``CardScannerError``
 
 ## Encryption
 
