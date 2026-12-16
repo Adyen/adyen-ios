@@ -1437,7 +1437,7 @@ class CardComponentTests: XCTestCase {
         XCTAssertNil(sut.cardViewController.installments)
 
         let revolvingOption = try XCTUnwrap(
-            installmentsItem.selectableValues.first { $0.identifier == Installments.Plan.revolving.rawValue }
+            installmentsItem.selectableValues.first { $0.identifier == InstallmentPlan.revolving.rawValue }
         )
         installmentsItem.value = revolvingOption
 

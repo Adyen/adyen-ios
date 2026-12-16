@@ -19,8 +19,8 @@ internal struct DemoSessionInstallmentOptions: Encodable, Equatable {
 internal extension DemoAppSettings {
     var sessionInstallmentOptions: [String: DemoSessionInstallmentOptions]? {
         let values = DemoAppSettings.installmentMonthValues
-        let regularPlan = Installments.Plan.regular.rawValue
-        let revolvingPlan = Installments.Plan.revolving.rawValue
+        let regularPlan = InstallmentPlan.regular.rawValue
+        let revolvingPlan = InstallmentPlan.revolving.rawValue
         let preselectedValue = DemoAppSettings.installmentPreselectedValue
 
         switch cardSettings.resolvedInstallmentOptionsMode {

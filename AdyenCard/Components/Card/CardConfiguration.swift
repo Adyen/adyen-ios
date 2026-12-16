@@ -190,17 +190,6 @@ extension CardConfiguration {
         return copy
     }
     
-    /// Sets the installment configuration.
-    ///
-    /// Installments are not shown for debit card payment methods.
-    /// - Parameter installmentConfiguration: The installment options to present to the user, or `nil` for no installments.
-    /// - Returns: A modified copy of the configuration.
-    public func installmentConfiguration(_ installmentConfiguration: InstallmentConfiguration?) -> Self {
-        var copy = self
-        copy.installmentConfiguration = installmentConfiguration
-        return copy
-    }
-    
     /// Sets the billing address mode.
     /// - Parameter mode: The billing address display mode.
     /// - Returns: A modified copy of the configuration.
@@ -213,6 +202,17 @@ extension CardConfiguration {
 }
 
 extension CardConfiguration {
+
+    /// Sets the installment configuration.
+    ///
+    /// Installments are not shown for debit card payment methods.
+    /// - Parameter installmentConfiguration: The installment options to present to the user, or `nil` for no installments.
+    /// - Returns: A modified copy of the configuration.
+    package func installmentConfiguration(_ installmentConfiguration: InstallmentConfiguration?) -> Self {
+        var copy = self
+        copy.installmentConfiguration = installmentConfiguration
+        return copy
+    }
 
     /// Returns a copy with the session's store payment method visibility and installments applied.
     package func applying(_ session: SessionComponentConfiguration) -> Self {

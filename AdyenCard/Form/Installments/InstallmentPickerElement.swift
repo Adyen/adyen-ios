@@ -26,7 +26,7 @@ internal struct InstallmentElement: CustomStringConvertible, Equatable {
         }
     }
     
-    /// Creates an appropriate `Installments.Plan` from the picker element instance.
+    /// Creates an appropriate `Installments` value from the picker element instance.
     /// Returns nil if the resulting installment does not fit the requirements.
     /// These rules are: month values > 1 for regular plan
     /// and month value = 1 for revolving plan
@@ -63,8 +63,8 @@ internal struct InstallmentElement: CustomStringConvertible, Equatable {
             }
         }
         
-        /// Converts the picker representable plan to `Installments.Plan` model.
-        internal var installmentPlan: Installments.Plan {
+        /// Converts the picker representable plan to `InstallmentPlan` model.
+        internal var installmentPlan: InstallmentPlan {
             switch self {
             case .oneTime:
                 return .regular
