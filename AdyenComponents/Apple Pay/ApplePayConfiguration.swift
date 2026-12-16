@@ -146,6 +146,9 @@ extension PKPaymentNetwork {
         if self == .cartesBancaires {
             return "cartebancaire"
         }
+        if self == .chinaUnionPay {
+            return "cup"
+        }
         return self.rawValue.lowercased()
     }
 
