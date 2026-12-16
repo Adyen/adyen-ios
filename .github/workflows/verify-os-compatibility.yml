@@ -26,31 +26,31 @@ jobs:
       matrix:
         include:
         
-        # Xcode 26.2 - iOS 18
+        # Xcode 27.2 - iOS 26
+        - version: '26.5'
+          runtime: 'iOS-26-5'
+          device: 'iPhone 17 Pro'
+          displayname: 'iPhone-17-Pro'
+          os: 'xcode-27'
+          xcode_version: '27.2'
+          needs_custom_sim: true
+          
+        # Xcode 27.2 - iOS 18
         - version: '18.6'
           runtime: 'iOS-18-6'
           device: 'iPhone 16 Pro'
           displayname: 'iPhone-16-Pro'
-          os: 'macos-15'
-          xcode_version: '26.2'
-          needs_custom_sim: false
-          
-        # Xcode 16.4 - iOS 17
+          os: 'xcode-27'
+          xcode_version: '27.2'
+          needs_custom_sim: true
+                            
+        # Xcode 27.2 - iOS 17
         - version: '17.5'
           runtime: 'iOS-17-5'
           device: 'iPhone 15 Pro'
           displayname: 'iPhone-15-Pro'
-          os: 'macos-15'
-          xcode_version: '16.4' 
-          needs_custom_sim: true
-                            
-        # Xcode 16.4 - iOS 16
-        - version: '16.4'
-          runtime: 'iOS-16-4'
-          device: 'iPhone 14 Pro'
-          displayname: 'iPhone-14-Pro'
-          os: 'macos-15'
-          xcode_version: '16.4'
+          os: 'xcode-27'
+          xcode_version: '27.2'
           needs_custom_sim: true
 
     steps:
