@@ -23,32 +23,20 @@ extension FormCardNumberItemView {
 
         #if compiler(>=6.2)
             if #available(iOS 26.0, *) {
-                let scanButton = makeGlassScanButton(title: title, selector: selector)
-                accessoryView.addSubview(scanButton)
-                NSLayoutConstraint.activate([
-                    accessoryView.heightAnchor.constraint(equalToConstant: Constants.height + Constants.glassButtonBottomSpacing),
-                    scanButton.topAnchor.constraint(equalTo: accessoryView.topAnchor),
-                    scanButton.heightAnchor.constraint(equalToConstant: Constants.height),
-                    scanButton.leadingAnchor.constraint(
-                        equalTo: accessoryView.safeAreaLayoutGuide.leadingAnchor,
-                        constant: Constants.glassButtonHorizontalMargin
-                    ),
-                    scanButton.trailingAnchor.constraint(
-                        equalTo: accessoryView.safeAreaLayoutGuide.trailingAnchor,
-                        constant: -Constants.glassButtonHorizontalMargin
-                    )
-                ])
+                addGlassScanButton(to: accessoryView, title: title, selector: selector)
                 return accessoryView
             }
         #endif
 
-        accessoryView.heightAnchor.constraint(equalToConstant: Constants.height).isActive = true
+        addScanButton(to: accessoryView, title: title, selector: selector)
+        return accessoryView
+    }
 
+    private func addScanButton(to accessoryView: UIView, title: String, selector: Selector) {
         let scanButton = makeScanButton(title: title, selector: selector)
         accessoryView.addSubview(scanButton)
+        accessoryView.heightAnchor.constraint(equalToConstant: Constants.height).isActive = true
         scanButton.adyen.anchor(inside: accessoryView)
-
-        return accessoryView
     }
 
     private func makeScanButton(title: String, selector: Selector) -> UIButton {
@@ -73,6 +61,25 @@ extension FormCardNumberItemView {
     }
 
     #if compiler(>=6.2)
+        @available(iOS 26.0, *)
+        private func addGlassScanButton(to accessoryView: UIView, title: String, selector: Selector) {
+            let scanButton = makeGlassScanButton(title: title, selector: selector)
+            accessoryView.addSubview(scanButton)
+            NSLayoutConstraint.activate([
+                accessoryView.heightAnchor.constraint(equalToConstant: Constants.height + Constants.glassButtonBottomSpacing),
+                scanButton.topAnchor.constraint(equalTo: accessoryView.topAnchor),
+                scanButton.heightAnchor.constraint(equalToConstant: Constants.height),
+                scanButton.leadingAnchor.constraint(
+                    equalTo: accessoryView.safeAreaLayoutGuide.leadingAnchor,
+                    constant: Constants.glassButtonHorizontalMargin
+                ),
+                scanButton.trailingAnchor.constraint(
+                    equalTo: accessoryView.safeAreaLayoutGuide.trailingAnchor,
+                    constant: -Constants.glassButtonHorizontalMargin
+                )
+            ])
+        }
+
         @available(iOS 26.0, *)
         private func makeGlassScanButton(title: String, selector: Selector) -> UIButton {
             let tintColor = theme.colors.highlight
