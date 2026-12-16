@@ -26,7 +26,7 @@ internal struct InstallmentElement: CustomStringConvertible, Equatable {
         }
     }
     
-    /// Creates an appropriate `Installments` value from the picker element instance.
+    /// Creates an appropriate `InstallmentPlan` from the picker element instance.
     /// Returns nil if the resulting installment does not fit the requirements.
     /// These rules are: month values > 1 for regular plan
     /// and month value = 1 for revolving plan
