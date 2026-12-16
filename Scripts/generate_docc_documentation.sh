@@ -40,17 +40,31 @@ mkdir -p "$TWINT_XCFRAMEWORK_DEST_DIR"
 cp -a "$TWINT_XCFRAMEWORK_SOURCE_PATH" "$TWINT_XCFRAMEWORK_DEST_DIR/"
 # --- END NEW ---
 
+# Modules merged into the single "Adyen" module, next to the core Adyen module.
+MERGED_MODULES=(
+    AdyenActions
+    AdyenComponents
+    AdyenEncryption
+    AdyenCard
+    AdyenDropIn
+    AdyenSession
+    AdyenWeChatPay
+    AdyenSwiftUI
+    AdyenCashAppPay
+    AdyenTwint
+)
+
 rsync -r Adyen "$TEMP_PROJECT_PATH/Sources/$FRAMEWORK_NAME"
-rsync -r AdyenActions "$TEMP_PROJECT_PATH/Sources/$FRAMEWORK_NAME"
-rsync -r AdyenComponents "$TEMP_PROJECT_PATH/Sources/$FRAMEWORK_NAME"
-rsync -r AdyenEncryption "$TEMP_PROJECT_PATH/Sources/$FRAMEWORK_NAME"
-rsync -r AdyenCard "$TEMP_PROJECT_PATH/Sources/$FRAMEWORK_NAME"
-rsync -r AdyenDropIn "$TEMP_PROJECT_PATH/Sources/$FRAMEWORK_NAME"
-rsync -r AdyenSession "$TEMP_PROJECT_PATH/Sources/$FRAMEWORK_NAME"
-rsync -r AdyenWeChatPay "$TEMP_PROJECT_PATH/Sources/$FRAMEWORK_NAME"
-rsync -r AdyenSwiftUI "$TEMP_PROJECT_PATH/Sources/$FRAMEWORK_NAME"
-rsync -r AdyenCashAppPay "$TEMP_PROJECT_PATH/Sources/$FRAMEWORK_NAME"
-rsync -r AdyenTwint "$TEMP_PROJECT_PATH/Sources/$FRAMEWORK_NAME"
+for MODULE in "${MERGED_MODULES[@]}"; do
+    rsync -r "$MODULE" "$TEMP_PROJECT_PATH/Sources/$FRAMEWORK_NAME"
+done
+
+# The merged modules don't exist in the temporary package, so their imports
+# (e.g. `@_spi(AdyenInternal) import AdyenActions`) fail with "no such module".
+# Remove them; their code is already part of the single "Adyen" module.
+MERGED_MODULES_PATTERN=$(IFS='|'; echo "${MERGED_MODULES[*]}")
+find "$TEMP_PROJECT_PATH/Sources/$FRAMEWORK_NAME" -name '*.swift' -exec sed -i '' -E \
+    "/^[[:space:]]*(@[^[:space:]]+[[:space:]]+)*import[[:space:]]+($MERGED_MODULES_PATTERN)[[:space:]]*$/d" {} +
 
 # Copy the Adyen.docc folder to the temp package source folder
 cp -a "$FRAMEWORK_NAME.docc" "$TEMP_PROJECT_PATH/Sources/$FRAMEWORK_NAME/$FRAMEWORK_NAME.docc"
