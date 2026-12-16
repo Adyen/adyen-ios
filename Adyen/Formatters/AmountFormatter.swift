@@ -31,9 +31,13 @@ public final class AmountFormatter {
     ///   - currencyCode: The code of the currency.
     ///   - localeIdentifier: Unused. Minor unit digits depend only on the currency code. Kept for API compatibility.
     public static func minorUnitAmount(from majorUnitAmount: Double, currencyCode: String, localeIdentifier: String? = nil) -> Int {
-        let maximumFractionDigits = minorDigits(for: currencyCode)
-        
-        return Int(majorUnitAmount * pow(Double(10), Double(maximumFractionDigits)))
+        // Multiplying the binary `Double` and truncating loses a minor unit for values that
+        // have no exact binary representation (e.g. 19.99 * 100 = 1998.9999999999998).
+        // Going through the shortest decimal representation of the `Double` keeps the value
+        // the caller wrote and then applies the same truncation as the `Decimal` variant.
+        let posixLocale = Locale(identifier: "en_US_POSIX")
+        let decimalAmount = Decimal(string: String(majorUnitAmount), locale: posixLocale) ?? Decimal(majorUnitAmount)
+        return minorUnitAmount(from: decimalAmount, currencyCode: currencyCode)
     }
     
     /// Converts an amount in major currency unit to an amount in minor currency units.
