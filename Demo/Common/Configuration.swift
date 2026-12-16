@@ -181,6 +181,8 @@ internal struct ApplePaySettings: Codable {
     internal var supports3DS: Bool?
     /// Optional so that settings saved before this property existed still decode.
     internal var supportsEMV: Bool?
+    /// Optional so that settings saved before this property existed still decode.
+    internal var plainPaymentSheet: Bool?
 
     /// The merchant capabilities used by the demo payment requests.
     internal var merchantCapabilities: PKMerchantCapability {
@@ -310,7 +312,8 @@ internal struct DemoAppSettings: Codable {
         didAuthorizeSuccessful: true,
         onBeforeSubmitMode: .updateData,
         supports3DS: true,
-        supportsEMV: false
+        supportsEMV: false,
+        plainPaymentSheet: false
     )
 
     internal static let defaultAnalyticsSettings = AnalyticsSettings(isEnabled: true)

@@ -186,4 +186,21 @@ final class DemoConfigurationTests: XCTestCase {
 
         XCTAssertNil(result?.applePay?.plainPaymentSheet)
     }
+
+    func test_applePaySettings_decodedFromSettingsSavedBeforeNewFields_shouldKeepDefaults() throws {
+        let json = #"{"merchantIdentifier":"demo","allowOnboarding":true,"didAuthorizeSuccessful":false,"onBeforeSubmitMode":"abort"}"#
+
+        let settings = try JSONDecoder().decode(ApplePaySettings.self, from: Data(json.utf8))
+
+        XCTAssertEqual(settings.merchantIdentifier, "demo")
+        XCTAssertEqual(settings.onBeforeSubmitMode, .abort)
+        XCTAssertNil(settings.plainPaymentSheet)
+        XCTAssertEqual(settings.merchantCapabilities, [.capability3DS, .credit, .debit])
+    }
+
+    func test_applePaySettings_withEMVEnabledAnd3DSDisabled_shouldOnlyIncludeEMVProtocol() {
+        let settings = ApplePaySettings(merchantIdentifier: "demo", supports3DS: false, supportsEMV: true)
+
+        XCTAssertEqual(settings.merchantCapabilities, [.emv, .credit, .debit])
+    }
 }

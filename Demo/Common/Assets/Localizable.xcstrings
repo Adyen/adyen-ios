@@ -130,6 +130,9 @@
     "onBeforeSubmit" : {
 
     },
+    "Plain payment sheet" : {
+
+    },
     "Requests the removal button in the Session response" : {
 
     },
@@ -149,6 +152,9 @@
 
     },
     "Set to country currency" : {
+
+    },
+    "Shows the sheet without shipping fields or update callbacks. A launch argument overrides this setting." : {
 
     },
     "Social Security Number Mode" : {

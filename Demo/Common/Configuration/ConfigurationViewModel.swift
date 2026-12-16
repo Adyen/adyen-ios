@@ -36,6 +36,7 @@ internal final class ConfigurationViewModel: ObservableObject {
     @Published internal var applePayOnBeforeSubmitMode: ApplePaySettings.OnBeforeSubmitMode = .updateData
     @Published internal var applePaySupports3DS: Bool = true
     @Published internal var applePaySupportsEMV: Bool = false
+    @Published internal var applePayPlainPaymentSheet: Bool = false
     @Published internal var analyticsIsEnabled: Bool = true
     @Published internal var installmentOptionsMode: CardInstallmentOptionsMode = .none
     @Published internal var showInstallmentAmount: Bool = false
@@ -81,6 +82,7 @@ internal final class ConfigurationViewModel: ObservableObject {
         self.applePayOnBeforeSubmitMode = configuration.applePaySettings.onBeforeSubmitMode
         self.applePaySupports3DS = configuration.applePaySettings.supports3DS ?? true
         self.applePaySupportsEMV = configuration.applePaySettings.supportsEMV ?? false
+        self.applePayPlainPaymentSheet = configuration.applePaySettings.plainPaymentSheet ?? false
         self.analyticsIsEnabled = configuration.analyticsSettings.isEnabled
         self.installmentOptionsMode = configuration.cardSettings.resolvedInstallmentOptionsMode
         self.showInstallmentAmount = configuration.cardSettings.showsInstallmentAmount
@@ -143,7 +145,8 @@ internal final class ConfigurationViewModel: ObservableObject {
                 didAuthorizeSuccessful: applePayDidAuthorizeSuccessful,
                 onBeforeSubmitMode: applePayOnBeforeSubmitMode,
                 supports3DS: applePaySupports3DS,
-                supportsEMV: applePaySupportsEMV
+                supportsEMV: applePaySupportsEMV,
+                plainPaymentSheet: applePayPlainPaymentSheet
             ),
             analyticsSettings: AnalyticsSettings(isEnabled: analyticsIsEnabled),
             themeSettings: ThemeSettings(
