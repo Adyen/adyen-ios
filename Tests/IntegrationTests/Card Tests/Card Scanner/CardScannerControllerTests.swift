@@ -114,7 +114,7 @@ class CardScannerControllerTests: XCTestCase {
         wait(for: [expectation], timeout: 1.0)
     }
 
-    func test_controller_returnsCheckoutErrorOnScannerFailure() {
+    func test_openCardScanner_whenScannerFails_shouldReturnCheckoutError() {
         // Given
         let expectation = XCTestExpectation(description: "Card scanner should complete the flow")
         let mockError = AdyenCardScanner.CardScannerError(kind: .authorizationDenied)
