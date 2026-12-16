@@ -106,6 +106,7 @@ internal final class CoreListDataSource: NSObject, ListViewControllerDataSource 
     internal func startLoading(for item: ListItem, _ tableView: UITableView) {
         if let cell = cell(for: item, tableView: tableView) {
             cell.showsActivityIndicator = true
+            updateRowHeights(tableView)
         }
         
         tableView.isUserInteractionEnabled = false
@@ -126,9 +127,25 @@ internal final class CoreListDataSource: NSObject, ListViewControllerDataSource 
     internal func stopLoading(_ tableView: UITableView) {
         tableView.isUserInteractionEnabled = true
         
+        var didHideActivityIndicator = false
         for case let visibleCell as ListCell in tableView.visibleCells {
             visibleCell.isEnabled = true
+            didHideActivityIndicator = didHideActivityIndicator || visibleCell.showsActivityIndicator
             visibleCell.showsActivityIndicator = false
         }
+        
+        if didHideActivityIndicator {
+            updateRowHeights(tableView)
+        }
+    }
+    
+    /// Measures the height of the rows again.
+    ///
+    /// The activity indicator changes the width available to the content of a cell, so its text can need more or fewer lines.
+    /// The table view doesn't measure the row again by itself, and the text would otherwise be cut off.
+    private func updateRowHeights(_ tableView: UITableView) {
+        tableView.performBatchUpdates(nil)
+        // Until the next layout pass the content size is based on the estimated row heights.
+        tableView.layoutIfNeeded()
     }
 }

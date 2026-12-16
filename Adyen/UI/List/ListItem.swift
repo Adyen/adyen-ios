@@ -41,6 +41,12 @@ public class ListItem: FormItem {
     /// The trailing text of the item.
     public var trailingInfo: TrailingInfoType?
     
+    /// The disclaimer to display below the title and subtitle of the item.
+    public var disclaimer: PaymentMethodDisclaimer?
+    
+    /// The handler to invoke when the link of the disclaimer is selected.
+    public var disclaimerLinkHandler: ((URL) -> Void)?
+    
     /// The handler to invoke when the item is selected.
     public var selectionHandler: (() -> Void)?
     

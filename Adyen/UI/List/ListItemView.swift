@@ -13,6 +13,7 @@ public final class ListItemView: UIView, AnyFormItemView {
 
     private enum Constants {
         static let horizontalMargin: CGFloat = 8
+        static let disclaimerVerticalMargin: CGFloat = 8
     }
 
     private let imageLoader: ImageLoading
@@ -65,7 +66,10 @@ public final class ListItemView: UIView, AnyFormItemView {
     private func updateItemData(item: ListItem?) {
         accessibilityIdentifier = item?.identifier
         
-        accessibilityLabel = item?.accessibilityLabel
+        updateDisclaimer(for: item)
+        
+        accessibilityLabel = item.map { [$0.accessibilityLabel, $0.disclaimer?.displayText].compactMap { $0 }.joined(separator: ", ") }
+        accessibilityCustomActions = disclaimerView.linkAccessibilityActions
         isAccessibilityElement = item != nil
         
         titleLabel.text = item?.title
@@ -127,6 +131,23 @@ public final class ListItemView: UIView, AnyFormItemView {
         contentStackView.addArrangedSubview(trailingView)
     }
     
+    private func updateDisclaimer(for item: ListItem?) {
+        let style = item?.style ?? ListItemStyle()
+        disclaimerView.update(disclaimer: item?.disclaimer, style: style.subtitle, linkColor: style.title.color)
+        disclaimerView.linkHandler = item?.disclaimerLinkHandler
+        disclaimerView.isHidden = item?.disclaimer == nil
+        disclaimerView.accessibilityIdentifier = item?.identifier.map {
+            ViewIdentifierBuilder.build(scopeInstance: $0, postfix: "disclaimerView")
+        }
+        
+        // Only items with a disclaimer grow with their content, the layout of all other items is unchanged.
+        if item?.disclaimer == nil {
+            NSLayoutConstraint.deactivate(disclaimerFittingConstraints)
+        } else {
+            NSLayoutConstraint.activate(disclaimerFittingConstraints)
+        }
+    }
+    
     private func updateImageView(style: ListItemStyle) {
         imageView.contentMode = style.image.contentMode
         
@@ -177,6 +198,21 @@ public final class ListItemView: UIView, AnyFormItemView {
         return subtitleLabel
     }()
 
+    // MARK: - Disclaimer View
+    
+    internal private(set) lazy var disclaimerView: ListItemDisclaimerView = {
+        let disclaimerView = ListItemDisclaimerView()
+        disclaimerView.translatesAutoresizingMaskIntoConstraints = false
+        disclaimerView.isHidden = true
+        
+        return disclaimerView
+    }()
+    
+    private lazy var disclaimerFittingConstraints = [
+        contentStackView.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: Constants.disclaimerVerticalMargin),
+        contentStackView.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -Constants.disclaimerVerticalMargin)
+    ]
+
     private var trailingView: UIView = {
         let view = UIView()
         view.isHidden = true
@@ -186,7 +222,7 @@ public final class ListItemView: UIView, AnyFormItemView {
     // MARK: - Text Stack View
     
     private lazy var titleSubtitleStackView: UIStackView = {
-        let stackView = UIStackView(arrangedSubviews: [titleLabel, subtitleLabel])
+        let stackView = UIStackView(arrangedSubviews: [titleLabel, subtitleLabel, disclaimerView])
         stackView.translatesAutoresizingMaskIntoConstraints = false
         stackView.setContentHuggingPriority(.required, for: .vertical)
         stackView.axis = .vertical

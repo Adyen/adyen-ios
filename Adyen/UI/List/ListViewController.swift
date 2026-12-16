@@ -186,12 +186,23 @@ public final class ListViewController: UITableViewController {
     ///
     /// - Parameter item: The item to be shown as loading.
     private func startLoading(for item: ListItem) {
+        let contentHeight = tableView.contentSize.height
         dataSource.startLoading(for: item, tableView)
+        resizeIfHeightChanged(from: contentHeight)
     }
     
     /// Stops all loading animations.
     public func stopLoading() {
+        let contentHeight = tableView.contentSize.height
         dataSource.stopLoading(tableView)
+        resizeIfHeightChanged(from: contentHeight)
+    }
+    
+    /// Loading can change the height of an item, and with it the height of the list.
+    private func resizeIfHeightChanged(from contentHeight: CGFloat) {
+        // Measuring the rows again can also change the height by a rounding error, which updates the sheet without a visible change.
+        guard tableView.contentSize.height != contentHeight else { return }
+        adyen.updatePreferredContentSize()
     }
 }
 

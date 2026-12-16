@@ -271,7 +271,12 @@
     {
       "name" : "Pay later with Klarna.",
       "supportsRecurring" : true,
-      "type" : "klarna"
+      "type" : "klarna",
+      "configuration" : {
+        "disclaimerMessage" : "Achtung! Kreditaufnahme kostet Geld. Bitte lesen Sie vor dem Abschluss sorgfältig die %{linkText}.",
+        "disclaimerLinkText" : "AGB",
+        "disclaimerLink" : "https://www.klarna.com/de/agb/"
+      }
     },
     {
       "details" : [
