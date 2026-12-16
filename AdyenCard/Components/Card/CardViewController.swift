@@ -501,7 +501,7 @@ extension CardViewController {
 
             focusNextInputField()
         case .failure:
-            cardScannerController.dismiss(completion: nil)
+            break
         }
     }
 }
