@@ -47,12 +47,16 @@ public struct AnalyticsConfiguration {
 
     // MARK: - Properties
 
-    /// A Boolean value that determines whether analytics is enabled.
+    /// A Boolean value that determines whether the SDK sends analytics events.
+    ///
+    /// When `false`, the SDK sends only the initial analytics call and no further events.
     public let isEnabled: Bool
 
     // MARK: - Initializers
     
-    /// Initializes a new instance of `AnalyticsConfiguration`
+    /// Creates an analytics configuration.
+    ///
+    /// - Parameter isEnabled: Whether the SDK sends analytics events. The default is `true`.
     public init(isEnabled: Bool = true) {
         self.isEnabled = isEnabled
     }

@@ -27,7 +27,7 @@ import Foundation
 ///     clientKey: "<client-key>"
 /// ) {
 ///     CardConfiguration()
-///     ApplePayConfiguration()
+///     try ApplePayConfiguration(paymentRequest: paymentRequest)
 /// }
 /// ```
 ///

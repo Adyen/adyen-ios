@@ -20,7 +20,6 @@ This section lists every change since `6.0.0-alpha.1`. If you are migrating from
 | `pod 'Adyen/Encryption'` | `AdyenEncryption` |
 | `pod 'Adyen/DropIn'` | `AdyenDropIn` |
 | `pod 'Adyen/WeChatPay'` | `AdyenWeChatPay` |
-| `pod 'Adyen/CashAppPay'` | `AdyenCashAppPay` |
 | `pod 'Adyen/AdyenTwint'` | `AdyenTwint` |
 | `pod 'Adyen/SwiftUI'` | `AdyenSwiftUI` |
 | `pod 'Adyen/DelegatedAuthentication'` | `AdyenDelegatedAuthentication` |
@@ -276,7 +275,7 @@ if let debitCard, checkout.isPaymentMethodAvailable(for: debitCard) {
 
 - The payment method models of the `Adyen` module are no longer public, for example the previous `PaymentMethods`, `PaymentMethod`, `StoredPaymentMethod`, `CardPaymentMethod`, `StoredCardPaymentMethod`, `GenericPaymentMethod` and `StoredGenericPaymentMethod`. Some of their names are reused by the new types in `AdyenCheckout`, which have different properties. For example, use `id` instead of `identifier`.
 - `PaymentMethodType`, `CardBrand`, `CardFundingSource`, `Issuer` and `PhoneExtension` remain public.
-- The typealiases `DokuWalletPaymentMethod`, `AlfamartPaymentMethod` and `IndomaretPaymentMethod` are removed.
+- The typealiases `DokuWalletPaymentMethod`, `AlfamartPaymentMethod`, `IndomaretPaymentMethod` and `SevenElevenPaymentMethod` are removed.
 
 ### Payment components
 
@@ -1071,6 +1070,7 @@ Component styles, such as `FormComponentStyle`, `ListComponentStyle` and `DropIn
 
 - `AdyenLogging.isEnabled` is replaced by `Checkout.setLogLevel(_:)`. See [Logging](#logging).
 - Pass `AnalyticsConfiguration` to `CheckoutConfiguration(environment:clientKey:analyticsConfiguration:content:)` instead of `AdyenContext`. See [Analytics](guides/v6/README.md#analytics).
+
 ## 5.5.0
 - `telephoneNumber` property of `PrefilledShopperInformation` has been deprecated. Use the `phoneNumber` property if needed.
 

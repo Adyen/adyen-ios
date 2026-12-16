@@ -334,7 +334,8 @@ extension CheckoutLocalizationKey {
 /// translated into the target language. The SDK resolves strings from `Bundle.main` first,
 /// so your translations are picked up automatically with no provider required.
 ///
-// TODO: V6 Provide reference doc/link to the file with all SDK keys
+/// For all SDK keys and their English texts, see the SDK's
+/// [English strings file](https://github.com/Adyen/adyen-ios/blob/develop/Adyen/Assets/en-US.lproj/Localizable.strings).
 public protocol CheckoutLocalizationProvider {
     /// Returns a custom string for the given key.
     ///

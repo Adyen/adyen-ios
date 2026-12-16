@@ -85,7 +85,6 @@ You can add all modules or select individual modules to add to your integration.
 * `AdyenCardScanner`: card scanning with the camera.
 * `AdyenTwint`: Twint native flow.
 * `AdyenWeChatPay`: WeChat Pay. Add it explicitly to support WeChat Pay.
-* `AdyenCashAppPay`: Cash App Pay component.
 * `AdyenDelegatedAuthentication`: delegated authentication support for 3D Secure 2.
 * `AdyenSwiftUI`: helpers for SwiftUI apps. Add it explicitly to use them.
 

@@ -57,8 +57,8 @@ final class ScanCardViewController: UIViewController {
             case let .success(details):
                 // Fill in your card form with `details.number` and `details.expirationDate`.
                 break
-            case let .failure(error):
-                // Handle the error here. `error.kind` describes the failure.
+            case .failure:
+                // The scanner currently doesn't report failures.
                 break
             }
         }
@@ -72,7 +72,7 @@ final class ScanCardViewController: UIViewController {
 
 `CardScanDetails` is a tuple of `number: String?` and `expirationDate: Date?`. Either value can be `nil` when the scanner could not read it.
 
-A failure gives you a `CardScannerError`. Its `kind` is `.cameraSetup`, `.photoProcessing`, `.authorizationDenied` or `.capture`, and `underlyingError` holds the system error, if there is one.
+The completion currently only reports successful scans. Camera setup errors are not reported. If the shopper denied camera access earlier, the scanner shows an alert instead (see [Camera access](#camera-access)). If the shopper declines the camera permission prompt, the scanner is dismissed without calling the completion.
 
 Never log or store the scanned card number.
 

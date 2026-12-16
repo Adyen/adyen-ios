@@ -224,7 +224,7 @@ if let applePay = checkout.paymentMethods.regular.first(where: { $0.type == .app
 
 ## Analytics
 
-The SDK sends analytics events to Adyen to help improve checkout. To turn them off, pass an `AnalyticsConfiguration` to `CheckoutConfiguration`:
+The SDK sends analytics to Adyen to help improve checkout. To send only the initial analytics call and no further events, pass `AnalyticsConfiguration(isEnabled: false)` to `CheckoutConfiguration`:
 
 ```swift
 let configuration = try CheckoutConfiguration(

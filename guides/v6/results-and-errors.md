@@ -4,11 +4,10 @@ Use completion callbacks to show the payment outcome and failure callbacks to ha
 
 ## Imports
 
-Result and error types belong to `Adyen`. Callback containers and checkout entry points belong to `AdyenCheckout`. The action-only example also uses `Action` from `AdyenActions` and UIKit presentation:
+Result and error types belong to `Adyen`. Callback containers and checkout entry points belong to `AdyenCheckout`. The action-only example also uses `Action` from `Adyen` and UIKit presentation:
 
 ```swift
 import Adyen
-import AdyenActions
 import AdyenCheckout
 import UIKit
 ```
