@@ -45,4 +45,4 @@ func application(_ app: UIApplication, open url: URL, options: [UIApplication.Op
 }
 ```
 
-For more details, see [Twint](https://github.com/Adyen/adyen-ios/blob/6.0.0-alpha.1/guides/v6/payment-methods.md#twint).
+For more details, see [Twint](https://github.com/Adyen/adyen-ios/blob/6.0.0-alpha.2/guides/v6/payment-methods.md#twint).

@@ -159,7 +159,7 @@ let checkout = try await Checkout.setup(
 
 #### Advanced flow
 
-The advanced flow is not available in this release. Use the session flow for payment components and Drop-in, or the action-only flow if your server makes the `/payments` call. The following API is no longer public:
+The advanced flow is removed. Use the session flow for payment components and Drop-in, or the action-only flow if your server makes the `/payments` call. The following API is no longer public:
 
 - `Checkout.setup(with: PaymentMethods, configuration:presentationDelegate:)` and `AdvancedCheckout`
 - `SubmitResult`, `PaymentComponentData`, `PartialPayment`, `PartialPaymentOrder` and `BrowserInfo`
@@ -854,7 +854,7 @@ Keep a reference to the checkout while the payment is in progress. The `AdyenSes
 
 ### Advanced flow
 
-The advanced flow, where your server makes the `/payments` and `/payments/details` calls for SDK components, is not available in v6 yet. Use the session flow for payment components and Drop-in. If your server already makes the `/payments` call and you only need the SDK to handle the returned action, use the action-only flow.
+The advanced flow, where your server makes the `/payments` and `/payments/details` calls for SDK components, is removed in v6. Use the session flow for payment components and Drop-in. If your server already makes the `/payments` call and you only need the SDK to handle the returned action, use the action-only flow.
 
 ### Action-only flow
 

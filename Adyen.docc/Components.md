@@ -59,4 +59,4 @@ Set ``CheckoutConfiguration/showsSubmitButton(_:)`` to `false` and call ``Checko
 
 When the payment needs an action, such as a redirect or a 3D Secure 2 challenge, the SDK handles it. By default, it presents the action on the component that started the payment. To present it yourself, use ``CheckoutCallbacks/onAction(_:)``. Forward the URLs your app receives to ``Checkout/handleReturn(url:)``.
 
-For more details, see the guides for [cards](https://github.com/Adyen/adyen-ios/blob/6.0.0-alpha.1/guides/v6/card.md), [Apple Pay](https://github.com/Adyen/adyen-ios/blob/6.0.0-alpha.1/guides/v6/apple-pay.md) and [other payment methods](https://github.com/Adyen/adyen-ios/blob/6.0.0-alpha.1/guides/v6/payment-methods.md).
+For more details, see the guides for [cards](https://github.com/Adyen/adyen-ios/blob/6.0.0-alpha.2/guides/v6/card.md), [Apple Pay](https://github.com/Adyen/adyen-ios/blob/6.0.0-alpha.2/guides/v6/apple-pay.md) and [other payment methods](https://github.com/Adyen/adyen-ios/blob/6.0.0-alpha.2/guides/v6/payment-methods.md).

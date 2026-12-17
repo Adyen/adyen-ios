@@ -21,7 +21,7 @@ let configuration = try CheckoutConfiguration(
 .theme(theme)
 ```
 
-Fonts and corner radius are not configurable yet. For all color tokens, see the [theme guide](https://github.com/Adyen/adyen-ios/blob/6.0.0-alpha.1/guides/v6/theme.md).
+Fonts and corner radius are not configurable yet. For all color tokens, see the [theme guide](https://github.com/Adyen/adyen-ios/blob/6.0.0-alpha.2/guides/v6/theme.md).
 
 ## Localization
 
