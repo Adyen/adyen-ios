@@ -26,7 +26,7 @@ import AdyenUI
 import UIKit
 ```
 
-`AdyenCheckout` provides the setup APIs for session and action-only flows. The advanced flow is not available in this release.
+`AdyenCheckout` provides the setup APIs for session and action-only flows. The advanced flow is removed.
 
 `AdyenCheckout` does not re-export the modules it depends on, so import every module whose types you use. The [main README](../../README.md#imports) lists which module contains which type.
 
