@@ -233,7 +233,7 @@ class FormCardNumberItemViewTests: XCTestCase {
         _ = setup
     }
 
-    func test_makeCardScanAccessoryView_shouldReturnAccessoryViewWithScanButton() throws {
+    func test_makeCardScanAccessoryView_shouldReturnAccessoryViewWithScanButton() {
 
         // Given
         let panLength = 5
@@ -246,15 +246,114 @@ class FormCardNumberItemViewTests: XCTestCase {
         let sut = setupSut(validator: cardNumberValidator)
 
         // When
-        let cardScanAccessoryView = sut.makeCardScanAccessoryView(title: "Scan card", #selector(sut.scanButtonMockTapped))
+        let cardScanAccessoryView = sut.makeCardScanAccessoryView(
+            title: "Scan card",
+            #selector(sut.scanButtonMockTapped)
+        )
 
         // Then
-        let inputView = try XCTUnwrap(cardScanAccessoryView as? UIInputView)
-        let scanButton = inputView.subviews.last as? UIButton
+        let scanButton = cardScanAccessoryView.subviews.last as? UIButton
         XCTAssertNotNil(scanButton, "The FormCardNumberItemView should contain a card scan button")
         
         XCTAssertFalse(scanButtonTapped)
         scanButton?.sendActions(for: .touchUpInside)
+    }
+
+    func test_makeCardScanAccessoryView_shouldOnlyUseSolidBackgroundBeforeiOS26() {
+        let sut = setupSut(theme: CheckoutTheme(colors: CheckoutColors(background: .red)))
+
+        let cardScanAccessoryView = sut.makeCardScanAccessoryView(
+            title: "Scan card",
+            #selector(sut.scanButtonMockTapped)
+        )
+
+        let scanButton = cardScanAccessoryView.subviews.last as? UIButton
+        XCTAssertNil(cardScanAccessoryView.backgroundColor)
+        if #available(iOS 26.0, *) {
+            XCTAssertNil(scanButton?.backgroundColor)
+            XCTAssertNotNil(scanButton?.configuration)
+        } else {
+            XCTAssertEqual(scanButton?.backgroundColor, .red)
+        }
+    }
+
+    func test_makeCardScanAccessoryView_fromiOS26_shouldStretchScanButtonAcrossAccessoryView() throws {
+        guard #available(iOS 26.0, *) else {
+            throw XCTSkip("The glass scan button is only used from iOS 26")
+        }
+        let sut = setupSut()
+
+        let cardScanAccessoryView = sut.makeCardScanAccessoryView(
+            title: "Scan card",
+            #selector(sut.scanButtonMockTapped)
+        )
+        cardScanAccessoryView.widthAnchor.constraint(equalToConstant: 400).isActive = true
+        cardScanAccessoryView.layoutIfNeeded()
+
+        let scanButton = try XCTUnwrap(cardScanAccessoryView.subviews.last as? UIButton)
+        XCTAssertEqual(scanButton.frame.minX, 16)
+        XCTAssertEqual(scanButton.frame.width, 368)
+    }
+
+    func test_makeCardScanAccessoryView_fromiOS26_shouldBakeThemeTintIntoScanButtonImage() throws {
+        guard #available(iOS 26.0, *) else {
+            throw XCTSkip("The glass scan button is only used from iOS 26")
+        }
+        let highlight = UIColor(red: 0, green: 1, blue: 0, alpha: 1)
+        let sut = setupSut(theme: CheckoutTheme(colors: CheckoutColors(highlight: highlight)))
+
+        let cardScanAccessoryView = sut.makeCardScanAccessoryView(
+            title: "Scan card",
+            #selector(sut.scanButtonMockTapped)
+        )
+
+        let scanButton = try XCTUnwrap(cardScanAccessoryView.subviews.last as? UIButton)
+        let image = try XCTUnwrap(scanButton.configuration?.image)
+        XCTAssertEqual(image.renderingMode, .alwaysOriginal)
+        try expectMostOpaquePixel(of: image, toBe: highlight)
+        XCTAssertEqual(scanButton.configuration?.baseForegroundColor, highlight)
+    }
+
+    func test_makeCardScanAccessoryView_fromiOS26_withLargestTextSize_shouldKeepScanButtonTitleInsideButton() throws {
+        guard #available(iOS 26.0, *) else {
+            throw XCTSkip("The glass scan button is only used from iOS 26")
+        }
+        let sut = setupSut()
+        let cardScanAccessoryView = sut.makeCardScanAccessoryView(
+            title: "Scan your card with the camera",
+            #selector(sut.scanButtonMockTapped)
+        )
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 400, height: 200))
+        window.traitOverrides.preferredContentSizeCategory = .accessibilityExtraExtraExtraLarge
+        window.addSubview(cardScanAccessoryView)
+        window.isHidden = false
+
+        cardScanAccessoryView.widthAnchor.constraint(equalToConstant: 400).isActive = true
+        window.layoutIfNeeded()
+
+        let scanButton = try XCTUnwrap(cardScanAccessoryView.subviews.last as? UIButton)
+        let titleLabel = try XCTUnwrap(scanButton.titleLabel)
+        XCTAssertTrue(
+            scanButton.bounds.contains(titleLabel.frame),
+            "The title \(titleLabel.frame) should stay inside the button \(scanButton.bounds)"
+        )
+    }
+
+    func test_scanButton_beforeiOS26_afterEditingBegins_shouldKeepBackgroundThatFollowsAppearance() throws {
+        if #available(iOS 26.0, *) {
+            throw XCTSkip("The solid scan button is only used before iOS 26")
+        }
+        let item = FormCardNumberItem(cardBrandLogos: [], scanCardHandler: {})
+        let sut = FormCardNumberItemView(item: item)
+
+        sut.textField.delegate?.textFieldDidBeginEditing?(sut.textField)
+
+        let scanButton = try XCTUnwrap(sut.textField.inputAccessoryView?.subviews.last as? UIButton)
+        let background = try XCTUnwrap(scanButton.backgroundColor)
+        let lightTraits = UITraitCollection(userInterfaceStyle: .light)
+        let darkTraits = UITraitCollection(userInterfaceStyle: .dark)
+        XCTAssertEqual(background.resolvedColor(with: lightTraits), sut.theme.colors.background.resolvedColor(with: lightTraits))
+        XCTAssertEqual(background.resolvedColor(with: darkTraits), sut.theme.colors.background.resolvedColor(with: darkTraits))
     }
 }
 
@@ -269,10 +368,12 @@ private extension FormCardNumberItemView {
 private extension FormCardNumberItemViewTests {
     
     static let url = URL(string: "https://google.com")!
+    static let colorAccuracy: CGFloat = 0.02
     
     func setupSut(
         validator: Validator = ValidatorMock(),
-        formatter: Adyen.Formatter = CardNumberFormatter()
+        formatter: Adyen.Formatter = CardNumberFormatter(),
+        theme: CheckoutTheme = .default
     ) -> FormCardNumberItemView {
         let item = FormCardNumberItem(cardBrandLogos: [
             .init(url: Self.url, brand: .visa),
@@ -280,7 +381,42 @@ private extension FormCardNumberItemViewTests {
         ])
         item.validator = validator
         item.formatter = formatter
-        return FormCardNumberItemView(item: item)
+        return FormCardNumberItemView(item: item, theme: theme)
+    }
+
+    /// Asserts that the most opaque pixel of the image has the given color.
+    func expectMostOpaquePixel(
+        of image: UIImage,
+        toBe color: UIColor,
+        file: StaticString = #file,
+        line: UInt = #line
+    ) throws {
+        let width = Int(image.size.width.rounded(.up))
+        let height = Int(image.size.height.rounded(.up))
+        let context = try XCTUnwrap(CGContext(
+            data: nil,
+            width: width,
+            height: height,
+            bitsPerComponent: 8,
+            bytesPerRow: width * 4,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+        UIGraphicsPushContext(context)
+        image.draw(in: CGRect(x: 0, y: 0, width: width, height: height))
+        UIGraphicsPopContext()
+
+        let pixels = try XCTUnwrap(context.data).assumingMemoryBound(to: UInt8.self)
+        let offsets = stride(from: 0, to: width * height * 4, by: 4)
+        let offset = try XCTUnwrap(offsets.max { pixels[$0 + 3] < pixels[$1 + 3] })
+        let alpha = CGFloat(pixels[offset + 3])
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0
+        color.getRed(&red, green: &green, blue: &blue, alpha: nil)
+
+        XCTAssertGreaterThan(alpha, 0, "The image should not be empty", file: file, line: line)
+        XCTAssertEqual(CGFloat(pixels[offset]) / alpha, red, accuracy: Self.colorAccuracy, file: file, line: line)
+        XCTAssertEqual(CGFloat(pixels[offset + 1]) / alpha, green, accuracy: Self.colorAccuracy, file: file, line: line)
+        XCTAssertEqual(CGFloat(pixels[offset + 2]) / alpha, blue, accuracy: Self.colorAccuracy, file: file, line: line)
     }
     
     /// Sets up an expectation that the `handleDidReachMaximumLength` is called exactly once
