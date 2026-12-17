@@ -16,6 +16,9 @@
     "Actions" : {
 
     },
+    "Adds shipping fields and amount modifiers." : {
+
+    },
     "adyen.card.numberItem.title" : {
       "extractionState" : "manual"
     },
@@ -128,9 +131,6 @@
 
     },
     "Mode" : {
-
-    },
-    "No shipping fields, no amount updates." : {
 
     },
     "onBeforeSubmit" : {
