@@ -33,6 +33,17 @@ internal struct ApplePaySettingsView: View {
                             .font(.footnote)
                     }
                 }
+                Section(
+                    header: Text("Merchant Capabilities"),
+                    footer: Text("Apple Pay requires at least one of 3D Secure or EMV. Use EMV to test China UnionPay cards.")
+                ) {
+                    Toggle(isOn: $viewModel.applePaySupports3DS) {
+                        Text("3D Secure")
+                    }
+                    Toggle(isOn: $viewModel.applePaySupportsEMV) {
+                        Text("EMV")
+                    }
+                }
                 Section(header: Text("Session Callbacks")) {
                     Picker("onBeforeSubmit", selection: $viewModel.applePayOnBeforeSubmitMode) {
                         ForEach(ApplePaySettings.OnBeforeSubmitMode.allCases, id: \.self) {
