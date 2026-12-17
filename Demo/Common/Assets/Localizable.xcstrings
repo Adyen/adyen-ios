@@ -61,6 +61,9 @@
     "Apple Pay" : {
 
     },
+    "Apple Pay express" : {
+
+    },
     "Apple Pay requires at least one of 3D Secure or EMV. Use EMV to test China UnionPay cards." : {
 
     },
@@ -127,10 +130,10 @@
     "Mode" : {
 
     },
-    "onBeforeSubmit" : {
+    "No shipping fields, no amount updates." : {
 
     },
-    "Plain payment sheet" : {
+    "onBeforeSubmit" : {
 
     },
     "Requests the removal button in the Session response" : {
@@ -152,9 +155,6 @@
 
     },
     "Set to country currency" : {
-
-    },
-    "Shows the sheet without shipping fields or update callbacks." : {
 
     },
     "Social Security Number Mode" : {
