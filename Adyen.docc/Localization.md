@@ -61,7 +61,7 @@ Add the SDK keys to your app's `Localizable.strings` or `Localizable.xcstrings`,
 "adyen_checkout_card_security_code_label" = "CVC / CVV";
 ```
 
-Copy the exact keys from the [SDK's English strings](https://github.com/Adyen/adyen-ios/blob/6.0.0-alpha.1/Adyen/Assets/en-US.lproj/Localizable.strings). Some keys use dots and others underscores, so don't derive them from the ``CheckoutLocalizationKey`` member names.
+Copy the exact keys from the [SDK's English strings](https://github.com/Adyen/adyen-ios/blob/6.0.0-alpha.2/Adyen/Assets/en-US.lproj/Localizable.strings). Some keys use dots and others underscores, so don't derive them from the ``CheckoutLocalizationKey`` member names.
 
 ## Add a language
 
@@ -71,4 +71,4 @@ Add the language to your app's localizations, and translate all SDK keys your in
 
 Amounts are formatted for the device's current locale, not for the language of your overrides.
 
-For more details and the list of included languages, see the [localization guide](https://github.com/Adyen/adyen-ios/blob/6.0.0-alpha.1/guides/v6/localization.md).
+For more details and the list of included languages, see the [localization guide](https://github.com/Adyen/adyen-ios/blob/6.0.0-alpha.2/guides/v6/localization.md).

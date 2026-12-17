@@ -62,4 +62,4 @@ Keep references to the checkout and to the ``CheckoutDropInComponent`` while Dro
 - After a payment result or another failure, dismiss Drop-in yourself, as in the example above.
 - Drop-in presents actions itself, so ``CheckoutCallbacks/onAction(_:)`` is not called for them.
 
-For more details, see the [Drop-in guide](https://github.com/Adyen/adyen-ios/blob/6.0.0-alpha.1/guides/v6/drop-in.md).
+For more details, see the [Drop-in guide](https://github.com/Adyen/adyen-ios/blob/6.0.0-alpha.2/guides/v6/drop-in.md).
