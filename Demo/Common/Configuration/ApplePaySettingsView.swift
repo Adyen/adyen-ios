@@ -32,6 +32,12 @@ internal struct ApplePaySettingsView: View {
                             .foregroundColor(.gray)
                             .font(.footnote)
                     }
+                    Toggle(isOn: $viewModel.applePayExpress) {
+                        Text("Apple Pay express")
+                        Text("Adds shipping fields and amount modifiers.")
+                            .foregroundColor(.gray)
+                            .font(.footnote)
+                    }
                 }
                 Section(
                     header: Text("Merchant Capabilities"),

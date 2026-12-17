@@ -16,6 +16,9 @@
     "Actions" : {
 
     },
+    "Adds shipping fields and amount modifiers." : {
+
+    },
     "adyen.card.numberItem.title" : {
       "extractionState" : "manual"
     },
@@ -59,6 +62,9 @@
       }
     },
     "Apple Pay" : {
+
+    },
+    "Apple Pay express" : {
 
     },
     "Apple Pay requires at least one of 3D Secure or EMV. Use EMV to test China UnionPay cards." : {

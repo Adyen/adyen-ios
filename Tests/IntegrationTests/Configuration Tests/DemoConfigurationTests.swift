@@ -186,4 +186,10 @@ final class DemoConfigurationTests: XCTestCase {
 
         XCTAssertNil(result?.applePay?.plainPaymentSheet)
     }
+
+    func test_applePaySettings_withEMVEnabledAnd3DSDisabled_shouldOnlyIncludeEMVProtocol() {
+        let settings = ApplePaySettings(merchantIdentifier: "demo", supports3DS: false, supportsEMV: true)
+
+        XCTAssertEqual(settings.merchantCapabilities, [.emv, .credit, .debit])
+    }
 }
