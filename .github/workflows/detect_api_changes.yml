@@ -30,7 +30,7 @@ jobs:
     # manual run. The merge queue provides neither, so it skips and reports success to the required
     # check. Listed as an allowlist so any trigger added later has to opt in deliberately.
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
-    runs-on: macos-26
+    runs-on: xcode-27
     outputs:
       card_api_changed: ${{ steps.card_api.outputs.changed }}
 
@@ -38,7 +38,7 @@ jobs:
     - name: Select latest Xcode
       uses: maxim-lobanov/setup-xcode@v1
       with:
-        xcode-version: '26.6'
+        xcode-version: '27.2'
 
     - name: 🚚 Fetch repo
       uses: actions/checkout@v7

@@ -130,29 +130,27 @@ struct NavigationLockingHostingControllerTests {
         #expect(environment.sut.navigationItem.backAction == nil)
     }
 
-    #if compiler(>=6.2)
-        @Test("From iOS 26 swiping anywhere in the content pops too, so that gesture is locked as well.")
-        func paymentInProgress_shouldLockTheContentPopGesture() throws {
-            guard #available(iOS 26.0, *) else { return }
+    @Test("From iOS 26 swiping anywhere in the content pops too, so that gesture is locked as well.")
+    func paymentInProgress_shouldLockTheContentPopGesture() throws {
+        guard #available(iOS 26.0, *) else { return }
 
-            // Given
-            let environment = makeSUT()
-            let navigationController = push(environment.sut)
-            let contentPopGestureRecognizer = try #require(navigationController.interactiveContentPopGestureRecognizer)
+        // Given
+        let environment = makeSUT()
+        let navigationController = push(environment.sut)
+        let contentPopGestureRecognizer = try #require(navigationController.interactiveContentPopGestureRecognizer)
 
-            // When
-            environment.isNavigationLocked.send(true)
+        // When
+        environment.isNavigationLocked.send(true)
 
-            // Then
-            #expect(!contentPopGestureRecognizer.isEnabled)
+        // Then
+        #expect(!contentPopGestureRecognizer.isEnabled)
 
-            // When
-            environment.isNavigationLocked.send(false)
+        // When
+        environment.isNavigationLocked.send(false)
 
-            // Then
-            #expect(contentPopGestureRecognizer.isEnabled)
-        }
-    #endif
+        // Then
+        #expect(contentPopGestureRecognizer.isEnabled)
+    }
 
     @Test("A screen pushed during the payment, such as an action, gets an interactive bar and is not reported as going back.")
     func pushingAScreen_whilePaymentInProgress_shouldHandOverTheNavigation() {

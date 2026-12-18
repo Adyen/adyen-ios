@@ -15,11 +15,9 @@ extension UINavigationController {
 
     private var popGestureRecognizers: [UIGestureRecognizer] {
         var recognizers = [interactivePopGestureRecognizer].compactMap { $0 }
-        #if compiler(>=6.2)
-            if #available(iOS 26.0, *), let contentPopGestureRecognizer = interactiveContentPopGestureRecognizer {
-                recognizers.append(contentPopGestureRecognizer)
-            }
-        #endif
+        if #available(iOS 26.0, *), let contentPopGestureRecognizer = interactiveContentPopGestureRecognizer {
+            recognizers.append(contentPopGestureRecognizer)
+        }
         return recognizers
     }
 }

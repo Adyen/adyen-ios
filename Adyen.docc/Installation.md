@@ -5,8 +5,8 @@ Add the SDK to your app with Swift Package Manager.
 ## Minimum requirements
 
 - iOS 16.0
-- Xcode 15.0
-- Swift 5.9
+- Xcode 27.0
+- Swift 6.4
 
 ## Swift Package Manager
 

@@ -143,11 +143,9 @@ struct ComponentContainerViewControllerTests {
         componentNavigationItem.searchController = searchController
         componentNavigationItem.preferredSearchBarPlacement = .stacked
         componentNavigationItem.hidesSearchBarWhenScrolling = false
-        #if compiler(>=6.2)
-            if #available(iOS 26.0, *) {
-                componentNavigationItem.searchBarPlacementAllowsToolbarIntegration = false
-            }
-        #endif
+        if #available(iOS 26.0, *) {
+            componentNavigationItem.searchBarPlacementAllowsToolbarIntegration = false
+        }
 
         // When
         sut.loadViewIfNeeded()
@@ -157,11 +155,9 @@ struct ComponentContainerViewControllerTests {
         #expect(sut.navigationItem.preferredSearchBarPlacement == .stacked)
         #expect(!sut.navigationItem.hidesSearchBarWhenScrolling)
         #expect(sut.definesPresentationContext)
-        #if compiler(>=6.2)
-            if #available(iOS 26.0, *) {
-                #expect(!sut.navigationItem.searchBarPlacementAllowsToolbarIntegration)
-            }
-        #endif
+        if #available(iOS 26.0, *) {
+            #expect(!sut.navigationItem.searchBarPlacementAllowsToolbarIntegration)
+        }
     }
 
     @Test
@@ -297,29 +293,27 @@ struct ComponentContainerViewControllerTests {
         #expect(navigationController.interactivePopGestureRecognizer?.isEnabled == true)
     }
 
-    #if compiler(>=6.2)
-        @Test("From iOS 26 swiping anywhere in the content pops too, so that gesture is locked as well.")
-        func paymentInProgress_shouldLockTheContentPopGesture() async throws {
-            guard #available(iOS 26.0, *) else { return }
+    @Test("From iOS 26 swiping anywhere in the content pops too, so that gesture is locked as well.")
+    func paymentInProgress_shouldLockTheContentPopGesture() async throws {
+        guard #available(iOS 26.0, *) else { return }
 
-            // Given
-            let (sut, viewModelMock, _) = await makeSUT()
-            let navigationController = makeNavigationController(pushing: sut)
-            let contentPopGestureRecognizer = try #require(navigationController.interactiveContentPopGestureRecognizer)
+        // Given
+        let (sut, viewModelMock, _) = await makeSUT()
+        let navigationController = makeNavigationController(pushing: sut)
+        let contentPopGestureRecognizer = try #require(navigationController.interactiveContentPopGestureRecognizer)
 
-            // When
-            viewModelMock.paymentInProgressSubject.send(true)
+        // When
+        viewModelMock.paymentInProgressSubject.send(true)
 
-            // Then
-            #expect(!contentPopGestureRecognizer.isEnabled)
+        // Then
+        #expect(!contentPopGestureRecognizer.isEnabled)
 
-            // When
-            viewModelMock.paymentInProgressSubject.send(false)
+        // When
+        viewModelMock.paymentInProgressSubject.send(false)
 
-            // Then
-            #expect(contentPopGestureRecognizer.isEnabled)
-        }
-    #endif
+        // Then
+        #expect(contentPopGestureRecognizer.isEnabled)
+    }
 
     @Test("A screen pushed during the payment, such as an action, gets an interactive bar and keeps its own pop gesture state.")
     func pushingAScreen_whilePaymentInProgress_shouldHandOverTheNavigation() async {
