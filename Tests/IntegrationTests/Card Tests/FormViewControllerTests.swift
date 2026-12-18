@@ -128,6 +128,30 @@ class FormViewControllerTests: XCTestCase {
         // Then
         XCTAssertFalse(firstField.isFirstResponder)
     }
+
+    /// The form sets its own margins instead of relying on the default view margins, which some devices leave at zero.
+    func test_itemViews_whenLaidOut_shouldBeInsetFromFormEdgesAndEachOther() throws {
+        // Given
+        let expectedInset: CGFloat = 16
+        let sut = FormViewController(scrollEnabled: true, style: FormComponentStyle(), localizationParameters: nil)
+        sut.append(FormButtonItem())
+        sut.append(FormButtonItem())
+
+        // When
+        setupRootViewController(sut)
+        sut.view.layoutIfNeeded()
+
+        // Then
+        let buttonFrames = try itemViews(ofType: FormButtonItemView.self, from: sut).map {
+            $0.button.convert($0.button.bounds, to: sut.view)
+        }
+        XCTAssertEqual(buttonFrames.count, 2)
+        let safeAreaFrame = sut.view.safeAreaLayoutGuide.layoutFrame
+
+        XCTAssertEqual(buttonFrames[0].minX - safeAreaFrame.minX, expectedInset, accuracy: 0.1)
+        XCTAssertEqual(safeAreaFrame.maxX - buttonFrames[0].maxX, expectedInset, accuracy: 0.1)
+        XCTAssertEqual(buttonFrames[1].minY - buttonFrames[0].maxY, expectedInset, accuracy: 0.1)
+    }
 }
 
 private extension FormViewControllerTests {
@@ -151,6 +175,15 @@ private extension FormViewControllerTests {
         file: StaticString = #file,
         line: UInt = #line
     ) throws -> [FormTextInputItemView] {
+        try itemViews(ofType: FormTextInputItemView.self, from: sut, file: file, line: line)
+    }
+
+    func itemViews<ItemView: UIView>(
+        ofType type: ItemView.Type,
+        from sut: FormViewController,
+        file: StaticString = #file,
+        line: UInt = #line
+    ) throws -> [ItemView] {
         let scrollView = try XCTUnwrap(
             sut.view.subviews.first(where: { $0 is UIScrollView }) as? UIScrollView,
             file: file,
@@ -166,7 +199,7 @@ private extension FormViewControllerTests {
             file: file,
             line: line
         )
-        return stackView.subviews.compactMap { $0 as? FormTextInputItemView }
+        return stackView.subviews.compactMap { $0 as? ItemView }
     }
 
     func makeSUT(

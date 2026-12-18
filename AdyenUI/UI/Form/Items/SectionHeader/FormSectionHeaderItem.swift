@@ -111,6 +111,7 @@ internal final class FormSectionHeaderItemView: UIView, AnyFormItemView {
 
     private func configureContent(title: String, subtitle: String?, contentView: AnyFormItemView) {
         preservesSuperviewLayoutMargins = true
+        directionalLayoutMargins = AdyenUIConstants.defaultLayoutMargins
 
         titleLabel.text = title
         subtitleLabel.text = subtitle

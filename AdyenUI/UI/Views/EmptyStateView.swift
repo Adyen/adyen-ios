@@ -75,6 +75,7 @@ package class EmptyStateView<SubtitleLabel: UIView>: UIView, SearchResultsEmptyV
 private extension EmptyStateView {
     
     func setupContent() {
+        directionalLayoutMargins = AdyenUIConstants.defaultLayoutMargins
         let contentStack = UIStackView(
             arrangedSubviews: [
                 titleLabel,

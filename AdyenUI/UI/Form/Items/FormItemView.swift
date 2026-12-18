@@ -30,6 +30,7 @@ open class FormItemView<ItemType: FormItem>: UIView, AnyFormItemView, AdyenObser
         super.init(frame: .zero)
         accessibilityIdentifier = item.identifier
         preservesSuperviewLayoutMargins = true
+        directionalLayoutMargins = AdyenUIConstants.defaultLayoutMargins
     }
     
     @available(*, unavailable)
