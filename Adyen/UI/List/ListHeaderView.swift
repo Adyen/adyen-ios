@@ -10,6 +10,8 @@ internal final class ListHeaderView: UITableViewHeaderFooterView {
     
     internal static let reuseIdentifier = String(describing: ListHeaderView.self)
     
+    internal static let minimumHeight: CGFloat = 44
+    
     internal var onTrailingButtonTap: (() -> Void)?
     
     override internal init(reuseIdentifier: String?) {
@@ -73,9 +75,20 @@ internal final class ListHeaderView: UITableViewHeaderFooterView {
     // MARK: - Layout
     
     private func configureConstraints() {
-        layoutMargins = UIEdgeInsets(top: 16.0, left: 16.0, bottom: 6.0, right: 16.0)
-        stackView.adyen.anchor(inside: self.layoutMarginsGuide)
+        layoutMargins = UIEdgeInsets(top: 0, left: 16.0, bottom: 0, right: 16.0)
+        stackView.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            stackView.leadingAnchor.constraint(equalTo: layoutMarginsGuide.leadingAnchor),
+            stackView.trailingAnchor.constraint(equalTo: layoutMarginsGuide.trailingAnchor),
+            // Vertically anchored to the content view, as that is what the table view measures to size the header.
+            stackView.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 16.0),
+            stackView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -6.0)
+        ])
         backgroundView?.adyen.anchor(inside: self)
+        contentView.heightAnchor
+            .constraint(greaterThanOrEqualToConstant: Self.minimumHeight)
+            .adyen.with(priority: .required - 1)
+            .isActive = true
     }
     
     private lazy var stackView: UIStackView = {
@@ -95,6 +108,10 @@ internal final class ListHeaderView: UITableViewHeaderFooterView {
         button.addTarget(self, action: #selector(didTapTrailingButton), for: .touchUpInside)
         button.accessibilityIdentifier = ViewIdentifierBuilder.build(scopeInstance: self, postfix: "trailingButton")
         button.preservesSuperviewLayoutMargins = true
+        // Removes the default vertical padding of the button, so that it doesn't make the header taller than its title.
+        button.contentEdgeInsets = UIEdgeInsets(top: .leastNonzeroMagnitude, left: 0, bottom: .leastNonzeroMagnitude, right: 0)
+        button.setContentHuggingPriority(.required, for: .horizontal)
+        button.setContentCompressionResistancePriority(.required, for: .horizontal)
         
         return button
     }()
@@ -107,6 +124,7 @@ internal final class ListHeaderView: UITableViewHeaderFooterView {
     
     private lazy var titleLabel: UILabel = {
         let titleLabel = UILabel()
+        titleLabel.numberOfLines = 0
         titleLabel.accessibilityTraits = .header
         
         return titleLabel

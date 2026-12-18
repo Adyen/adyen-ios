@@ -13,7 +13,10 @@ public final class ListItemView: UIView, AnyFormItemView {
 
     private enum Constants {
         static let horizontalMargin: CGFloat = 8
-        static let disclaimerVerticalMargin: CGFloat = 8
+        // Small enough for a title and a subtitle at the default text size to fit the minimum height,
+        // so only items with larger text or a disclaimer grow.
+        static let verticalMargin: CGFloat = 6
+        static let minimumHeight: CGFloat = 48
     }
 
     private let imageLoader: ImageLoading
@@ -65,6 +68,7 @@ public final class ListItemView: UIView, AnyFormItemView {
     
     private func updateItemData(item: ListItem?) {
         accessibilityIdentifier = item?.identifier
+        resetWrappingLabelWidths()
         
         updateDisclaimer(for: item)
         
@@ -139,13 +143,6 @@ public final class ListItemView: UIView, AnyFormItemView {
         disclaimerView.accessibilityIdentifier = item?.identifier.map {
             ViewIdentifierBuilder.build(scopeInstance: $0, postfix: "disclaimerView")
         }
-        
-        // Only items with a disclaimer grow with their content, the layout of all other items is unchanged.
-        if item?.disclaimer == nil {
-            NSLayoutConstraint.deactivate(disclaimerFittingConstraints)
-        } else {
-            NSLayoutConstraint.activate(disclaimerFittingConstraints)
-        }
     }
     
     private func updateImageView(style: ListItemStyle) {
@@ -172,6 +169,10 @@ public final class ListItemView: UIView, AnyFormItemView {
     override public func layoutSubviews() {
         super.layoutSubviews()
 
+        if updateWrappingLabelWidths() {
+            super.layoutSubviews()
+        }
+
         guard item?.icon?.canBeModified == true else {
             return imageView.adyen.round(using: .none)
         }
@@ -179,11 +180,37 @@ public final class ListItemView: UIView, AnyFormItemView {
         imageView.adyen.round(using: item?.style.image.cornerRounding ?? .fixed(8))
     }
     
+    // MARK: - Wrapping Labels
+
+    private var wrappingLabels: [UILabel] {
+        [titleLabel, subtitleLabel]
+    }
+
+    /// Sizes the wrapping labels for the width they ended up with.
+    ///
+    /// UIKit doesn't always update the automatic `preferredMaxLayoutWidth` of a label in a stack view
+    /// when its width changes later in the layout, e.g. when the trailing view grows with the text size.
+    /// The label then keeps the height of a wider label and its last lines are cut off.
+    private func updateWrappingLabelWidths() -> Bool {
+        var didUpdate = false
+        for label in wrappingLabels where label.bounds.width > 0 && label.preferredMaxLayoutWidth != label.bounds.width {
+            label.preferredMaxLayoutWidth = label.bounds.width
+            didUpdate = true
+        }
+        return didUpdate
+    }
+
+    /// Lets the wrapping labels size themselves again, for example when their content or text size changes.
+    internal func resetWrappingLabelWidths() {
+        wrappingLabels.forEach { $0.preferredMaxLayoutWidth = 0 }
+    }
+
     // MARK: - Title Label
     
     private lazy var titleLabel: UILabel = {
         let titleLabel = UILabel()
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        titleLabel.numberOfLines = 0
 
         return titleLabel
     }()
@@ -193,6 +220,7 @@ public final class ListItemView: UIView, AnyFormItemView {
     private lazy var subtitleLabel: UILabel = {
         let subtitleLabel = UILabel()
         subtitleLabel.translatesAutoresizingMaskIntoConstraints = false
+        subtitleLabel.numberOfLines = 0
         subtitleLabel.isHidden = true
         
         return subtitleLabel
@@ -208,11 +236,6 @@ public final class ListItemView: UIView, AnyFormItemView {
         return disclaimerView
     }()
     
-    private lazy var disclaimerFittingConstraints = [
-        contentStackView.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: Constants.disclaimerVerticalMargin),
-        contentStackView.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -Constants.disclaimerVerticalMargin)
-    ]
-
     private var trailingView: UIView = {
         let view = UIView()
         view.isHidden = true
@@ -253,11 +276,13 @@ public final class ListItemView: UIView, AnyFormItemView {
             contentStackView.leadingAnchor.constraint(equalTo: layoutMarginsGuide.leadingAnchor),
             contentStackView.trailingAnchor.constraint(equalTo: layoutMarginsGuide.trailingAnchor),
             contentStackView.centerYAnchor.constraint(equalTo: centerYAnchor),
+            contentStackView.topAnchor.constraint(greaterThanOrEqualTo: topAnchor, constant: Constants.verticalMargin),
+            contentStackView.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -Constants.verticalMargin),
             
             imageView.widthAnchor.constraint(equalToConstant: imageSize.width),
             imageView.heightAnchor.constraint(equalToConstant: imageSize.height),
             
-            self.heightAnchor.constraint(greaterThanOrEqualToConstant: 48)
+            self.heightAnchor.constraint(greaterThanOrEqualToConstant: Constants.minimumHeight)
         ]
 
         trailingView.setContentHuggingPriority(.required, for: .horizontal)
@@ -270,6 +295,9 @@ public final class ListItemView: UIView, AnyFormItemView {
     
     override public func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
         super.traitCollectionDidChange(previousTraitCollection)
+        if traitCollection.preferredContentSizeCategory != previousTraitCollection?.preferredContentSizeCategory {
+            resetWrappingLabelWidths()
+        }
         imageView.layer.borderColor = item?.style.image.borderColor?.cgColor ?? UIColor.Adyen.componentSeparator.cgColor
     }
     

@@ -133,6 +133,21 @@ public final class ListCell: UITableViewCell {
     
     // MARK: - Layout
     
+    override public func systemLayoutSizeFitting(
+        _ targetSize: CGSize,
+        withHorizontalFittingPriority horizontalFittingPriority: UILayoutPriority,
+        verticalFittingPriority: UILayoutPriority
+    ) -> CGSize {
+        // The wrapping labels keep the width of the last layout, which is stale when the width available to the item changes,
+        // e.g. when the activity indicator is shown or hidden, or when the table view gets wider.
+        itemView.resetWrappingLabelWidths()
+        return super.systemLayoutSizeFitting(
+            targetSize,
+            withHorizontalFittingPriority: horizontalFittingPriority,
+            verticalFittingPriority: verticalFittingPriority
+        )
+    }
+    
     private func configureConstraints() {
         let layoutGuide = contentView.layoutMarginsGuide
         

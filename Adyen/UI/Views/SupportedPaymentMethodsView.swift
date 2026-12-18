@@ -100,6 +100,7 @@ public class SupportedPaymentMethodLogosView: UIView {
         let stackView = UIStackView(arrangedSubviews: imageViews + [label])
         stackView.spacing = 6
         stackView.axis = .horizontal
+        stackView.alignment = .center
         content = stackView
     }
 }
