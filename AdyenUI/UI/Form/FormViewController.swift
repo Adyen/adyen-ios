@@ -22,6 +22,7 @@ open class FormViewController: UIViewController, AdyenObserver {
     private let scrollView: UIScrollView = {
         let scrollView = UIScrollView()
         scrollView.translatesAutoresizingMaskIntoConstraints = false
+        scrollView.directionalLayoutMargins = AdyenUIConstants.defaultLayoutMargins
         return scrollView
     }()
 
