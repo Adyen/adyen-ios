@@ -90,6 +90,7 @@ internal class IssuerListEmptyView: UIView, SearchResultsEmptyView {
         self.searchTerm = ""
         
         super.init(frame: .zero)
+        directionalLayoutMargins = AdyenUIConstants.defaultLayoutMargins
         
         let contentStack = UIStackView(
             arrangedSubviews: [
