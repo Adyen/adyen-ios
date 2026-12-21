@@ -65,24 +65,14 @@ Adyen iOS is available through [Swift Package Manager](https://swift.org/package
 2. Use `https://github.com/Adyen/adyen-ios` as the repository URL.
 3. Specify the version to be at least `6.0.0-alpha.1`.
 
-You can add all modules or select individual modules to add to your integration.
-The `AdyenWeChatPay` module needs to be explicitly added to support WeChat Pay.
-The `AdyenTwint` module needs to be explicitly added to support Twint native flow.
-The `AdyenSwiftUI` module needs to be explicitly added to use the SwiftUI specific helpers.
+Add the `AdyenCheckout` product to your app target. Optional add-on products (each includes `AdyenCheckout`):
 
-* `AdyenCheckout`: the v6 entry point, includes `Adyen`, `AdyenCard`, `AdyenComponents`, `AdyenActions` and `AdyenSession`.
-* `Adyen`: core module.
-* `AdyenUI`: shared UI, form items and theming.
-* `AdyenCard`: the card components.
-* `AdyenComponents`: all other payment components except WeChat Pay.
-* `AdyenActions`:  action components.
-* `AdyenEncryption`: encryption.
-* `AdyenSession`: handler for the simplified checkout flow.
-* `AdyenCardScanner`: card scanning support.
 * `AdyenWeChatPay`: WeChat Pay component.
-* `AdyenTwint`: Twint component.
 * `AdyenCashAppPay`: Cash App Pay component.
+* `AdyenDelegatedAuthentication`: delegated authentication support.
 * `AdyenSwiftUI`: SwiftUI apps specific module.
+
+`AdyenCheckout` supports Swift package traits `Card`, `Twint` and `Actions` (all enabled by default) to leave functionality out of your binary, for example `.package(url: "https://github.com/Adyen/adyen-ios", from: "6.0.0", traits: ["Card"])`. See the [migration notes](MIGRATION.md#600-alpha2) for details.
 
 :warning: _`AdyenWeChatPay` and `AdyenWeChatPayInternal` modules don't support any simulators and can only be tested on a real device._
 

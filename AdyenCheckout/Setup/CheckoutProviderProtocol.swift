@@ -22,10 +22,12 @@ internal protocol CheckoutProviding: AdyenSessionProviding {
         callbacks: AdvancedCheckoutCallbacks
     ) async throws -> CheckoutCoreProtocol
 
-    func setup(
-        configuration: CheckoutConfiguration,
-        callbacks: ActionOnlyCheckoutCallbacks
-    ) async throws -> CheckoutCoreProtocol
+    #if canImport(AdyenActions)
+        func setup(
+            configuration: CheckoutConfiguration,
+            callbacks: ActionOnlyCheckoutCallbacks
+        ) async throws -> CheckoutCoreProtocol
+    #endif
 }
 
 internal protocol AdyenSessionProviding {

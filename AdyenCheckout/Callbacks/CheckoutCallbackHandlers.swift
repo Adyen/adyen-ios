@@ -5,8 +5,10 @@
 //
 
 import Adyen
-import AdyenActions
 import AdyenSession
+#if canImport(AdyenActions)
+    import AdyenActions
+#endif
 import Foundation
 
 @MainActor
@@ -101,19 +103,21 @@ package final class AdvancedCallbackHandler: CheckoutCallbackHandling {
     }
 }
 
-@MainActor
-package final class ActionOnlyCallbackHandler: CheckoutCallbackHandling {
-    private let callbacks: ActionOnlyCheckoutCallbacks
+#if canImport(AdyenActions)
+    @MainActor
+    package final class ActionOnlyCallbackHandler: CheckoutCallbackHandling {
+        private let callbacks: ActionOnlyCheckoutCallbacks
 
-    package init(callbacks: ActionOnlyCheckoutCallbacks) {
-        self.callbacks = callbacks
-    }
+        package init(callbacks: ActionOnlyCheckoutCallbacks) {
+            self.callbacks = callbacks
+        }
 
-    package func handleSubmit(_ data: PaymentComponentData) async throws -> SubmitResult {
-        throw CallbackError.unsupportedSubmit
-    }
+        package func handleSubmit(_ data: PaymentComponentData) async throws -> SubmitResult {
+            throw CallbackError.unsupportedSubmit
+        }
 
-    package func handleAdditionalDetails(_ data: ActionComponentData) async throws -> AdditionalDetailsResult {
-        await callbacks.onAdditionalDetails(data)
+        package func handleAdditionalDetails(_ data: ActionComponentData) async throws -> AdditionalDetailsResult {
+            await callbacks.onAdditionalDetails(data)
+        }
     }
-}
+#endif

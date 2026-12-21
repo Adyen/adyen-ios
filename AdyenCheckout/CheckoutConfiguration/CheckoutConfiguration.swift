@@ -5,8 +5,10 @@
 //
 
 import Adyen
-import AdyenDropIn
 import Foundation
+#if canImport(AdyenDropIn)
+    import AdyenDropIn
+#endif
 #if canImport(AdyenUI)
     import AdyenUI
 #endif
@@ -37,7 +39,9 @@ public struct CheckoutConfiguration {
     
     package var configurations: [CheckoutComponentType: CheckoutComponentConfiguration]
 
-    package var dropInConfiguration: DropInConfiguration
+    #if canImport(AdyenDropIn)
+        package var dropInConfiguration: DropInConfiguration
+    #endif
 
     package var localizationProvider: (any CheckoutLocalizationProvider)?
     package var theme: CheckoutTheme
@@ -67,7 +71,9 @@ public struct CheckoutConfiguration {
         let analyticsApiContext = Self.createAnalyticsAPIContext(apiContext: apiContext)
 
         var configDictionary: [CheckoutComponentType: CheckoutComponentConfiguration] = [:]
-        var dropInConfiguration = DropInConfiguration()
+        #if canImport(AdyenDropIn)
+            var dropInConfiguration = DropInConfiguration()
+        #endif
         let configurations: CheckoutConfigurable
         do {
             configurations = try content()
@@ -79,37 +85,60 @@ public struct CheckoutConfiguration {
         for configuration in configArray {
             if let configuration = configuration as? CheckoutComponentConfiguration {
                 configDictionary[configuration.componentType] = configuration
-            } else if let configuration = configuration as? DropInConfiguration {
-                dropInConfiguration = configuration
             }
+            #if canImport(AdyenDropIn)
+                if let configuration = configuration as? DropInConfiguration {
+                    dropInConfiguration = configuration
+                }
+            #endif
         }
 
         self.init(
             apiContext: apiContext,
             analyticsApiContext: analyticsApiContext,
             analyticsConfiguration: analyticsConfiguration,
-            configurations: configDictionary,
-            dropInConfiguration: dropInConfiguration
+            configurations: configDictionary
         )
+        #if canImport(AdyenDropIn)
+            self.dropInConfiguration = dropInConfiguration
+        #endif
     }
     
-    internal init(
-        apiContext: APIContext,
-        analyticsApiContext: APIContext?,
-        analyticsConfiguration: AnalyticsConfiguration,
-        configurations: [CheckoutComponentType: CheckoutComponentConfiguration] = [:],
-        dropInConfiguration: DropInConfiguration = .init(),
-        localizationProvider: (any CheckoutLocalizationProvider)? = nil,
-        theme: CheckoutTheme = .default
-    ) {
-        self.analyticsConfiguration = analyticsConfiguration
-        self.analyticsApiContext = analyticsApiContext
-        self.apiContext = apiContext
-        self.configurations = configurations
-        self.dropInConfiguration = dropInConfiguration
-        self.localizationProvider = localizationProvider
-        self.theme = theme
-    }
+    #if canImport(AdyenDropIn)
+        internal init(
+            apiContext: APIContext,
+            analyticsApiContext: APIContext?,
+            analyticsConfiguration: AnalyticsConfiguration,
+            configurations: [CheckoutComponentType: CheckoutComponentConfiguration] = [:],
+            dropInConfiguration: DropInConfiguration = .init(),
+            localizationProvider: (any CheckoutLocalizationProvider)? = nil,
+            theme: CheckoutTheme = .default
+        ) {
+            self.analyticsConfiguration = analyticsConfiguration
+            self.analyticsApiContext = analyticsApiContext
+            self.apiContext = apiContext
+            self.configurations = configurations
+            self.dropInConfiguration = dropInConfiguration
+            self.localizationProvider = localizationProvider
+            self.theme = theme
+        }
+    #else
+        internal init(
+            apiContext: APIContext,
+            analyticsApiContext: APIContext?,
+            analyticsConfiguration: AnalyticsConfiguration,
+            configurations: [CheckoutComponentType: CheckoutComponentConfiguration] = [:],
+            localizationProvider: (any CheckoutLocalizationProvider)? = nil,
+            theme: CheckoutTheme = .default
+        ) {
+            self.analyticsConfiguration = analyticsConfiguration
+            self.analyticsApiContext = analyticsApiContext
+            self.apiContext = apiContext
+            self.configurations = configurations
+            self.localizationProvider = localizationProvider
+            self.theme = theme
+        }
+    #endif
     
     internal func configuration<T: CheckoutComponentConfiguration>(
         for paymentMethod: PaymentMethodModel,

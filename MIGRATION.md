@@ -8,23 +8,32 @@
 
 | CocoaPods | Swift Package Manager product |
 |---|---|
-| `pod 'Adyen'`, `pod 'Adyen/Checkout'` | `AdyenCheckout` |
-| `pod 'Adyen/Core'` | `Adyen` |
-| `pod 'Adyen/CoreUI'` | `AdyenUI` |
-| `pod 'Adyen/Session'` | `AdyenSession` |
-| `pod 'Adyen/Card'` | `AdyenCard` |
-| `pod 'Adyen/Components'` | `AdyenComponents` |
-| `pod 'Adyen/Actions'` | `AdyenActions` |
-| `pod 'Adyen/Encryption'` | `AdyenEncryption` |
-| `pod 'Adyen/DropIn'` | `AdyenDropIn` |
+| `pod 'Adyen'`, `pod 'Adyen/Checkout'`, `pod 'Adyen/Core'`, `pod 'Adyen/CoreUI'`, `pod 'Adyen/Session'`, `pod 'Adyen/Card'`, `pod 'Adyen/Components'`, `pod 'Adyen/Actions'`, `pod 'Adyen/Encryption'`, `pod 'Adyen/DropIn'`, `pod 'Adyen/AdyenTwint'`, `pod 'Adyen/CardScanner'`, `pod 'AdyenCardScanner'` | `AdyenCheckout` |
 | `pod 'Adyen/WeChatPay'` | `AdyenWeChatPay` |
 | `pod 'Adyen/CashAppPay'` | `AdyenCashAppPay` |
-| `pod 'Adyen/AdyenTwint'` | `AdyenTwint` |
 | `pod 'Adyen/SwiftUI'` | `AdyenSwiftUI` |
 | `pod 'Adyen/DelegatedAuthentication'` | `AdyenDelegatedAuthentication` |
-| `pod 'Adyen/CardScanner'`, `pod 'AdyenCardScanner'` | `AdyenCardScanner` |
 
-- With CocoaPods, all subspecs are compiled into a single `Adyen` module. With Swift Package Manager, each product is its own module, so import the modules you use (for example `import AdyenCheckout`, `import AdyenUI`, `import AdyenCard`) next to `import Adyen`.
+- The Swift package exposes `AdyenCheckout`, plus optional add-on products `AdyenWeChatPay`, `AdyenCashAppPay`, `AdyenDelegatedAuthentication` and `AdyenSwiftUI` (each includes `AdyenCheckout`). The former products `Adyen`, `AdyenUI`, `AdyenEncryption`, `AdyenSession`, `AdyenCard`, `AdyenCardScanner`, `AdyenComponents`, `AdyenActions`, `AdyenDropIn` and `AdyenTwint` are removed. Depend on `AdyenCheckout` instead.
+- With CocoaPods, all subspecs are compiled into a single `Adyen` module. With Swift Package Manager, `AdyenCheckout` builds the modules it includes, so import the modules you use (for example `import AdyenCheckout`, `import AdyenUI`, `import AdyenCard`) next to `import Adyen`.
+
+#### Package traits
+
+`AdyenCheckout` supports Swift package traits to leave functionality out of your binary:
+
+| Trait | Includes |
+|---|---|
+| `Card` | Card payments (`AdyenCard`, card scanner) |
+| `Twint` | Twint payments (`AdyenTwint`, TwintSDK) |
+| `Actions` | Payment actions (redirect, 3DS2, vouchers, ...) and Drop-in |
+
+All three traits are enabled by default. Traits require Swift 6.1 / Xcode 16.3 or later (Xcode 26.4 or later to toggle them in the Package Dependencies view); on older toolchains everything is always included.
+
+```swift
+.package(url: "https://github.com/Adyen/adyen-ios", from: "6.0.0", traits: ["Card"])
+```
+
+Disabling `Actions` also removes Drop-in, `Checkout.handle(action:)`, `Checkout.handleReturn(url:)` and `ActionOnlyCheckout`. If a payment returns an action while `Actions` is disabled, the flow fails with a `CheckoutError` with code `.paymentMethodFailure`. `AdyenWeChatPay` requires action handling, so adding it brings back the action APIs even when `Actions` is disabled. Drop-in stays excluded.
 
 ### Internal types
 

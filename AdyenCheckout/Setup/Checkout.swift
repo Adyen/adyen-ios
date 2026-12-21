@@ -5,8 +5,10 @@
 //
 
 import Adyen
-import AdyenActions
 import AdyenSession
+#if canImport(AdyenActions)
+    import AdyenActions
+#endif
 import Foundation
 
 /// A checkout that creates payment components and handles payment actions.
@@ -21,10 +23,12 @@ public final class Checkout {
         self.core = core
     }
 
-    /// Handles an action received from a payment or payment details response.
-    public func handle(action: Action) {
-        core.handle(action: action)
-    }
+    #if canImport(AdyenActions)
+        /// Handles an action received from a payment or payment details response.
+        public func handle(action: Action) {
+            core.handle(action: action)
+        }
+    #endif
 
     /// Sets up checkout for the session flow.
     /// - Parameters:
@@ -71,22 +75,24 @@ public final class Checkout {
         )
     }
 
-    /// Sets up checkout for action handling only.
-    /// - Parameters:
-    ///   - configuration: The checkout configuration.
-    ///   - callbacks: The callbacks for this checkout flow.
-    /// - Returns: An action-only checkout instance exposing action handling APIs.
-    /// - Throws: ``CheckoutError`` if checkout setup fails. Inspect ``CheckoutError/code`` for the specific failure reason.
-    public static func setup(
-        configuration: CheckoutConfiguration,
-        callbacks: ActionOnlyCheckoutCallbacks
-    ) async throws -> ActionOnlyCheckout {
-        try await setup(
-            configuration: configuration,
-            callbacks: callbacks,
-            provider: CheckoutProvider.default
-        )
-    }
+    #if canImport(AdyenActions)
+        /// Sets up checkout for action handling only.
+        /// - Parameters:
+        ///   - configuration: The checkout configuration.
+        ///   - callbacks: The callbacks for this checkout flow.
+        /// - Returns: An action-only checkout instance exposing action handling APIs.
+        /// - Throws: ``CheckoutError`` if checkout setup fails. Inspect ``CheckoutError/code`` for the specific failure reason.
+        public static func setup(
+            configuration: CheckoutConfiguration,
+            callbacks: ActionOnlyCheckoutCallbacks
+        ) async throws -> ActionOnlyCheckout {
+            try await setup(
+                configuration: configuration,
+                callbacks: callbacks,
+                provider: CheckoutProvider.default
+            )
+        }
+    #endif
 
     #if canImport(AdyenActions)
         /// Passes a URL to the SDK to resume an active redirect action after the shopper returns from a browser or external app.
@@ -172,15 +178,17 @@ internal extension Checkout {
         return Checkout(core: core)
     }
 
-    static func setup(
-        configuration: CheckoutConfiguration,
-        callbacks: ActionOnlyCheckoutCallbacks,
-        provider: CheckoutProviding
-    ) async throws -> ActionOnlyCheckout {
-        let core = try await provider.setup(
-            configuration: configuration,
-            callbacks: callbacks
-        )
-        return ActionOnlyCheckout(core: core)
-    }
+    #if canImport(AdyenActions)
+        static func setup(
+            configuration: CheckoutConfiguration,
+            callbacks: ActionOnlyCheckoutCallbacks,
+            provider: CheckoutProviding
+        ) async throws -> ActionOnlyCheckout {
+            let core = try await provider.setup(
+                configuration: configuration,
+                callbacks: callbacks
+            )
+            return ActionOnlyCheckout(core: core)
+        }
+    #endif
 }

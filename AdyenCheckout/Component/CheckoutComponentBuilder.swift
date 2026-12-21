@@ -5,9 +5,13 @@
 //
 
 import Adyen
-import AdyenCard
 import AdyenComponents
-import AdyenTwint
+#if canImport(AdyenCard)
+    import AdyenCard
+#endif
+#if canImport(AdyenTwint)
+    import AdyenTwint
+#endif
 import Foundation
 #if canImport(AdyenUI)
     import AdyenUI
@@ -341,29 +345,31 @@ extension CheckoutComponentBuilder {
         )
     }
 
-    private static func createStoredCardComponent(
-        storedPaymentMethod: StoredCardPaymentMethodModel,
-        configuration: CheckoutConfiguration,
-        policy: ComponentBuildPolicy,
-        sessionConfiguration: SessionComponentConfiguration?,
-        context: AdyenContext
-    ) throws -> PaymentComponent {
-        let factory = StoredCardComponentFactory()
+    #if canImport(AdyenCard)
+        private static func createStoredCardComponent(
+            storedPaymentMethod: StoredCardPaymentMethodModel,
+            configuration: CheckoutConfiguration,
+            policy: ComponentBuildPolicy,
+            sessionConfiguration: SessionComponentConfiguration?,
+            context: AdyenContext
+        ) throws -> PaymentComponent {
+            let factory = StoredCardComponentFactory()
 
-        let componentConfiguration = try resolveConfiguration(
-            for: storedPaymentMethod,
-            defaultValue: factory.defaultConfiguration(),
-            configuration: configuration,
-            sessionConfiguration: sessionConfiguration,
-            policy: policy
-        )
+            let componentConfiguration = try resolveConfiguration(
+                for: storedPaymentMethod,
+                defaultValue: factory.defaultConfiguration(),
+                configuration: configuration,
+                sessionConfiguration: sessionConfiguration,
+                policy: policy
+            )
 
-        return factory.create(
-            with: storedPaymentMethod,
-            context: context,
-            configuration: componentConfiguration
-        )
-    }
+            return factory.create(
+                with: storedPaymentMethod,
+                context: context,
+                configuration: componentConfiguration
+            )
+        }
+    #endif
 
     private static func createStoredPaymentMethodComponent(
         storedPaymentMethod: StoredPaymentMethodModel,

@@ -5,8 +5,10 @@
 //
 
 import Adyen
-import AdyenDropIn
 import Foundation
+#if canImport(AdyenDropIn)
+    import AdyenDropIn
+#endif
 
 extension Checkout {
 
@@ -58,18 +60,20 @@ extension Checkout {
         }
     }
 
-    /// Creates a Drop-in component with all available supported payment methods.
-    ///
-    /// Each call returns a new Drop-in component.
-    ///
-    /// - Returns: A configured ``CheckoutDropInComponent``.
-    /// - Throws: ``CheckoutError`` with code ``CheckoutError/Code/paymentMethodFailure`` if no supported
-    ///   payment method can be assembled.
-    public func createDropIn() throws -> CheckoutDropInComponent {
-        do {
-            return try core.createDropIn()
-        } catch {
-            throw CheckoutError(error: error, fallback: .paymentMethodFailure)
+    #if canImport(AdyenDropIn)
+        /// Creates a Drop-in component with all available supported payment methods.
+        ///
+        /// Each call returns a new Drop-in component.
+        ///
+        /// - Returns: A configured ``CheckoutDropInComponent``.
+        /// - Throws: ``CheckoutError`` with code ``CheckoutError/Code/paymentMethodFailure`` if no supported
+        ///   payment method can be assembled.
+        public func createDropIn() throws -> CheckoutDropInComponent {
+            do {
+                return try core.createDropIn()
+            } catch {
+                throw CheckoutError(error: error, fallback: .paymentMethodFailure)
+            }
         }
-    }
+    #endif
 }

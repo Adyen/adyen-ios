@@ -16,19 +16,14 @@ Adyen Components for iOS are available through Swift Package Manager.
         2. Use `https://github.com/Adyen/adyen-ios` as the repository URL.
         3. Specify the version to be at least `4.9.0`.
 
-        You can add all modules or select individual modules to add to your integration.
-        The `AdyenWeChatPay` module needs to be explicitly added to support WeChat Pay.
-        The `AdyenSwiftUI` module needs to be explicitly added to use the SwiftUI specific helpers.
+        Add the `AdyenCheckout` product to your app target. Optional add-on products (each includes `AdyenCheckout`):
 
-        * `AdyenDropIn`: all modules except `AdyenWeChatPay` `AdyenCashAppPay`, `AdyenSwiftUI` and `AdyenSession`.
-        * `AdyenSession`: handler for the simplified checkout flow.
-        * `AdyenCard`: the card components.
-        * `AdyenComponents`: all other payment components except WeChat Pay.
-        * `AdyenActions`:  action components.
-        * `AdyenEncryption`: encryption.
         * `AdyenWeChatPay`: WeChat Pay component.
         * `AdyenCashAppPay`: Cash App Pay component.
+        * `AdyenDelegatedAuthentication`: delegated authentication support.
         * `AdyenSwiftUI`: SwiftUI apps specific module.
+
+        `AdyenCheckout` supports Swift package traits `Card`, `Twint` and `Actions` (all enabled by default) to leave functionality out of your binary, for example `.package(url: "https://github.com/Adyen/adyen-ios", from: "6.0.0", traits: ["Card"])`.
         
         > important: Swift Package Manager for Xcode 12.0 and 12.1 have a [know issue](https://bugs.swift.org/browse/SR-13343) when importing dependencies that depend on binary dependencies. A workaround is described [here](https://forums.swift.org/t/swiftpm-binarytarget-dependency-and-code-signing/38953).
     }

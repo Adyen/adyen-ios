@@ -6,7 +6,6 @@
 
 import Adyen
 import AdyenActions
-import AdyenCard
 import AdyenComponents
 import AdyenNetworking
 import UIKit

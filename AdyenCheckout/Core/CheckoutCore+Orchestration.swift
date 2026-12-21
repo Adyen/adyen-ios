@@ -6,7 +6,9 @@
 
 import Adyen
 import AdyenSession
-@_spi(AdyenInternal) import AdyenActions
+#if canImport(AdyenActions)
+    @_spi(AdyenInternal) import AdyenActions
+#endif
 import Foundation
 import UIKit
 
@@ -119,7 +121,19 @@ internal extension CheckoutCore {
     func handle(submitResult: SubmitResult, source: CheckoutCallbackSource) {
         switch submitResult {
         case let .action(action):
-            handle(action, source: source)
+            #if canImport(AdyenActions)
+                handle(action, source: source)
+            #else
+                finish(
+                    .failed(
+                        CheckoutError(
+                            code: .paymentMethodFailure,
+                            message: "The payment requires handling an action, but the Actions feature is not enabled."
+                        )
+                    ),
+                    from: source.paymentComponent
+                )
+            #endif
         case let .completion(resultCode):
             finish(.completed(CheckoutResultCode(rawValue: resultCode)), from: source.paymentComponent)
         case .retry:
@@ -204,14 +218,16 @@ private extension CheckoutCore {
         return { try await handler.handleAdditionalDetails(data) }
     }
     
-    func handle(_ action: Action, source: CheckoutCallbackSource) {
-        source.stopLoading()
-        if let dropInComponent = source.dropInComponent as? ActionHandlingComponent {
-            dropInComponent.handle(action)
-        } else {
-            actionHandlingComponent.handle(action)
+    #if canImport(AdyenActions)
+        func handle(_ action: Action, source: CheckoutCallbackSource) {
+            source.stopLoading()
+            if let dropInComponent = source.dropInComponent as? ActionHandlingComponent {
+                dropInComponent.handle(action)
+            } else {
+                actionHandlingComponent.handle(action)
+            }
         }
-    }
+    #endif
     
 }
 

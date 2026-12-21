@@ -44,18 +44,11 @@ let package = Package(
         .target(
             name: \"TempProject\",
             dependencies: [
-                .product(name: \"Adyen\", package: \"Adyen\"),
-                .product(name: \"AdyenActions\", package: \"Adyen\"),
-                .product(name: \"AdyenCard\", package: \"Adyen\"),
-                .product(name: \"AdyenComponents\", package: \"Adyen\"),
-                .product(name: \"AdyenSession\", package: \"Adyen\"),
-                .product(name: \"AdyenWeChatPay\", package: \"Adyen\"),
-                .product(name: \"AdyenSwiftUI\", package: \"Adyen\"),
-                .product(name: \"AdyenCashAppPay\", package: \"Adyen\"),
-                .product(name: \"AdyenTwint\", package: \"Adyen\"),
-                .product(name: \"AdyenDropIn\", package: \"Adyen\"),
-                .product(name: \"AdyenDelegatedAuthentication\", package: \"Adyen\"),
                 .product(name: \"AdyenCheckout\", package: \"Adyen\"),
+                .product(name: \"AdyenWeChatPay\", package: \"Adyen\"),
+                .product(name: \"AdyenCashAppPay\", package: \"Adyen\"),
+                .product(name: \"AdyenDelegatedAuthentication\", package: \"Adyen\"),
+                .product(name: \"AdyenSwiftUI\", package: \"Adyen\"),
             ]
         )
     ]

@@ -5,7 +5,6 @@
 //
 
 import Adyen
-import AdyenCard
 import AdyenUI
 import SwiftUI
 

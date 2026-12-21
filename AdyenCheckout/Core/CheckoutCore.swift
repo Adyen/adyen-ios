@@ -5,10 +5,14 @@
 //
 
 import Adyen
-import AdyenActions
 import AdyenComponents
-import AdyenDropIn
 import AdyenSession
+#if canImport(AdyenActions)
+    import AdyenActions
+#endif
+#if canImport(AdyenDropIn)
+    import AdyenDropIn
+#endif
 import Foundation
 
 @MainActor
@@ -17,13 +21,17 @@ package protocol CheckoutCoreProtocol: AnyObject {
 
     var paymentMethods: PaymentMethods { get }
 
-    func handle(action: Action)
+    #if canImport(AdyenActions)
+        func handle(action: Action)
+    #endif
 
     func isPaymentMethodAvailable(for paymentMethod: any PaymentMethod) -> Bool
 
     func createPaymentComponent(for paymentMethod: any PaymentMethod) throws -> CheckoutPaymentComponent
 
-    func createDropIn() throws -> CheckoutDropInComponent
+    #if canImport(AdyenDropIn)
+        func createDropIn() throws -> CheckoutDropInComponent
+    #endif
 }
 
 @MainActor
@@ -40,32 +48,34 @@ package final class CheckoutCore: CheckoutCoreProtocol {
     package let callbackHandler: any CheckoutCallbackHandling
     package let additionalCallbacks: AdditionalCallbacksStore
 
-    internal lazy var actionComponentConfiguration: CheckoutActionComponent.Configuration = {
-        var authenticationConfiguration: AuthenticationConfiguration = configuration.configuration(
-            for: .threeDS2,
-            defaultValue: AuthenticationConfiguration(theme: configuration.theme)
-        )
-        authenticationConfiguration.localizationParameters = configuration.resolvedCheckoutLocalizationParameters(
-            mergingExistingParameters: authenticationConfiguration.localizationParameters
-        )
+    #if canImport(AdyenActions)
+        internal lazy var actionComponentConfiguration: CheckoutActionComponent.Configuration = {
+            var authenticationConfiguration: AuthenticationConfiguration = configuration.configuration(
+                for: .threeDS2,
+                defaultValue: AuthenticationConfiguration(theme: configuration.theme)
+            )
+            authenticationConfiguration.localizationParameters = configuration.resolvedCheckoutLocalizationParameters(
+                mergingExistingParameters: authenticationConfiguration.localizationParameters
+            )
 
-        return CheckoutActionComponent.Configuration(
-            localizationParameters: configuration.resolvedCheckoutLocalizationParameters(),
-            theme: configuration.theme,
-            authentication: authenticationConfiguration,
-            twint: configuration.configuration(for: .twint)
-        )
-    }()
+            return CheckoutActionComponent.Configuration(
+                localizationParameters: configuration.resolvedCheckoutLocalizationParameters(),
+                theme: configuration.theme,
+                authentication: authenticationConfiguration,
+                twint: configuration.configuration(for: .twint)
+            )
+        }()
 
-    internal lazy var actionHandlingComponent: ActionHandlingComponent = {
-        let actionHandlingComponent = CheckoutActionComponent(
-            context: adyenContext,
-            configuration: actionComponentConfiguration
-        )
-        actionHandlingComponent.delegate = self
-        actionHandlingComponent.actionPresentationDelegate = self
-        return actionHandlingComponent
-    }()
+        internal lazy var actionHandlingComponent: ActionHandlingComponent = {
+            let actionHandlingComponent = CheckoutActionComponent(
+                context: adyenContext,
+                configuration: actionComponentConfiguration
+            )
+            actionHandlingComponent.delegate = self
+            actionHandlingComponent.actionPresentationDelegate = self
+            return actionHandlingComponent
+        }()
+    #endif
 
     internal var submitTask: Task<Void, Never>?
     internal var additionalDetailsTask: Task<Void, Never>?
@@ -129,7 +139,9 @@ package final class CheckoutCore: CheckoutCoreProtocol {
         return CheckoutPaymentComponent(paymentComponent: paymentComponent)
     }
 
-    package func handle(action: Action) {
-        actionHandlingComponent.handle(action)
-    }
+    #if canImport(AdyenActions)
+        package func handle(action: Action) {
+            actionHandlingComponent.handle(action)
+        }
+    #endif
 }

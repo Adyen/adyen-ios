@@ -7,6 +7,9 @@
 import Adyen
 import AdyenNetworking
 import AdyenSession
+#if canImport(AdyenActions)
+    import AdyenActions
+#endif
 import Foundation
 
 /// Creates checkout cores with the context and callbacks for each flow.
@@ -94,27 +97,29 @@ internal class CheckoutProvider: CheckoutProviding {
         )
     }
     
-    /// Sets up a checkout core for action handling only.
-    /// - Parameters:
-    ///   - configuration: The checkout configuration.
-    ///   - callbacks: The callbacks for this checkout flow.
-    /// - Returns: A checkout core configured for action handling.
-    /// - Throws: `CheckoutError` if context setup fails.
-    internal func setup(
-        configuration: CheckoutConfiguration,
-        callbacks: ActionOnlyCheckoutCallbacks
-    ) async throws -> CheckoutCoreProtocol {
+    #if canImport(AdyenActions)
+        /// Sets up a checkout core for action handling only.
+        /// - Parameters:
+        ///   - configuration: The checkout configuration.
+        ///   - callbacks: The callbacks for this checkout flow.
+        /// - Returns: A checkout core configured for action handling.
+        /// - Throws: `CheckoutError` if context setup fails.
+        internal func setup(
+            configuration: CheckoutConfiguration,
+            callbacks: ActionOnlyCheckoutCallbacks
+        ) async throws -> CheckoutCoreProtocol {
 
-        let apiClient = APIClient(apiContext: configuration.apiContext)
-        let adyenContext = try await setupAdyenContext(configuration: configuration, apiClient: apiClient)
+            let apiClient = APIClient(apiContext: configuration.apiContext)
+            let adyenContext = try await setupAdyenContext(configuration: configuration, apiClient: apiClient)
 
-        return await CheckoutCore(
-            configuration: configuration,
-            adyenContext: adyenContext,
-            resultCallbacks: callbacks,
-            callbackHandler: ActionOnlyCallbackHandler(callbacks: callbacks)
-        )
-    }
+            return await CheckoutCore(
+                configuration: configuration,
+                adyenContext: adyenContext,
+                resultCallbacks: callbacks,
+                callbackHandler: ActionOnlyCallbackHandler(callbacks: callbacks)
+            )
+        }
+    #endif
     
     // MARK: Internal
     
