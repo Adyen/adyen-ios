@@ -706,7 +706,7 @@ New `CheckoutLocalizationKey` members cover the installments picker (`cardInstal
   - `adyen.cashAppPay.title` (`cashAppPayTitle`)
   - `adyen.threeds2.DA.opticID` (`threeds2DAOpticID`)
   - `adyen.payto.bsb.label.bankAccountNumber` (`paytoBsbLabelBankAccountNumber`)
-  - `adyen.paymentMethods.title` (`paymentMethodsTitle`). The navigation bar of the Drop-in payment method list no longer shows "Payment Methods"; it shows the amount, "Payment options" or "Save details" as its large title
+  - `adyen.paymentMethods.title` (`paymentMethodsTitle`). The navigation bar of the Drop-in payment method list no longer shows "Payment Methods"; it shows the amount, "Payment solutions" or "Save details" as its large title
 
 ### Encryption
 
