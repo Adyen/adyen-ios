@@ -196,7 +196,7 @@ extension CheckoutLocalizationKey {
         localizationKey: .dropinStoredPaymentMethodManagementEmptyDescription
     )
     /// The title of the payment options when managing stored payment methods.
-    /// English default: "Payment options".
+    /// English default: "Payment solutions".
     public static let dropinStoredPaymentMethodManagementPaymentOptionsLabel = CheckoutLocalizationKey(
         localizationKey: .dropinStoredPaymentMethodManagementPaymentOptionsLabel
     )
@@ -226,7 +226,7 @@ extension CheckoutLocalizationKey {
         localizationKey: .dropinPaymentMethodListTitleSaveDetails
     )
     /// The title of the payment method list when there is no amount.
-    /// English default: "Payment options".
+    /// English default: "Payment solutions".
     public static let dropinPaymentMethodListTitlePaymentOptions = CheckoutLocalizationKey(
         localizationKey: .dropinPaymentMethodListTitlePaymentOptions
     )

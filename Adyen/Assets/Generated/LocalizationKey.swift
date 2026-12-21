@@ -538,9 +538,9 @@ public struct LocalizationKey {
     public static let dropinStoredPaymentMethodManagementEmptyTitle = LocalizationKey(key: "adyen_checkout_dropin_stored_payment_method_management_empty_title")
     /// You have no saved payment methods.
     public static let dropinStoredPaymentMethodManagementEmptyDescription = LocalizationKey(key: "adyen_checkout_dropin_stored_payment_method_management_empty_description")
-    /// Payment options
+    /// Payment solutions
     public static let dropinStoredPaymentMethodManagementPaymentOptionsLabel = LocalizationKey(key: "adyen_checkout_dropin_stored_payment_method_management_payment_options_label")
-    /// Payment options
+    /// Payment solutions
     public static let dropinPaymentMethodListTitlePaymentOptions = LocalizationKey(key: "adyen_checkout_dropin_payment_method_list_title_payment_options")
     /// We were unable to remove your payment method, try again later.
     public static let dropinStoredPaymentMethodManagementRemovalError = LocalizationKey(key: "adyen_checkout_dropin_stored_payment_method_management_removal_error")

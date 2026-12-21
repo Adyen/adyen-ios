@@ -210,7 +210,7 @@ struct AmountAwarePaymentStringsPolicyTests {
         let subtitle = sut.paymentMethodListSubtitle(with: nil, localizationParameters: nil)
 
         // Then
-        #expect(headerTitle == "Payment options")
+        #expect(headerTitle == "Payment solutions")
         #expect(subtitle == "Select your preferred payment solution and complete the payment")
     }
 

@@ -83,9 +83,9 @@
 /* Saved payment methods management screen: message below the title when the shopper has no saved payment methods left. */
 "adyen_checkout_dropin_stored_payment_method_management_empty_description" = "You have no saved payment methods.";
 /* Saved payment methods management screen: label of the button shown when the shopper has no saved payment methods left. It takes the shopper to the list of payment methods. */
-"adyen_checkout_dropin_stored_payment_method_management_payment_options_label" = "Payment options";
+"adyen_checkout_dropin_stored_payment_method_management_payment_options_label" = "Payment solutions";
 /* Payment method list screen: screen title, shown when the amount is unknown. When the amount is known, the amount is shown as the title instead. */
-"adyen_checkout_dropin_payment_method_list_title_payment_options" = "Payment options";
+"adyen_checkout_dropin_payment_method_list_title_payment_options" = "Payment solutions";
 /* Saved payment methods management screen: error message shown when removing a saved payment method failed. */
 "adyen_checkout_dropin_stored_payment_method_management_removal_error" = "We were unable to remove your payment method, try again later.";
 /* Status shown below a saved card that has expired, in the payment method list and on the saved payment methods management screen. "Expired" refers to the card. */

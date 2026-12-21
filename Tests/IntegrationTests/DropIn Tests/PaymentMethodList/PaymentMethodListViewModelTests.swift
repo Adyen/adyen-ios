@@ -152,7 +152,7 @@ struct PaymentMethodListViewModelTests {
         let (sut, _, _) = makeSUT(amount: nil)
 
         // Then
-        #expect(sut.headerTitle == "Payment options")
+        #expect(sut.headerTitle == "Payment solutions")
     }
 
     @Test
