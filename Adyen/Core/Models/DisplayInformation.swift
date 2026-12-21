@@ -16,7 +16,7 @@ package struct DisplayInformation: Equatable {
 
     package enum TrailingInfoType: Equatable {
         case text(String)
-        case logos(named: [String], trailingText: String?)
+        case logos(named: [String])
         
         internal var accessibilityLabel: String? {
             switch self {

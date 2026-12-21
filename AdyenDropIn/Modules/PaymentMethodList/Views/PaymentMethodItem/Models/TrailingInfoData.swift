@@ -22,7 +22,8 @@ internal struct TrailingInfoData {
 
     internal init?(logoUrls: [URL]) {
         guard !logoUrls.isEmpty else { return nil }
-        self.text = logoUrls.count > Constants.maxLogosCount ? Constants.additionalLogosText : nil
+        let remainingCount = logoUrls.count - Constants.maxLogosCount
+        self.text = remainingCount > 0 ? "\(Constants.additionalLogosText)\(remainingCount)" : nil
         self.logoUrls = Array(logoUrls.prefix(Constants.maxLogosCount))
     }
 }

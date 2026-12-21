@@ -54,7 +54,7 @@ internal struct PaymentMethodItem: Identifiable {
     // MARK: - Internal
 
     internal var trailingInfoData: TrailingInfoData? {
-        guard case let .logos(names, _) = trailingInfo else {
+        guard case let .logos(names) = trailingInfo else {
             return nil
         }
 
