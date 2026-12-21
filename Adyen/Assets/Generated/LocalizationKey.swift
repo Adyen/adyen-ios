@@ -78,9 +78,9 @@ public struct LocalizationKey {
     public static let cardScanYourCardButton = LocalizationKey(key: "adyen.card.scanYourCardButton")
     /// You can select the card brand you prefer to pay with. This is optional.
     public static let cardDualBrandSelectorDescription = LocalizationKey(key: "adyen_checkout_card_dual_brand_selector_description")
-    /// Select your preferred payment option and complete the payment
+    /// Select your preferred payment solution and complete the payment
     public static let dropinPaymentMethodListDescriptionCompletePayment = LocalizationKey(key: "adyen_checkout_dropin_payment_method_list_description_complete_payment")
-    /// Select your preferred payment option and save your details for future transactions
+    /// Select your preferred payment solution and save your details for future transactions
     public static let dropinPaymentMethodListDescriptionSaveDetails = LocalizationKey(key: "adyen_checkout_dropin_payment_method_list_description_save_details")
     /// Save details
     public static let dropinPaymentMethodListTitleSaveDetails = LocalizationKey(key: "adyen_checkout_dropin_payment_method_list_title_save_details")

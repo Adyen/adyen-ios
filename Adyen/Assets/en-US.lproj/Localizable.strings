@@ -15,7 +15,7 @@
 /* Payment method list screen: description below the screen title, shown when the shopper is making a payment. */
 "adyen_checkout_dropin_payment_method_list_description_complete_payment" = "Select your preferred payment solution and complete the payment";
 /* Payment method list screen: description below the screen title, shown when the amount is zero: the shopper is not charged and only saves their payment details. */
-"adyen_checkout_dropin_payment_method_list_description_save_details" = "Select your preferred payment option and save your details for future transactions";
+"adyen_checkout_dropin_payment_method_list_description_save_details" = "Select your preferred payment solution and save your details for future transactions";
 /* Payment method list screen: screen title, shown when the amount is zero: the shopper is not charged and only saves their payment details. */
 "adyen_checkout_dropin_payment_method_list_title_save_details" = "Save details";
 /* Saved payment method screen: text below the saved payment method, shown when the amount is unknown. %@ is replaced with the payment method name, for example "Visa" or "PayPal". */

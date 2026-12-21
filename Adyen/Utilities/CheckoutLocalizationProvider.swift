@@ -211,12 +211,12 @@ extension CheckoutLocalizationKey {
         localizationKey: .dropinPreselectedPaymentMethodOtherPaymentMethodsButtonLabel
     )
     /// The description of the payment method list.
-    /// English default: "Select your preferred payment option and complete the payment".
+    /// English default: "Select your preferred payment solution and complete the payment".
     public static let dropinPaymentMethodListDescriptionCompletePayment = CheckoutLocalizationKey(
         localizationKey: .dropinPaymentMethodListDescriptionCompletePayment
     )
     /// The description of the payment method list when the amount is zero.
-    /// English default: "Select your preferred payment option and save your details for future transactions".
+    /// English default: "Select your preferred payment solution and save your details for future transactions".
     public static let dropinPaymentMethodListDescriptionSaveDetails = CheckoutLocalizationKey(
         localizationKey: .dropinPaymentMethodListDescriptionSaveDetails
     )
