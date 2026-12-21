@@ -210,8 +210,8 @@ struct AmountAwarePaymentStringsPolicyTests {
         let subtitle = sut.paymentMethodListSubtitle(with: nil, localizationParameters: nil)
 
         // Then
-        #expect(headerTitle == "Payment options")
-        #expect(subtitle == "Select your preferred payment option and complete the payment")
+        #expect(headerTitle == "Payment solutions")
+        #expect(subtitle == "Select your preferred payment solution and complete the payment")
     }
 
     @Test
@@ -245,7 +245,7 @@ struct AmountAwarePaymentStringsPolicyTests {
 
         // Then
         #expect(headerTitle == "Save details")
-        #expect(subtitle == "Select your preferred payment option and save your details for future transactions")
+        #expect(subtitle == "Select your preferred payment solution and save your details for future transactions")
     }
 
     @Test
@@ -260,7 +260,7 @@ struct AmountAwarePaymentStringsPolicyTests {
 
         // Then
         #expect(headerTitle == "€10.00")
-        #expect(subtitle == "Select your preferred payment option and complete the payment")
+        #expect(subtitle == "Select your preferred payment solution and complete the payment")
     }
 
     @Test
