@@ -13,7 +13,7 @@
 /* Card form: text below the card number field, shown when the card supports two card brands (co-badged card) and the shopper can choose which brand to pay with. */
 "adyen_checkout_card_dual_brand_selector_description" = "You can select the card brand you prefer to pay with. This is optional.";
 /* Payment method list screen: description below the screen title, shown when the shopper is making a payment. */
-"adyen_checkout_dropin_payment_method_list_description_complete_payment" = "Select your preferred payment option and complete the payment";
+"adyen_checkout_dropin_payment_method_list_description_complete_payment" = "Select your preferred payment solution and complete the payment";
 /* Payment method list screen: description below the screen title, shown when the amount is zero: the shopper is not charged and only saves their payment details. */
 "adyen_checkout_dropin_payment_method_list_description_save_details" = "Select your preferred payment option and save your details for future transactions";
 /* Payment method list screen: screen title, shown when the amount is zero: the shopper is not charged and only saves their payment details. */
