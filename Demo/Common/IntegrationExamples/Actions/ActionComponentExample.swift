@@ -55,6 +55,7 @@ internal final class ActionComponentExample: InitialDataAdvancedFlowProtocol {
                 isEnabled: ConfigurationConstants.current.analyticsSettings.isEnabled
             )
         ) {}
+            .theme(ConfigurationConstants.current.themeSettings.checkoutTheme)
 
         let callbacks = ActionOnlyCheckoutCallbacks(
             onAdditionalDetails: { [weak self] data in

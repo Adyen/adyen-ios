@@ -6,20 +6,28 @@
 
 import Foundation
 
-public struct CardScannerError: LocalizedError {
+/// An error that occurs while scanning a card.
+package struct CardScannerError: LocalizedError {
 
-    public enum Kind {
+    /// The kind of card scanner error.
+    package enum Kind {
+        /// The camera couldn't be set up.
         case cameraSetup
+        /// The captured image couldn't be processed.
         case photoProcessing
+        /// The shopper denied camera access.
         case authorizationDenied
+        /// The capture session couldn't be configured.
         case capture
     }
 
     // MARK: - Properties
 
-    public var kind: Kind
-    public var underlyingError: Error?
-    public var errorDescription: String? {
+    /// The kind of error.
+    package var kind: Kind
+    /// The system error that caused this error, if any.
+    package var underlyingError: Error?
+    package var errorDescription: String? {
         (underlyingError as? LocalizedError)?.errorDescription
     }
 }

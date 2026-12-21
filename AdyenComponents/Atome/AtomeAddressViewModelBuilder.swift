@@ -22,12 +22,6 @@ internal struct AtomeAddressViewModelBuilder: AddressViewModelBuilder {
                 .houseNumberOrName: .houseNumberFieldTitle,
                 .postalCode: .postalCodeFieldTitle
             ],
-            placeholder: [
-                .street: .streetFieldPlaceholder,
-                .apartment: .apartmentSuiteFieldPlaceholder,
-                .houseNumberOrName: .houseNumberFieldPlaceholder,
-                .postalCode: .postalCodeFieldPlaceholder
-            ],
             optionalFields: [.apartment],
             scheme: [
                 .item(.street),

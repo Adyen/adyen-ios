@@ -8,31 +8,30 @@ import Adyen
 @_spi(AdyenInternal) import protocol Adyen.ShopperInformation
 
 /// Contains the details supplied by the PayTo component.
-public struct PayToDetails: PaymentMethodDetails, ShopperInformation {
+package struct PayToDetails: PaymentMethodDetails, ShopperInformation {
     
-    @_spi(AdyenInternal)
-    public var checkoutAttemptId: String?
+    package var checkoutAttemptId: String?
     
     /// The payment method type.
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
     
     /// The identifier value from the selected payment option.
-    public let accountIdentifier: String
+    package let accountIdentifier: String
     
     /// Name of the shopper.
-    public let shopperName: ShopperName?
+    package let shopperName: ShopperName?
     
     /// An encoded string containing important SDK-specific data.
     /// It is recommended to pass this field to your server to ensure maximum performance and reliability.
-    public var sdkData: String?
+    package var sdkData: String?
 
     /// Initializes the PayTo Component Details.
     /// - Parameters:
     ///   - paymentMethod: paymentMethod.
     ///   - accountIdentifier: account identifier .
     ///   - shopperName: shopper name .
-    public init(
-        paymentMethod: PaymentMethod,
+    package init(
+        paymentMethod: PaymentMethodModel,
         accountIdentifier: String,
         shopperName: ShopperName?
     ) {

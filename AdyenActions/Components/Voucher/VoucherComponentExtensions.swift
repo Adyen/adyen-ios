@@ -18,10 +18,6 @@ extension VoucherComponent: VoucherViewDelegate, DocumentActionViewDelegate {
         action.anyAction.reference.count < Self.maximumDisplayedCodeLength
     }
     
-    internal func didComplete() {
-        delegate?.didComplete(from: self)
-    }
-    
     internal func mainButtonTap(sourceView: UIView, action: VoucherAction) {
         if let downloadable = action.anyAction as? Downloadable {
             mainButtonTap(sourceView: sourceView, downloadable: downloadable)

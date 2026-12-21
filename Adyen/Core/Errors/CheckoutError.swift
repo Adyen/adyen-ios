@@ -22,6 +22,12 @@ public struct CheckoutError: Error, LocalizedError {
         message
     }
 
+    /// Creates a checkout error.
+    ///
+    /// - Parameters:
+    ///   - code: The kind of error.
+    ///   - message: A human-readable description of the error.
+    ///   - underlyingError: The error that caused this error, if any.
     public init(code: Code, message: String?, underlyingError: Error? = nil) {
         self.code = code
         self.message = message

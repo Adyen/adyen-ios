@@ -23,7 +23,7 @@ package final class BACSDirectDebitComponent: PaymentComponent {
     package let requiresUserInteraction: Bool = true
 
     /// The BACS Direct Debit payment method.
-    package var paymentMethod: PaymentMethod {
+    package var paymentMethod: PaymentMethodModel {
         bacsPaymentMethod
     }
 
@@ -41,7 +41,7 @@ package final class BACSDirectDebitComponent: PaymentComponent {
 
     // MARK: - Properties
 
-    internal let bacsPaymentMethod: BACSDirectDebitPaymentMethod
+    internal let bacsPaymentMethod: BACSDirectDebitPaymentMethodModel
 
     internal let bacsViewModel: BACSViewModel
 
@@ -59,7 +59,7 @@ package final class BACSDirectDebitComponent: PaymentComponent {
     ///   - viewModel: The view model backing the component's form.
     ///   - viewController: The view controller presented by the component.
     package init(
-        paymentMethod: BACSDirectDebitPaymentMethod,
+        paymentMethod: BACSDirectDebitPaymentMethodModel,
         context: AdyenContext,
         configuration: BasicComponentConfiguration = .init(),
         viewModel: BACSViewModel,

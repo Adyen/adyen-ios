@@ -16,13 +16,13 @@ package protocol AnyAppLauncher {
 /// Handles opening third party apps.
 package struct AppLauncher: AnyAppLauncher {
 
-    public init() { /* Empty initializer */ }
+    package init() { /* Empty initializer */ }
     
-    public func openCustomSchemeUrl(_ url: URL, completion: ((Bool) -> Void)?) {
+    package func openCustomSchemeUrl(_ url: URL, completion: ((Bool) -> Void)?) {
         UIApplication.shared.open(url, options: [:], completionHandler: completion)
     }
     
-    public func openUniversalAppUrl(_ url: URL, completion: ((Bool) -> Void)?) {
+    package func openUniversalAppUrl(_ url: URL, completion: ((Bool) -> Void)?) {
         UIApplication.shared.open(
             url,
             options: [UIApplication.OpenExternalURLOptionsKey.universalLinksOnly: true],

@@ -15,11 +15,9 @@ internal enum PaymentMethodListState {
     case loaded(sections: [PaymentMethodSection])
 }
 
-// sourcery:AutoMockable
 @MainActor
 internal protocol PaymentMethodListViewModelProtocol {
     var context: AdyenContext { get }
-    var title: String { get }
     var paymentMethodSections: [PaymentMethodsSection] { get }
     var statePublisher: Published<PaymentMethodListState>.Publisher { get }
     var theme: CheckoutTheme { get }
@@ -85,10 +83,6 @@ internal class PaymentMethodListViewModel: PaymentMethodListViewModelProtocol {
 
     // MARK: - PaymentMethodListViewModelProtocol
 
-    internal var title: String {
-        localizedString(.paymentMethodsTitle, localizationParameters)
-    }
-
     internal var headerTitle: String {
         AmountAwarePaymentStringsPolicy.paymentMethodListHeaderTitle(
             with: context.amount,
@@ -107,7 +101,7 @@ internal class PaymentMethodListViewModel: PaymentMethodListViewModelProtocol {
         applePayComponent?.viewController
     }
 
-    private var applePayPaymentMethod: PaymentMethod? {
+    private var applePayPaymentMethod: PaymentMethodModel? {
         paymentMethodSections
             .flatMap(\.paymentMethods)
             .first { $0.type == .applePay }
@@ -123,26 +117,23 @@ internal class PaymentMethodListViewModel: PaymentMethodListViewModelProtocol {
     }()
 
     internal func cancel() {
-        dropInFlowManager.cancelDropIn()
-
-        // The dismissal travels up through the router listener, which tears down the drop in.
-        router?.dismiss(completion: nil)
+        dropInFlowManager.cancelAndDismissDropIn()
     }
 
     internal func didLoad() {
-        // TODO: - Handle analytics on list load.
+        // TODO: Naufal - Handle analytics on list load.
         let sections = getSections()
         state = .loaded(sections: sections)
     }
 
     // MARK: - Private
 
-    internal func select(paymentMethod: PaymentMethod) {
+    internal func select(paymentMethod: PaymentMethodModel) {
         guard let component = componentManager.buildComponent(for: paymentMethod) else { return }
         router?.present(component: component)
     }
 
-    internal func remove(storedPaymentMethod: any StoredPaymentMethod) {
+    internal func remove(storedPaymentMethod: any StoredPaymentMethodModel) {
         componentManager.removeStoredPaymentMethod(withIdentifier: storedPaymentMethod.identifier)
         state = .loaded(sections: getSections())
     }
@@ -173,7 +164,7 @@ internal class PaymentMethodListViewModel: PaymentMethodListViewModelProtocol {
             }
 
             return .init(
-                title: localizedString(.storedPaymentMethodManagementTitle, localizationParameters),
+                title: localizedString(.dropinPaymentMethodListFavoritesSectionActionLabel, localizationParameters),
                 handler: { [weak self] in
                     self?.router?.presentStoredPaymentMethodManagement()
                 }
@@ -183,11 +174,11 @@ internal class PaymentMethodListViewModel: PaymentMethodListViewModelProtocol {
         }
     }
 
-    private func paymentMethodItem(from paymentMethod: PaymentMethod) -> PaymentMethodItem {
+    private func paymentMethodItem(from paymentMethod: PaymentMethodModel) -> PaymentMethodItem {
         let displayInformation = paymentMethod.displayInformation(using: localizationParameters)
         let imageURL = logoURLProvider.logoURL(withName: displayInformation.logoName)
         let trailingInfo: DisplayInformation.TrailingInfoType? = switch paymentMethod {
-        case let cardPaymentMethod as CardPaymentMethod where !cardPaymentMethod.brands.isEmpty:
+        case let cardPaymentMethod as CardPaymentMethodModel where !cardPaymentMethod.brands.isEmpty:
             .logos(named: cardPaymentMethod.brands.filter { !$0.isLogoHidden }.map(\.rawValue), trailingText: nil)
         default:
             displayInformation.trailingInfo

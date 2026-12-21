@@ -21,7 +21,6 @@ package struct DefaultAddressViewModelBuilder: AddressViewModelBuilder {
 
     package init() {}
 
-    // swiftlint:disable function_body_length
     package func build(context: AddressViewModelBuilderContext) -> AddressViewModel {
         var viewModel = AddressViewModel(
             labels: [
@@ -32,43 +31,26 @@ package struct DefaultAddressViewModelBuilder: AddressViewModelBuilder {
                 .postalCode: .postalCodeFieldTitle,
                 .apartment: .apartmentSuiteFieldTitle
             ],
-            placeholder: [
-                .city: .cityFieldPlaceholder,
-                .houseNumberOrName: .houseNumberFieldPlaceholder,
-                .street: .streetFieldPlaceholder,
-                .stateOrProvince: .provinceOrTerritoryFieldPlaceholder,
-                .postalCode: .postalCodeFieldPlaceholder,
-                .apartment: .apartmentSuiteFieldPlaceholder
-            ],
             optionalFields: context.isOptional ? AddressField.allCases : [.apartment],
             scheme: AddressField.allCases.filter { $0 != .country }.map { .item($0) }
         )
         switch context.countryCode {
         case "BR":
             viewModel.labels[.stateOrProvince] = .stateFieldTitle
-            viewModel.placeholder[.stateOrProvince] = .selectStateOrProvinceFieldPlaceholder
         case "CA":
             viewModel.labels[.houseNumberOrName] = .apartmentSuiteFieldTitle
             viewModel.labels[.stateOrProvince] = .provinceOrTerritoryFieldTitle
             viewModel.labels[.street] = .addressFieldTitle
-            viewModel.placeholder[.houseNumberOrName] = .apartmentSuiteFieldPlaceholder
-            viewModel.placeholder[.stateOrProvince] = .provinceOrTerritoryFieldPlaceholder
-            viewModel.placeholder[.street] = .addressFieldPlaceholder
             viewModel.optionalFields = context.isOptional ? AddressField.allCases : [.houseNumberOrName]
             viewModel.scheme = [.street, .houseNumberOrName, .city, .postalCode, .stateOrProvince].map { .item($0) }
         case "GB":
             viewModel.labels[.city] = .cityTownFieldTitle
-            viewModel.placeholder[.city] = .cityTownFieldPlaceholder
             viewModel.scheme = [.houseNumberOrName, .street, .city, .postalCode].map { .item($0) }
         case "US":
             viewModel.labels[.postalCode] = .zipCodeFieldTitle
             viewModel.labels[.houseNumberOrName] = .apartmentSuiteFieldTitle
             viewModel.labels[.stateOrProvince] = .stateFieldTitle
             viewModel.labels[.street] = .addressFieldTitle
-            viewModel.placeholder[.postalCode] = .zipCodeFieldPlaceholder
-            viewModel.placeholder[.houseNumberOrName] = .apartmentSuiteFieldPlaceholder
-            viewModel.placeholder[.stateOrProvince] = .selectStateFieldPlaceholder
-            viewModel.placeholder[.street] = .addressFieldPlaceholder
             viewModel.optionalFields = context.isOptional ? AddressField.allCases : [.houseNumberOrName]
             viewModel.scheme = [
                 .item(.street),

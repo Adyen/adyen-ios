@@ -94,10 +94,6 @@ package final class DocumentComponent: ActionComponent, ShareableComponent {
 
 extension DocumentComponent: DocumentActionViewDelegate {
     
-    internal func didComplete() {
-        delegate?.didComplete(from: self)
-    }
-    
     internal func mainButtonTap(sourceView: UIView, downloadable: Downloadable) {
         presentSharePopover(with: downloadable.downloadUrl, sourceView: sourceView)
     }

@@ -23,16 +23,16 @@ internal class PaymentActionViewModel: PaymentActionViewModelProtocol {
 
     internal let theme: CheckoutTheme
     internal weak var router: PaymentActionRouting?
-    private let onCancel: () -> Void
+    private let onDismiss: () -> Void
 
     // MARK: - Initializers
 
     internal init(
         theme: CheckoutTheme,
-        onCancel: @escaping () -> Void
+        onDismiss: @escaping () -> Void
     ) {
         self.theme = theme
-        self.onCancel = onCancel
+        self.onDismiss = onDismiss
     }
 
     // MARK: - PaymentActionViewModelProtocol
@@ -40,6 +40,6 @@ internal class PaymentActionViewModel: PaymentActionViewModelProtocol {
     /// Dismissing an action dismisses the drop in,
     /// as there is no way back to the payment details of the selected payment method.
     internal func cancel() {
-        router?.dismiss(completion: onCancel)
+        router?.dismiss(completion: onDismiss)
     }
 }

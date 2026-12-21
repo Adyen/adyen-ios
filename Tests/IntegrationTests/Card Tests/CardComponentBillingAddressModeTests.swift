@@ -86,6 +86,95 @@ struct CardComponentBillingAddressModeTests {
         #expect(submittedData.billingAddress == expectedAddress)
     }
 
+    @Test
+    func billingAddress_withListedBrandDetectedLocallyInFullMode_shouldStayVisibleAndBeSubmitted() async throws {
+        let expectedAddress = PostalAddressMocks.newYorkPostalAddress
+
+        let proxy = makeSUT(
+            billingAddressMode: .full(supportedCountryCodes: Self.anySupportedCountryCodes, hideForCardBrands: [CardBrand.visa]),
+            detectedBrand: CardBrand.visa,
+            isBrandDetectedLocally: true
+        )
+
+        await proxy.load()
+        proxy.fillCardDetails()
+        await proxy.expectBillingAddressPickerVisible(true)
+
+        try await proxy.fillBillingAddressViaForm(with: expectedAddress)
+
+        let submittedData = try await proxy.submit()
+        #expect(submittedData.billingAddress == expectedAddress)
+    }
+
+    @Test
+    func billingAddress_whenListedBrandDetectionChanges_shouldHideOnlyWhileConfirmedByBinLookup() async {
+        let proxy = makeSUT(
+            billingAddressMode: .full(supportedCountryCodes: Self.anySupportedCountryCodes, hideForCardBrands: [CardBrand.visa])
+        )
+
+        await proxy.load()
+
+        proxy.detectBrand(CardBrand.visa, locally: true)
+        await proxy.expectBillingAddressPickerVisible(true)
+
+        proxy.detectBrand(CardBrand.visa, locally: false)
+        await proxy.expectBillingAddressPickerVisible(false)
+
+        proxy.detectBrand(CardBrand.visa, locally: true)
+        await proxy.expectBillingAddressPickerVisible(true)
+    }
+
+    @Test
+    func billingAddress_withListedPrimaryBrandOfDualBrandCard_shouldHideOnlyWhileSelected() async {
+        let proxy = makeSUT(
+            billingAddressMode: .full(supportedCountryCodes: Self.anySupportedCountryCodes, hideForCardBrands: [CardBrand.visa])
+        )
+
+        await proxy.load()
+
+        proxy.detectDualBrand(primary: CardBrand.visa, secondary: CardBrand.carteBancaire)
+        await proxy.expectBillingAddressPickerVisible(false)
+
+        proxy.selectBrand(.secondary)
+        await proxy.expectBillingAddressPickerVisible(true)
+
+        proxy.selectBrand(.primary)
+        await proxy.expectBillingAddressPickerVisible(false)
+    }
+
+    @Test
+    func billingAddress_withListedSecondaryBrandOfDualBrandCard_shouldHideOnlyWhileSelected() async {
+        let proxy = makeSUT(
+            billingAddressMode: .full(supportedCountryCodes: Self.anySupportedCountryCodes, hideForCardBrands: [CardBrand.carteBancaire])
+        )
+
+        await proxy.load()
+
+        proxy.detectDualBrand(primary: CardBrand.visa, secondary: CardBrand.carteBancaire)
+        await proxy.expectBillingAddressPickerVisible(true)
+
+        proxy.selectBrand(.secondary)
+        await proxy.expectBillingAddressPickerVisible(false)
+
+        proxy.selectBrand(.primary)
+        await proxy.expectBillingAddressPickerVisible(true)
+    }
+
+    @Test
+    func billingAddress_withListedBrandOfUnselectableDualBrandCard_shouldHideOnlyWhenItIsFirst() async {
+        let proxy = makeSUT(
+            billingAddressMode: .full(supportedCountryCodes: Self.anySupportedCountryCodes, hideForCardBrands: [CardBrand.masterCard])
+        )
+
+        await proxy.load()
+
+        proxy.detectDualBrand(primary: CardBrand.masterCard, secondary: CardBrand.visa)
+        await proxy.expectBillingAddressPickerVisible(false)
+
+        proxy.detectDualBrand(primary: CardBrand.visa, secondary: CardBrand.masterCard)
+        await proxy.expectBillingAddressPickerVisible(true)
+    }
+
     @Test(arguments: [CardBrand.visa, .masterCard, .americanExpress, .jcb, .discover, .maestro])
     func full_hideForEmptyBrands_neverHides(detectedBrand: CardBrand) async throws {
         let expectedAddress = PostalAddressMocks.newYorkPostalAddress
@@ -332,6 +421,23 @@ struct CardComponentBillingAddressModeTests {
         #expect(submittedData.billingAddress == PostalAddress(postalCode: "12345"))
     }
 
+    @Test
+    func postalCode_withListedBrandDetectedLocally_shouldStayVisibleAndBeSubmitted() async throws {
+        let proxy = makeSUT(
+            billingAddressMode: .postalCode(hideForCardBrands: [CardBrand.visa]),
+            detectedBrand: CardBrand.visa,
+            isBrandDetectedLocally: true
+        )
+
+        await proxy.load()
+        proxy.fillCardDetails()
+        proxy.fillPostalCode("12345")
+        await proxy.expectPostalCodeVisible(true)
+
+        let submittedData = try await proxy.submit()
+        #expect(submittedData.billingAddress == PostalAddress(postalCode: "12345"))
+    }
+
     @Test(arguments: [CardBrand.visa, .masterCard, .americanExpress, .jcb, .discover, .maestro])
     func postalCode_hideForEmptyBrands_neverHides(detectedBrand: CardBrand) async throws {
         let proxy = makeSUT(
@@ -435,6 +541,30 @@ struct CardComponentBillingAddressModeTests {
             })
             .onAddressSelected { $0.postalAddress },
             detectedBrand: CardBrand.visa
+        )
+
+        await proxy.load()
+        proxy.fillCardDetails()
+        await proxy.expectBillingAddressPickerVisible(true)
+
+        try await proxy.fillBillingAddressViaLookup(searchTerm: Self.anySearchTerm)
+
+        let submittedData = try await proxy.submit()
+        #expect(submittedData.billingAddress == expectedAddress)
+    }
+
+    @Test
+    func billingAddress_withListedBrandDetectedLocallyInLookupMode_shouldStayVisibleAndBeSubmitted() async throws {
+        let expectedAddress = PostalAddressMocks.newYorkPostalAddress
+
+        let proxy = makeSUT(
+            billingAddressMode: .lookup(hideForCardBrands: [CardBrand.visa]),
+            addressCallbacks: AddressCallbacks(onAddressLookup: { _ in
+                [AddressLookupResult(identifier: "ny", postalAddress: expectedAddress)]
+            })
+            .onAddressSelected { $0.postalAddress },
+            detectedBrand: CardBrand.visa,
+            isBrandDetectedLocally: true
         )
 
         await proxy.load()
@@ -640,7 +770,7 @@ struct CardComponentBillingAddressModeTests {
         var configuration = CardConfiguration()
         configuration.billingAddressMode = billingAddressMode
 
-        let method = CardPaymentMethod(
+        let method = CardPaymentMethodModel(
             type: .bcmc,
             name: "Test name",
             fundingSource: .credit,
@@ -661,6 +791,7 @@ struct CardComponentBillingAddressModeTests {
         billingAddressMode: BillingAddressMode,
         addressCallbacks: AddressCallbacks? = nil,
         detectedBrand: CardBrand = anyCardBrand,
+        isBrandDetectedLocally: Bool = false,
         shopperInformation: PrefilledShopperInformation? = nil
     ) -> CardComponentProxy {
         var proxy: CardComponentProxy!
@@ -676,12 +807,13 @@ struct CardComponentBillingAddressModeTests {
             let binProvider = BinInfoProviderMock()
             binProvider.onFetch = {
                 $0(BinLookupResponse(
-                    brands: [DetectedCardBrand(brand: detectedBrand)],
-                    issuingCountryCode: "US"
+                    brands: [DetectedCardBrand(brand: detectedBrand, isReliable: !isBrandDetectedLocally)],
+                    issuingCountryCode: "US",
+                    isCreatedLocally: isBrandDetectedLocally
                 ))
             }
 
-            let method = CardPaymentMethod(
+            let method = CardPaymentMethodModel(
                 type: .bcmc,
                 name: "Test name",
                 fundingSource: .credit,
@@ -780,7 +912,7 @@ private struct CardComponentProxy {
         if let selectedCountry {
             #expect(addressFormVC.addressItem.countryPickerItem.value?.identifier == selectedCountry)
         }
-        addressFormVC.dismissAddressLookup()
+        component.viewController.dismiss(animated: true)
         await waitForDismissal()
     }
 
@@ -788,7 +920,7 @@ private struct CardComponentProxy {
     func expectAddressFormPrefilled(with expectedAddress: PostalAddress) async throws {
         let addressFormVC = try await openBillingAddressForm()
         #expect(addressFormVC.addressItem.value == expectedAddress)
-        addressFormVC.dismissAddressLookup()
+        component.viewController.dismiss(animated: true)
         await waitForDismissal()
     }
 
@@ -800,7 +932,7 @@ private struct CardComponentProxy {
             #expect(countryCodes.contains(code), "Expected country \(code) to be in picker")
         }
         #expect(countryCodes.count > expectedCodes.count, "Expected more than \(expectedCodes.count) countries")
-        addressFormVC.dismissAddressLookup()
+        component.viewController.dismiss(animated: true)
         await waitForDismissal()
     }
 
@@ -840,6 +972,27 @@ private struct CardComponentProxy {
         populate(expiryDateField, with: "12/30")
     }
 
+    /// Simulates a brand detection result without going through the card number field.
+    func detectBrand(_ brand: CardBrand, locally isDetectedLocally: Bool) {
+        component.cardViewController.handleBinLookupResponse(BinLookupResponse(
+            brands: [DetectedCardBrand(brand: brand, isReliable: !isDetectedLocally)],
+            isCreatedLocally: isDetectedLocally
+        ))
+    }
+
+    /// Simulates a `/binLookup` response for a dual-branded card.
+    func detectDualBrand(primary: CardBrand, secondary: CardBrand) {
+        component.cardViewController.handleBinLookupResponse(BinLookupResponse(
+            brands: [DetectedCardBrand(brand: primary), DetectedCardBrand(brand: secondary)],
+            isCreatedLocally: false
+        ))
+    }
+
+    /// Simulates the shopper selecting a brand of a dual-branded card.
+    func selectBrand(_ selection: DualBrandAccessoryView.BrandSelection) {
+        component.cardViewController.items.numberContainerItem.numberItem.selectBrand(from: selection)
+    }
+
     func fillPostalCode(_ value: String) {
         let postalCodeField: FormTextItemView<FormPostalCodeItem>? = cardView.findView(by: ViewIdentifier.postalCode)
         populate(postalCodeField, with: value)
@@ -873,8 +1026,8 @@ private struct CardComponentProxy {
         #expect(resultCount == 0)
 
         searchVM.handleSwitchToManualEntry()
-        await pollUntil({ lookupVC.viewControllers.last is AddressInputFormViewController }, timeout: 3)
-        let addressFormVC = try #require(lookupVC.viewControllers.last as? AddressInputFormViewController)
+        await pollUntil({ lookupVC.activeViewController is AddressInputFormViewController }, timeout: 3)
+        let addressFormVC = try #require(lookupVC.activeViewController as? AddressInputFormViewController)
         try fillAddressFields(in: addressFormVC, with: address)
         addressFormVC.submitTapped()
         await waitForDismissal()
@@ -908,8 +1061,8 @@ private struct CardComponentProxy {
     ) async throws -> AddressInputFormViewController {
         let lookupVC = try await openBillingAddressLookup()
         try await searchAndSelectResult(in: lookupVC, searchTerm: searchTerm, resultIndex: resultIndex)
-        await pollUntil({ lookupVC.viewControllers.last is AddressInputFormViewController }, timeout: 3)
-        return try #require(lookupVC.viewControllers.last as? AddressInputFormViewController)
+        await pollUntil({ lookupVC.activeViewController is AddressInputFormViewController }, timeout: 3)
+        return try #require(lookupVC.activeViewController as? AddressInputFormViewController)
     }
 
     /// Programmatically triggers a search on the lookup ViewModel and selects a result at the given index.
@@ -1063,26 +1216,30 @@ private struct CardComponentProxy {
     private func waitForPresentedAddressInputForm(timeout: TimeInterval = 3) async throws -> AddressInputFormViewController {
         await pollUntil({ component.viewController.presentedViewController != nil }, timeout: timeout)
 
-        let securedVC = try #require(
-            component.viewController.presentedViewController as? SecuredViewController<UIViewController>,
-            "Expected SecuredViewController to be presented"
+        let navigationController = try #require(
+            component.viewController.presentedViewController as? UINavigationController,
+            "Expected UINavigationController to be presented"
         )
-        let navController = try #require(
-            securedVC.childViewController as? UINavigationController,
-            "Expected UINavigationController inside SecuredViewController"
+        let securedVC = try #require(
+            navigationController.viewControllers.first as? SecuredViewController<UIViewController>,
+            "Expected SecuredViewController inside UINavigationController"
         )
         return try #require(
-            navController.viewControllers.first as? AddressInputFormViewController,
-            "Expected AddressInputFormViewController as root of UINavigationController"
+            securedVC.childViewController as? AddressInputFormViewController,
+            "Expected AddressInputFormViewController inside SecuredViewController"
         )
     }
 
     private func waitForPresentedAddressLookupVC(timeout: TimeInterval = 3) async throws -> AddressLookupViewController {
         await pollUntil({ component.viewController.presentedViewController != nil }, timeout: timeout)
 
+        let navigationController = try #require(
+            component.viewController.presentedViewController as? UINavigationController,
+            "Expected UINavigationController to be presented"
+        )
         let securedVC = try #require(
-            component.viewController.presentedViewController as? SecuredViewController<UIViewController>,
-            "Expected SecuredViewController to be presented"
+            navigationController.viewControllers.first as? SecuredViewController<UIViewController>,
+            "Expected SecuredViewController inside UINavigationController"
         )
         return try #require(
             securedVC.childViewController as? AddressLookupViewController,

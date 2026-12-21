@@ -12,8 +12,8 @@ import XCTest
 @MainActor
 class AffirmComponentUITests: XCTestCase {
     
-    private var paymentMethod: PaymentMethod {
-        AtomePaymentMethod(type: .atome, name: "Affirm")
+    private var paymentMethod: PaymentMethodModel {
+        AtomePaymentMethodModel(type: .atome, name: "Affirm")
     }
 
     private var style: FormComponentStyle {

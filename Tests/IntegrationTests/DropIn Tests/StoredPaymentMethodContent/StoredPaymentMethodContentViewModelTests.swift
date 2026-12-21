@@ -37,7 +37,7 @@ internal struct StoredPaymentMethodContentViewModelTests {
 
     @Test
     internal func directStoredPaymentComponent_whenCreated_thenProvidesSharedHeaderAndComponentController() {
-        let paymentMethod = StoredCashAppPayPaymentMethod(
+        let paymentMethod = StoredCashAppPayPaymentMethodModel(
             type: .cashAppPay,
             name: "Cash App Pay",
             cashtag: "$arjenLandstra",
@@ -57,7 +57,7 @@ internal struct StoredPaymentMethodContentViewModelTests {
     @Test
     internal func component_whenSubmitting_thenForwardsToDropInFlowManager() throws {
         let context = makeSUTStoredCardWithCVC()
-        let paymentMethod = try #require(context.component.paymentMethod as? StoredPaymentMethod)
+        let paymentMethod = try #require(context.component.paymentMethod as? StoredPaymentMethodModel)
         let data = PaymentComponentData(
             paymentMethodDetails: StoredPaymentDetails(paymentMethod: paymentMethod),
             order: nil
@@ -96,7 +96,7 @@ internal struct StoredPaymentMethodContentViewModelTests {
     }
 
     private func makeSUTStoredCardWithCVC(amount: Amount? = Dummy.amount) -> TestContext {
-        let paymentMethod = StoredCardPaymentMethod(
+        let paymentMethod = StoredCardPaymentMethodModel(
             type: .scheme,
             name: "Visa",
             identifier: "stored-card-id",

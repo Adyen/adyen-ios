@@ -9,7 +9,7 @@ import Foundation
 /// Validates email addresses.
 package class EmailValidator: RegularExpressionValidator {
     
-    public init() {
+    package init() {
         // Regex constructed according to the definition of an email address
         // https://en.wikipedia.org/wiki/Email_address
         // swiftlint:disable:next line_length

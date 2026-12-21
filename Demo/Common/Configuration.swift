@@ -122,13 +122,15 @@ internal struct CardSettings: Codable {
     internal var showStorePaymentMethod = true
     internal var showSecurityCodeForStoredCard = true
     internal var showSecurityCode = true
+    internal var showCardScanner = true
     internal var billingAddress: BillingAddressModeDemoSetting = .none
-    internal var socialSecurityNumberVisibility: CardConfiguration.FieldVisibility = .auto
-    internal var koreanAuthenticationVisibility: CardConfiguration.FieldVisibility = .auto
+    internal var socialSecurityNumberVisibility: CheckoutFieldVisibility = .auto
+    internal var koreanAuthenticationVisibility: CheckoutFieldVisibility = .auto
     // Kept to resolve settings persisted before installmentOptionsMode was introduced.
     internal var enableInstallments = false
     internal var installmentOptionsMode: CardInstallmentOptionsMode? = nil
     internal var showsInstallmentAmount = false
+    internal var splitCardFundingSources = false
 
     internal var resolvedInstallmentOptionsMode: CardInstallmentOptionsMode {
         installmentOptionsMode ?? (enableInstallments ? .defaultOptions : .none)
@@ -175,6 +177,21 @@ internal struct ApplePaySettings: Codable {
     internal var allowOnboarding: Bool = false
     internal var didAuthorizeSuccessful: Bool = true
     internal var onBeforeSubmitMode: OnBeforeSubmitMode = .updateData
+    internal var supports3DS: Bool = true
+    internal var supportsEMV: Bool = false
+    internal var applePayExpress: Bool = false
+
+    /// The merchant capabilities used by the demo payment requests.
+    internal var merchantCapabilities: PKMerchantCapability {
+        var capabilities: PKMerchantCapability = [.credit, .debit]
+        if supports3DS {
+            capabilities.insert(.capability3DS)
+        }
+        if supportsEMV {
+            capabilities.insert(.emv)
+        }
+        return capabilities
+    }
 
     internal enum OnBeforeSubmitMode: String, Codable, CaseIterable {
         case updateData
@@ -189,9 +206,21 @@ internal struct AnalyticsSettings: Codable {
 
 internal struct ThemeSettings: Codable {
     internal var selectedTheme: String = ExampleAppTheme.defaultOption.rawValue
+    /// The colors picked for the Custom theme, or `nil` until Custom is first selected.
+    ///
+    /// Optional so that settings saved before this property existed still decode.
+    internal var customColors: CustomThemeColors?
     
     internal var theme: ExampleAppTheme {
         ExampleAppTheme(rawValue: selectedTheme) ?? .defaultTheme
+    }
+    
+    /// The theme applied to every demo example.
+    ///
+    /// The single place that turns the selected theme, including Custom, into a `CheckoutTheme`.
+    internal var checkoutTheme: CheckoutTheme {
+        guard theme == .custom, let customColors else { return theme.theme }
+        return CheckoutTheme(colors: customColors.checkoutColors)
     }
 }
 
@@ -255,11 +284,13 @@ internal struct DemoAppSettings: Codable {
         showStorePaymentMethod: true,
         showSecurityCodeForStoredCard: true,
         showSecurityCode: true,
+        showCardScanner: true,
         billingAddress: .none,
         socialSecurityNumberVisibility: .auto,
         koreanAuthenticationVisibility: .auto,
         enableInstallments: false,
-        showsInstallmentAmount: false
+        showsInstallmentAmount: false,
+        splitCardFundingSources: false
     )
 
     internal static let defaultDropInSettings = DropInSettings(
@@ -276,7 +307,10 @@ internal struct DemoAppSettings: Codable {
         merchantIdentifier: ConfigurationConstants.applePayMerchantIdentifier,
         allowOnboarding: false,
         didAuthorizeSuccessful: true,
-        onBeforeSubmitMode: .updateData
+        onBeforeSubmitMode: .updateData,
+        supports3DS: true,
+        supportsEMV: false,
+        applePayExpress: false
     )
 
     internal static let defaultAnalyticsSettings = AnalyticsSettings(isEnabled: true)
@@ -325,6 +359,7 @@ internal struct DemoAppSettings: Codable {
             .showCardholderName(cardSettings.showCardholderName)
             .showStorePaymentMethod(cardSettings.showStorePaymentMethod)
             .showSecurityCode(cardSettings.showSecurityCode)
+            .showCardScanner(cardSettings.showCardScanner)
             .koreanAuthenticationVisibility(cardSettings.koreanAuthenticationVisibility)
             .socialSecurityNumberVisibility(cardSettings.socialSecurityNumberVisibility)
             .showSecurityCodeForStoredCard(cardSettings.showSecurityCodeForStoredCard)
@@ -336,23 +371,12 @@ internal struct DemoAppSettings: Codable {
         var dropInConfiguration = DropInConfiguration()
             .hideStoredPaymentMethods(dropInSettings.hideStoredPaymentMethods)
             .startWithLastStoredPaymentMethod(dropInSettings.startWithLastStoredPaymentMethod)
-        dropInConfiguration.theme = themeSettings.theme.theme
+        dropInConfiguration.theme = themeSettings.checkoutTheme
         return dropInConfiguration
     }
 
     internal var addressCallbacks: AddressCallbacks? {
         cardSettings.billingAddress.addressCallbacks
-    }
-
-    internal var dropInActionComponentConfiguration: CheckoutActionComponent.Configuration {
-        var authenticationConfiguration = AuthenticationConfiguration(theme: themeSettings.theme.theme)
-        authenticationConfiguration.delegatedAuthentication = ConfigurationConstants.delegatedAuthenticationConfigurations
-        authenticationConfiguration.requestorAppURL = ConfigurationConstants.returnUrl
-
-        return CheckoutActionComponent.Configuration(
-            authentication: authenticationConfiguration,
-            twint: .init(callbackAppScheme: ConfigurationConstants.returnUrl.scheme!)
-        )
     }
 
     internal func applePayConfiguration(using request: PKPaymentRequest) throws -> ApplePayConfiguration {
@@ -426,7 +450,7 @@ internal extension PKPaymentRequest {
         paymentRequest.paymentSummaryItems = [
             PKPaymentSummaryItem(label: ConfigurationConstants.appName, amount: decimalAmount)
         ]
-        paymentRequest.merchantCapabilities = [.capability3DS, .credit, .debit]
+        paymentRequest.merchantCapabilities = ConfigurationConstants.current.applePaySettings.merchantCapabilities
         return paymentRequest
     }
     
@@ -444,7 +468,7 @@ internal extension PKPaymentRequest {
         paymentRequest.paymentSummaryItems = [
             PKPaymentSummaryItem(label: ConfigurationConstants.appName, amount: decimalAmount)
         ]
-        paymentRequest.merchantCapabilities = [.capability3DS, .credit, .debit]
+        paymentRequest.merchantCapabilities = ConfigurationConstants.current.applePaySettings.merchantCapabilities
         paymentRequest.shippingType = .delivery
         paymentRequest.requiredShippingContactFields = [.postalAddress]
         paymentRequest.requiredBillingContactFields = [.postalAddress]

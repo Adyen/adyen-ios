@@ -8,17 +8,17 @@ import Adyen
 import Foundation
 
 /// Contains the details supplied by the MB Way await component.
-public struct AwaitActionDetails: AdditionalDetails {
+package struct AwaitActionDetails: AdditionalDetails {
     
     /// The payload.
-    public let payload: String
+    package let payload: String
     
     /// Initializes the MB Way await action details.
     ///
     ///
     /// - Parameters:
     ///   - payload: The payload.
-    public init(payload: String) {
+    package init(payload: String) {
         self.payload = payload
     }
     

@@ -21,7 +21,7 @@ package final class TwintComponent: PaymentComponent, LoadingComponent {
     package let context: AdyenContext
 
     /// The payment method object for this component.
-    package let paymentMethod: PaymentMethod
+    package let paymentMethod: PaymentMethodModel
 
     /// The ready to submit payment data.
     package var paymentData: PaymentComponentData {
@@ -51,7 +51,7 @@ package final class TwintComponent: PaymentComponent, LoadingComponent {
     /// - Parameter context: The context object for this component.
     /// - Parameter configuration: The configuration for the component.
     package init(
-        paymentMethod: TwintPaymentMethod,
+        paymentMethod: TwintPaymentMethodModel,
         context: AdyenContext,
         configuration: BasicComponentConfiguration = .init()
     ) {

@@ -10,29 +10,29 @@ import Foundation
 /// multiple times during the checkout flow, such as input field focus/unfocus etc.
 package struct AnalyticsEventInfo: AnalyticsEvent {
     
-    public var id: String = UUID().uuidString
+    package var id: String = UUID().uuidString
     
-    public var timestamp = Int(Date().timeIntervalSince1970 * 1000) // Backend expect milliseconds as Int
+    package var timestamp = Int(Date().timeIntervalSince1970 * 1000) // Backend expect milliseconds as Int
 
-    public var component: String
+    package var component: String
     
-    public var type: InfoType
+    package var type: InfoType
     
-    public var target: AnalyticsEventTarget?
+    package var target: AnalyticsEventTarget?
     
-    public var isStoredPaymentMethod: Bool?
+    package var isStoredPaymentMethod: Bool?
     
-    public var brand: String?
+    package var brand: String?
     
-    public var issuer: String?
+    package var issuer: String?
     
-    public var validationErrorCode: String?
+    package var validationErrorCode: String?
     
-    public var validationErrorMessage: String?
+    package var validationErrorMessage: String?
     
-    public var configData: AnalyticsStringDictionaryConvertible?
+    package var configData: AnalyticsStringDictionaryConvertible?
 
-    public enum InfoType: String, Encodable {
+    package enum InfoType: String, Encodable {
         case selected = "Selected"
         case focus = "Focus"
         case unfocus = "Unfocus"
@@ -43,12 +43,12 @@ package struct AnalyticsEventInfo: AnalyticsEvent {
         case clicked = "Clicked"
     }
     
-    public init(component: String, type: InfoType) {
+    package init(component: String, type: InfoType) {
         self.component = component
         self.type = type
     }
     
-    public func encode(to encoder: Encoder) throws {
+    package func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(self.id, forKey: .id)
         try container.encode(self.timestamp, forKey: .timestamp)

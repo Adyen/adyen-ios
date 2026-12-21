@@ -16,7 +16,7 @@ package struct AdyenDependencyValues {
     private var storage: [ObjectIdentifier: Any] = [:]
     
     /// A subscript for updating the `currentValue` of `AdyenDependencyKey` instances.
-    public subscript<K>(key: K.Type) -> K.Value where K: AdyenDependencyKey {
+    package subscript<K>(key: K.Type) -> K.Value where K: AdyenDependencyKey {
         get {
             let override = (storage[ObjectIdentifier(key)] as? K.Value)
             
@@ -72,11 +72,11 @@ package struct AdyenDependencyValues {
 @propertyWrapper
 package struct AdyenDependency<T> {
     private let keyPath: KeyPath<AdyenDependencyValues, T>
-    public var wrappedValue: T {
+    package var wrappedValue: T {
         AdyenDependencyValues.current[keyPath]
     }
     
-    public init(_ keyPath: KeyPath<AdyenDependencyValues, T>) {
+    package init(_ keyPath: KeyPath<AdyenDependencyValues, T>) {
         self.keyPath = keyPath
     }
 }

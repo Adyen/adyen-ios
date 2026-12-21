@@ -49,7 +49,7 @@ struct DropInRouterTests {
         let paymentComponent = makePaymentComponent()
         let preselectedRouter = RouterMock()
         let preselectedAssembler = PreselectedPaymentMethodAssemblerProtocolMock()
-        preselectedAssembler.resolvePreselectedPaymentMethodRouterListenerComponentTitleReturnValue = preselectedRouter
+        preselectedAssembler.resolvePreselectedPaymentMethodRouterReturnValue = preselectedRouter
         let sut = makeSUT(
             root: .preselected(paymentComponent),
             preselectedPaymentMethodAssembler: preselectedAssembler
@@ -60,7 +60,7 @@ struct DropInRouterTests {
 
         // Then
         #expect(sut.childRouter === preselectedRouter)
-        let receivedArguments = try #require(preselectedAssembler.resolvePreselectedPaymentMethodRouterListenerComponentTitleReceivedArguments)
+        let receivedArguments = try #require(preselectedAssembler.resolvePreselectedPaymentMethodRouterReceivedArguments)
         #expect(receivedArguments.component === paymentComponent)
         #expect(receivedArguments.title == "Test Title")
     }
@@ -212,60 +212,6 @@ struct DropInRouterTests {
         #expect(sut.childRouter == nil)
     }
 
-    // MARK: - PaymentMethodListRouterListener Tests
-
-    @Test("Dismissing the payment method list dismisses the drop in it is the root of.")
-    func didDismissPaymentMethodList_shouldDismissTheDropIn() {
-        // Given
-        let sut = makeSUT()
-        let presentation = present(sut.rootViewController)
-
-        // When
-        sut.didDismissPaymentMethodList(completion: nil)
-
-        // Then
-        #expect(presentation.presenter.dismissCallsCount == 1)
-    }
-
-    @Test
-    func didDismissPaymentMethodList_shouldReleaseChildRouterAndCallCompletion() throws {
-        // Given
-        let sut = makeSUT()
-        let presentation = present(sut.rootViewController)
-        try #require(sut.childRouter != nil)
-        var completionCalled = false
-
-        // When
-        sut.didDismissPaymentMethodList { completionCalled = true }
-
-        // Then
-        #expect(sut.childRouter == nil)
-        #expect(completionCalled)
-    }
-
-    // MARK: - PreselectedPaymentMethodRouterListener Tests
-
-    @Test("The preselected module dismisses itself, so the drop in only releases it.")
-    func didDismissPreselectedPaymentMethod_shouldReleaseChildRouterAndCallCompletion() throws {
-        // Given
-        let preselectedAssembler = PreselectedPaymentMethodAssemblerProtocolMock()
-        preselectedAssembler.resolvePreselectedPaymentMethodRouterListenerComponentTitleReturnValue = RouterMock()
-        let sut = makeSUT(
-            root: .preselected(makePaymentComponent()),
-            preselectedPaymentMethodAssembler: preselectedAssembler
-        )
-        _ = sut.rootViewController
-        try #require(sut.childRouter != nil)
-        var completionCalled = false
-
-        // When
-        sut.didDismissPreselectedPaymentMethod { completionCalled = true }
-
-        // Then
-        #expect(sut.childRouter == nil)
-        #expect(completionCalled)
-    }
-
     // MARK: - ComponentContainerRouterListener Tests
 
     @Test
@@ -311,7 +257,7 @@ struct DropInRouterTests {
         theme: CheckoutTheme = CheckoutTheme()
     ) -> DropInRouter {
         let paymentMethodListAssembler = PaymentMethodListAssemblerProtocolMock()
-        paymentMethodListAssembler.resolvePaymentMethodListRouterListenerReturnValue = paymentMethodListRouter
+        paymentMethodListAssembler.resolvePaymentMethodListRouterReturnValue = paymentMethodListRouter
             ?? makeRouterMock(rootViewController: makeViewControllerInNavigation())
 
         return DropInRouter(
@@ -336,7 +282,7 @@ struct DropInRouterTests {
     }
 
     private func makePaymentComponent() -> PaymentComponentMock {
-        PaymentComponentMock(paymentMethod: PaymentMethodMock(type: .other("genericPaymentMethod"), name: "Generic"))
+        PaymentComponentMock(paymentMethod: PaymentMethodMock(type: PaymentMethodType(rawValue: "genericPaymentMethod"), name: "Generic"))
     }
 
     /// The window is returned alongside the presenter, as the presentation only holds while the window does.

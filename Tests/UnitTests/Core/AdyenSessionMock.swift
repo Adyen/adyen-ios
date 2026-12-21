@@ -25,7 +25,7 @@ public final class AdyenSessionMock: SessionProtocol {
     var requestOrderCalled = false
     var cancelOrderCalled = false
     var disableStoredPaymentMethodCalled = false
-    var disabledStoredPaymentMethod: StoredPaymentMethod?
+    var disabledStoredPaymentMethod: StoredPaymentMethodModel?
     var disableStoredPaymentMethodResult: Result<Void, Error>?
     var performSubmitResult: Result<SubmitResult, Error>?
     var performAdditionalDetailsResult: Result<AdditionalDetailsResult, Error>?
@@ -74,7 +74,7 @@ public final class AdyenSessionMock: SessionProtocol {
         cancelOrderCalled = true
     }
     
-    public func disable(storedPaymentMethod: StoredPaymentMethod) async throws {
+    public func disable(storedPaymentMethod: StoredPaymentMethodModel) async throws {
         disableStoredPaymentMethodCalled = true
         disabledStoredPaymentMethod = storedPaymentMethod
         try disableStoredPaymentMethodResult?.get()

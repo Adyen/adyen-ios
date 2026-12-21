@@ -13,7 +13,7 @@ internal struct StoredPaymentMethodManagementItem: Identifiable {
         paymentMethod.identifier
     }
 
-    internal let paymentMethod: any StoredPaymentMethod
+    internal let paymentMethod: any StoredPaymentMethodModel
     internal let title: String
     internal let subtitle: String?
     internal let subtitleStatus: DisplayInformation.SubtitleStatus

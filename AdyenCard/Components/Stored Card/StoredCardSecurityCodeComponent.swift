@@ -17,7 +17,7 @@ package final class StoredCardSecurityCodeComponent: StoredPaymentComponent, Loc
     // MARK: - Properties
 
     package let context: AdyenContext
-    package var paymentMethod: PaymentMethod {
+    package var paymentMethod: PaymentMethodModel {
         storedCardPaymentMethod
     }
 
@@ -27,13 +27,13 @@ package final class StoredCardSecurityCodeComponent: StoredPaymentComponent, Loc
     package let type: PaymentComponentType = .stored
     package let requiresUserInteraction: Bool = true
 
-    private let storedCardPaymentMethod: StoredCardPaymentMethod
+    private let storedCardPaymentMethod: StoredCardPaymentMethodModel
     private let theme: CheckoutTheme
 
     // MARK: - Initializers
 
     package init(
-        storedCardPaymentMethod: StoredCardPaymentMethod,
+        storedCardPaymentMethod: StoredCardPaymentMethodModel,
         context: AdyenContext,
         theme: CheckoutTheme
     ) {

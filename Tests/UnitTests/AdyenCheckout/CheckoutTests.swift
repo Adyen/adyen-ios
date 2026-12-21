@@ -10,18 +10,15 @@
 @testable import AdyenComponents
 @testable import AdyenDropIn
 @testable import AdyenSession
+@testable import AdyenUI
 import UIKit
 import XCTest
 
 @MainActor
 final class CheckoutTests: XCTestCase {
-    /// Used when the advanced (non-session) action flow has no server-provided
-    /// resultCode to report — see `Checkout.didComplete(from:)`.
-    private static let missingResultCode = ""
-    
     var mockProvider: CheckoutProviderMock!
     var configuration: CheckoutConfiguration!
-    var paymentMethods: PaymentMethods!
+    var paymentMethods: PaymentMethodsModel!
     
     private let paymentMethodsDictionary = [
         "storedPaymentMethods": [
@@ -43,7 +40,7 @@ final class CheckoutTests: XCTestCase {
             analyticsApiContext: nil,
             analyticsConfiguration: .init()
         )
-        paymentMethods = try! AdyenCoder.decode(paymentMethodsDictionary) as PaymentMethods
+        paymentMethods = try! AdyenCoder.decode(paymentMethodsDictionary) as PaymentMethodsModel
     }
 
     func test_actionHandlingComponent_withCheckoutLocalizationProvider_shouldResolveLocalizationParametersForActionAndAuthenticationConfigurations() throws {
@@ -63,9 +60,9 @@ final class CheckoutTests: XCTestCase {
         // Then
         let actionLocalizationParameters = try XCTUnwrap(actionComponent.configuration.localizationParameters)
         let authenticationLocalizationParameters = try XCTUnwrap(actionComponent.configuration.authentication.localizationParameters)
-        XCTAssertEqual(localizedString(.checkoutAwaitTitle, actionLocalizationParameters), "Await title custom")
-        XCTAssertEqual(localizedString(.checkoutAwaitDescription, actionLocalizationParameters), "Await description custom")
-        XCTAssertEqual(localizedString(.checkoutAwaitStatus, actionLocalizationParameters), "Await status custom")
+        XCTAssertEqual(localizedString(.awaitTitle, actionLocalizationParameters), "Await title custom")
+        XCTAssertEqual(localizedString(.awaitDescription, actionLocalizationParameters), "Await description custom")
+        XCTAssertEqual(localizedString(.awaitStatus, actionLocalizationParameters), "Await status custom")
         XCTAssertEqual(localizedString(.cardNumberItemTitle, authenticationLocalizationParameters), "Card number")
     }
 
@@ -93,10 +90,10 @@ final class CheckoutTests: XCTestCase {
             provider: mockProvider
         )
         
-        XCTAssertEqual(checkout.paymentMethods.map(\.name), paymentMethods.regular.map(\.name))
-        XCTAssertEqual(checkout.storedPaymentMethods.map(\.identifier), paymentMethods.stored.map(\.identifier))
-        XCTAssertEqual(typeIdentifiers(for: checkout.paymentMethods), typeIdentifiers(for: paymentMethods.regular))
-        XCTAssertEqual(typeIdentifiers(for: checkout.storedPaymentMethods), typeIdentifiers(for: paymentMethods.stored))
+        XCTAssertEqual(checkout.paymentMethods.regular.map(\.name), paymentMethods.regular.map(\.name))
+        XCTAssertEqual(checkout.paymentMethods.stored.map(\.id), paymentMethods.stored.map(\.identifier))
+        XCTAssertEqual(checkout.paymentMethods.regular.map(\.type), paymentMethods.regular.map(\.type))
+        XCTAssertEqual(checkout.paymentMethods.stored.map(\.name), paymentMethods.stored.map(\.name))
         XCTAssertNotNil(checkout.core.session)
         XCTAssertTrue(checkout.core.session === expectedSession)
         XCTAssertEqual(checkout.core.session?.state.identifier, "test_session_id")
@@ -136,10 +133,10 @@ final class CheckoutTests: XCTestCase {
         )
 
         XCTAssertNil(checkout.core.session)
-        XCTAssertEqual(checkout.paymentMethods.map(\.name), paymentMethods.regular.map(\.name))
-        XCTAssertEqual(checkout.storedPaymentMethods.map(\.identifier), paymentMethods.stored.map(\.identifier))
-        XCTAssertEqual(typeIdentifiers(for: checkout.paymentMethods), typeIdentifiers(for: paymentMethods.regular))
-        XCTAssertEqual(typeIdentifiers(for: checkout.storedPaymentMethods), typeIdentifiers(for: paymentMethods.stored))
+        XCTAssertEqual(checkout.paymentMethods.regular.map(\.name), paymentMethods.regular.map(\.name))
+        XCTAssertEqual(checkout.paymentMethods.stored.map(\.id), paymentMethods.stored.map(\.identifier))
+        XCTAssertEqual(checkout.paymentMethods.regular.map(\.type), paymentMethods.regular.map(\.type))
+        XCTAssertEqual(checkout.paymentMethods.stored.map(\.name), paymentMethods.stored.map(\.name))
         XCTAssertTrue(mockProvider.setupPaymentMethodsCalled)
     }
 
@@ -154,8 +151,8 @@ final class CheckoutTests: XCTestCase {
             provider: mockProvider
         )
 
-        XCTAssertTrue(checkout.paymentMethods.isEmpty)
-        XCTAssertTrue(checkout.storedPaymentMethods.isEmpty)
+        XCTAssertTrue(checkout.paymentMethods.regular.isEmpty)
+        XCTAssertTrue(checkout.paymentMethods.stored.isEmpty)
     }
 
     func testSetupWithPaymentMethods_Failure() async {
@@ -250,7 +247,7 @@ final class CheckoutTests: XCTestCase {
         )
 
         let received = try XCTUnwrap(mockProvider.advancedCallbacks)
-        let paymentMethod = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        let paymentMethod = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
         let data = PaymentComponentData(paymentMethodDetails: BLIKDetails(paymentMethod: paymentMethod, blikCode: "code"), order: nil)
         guard case .retry = await received.onSubmit(data) else { return XCTFail("Expected retry") }
         let details = ActionComponentData(details: AwaitActionDetails(payload: "payload"), paymentData: "data")
@@ -262,7 +259,7 @@ final class CheckoutTests: XCTestCase {
         received.onFailure(CheckoutError(code: .cancelled, message: "Cancelled"))
         XCTAssertTrue(completed)
         XCTAssertTrue(failed)
-        XCTAssertFalse(checkout.paymentMethods.isEmpty)
+        XCTAssertFalse(checkout.paymentMethods.regular.isEmpty)
     }
 
     func test_setupActionOnly_shouldForwardRequiredAndOptionalCallbacksToProvider() async throws {
@@ -300,7 +297,7 @@ final class CheckoutTests: XCTestCase {
     
     func test_didSubmit_withSessionAndMissingOnSubmit_shouldPerformSubmit() async throws {
         let onCompleteExpectation = expectation(description: "onComplete called")
-        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
         let paymentData = PaymentComponentData(
             paymentMethodDetails: BLIKDetails(paymentMethod: blik, blikCode: "code"),
             order: nil
@@ -325,7 +322,7 @@ final class CheckoutTests: XCTestCase {
     
     func test_didSubmit_withSessionPerformSubmitError_shouldCallOnFailure() async throws {
         let onFailureExpectation = expectation(description: "onFailure called")
-        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
         let paymentData = PaymentComponentData(
             paymentMethodDetails: BLIKDetails(paymentMethod: blik, blikCode: "code"),
             order: nil
@@ -348,7 +345,7 @@ final class CheckoutTests: XCTestCase {
     
     func test_didSubmit_withNoOnBeforeSubmit_shouldPerformSubmitDirectly() async throws {
         let onCompleteExpectation = expectation(description: "onComplete called")
-        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
         let paymentData = PaymentComponentData(
             paymentMethodDetails: BLIKDetails(paymentMethod: blik, blikCode: "code"),
             order: nil
@@ -370,7 +367,7 @@ final class CheckoutTests: XCTestCase {
     
     func test_didSubmit_withOnBeforeSubmitProceed_shouldApplyModifiedData() async throws {
         let onCompleteExpectation = expectation(description: "onComplete called")
-        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
         let paymentData = PaymentComponentData(
             paymentMethodDetails: BLIKDetails(paymentMethod: blik, blikCode: "code"),
             order: nil
@@ -400,7 +397,7 @@ final class CheckoutTests: XCTestCase {
     
     func test_didSubmit_withOnBeforeSubmitProceedAndSessionData_shouldRefreshSession() async throws {
         let onCompleteExpectation = expectation(description: "onComplete called")
-        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
         let paymentData = PaymentComponentData(
             paymentMethodDetails: BLIKDetails(paymentMethod: blik, blikCode: "code"),
             order: nil
@@ -428,7 +425,7 @@ final class CheckoutTests: XCTestCase {
     func test_didSubmit_withOnBeforeSubmitAbort_shouldStopLoadingAndNotCallOnFailure() async throws {
         let onFailureExpectation = expectation(description: "onFailure should NOT be called")
         onFailureExpectation.isInverted = true
-        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
         let paymentData = PaymentComponentData(
             paymentMethodDetails: BLIKDetails(paymentMethod: blik, blikCode: "code"),
             order: nil
@@ -452,7 +449,7 @@ final class CheckoutTests: XCTestCase {
     }
     
     func test_paymentComponentData_replacingBeforeSubmitData_shouldOverrideShopperFields() throws {
-        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
         let original = PaymentComponentData(
             paymentMethodDetails: BLIKDetails(paymentMethod: blik, blikCode: "code"),
             order: nil
@@ -481,7 +478,7 @@ final class CheckoutTests: XCTestCase {
     func test_didSubmit_callsOnSubmit_whenSet() async throws {
         let expectation = expectation(description: "onSubmit called")
         var didCallSubmit = false
-        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
         let blikDetails = BLIKDetails(
             paymentMethod: blik,
             blikCode: "code"
@@ -511,36 +508,31 @@ final class CheckoutTests: XCTestCase {
     
     // MARK: - isPaymentMethodAvailable(for:) Tests
 
-    func test_isPaymentMethodAvailable_withPaymentMethodWithoutRequirements_shouldReturnTrue() {
+    func test_isPaymentMethodAvailable_withPaymentMethodWithoutRequirements_shouldReturnTrue() throws {
         let sut = makeAdvancedCheckoutCore(paymentMethods: paymentMethods)
+        let blik = try XCTUnwrap(sut.paymentMethods.regular.first { $0.type == .blik })
 
-        XCTAssertTrue(sut.isPaymentMethodAvailable(for: .blik))
+        XCTAssertTrue(sut.isPaymentMethodAvailable(for: blik))
     }
 
-    func test_isPaymentMethodAvailable_withTypeNotInPaymentMethods_shouldReturnFalse() {
+    func test_isPaymentMethodAvailable_withMethodNotInPaymentMethods_shouldReturnFalse() {
         let sut = makeAdvancedCheckoutCore(paymentMethods: paymentMethods)
 
-        XCTAssertFalse(sut.isPaymentMethodAvailable(for: .ideal))
+        XCTAssertFalse(sut.isPaymentMethodAvailable(for: PaymentMethodStub(id: "missing-ideal", type: .ideal, name: "iDEAL")))
     }
 
     func test_isPaymentMethodAvailable_withoutPaymentMethods_shouldReturnFalse() {
         let sut = makeAdvancedCheckoutCore()
 
-        XCTAssertFalse(sut.isPaymentMethodAvailable(for: .scheme))
-    }
-
-    func test_isPaymentMethodAvailable_withTypeOnlyInStoredPaymentMethods_shouldReturnFalse() {
-        let sut = makeAdvancedCheckoutCore(paymentMethods: paymentMethods)
-
-        XCTAssertTrue(paymentMethods.stored.contains { $0.type == .bcmc })
-        XCTAssertFalse(sut.isPaymentMethodAvailable(for: .bcmc))
+        XCTAssertFalse(sut.isPaymentMethodAvailable(for: PaymentMethodStub(id: "missing-scheme", type: .scheme, name: "Card")))
     }
 
     func test_isPaymentMethodAvailable_withApplePayWithoutConfiguration_shouldReturnFalseAndCreationShouldFail() throws {
         let sut = try makeAdvancedCheckoutCore(paymentMethods: makePaymentMethodsIncludingApplePay())
+        let applePay = try XCTUnwrap(sut.paymentMethods.regular.first { $0.type == .applePay })
 
-        XCTAssertFalse(sut.isPaymentMethodAvailable(for: .applePay))
-        XCTAssertThrowsError(try sut.createPaymentComponent(for: .applePay))
+        XCTAssertFalse(sut.isPaymentMethodAvailable(for: applePay))
+        XCTAssertThrowsError(try sut.createPaymentComponent(for: applePay))
     }
 
     func test_isPaymentMethodAvailable_shouldMatchPaymentComponentCreation() throws {
@@ -550,10 +542,10 @@ final class CheckoutTests: XCTestCase {
         let paymentMethods = try makePaymentMethodsIncludingApplePay()
         let sut = makeAdvancedCheckoutCore(paymentMethods: paymentMethods)
 
-        for paymentMethod in paymentMethods.regular {
-            let canCreateComponent = (try? sut.createPaymentComponent(for: paymentMethod.type)) != nil
+        for paymentMethod in sut.paymentMethods.regular {
+            let canCreateComponent = (try? sut.createPaymentComponent(for: paymentMethod)) != nil
             XCTAssertEqual(
-                sut.isPaymentMethodAvailable(for: paymentMethod.type),
+                sut.isPaymentMethodAvailable(for: paymentMethod),
                 canCreateComponent,
                 "Availability and component creation disagree for \(paymentMethod.type.rawValue)"
             )
@@ -569,90 +561,146 @@ final class CheckoutTests: XCTestCase {
             callbacks: AdvancedCheckoutCallbacks.test(),
             provider: mockProvider
         )
+        let blik = try XCTUnwrap(checkout.paymentMethods.regular.first { $0.type == .blik })
 
-        XCTAssertTrue(checkout.isPaymentMethodAvailable(for: .blik))
-        XCTAssertFalse(checkout.isPaymentMethodAvailable(for: .ideal))
+        XCTAssertTrue(checkout.isPaymentMethodAvailable(for: blik))
+        XCTAssertFalse(checkout.isPaymentMethodAvailable(for: PaymentMethodStub(id: "missing-ideal", type: .ideal, name: "iDEAL")))
     }
 
-    // MARK: - createPaymentComponent(for type:) Tests
-    
-    func test_createPaymentComponent_forType_returnsComponent_whenPaymentMethodExists() throws {
+    // MARK: - createPaymentComponent(for:) Regular Tests
+
+    func test_createPaymentComponent_forRegularMethod_returnsComponent_whenPaymentMethodExists() throws {
         // Given
         let sut = makeAdvancedCheckoutCore(paymentMethods: paymentMethods)
-        
+        let blik = try XCTUnwrap(sut.paymentMethods.regular.first { $0.type == .blik })
+
         // When
-        let component = try sut.createPaymentComponent(for: .blik)
-        
+        let component = try sut.createPaymentComponent(for: blik)
+
         // Then
         XCTAssertNotNil(component.viewController)
     }
-    
-    func test_createPaymentComponent_forType_throws_whenPaymentMethodDoesNotExist() {
+
+    func test_createPaymentComponent_forRegularMethod_throws_whenPaymentMethodDoesNotExist() {
         // Given
         let sut = makeAdvancedCheckoutCore(paymentMethods: paymentMethods)
-        
+
         // When / Then
-        XCTAssertThrowsError(try sut.createPaymentComponent(for: .ideal))
+        XCTAssertThrowsError(try sut.createPaymentComponent(for: PaymentMethodStub(id: "missing-ideal", type: .ideal, name: "iDEAL")))
     }
-    
-    func test_createPaymentComponent_forType_throws_whenPaymentMethodsIsNil() {
+
+    func test_createPaymentComponent_forRegularMethod_throws_whenPaymentMethodsAreEmpty() {
         // Given
         let sut = makeAdvancedCheckoutCore()
-        
+
         // When / Then
-        XCTAssertThrowsError(try sut.createPaymentComponent(for: .scheme))
+        XCTAssertThrowsError(try sut.createPaymentComponent(for: PaymentMethodStub(id: "missing-scheme", type: .scheme, name: "Card")))
     }
-    
-    func test_createPaymentComponent_forScheme_returnsCardComponent() throws {
+
+    func test_createPaymentComponent_forScheme_returnsViewController() throws {
         // Given
         let sut = makeAdvancedCheckoutCore(paymentMethods: paymentMethods)
-        
+        let scheme = try XCTUnwrap(sut.paymentMethods.regular.first { $0.type == .scheme })
+
         // When
-        let component = try sut.createPaymentComponent(for: .scheme)
-        
+        let component = try sut.createPaymentComponent(for: scheme)
+
         // Then
         XCTAssertNotNil(component.viewController)
     }
-    
-    // MARK: - createPaymentComponent(for identifier:) Tests
-    
-    func test_createPaymentComponent_forIdentifier_returnsComponent_whenStoredMethodExists() throws {
+
+    func test_createPaymentComponent_forIdeal_isAvailableAndReturnsGenericPaymentComponent() throws {
         // Given
-        let sut = makeAdvancedCheckoutCore(paymentMethods: paymentMethods)
-        let storedMethodIdentifier = try XCTUnwrap(paymentMethods.stored.first?.identifier)
-        
+        let paymentMethodsWithIdeal = try AdyenCoder.decode([
+            "paymentMethods": [
+                ["type": "ideal", "name": "iDEAL"]
+            ]
+        ]) as PaymentMethodsModel
+        let checkout = Checkout(core: makeAdvancedCheckoutCore(paymentMethods: paymentMethodsWithIdeal))
+        let ideal = try XCTUnwrap(checkout.paymentMethods.regular.first { $0.type == .ideal })
+
         // When
-        _ = try sut.createPaymentComponent(for: storedMethodIdentifier)
+        XCTAssertTrue(checkout.isPaymentMethodAvailable(for: ideal))
+        let component = try checkout.createPaymentComponent(for: ideal)
+
+        // Then
+        XCTAssertNotNil(component.viewController)
+        XCTAssertTrue(component.paymentComponent is GenericPaymentComponent)
+        let model = try XCTUnwrap(component.paymentComponent.paymentMethod as? GenericPaymentMethodModel)
+        XCTAssertEqual(model.type, .ideal)
+        XCTAssertEqual(model.name, "iDEAL")
     }
-    
-    func test_createPaymentComponent_forIdentifier_throws_whenStoredMethodDoesNotExist() {
+
+    func test_createPaymentComponent_forIssuerList_isAvailableAndReturnsIssuerListComponent() throws {
+        // Given
+        let paymentMethodsWithIssuerList = try AdyenCoder.decode([
+            "paymentMethods": [
+                [
+                    "type": "eps",
+                    "name": "EPS",
+                    "issuers": [
+                        ["id": "issuer_1", "name": "Issuer 1"]
+                    ]
+                ]
+            ]
+        ] as [String: Any]) as PaymentMethodsModel
+        let checkout = Checkout(core: makeAdvancedCheckoutCore(paymentMethods: paymentMethodsWithIssuerList))
+        let eps = try XCTUnwrap(checkout.paymentMethods.regular.first { $0.type == .eps })
+
+        // When
+        XCTAssertTrue(checkout.isPaymentMethodAvailable(for: eps))
+        let component = try checkout.createPaymentComponent(for: eps)
+
+        // Then
+        XCTAssertNotNil(component.viewController)
+        let issuerListComponent = try XCTUnwrap(component.paymentComponent as? IssuerListComponent)
+        let model = try XCTUnwrap(issuerListComponent.paymentMethod as? IssuerListPaymentMethodModel)
+        XCTAssertEqual(model.type, .eps)
+        XCTAssertEqual(model.name, "EPS")
+        XCTAssertEqual(model.issuers.map(\.identifier), ["issuer_1"])
+    }
+
+    // MARK: - createPaymentComponent(for:) Stored Tests
+
+    func test_createPaymentComponent_forStoredMethod_returnsComponent_whenStoredMethodExists() throws {
         // Given
         let sut = makeAdvancedCheckoutCore(paymentMethods: paymentMethods)
-        
-        // When / Then
-        XCTAssertThrowsError(try sut.createPaymentComponent(for: "non-existent-identifier"))
+        let storedMethod = try XCTUnwrap(sut.paymentMethods.stored.first)
+
+        // When
+        _ = try sut.createPaymentComponent(for: storedMethod)
     }
-    
-    func test_createPaymentComponent_forIdentifier_throws_whenPaymentMethodsIsNil() {
+
+    func test_createPaymentComponent_withUnknownId_throws() {
+        // Given
+        let sut = makeAdvancedCheckoutCore(paymentMethods: paymentMethods)
+
+        // When / Then
+        let missingMethod = PaymentMethodStub(id: "non-existent-identifier", type: .scheme, name: "Card")
+        XCTAssertThrowsError(try sut.createPaymentComponent(for: missingMethod))
+    }
+
+    func test_createPaymentComponent_withUnknownId_throws_whenPaymentMethodsAreEmpty() {
         // Given
         let sut = makeAdvancedCheckoutCore()
-        
+
         // When / Then
-        XCTAssertThrowsError(try sut.createPaymentComponent(for: "any-identifier"))
+        XCTAssertThrowsError(try sut.createPaymentComponent(for: PaymentMethodStub(id: "any-identifier", type: .scheme, name: "Card")))
     }
-    
-    func test_createPaymentComponent_forIdentifier_returnsCorrectStoredMethod() throws {
+
+    func test_createPaymentComponent_forStoredCard_returnsCorrectStoredMethod() throws {
         // Given
         let sut = makeAdvancedCheckoutCore(paymentMethods: paymentMethods)
-        
-        // Get the first stored card identifier
-        guard let storedCard = paymentMethods.stored.first(where: { $0 is StoredCardPaymentMethod }) else {
+
+        guard let storedCard = sut.paymentMethods.stored.first(where: { $0 is StoredCardPaymentMethod }) else {
             XCTFail("Expected stored card payment method in test data")
             return
         }
-        
+
         // When
-        _ = try sut.createPaymentComponent(for: storedCard.identifier)
+        let component = try sut.createPaymentComponent(for: storedCard)
+        let storedModel = try XCTUnwrap(component.paymentComponent.paymentMethod as? StoredCardPaymentMethodModel)
+        XCTAssertEqual(storedModel.identifier, storedCard.id)
     }
     
     // MARK: - Action-Only Setup Tests
@@ -711,7 +759,7 @@ final class CheckoutTests: XCTestCase {
     func test_didSubmit_responseWithoutAction_callsOnComplete() async throws {
         let onSubmitExpectation = expectation(description: "onSubmit called")
         let onCompleteExpectation = expectation(description: "onComplete called")
-        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
         let paymentData = PaymentComponentData(
             paymentMethodDetails: BLIKDetails(paymentMethod: blik, blikCode: "code"),
             order: nil
@@ -735,7 +783,7 @@ final class CheckoutTests: XCTestCase {
     
     func test_didProvide_withSessionAndMissingOnAdditionalDetails_shouldPerformAdditionalDetails() async throws {
         let onCompleteExpectation = expectation(description: "onComplete called")
-        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
         let paymentComponent = PaymentComponentMock(paymentMethod: blik)
         let actionData = ActionComponentData(
             details: AwaitActionDetails(payload: "payload"),
@@ -756,23 +804,6 @@ final class CheckoutTests: XCTestCase {
         
         XCTAssertTrue(session.performAdditionalDetailsCalled)
         XCTAssertFalse(session.didProvideCalled)
-    }
-    
-    func test_didComplete_withSessionCurrentResult_shouldCallOnComplete() async throws {
-        let onCompleteExpectation = expectation(description: "onComplete called")
-        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
-        let session = makeSessionMock()
-        session.state.resultCode = .authorised
-        session.state.sessionResult = "test-session-result"
-        let onComplete: CheckoutCompletionHandler = { result in
-            XCTAssertEqual(result.resultCode, .authorised)
-            onCompleteExpectation.fulfill()
-        }
-        let sut = makeSessionCheckoutCore(session: session, callbacks: .test(onComplete: onComplete))
-        sut.pendingPaymentComponent = PaymentComponentMock(paymentMethod: blik)
-        
-        sut.didComplete(from: ActionComponentMock())
-        await fulfillment(of: [onCompleteExpectation], timeout: 1)
     }
     
     func test_didProvide_callsOnAdditionalDetails_whenSet() async {
@@ -839,7 +870,7 @@ final class CheckoutTests: XCTestCase {
         let onSubmitExpectation = expectation(description: "onSubmit called")
         let onCompleteExpectation = expectation(description: "onComplete called")
         var onFailureCalled = false
-        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        let blik = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
         let paymentData = PaymentComponentData(
             paymentMethodDetails: BLIKDetails(paymentMethod: blik, blikCode: "code"),
             order: nil
@@ -916,14 +947,10 @@ final class CheckoutTests: XCTestCase {
         XCTAssertFalse(result)
     }
 
-    private func typeIdentifiers(for values: [some Any]) -> [ObjectIdentifier] {
-        values.map { value in ObjectIdentifier(type(of: value)) }
-    }
-
-    private func makePaymentMethodsIncludingApplePay() throws -> PaymentMethods {
+    private func makePaymentMethodsIncludingApplePay() throws -> PaymentMethodsModel {
         var dictionary = paymentMethodsDictionary
         dictionary["paymentMethods"]?.append(applePayDictionary)
-        return try AdyenCoder.decode(dictionary) as PaymentMethods
+        return try AdyenCoder.decode(dictionary) as PaymentMethodsModel
     }
 
     private func makeSessionCheckoutCore(
@@ -945,7 +972,7 @@ final class CheckoutTests: XCTestCase {
 
     private func makeAdvancedCheckoutCore(
         callbacks: AdvancedCheckoutCallbacks = AdvancedCheckoutCallbacks.test(),
-        paymentMethods: PaymentMethods? = nil
+        paymentMethods: PaymentMethodsModel? = nil
     ) -> CheckoutCore {
         CheckoutCore(
             configuration: configuration,
@@ -999,4 +1026,10 @@ private final class CheckoutLocalizationProviderMock: CheckoutLocalizationProvid
     func localizedString(_ key: CheckoutLocalizationKey, locale: Locale) -> String? {
         values[key]
     }
+}
+
+private struct PaymentMethodStub: PaymentMethod {
+    let id: String
+    let type: PaymentMethodType
+    let name: String
 }

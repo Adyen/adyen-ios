@@ -23,7 +23,7 @@ internal class DropInViewModel: DropInViewModelProtocol {
     internal let title: String
     private let componentManager: ComponentManager
     private let apiClient: AsyncAPIClientProtocol
-    private let paymentMethods: PaymentMethods
+    private let paymentMethods: PaymentMethodsModel
     private let context: AdyenContext
     private let configuration: DropInConfiguration
 
@@ -33,7 +33,7 @@ internal class DropInViewModel: DropInViewModelProtocol {
         title: String,
         componentManager: ComponentManager,
         apiClient: AsyncAPIClientProtocol,
-        paymentMethods: PaymentMethods,
+        paymentMethods: PaymentMethodsModel,
         context: AdyenContext,
         configuration: DropInConfiguration
     ) {

@@ -14,7 +14,7 @@ package final class BACSViewModel {
 
     // MARK: - Properties
 
-    private let paymentMethod: BACSDirectDebitPaymentMethod
+    private let paymentMethod: BACSDirectDebitPaymentMethodModel
     internal let configuration: BasicComponentConfiguration
     private let tracker: BACSDirectDebitComponentTrackerProtocol
     private let itemsFactory: BACSItemsFactoryProtocol
@@ -47,7 +47,7 @@ package final class BACSViewModel {
     // MARK: - Initializers
 
     package init(
-        paymentMethod: BACSDirectDebitPaymentMethod,
+        paymentMethod: BACSDirectDebitPaymentMethodModel,
         amount: Amount?,
         configuration: BasicComponentConfiguration,
         tracker: BACSDirectDebitComponentTrackerProtocol,

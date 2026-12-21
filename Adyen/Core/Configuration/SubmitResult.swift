@@ -35,9 +35,9 @@ package struct PartialPayment {
     
     /// Updated payment methods for the continuation flow. Callers must always provide an updated
     /// list when returning a partial-payment continuation.
-    package let paymentMethods: PaymentMethods
+    package let paymentMethods: PaymentMethodsModel
     
-    package init(order: PartialPaymentOrder, paymentMethods: PaymentMethods) {
+    package init(order: PartialPaymentOrder, paymentMethods: PaymentMethodsModel) {
         self.order = order
         self.paymentMethods = paymentMethods
     }

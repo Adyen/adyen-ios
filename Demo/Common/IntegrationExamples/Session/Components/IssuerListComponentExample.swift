@@ -87,14 +87,20 @@ internal final class IssuerListComponentExample: InitialDataFlowProtocol {
 
     private func issuerListComponent(from session: Session) throws -> IssuerListComponent {
         let paymentMethods = session.state.paymentMethods
-        guard let paymentMethod = paymentMethods.paymentMethod(ofType: IssuerListPaymentMethod.self) else {
-            throw IntegrationError.paymentMethodNotAvailable(paymentMethod: IssuerListPaymentMethod.self)
+        guard let paymentMethod = paymentMethods.paymentMethod(ofType: IssuerListPaymentMethodModel.self) else {
+            throw IntegrationError.paymentMethodNotAvailable(paymentMethod: IssuerListPaymentMethodModel.self)
         }
         guard let context else {
             fatalError("AdyenContext is not initialized")
         }
 
-        return IssuerListComponent(paymentMethod: paymentMethod, context: context)
+        return IssuerListComponent(
+            paymentMethod: paymentMethod,
+            context: context,
+            configuration: IssuerListConfiguration(
+                theme: ConfigurationConstants.current.themeSettings.checkoutTheme
+            )
+        )
         // TODO: Migrate to Checkout — Session no longer conforms to PaymentComponentDelegate in v6.
         // component.delegate = session
     }

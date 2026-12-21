@@ -93,6 +93,8 @@ internal class PaymentActionViewController: UIViewController {
 
     private func setupNavigationItem() {
         navigationItem.title = actionViewController.title
+        // An action is a one-way screen, so its title stays inline and never takes a large title from the screen it is pushed on.
+        navigationItem.largeTitleDisplayMode = .never
         navigationItem.hidesBackButton = true
 
         let cancelButton = UIBarButtonItem(

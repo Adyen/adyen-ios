@@ -13,7 +13,7 @@ import XCTest
 @MainActor
 class PayToComponentUITests: XCTestCase {
 
-    private lazy var paymentMethod: PayToPaymentMethod = .init(
+    private lazy var paymentMethod: PayToPaymentMethodModel = .init(
         type: .payTo,
         name: "payto"
     )

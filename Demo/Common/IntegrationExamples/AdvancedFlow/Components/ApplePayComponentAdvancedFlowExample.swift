@@ -48,7 +48,7 @@ internal final class ApplePayComponentAdvancedFlowExample: InitialDataAdvancedFl
         }
     }
 
-    private func applePayComponent(from paymentMethods: PaymentMethods) async throws -> CheckoutPaymentComponent {
+    private func applePayComponent(from paymentMethods: PaymentMethodsModel) async throws -> CheckoutPaymentComponent {
         let configuration = try CheckoutConfiguration(
             environment: ConfigurationConstants.componentsEnvironment,
             clientKey: ConfigurationConstants.clientKey,
@@ -59,6 +59,7 @@ internal final class ApplePayComponentAdvancedFlowExample: InitialDataAdvancedFl
             try ConfigurationConstants.current
                 .applePayConfiguration(using: .demoWithShippingFields)
         }
+        .theme(ConfigurationConstants.current.themeSettings.checkoutTheme)
 
         let callbacks = AdvancedCheckoutCallbacks(
             onSubmit: { [weak self] data in
@@ -147,7 +148,15 @@ internal final class ApplePayComponentAdvancedFlowExample: InitialDataAdvancedFl
 
         self.checkout = checkout
 
-        return try checkout.createPaymentComponent(for: .applePay)
+        guard let paymentMethod = checkout.paymentMethods.regular.first(where: { $0.type == .applePay }) else {
+            throw CheckoutError(code: .paymentMethodFailure, message: "Payment method applepay is not available.")
+        }
+
+        guard checkout.isPaymentMethodAvailable(for: paymentMethod) else {
+            throw CheckoutError(code: .paymentMethodFailure, message: "Apple Pay is not available on this device.")
+        }
+
+        return try checkout.createPaymentComponent(for: paymentMethod)
     }
 
     // MARK: - Backend calls

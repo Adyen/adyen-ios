@@ -7,19 +7,28 @@
     "(Requires API version 70 or higher)" : {
 
     },
+    "(Returns separate credit and debit card payment methods)" : {
+
+    },
+    "3D Secure" : {
+
+    },
     "Actions" : {
 
     },
-    "adyen.card.stored.title" : {
+    "Adds shipping fields and amount modifiers." : {
+
+    },
+    "adyen.card.numberItem.title" : {
       "extractionState" : "manual"
     },
-    "adyen.dropIn.stored.title" : {
+    "adyen.submitButton.formatted" : {
       "extractionState" : "manual",
       "localizations" : {
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Confirm %@ payment - HI"
+            "value" : "Pay %@ - HI"
           }
         }
       }
@@ -55,10 +64,19 @@
     "Apple Pay" : {
 
     },
+    "Apple Pay express" : {
+
+    },
+    "Apple Pay requires at least one of 3D Secure or EMV. Use EMV to test China UnionPay cards." : {
+
+    },
     "Billing Address" : {
 
     },
     "Card Component" : {
+
+    },
+    "Card Scanner" : {
 
     },
     "Components" : {
@@ -67,13 +85,22 @@
     "Configuration" : {
 
     },
+    "Custom Colors" : {
+
+    },
     "Default" : {
 
     },
     "DropIn" : {
 
     },
+    "EMV" : {
+
+    },
     "Force Card RedirectAction" : {
+
+    },
+    "Funding Source" : {
 
     },
     "Hide for brands: %@" : {
@@ -98,6 +125,9 @@
 
     },
     "Korean Authentication Mode" : {
+
+    },
+    "Merchant Capabilities" : {
 
     },
     "Mode" : {
@@ -128,6 +158,9 @@
 
     },
     "Social Security Number Mode" : {
+
+    },
+    "Split Card Funding Sources" : {
 
     },
     "Start With Last Stored Payment Method" : {

@@ -226,8 +226,8 @@ class StoredCardSecurityCodeComponentTests: XCTestCase {
         publicKey: String = Dummy.publicKey,
         analyticsProvider: AnyAnalyticsProvider? = nil
     ) -> StoredCardSecurityCodeComponent {
-        let paymentMethod = StoredCardPaymentMethod(
-            type: .card,
+        let paymentMethod = StoredCardPaymentMethodModel(
+            type: .scheme,
             name: "name",
             identifier: "id",
             fundingSource: .credit,

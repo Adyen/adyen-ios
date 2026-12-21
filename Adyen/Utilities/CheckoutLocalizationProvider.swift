@@ -10,9 +10,9 @@ import Foundation
 // Android: https://github.com/Adyen/adyen-android/blob/main/core/src/main/java/com/adyen/checkout/core/common/localization/CheckoutLocalizationKey.kt
 /// A localization key passed to ``CheckoutLocalizationProvider``.
 ///
-/// Compare against the well-known static members (e.g. `.cardNumber`) to identify which
-/// string the SDK is requesting. New keys may be added in future SDK versions — always
-/// include a `default` branch when switching over values.
+/// Compare against the static members, such as `.cardNumber`, to identify which
+/// string the SDK is requesting. New keys may be added in future SDK versions, so
+/// always include a `default` branch when switching over values.
 public struct CheckoutLocalizationKey: Hashable {
 
     /// The internal ``LocalizationKey`` used for SDK string resolution.
@@ -42,58 +42,99 @@ public struct CheckoutLocalizationKey: Hashable {
 // MARK: - General
 
 extension CheckoutLocalizationKey {
-    public static let generalBack = CheckoutLocalizationKey(name: "generalBack")
+    /// The label of cancel buttons.
+    /// English default: "Cancel".
     public static let generalCancel = CheckoutLocalizationKey(localizationKey: .cancelButton)
-    public static let generalClose = CheckoutLocalizationKey(name: "generalClose")
+    /// The suffix added to the titles of optional fields.
+    /// English default: "(optional)".
     public static let generalOptional = CheckoutLocalizationKey(localizationKey: .fieldTitleOptional)
+    /// The placeholder of search fields.
+    /// English default: "Search…".
     public static let generalSearchHint = CheckoutLocalizationKey(localizationKey: .searchPlaceholder)
-    public static let submitButtonLabelSaveDetails = CheckoutLocalizationKey(localizationKey: .submitButtonLabelSaveDetails)
+    /// The label of the pay button when the amount is zero.
+    /// English default: "Save details".
+    public static let payButtonLabelZeroAmount = CheckoutLocalizationKey(localizationKey: .payButtonLabelZeroAmount)
+    /// The label of the toggle that stores the payment details for future payments.
+    /// English default: "Remember for next time".
+    public static let storeDetailsLabel = CheckoutLocalizationKey(localizationKey: .storeDetailsLabel)
 }
 
-// MARK: - Address
+// MARK: - Country picker
 
 extension CheckoutLocalizationKey {
-    public static let addressCountryPickerTitle = CheckoutLocalizationKey(localizationKey: .addressCountryPickerTitle)
-    public static let addressCountryPickerDescription = CheckoutLocalizationKey(localizationKey: .addressCountryPickerDescription)
+    /// The title of the country picker.
+    /// English default: "Country or region".
+    public static let countryPickerTitle = CheckoutLocalizationKey(localizationKey: .countryPickerTitle)
+    /// The description of the country picker.
+    /// English default: "Search and select your country/region.".
+    public static let countryPickerDescription = CheckoutLocalizationKey(localizationKey: .countryPickerDescription)
 }
 
 // MARK: - Card
 
 extension CheckoutLocalizationKey {
+    /// The title of the card number field.
+    /// English default: "Card number".
     public static let cardNumber = CheckoutLocalizationKey(localizationKey: .cardNumberItemTitle)
+    /// The error shown when the card number is invalid.
+    /// English default: "Enter a valid card number".
     public static let cardNumberInvalid = CheckoutLocalizationKey(localizationKey: .cardNumberItemInvalid)
-    public static let cardNumberInvalidUnsupportedBrand = CheckoutLocalizationKey(localizationKey: .cardNumberItemUnsupportedBrand)
+    /// The title of the expiry date field.
+    /// English default: "Expiry date".
     public static let cardExpiryDate = CheckoutLocalizationKey(localizationKey: .cardExpiryItemTitle)
-    public static let cardExpiryDateHint = CheckoutLocalizationKey(localizationKey: .cardExpiryItemPlaceholder)
+    /// The hint of the expiry date field.
+    /// English default: "Front of card in MM/YY format".
+    public static let cardExpiryDateHint = CheckoutLocalizationKey(localizationKey: .cardExpiryDateHint)
+    /// The error shown when the expiry date is invalid.
+    /// English default: "Enter a valid expiry date. Front of card in MM/YY format".
     public static let cardExpiryDateInvalid = CheckoutLocalizationKey(localizationKey: .cardExpiryItemInvalid)
-    public static let cardExpiryDateInvalidTooOld = CheckoutLocalizationKey(name: "cardExpiryDateInvalidTooOld")
-    public static let cardExpiryDateInvalidTooFarInTheFuture = CheckoutLocalizationKey(name: "cardExpiryDateInvalidTooFarInTheFuture")
-    public static let cardSecurityCode = CheckoutLocalizationKey(localizationKey: .cardSecurityCodeLabel)
+    /// The title of the security code field.
+    /// English default: "Security code".
+    public static let cardSecurityCodeLabel = CheckoutLocalizationKey(localizationKey: .cardSecurityCodeLabel)
+    /// The hint of the security code field for 3-digit security codes.
+    /// English default: "3 digits on back of card".
     public static let cardSecurityCodeHintThreeDigits = CheckoutLocalizationKey(localizationKey: .cardSecurityCodeHintThreeDigits)
+    /// The hint of the security code field for 4-digit security codes.
+    /// English default: "4 digits on front of card".
     public static let cardSecurityCodeHintFourDigits = CheckoutLocalizationKey(localizationKey: .cardSecurityCodeHintFourDigits)
-    public static let cardSecurityCodeErrorEmptyThreeDigits = CheckoutLocalizationKey(localizationKey: .cardSecurityCodeErrorEmptyThreeDigits)
+    /// The error shown when a 3-digit security code is empty.
+    /// English default: "Enter the security code. 3 digits on back of card".
+    public static let cardSecurityCodeErrorEmptyThreeDigits = CheckoutLocalizationKey(
+        localizationKey: .cardSecurityCodeErrorEmptyThreeDigits
+    )
+    /// The error shown when a 4-digit security code is empty.
+    /// English default: "Enter the security code. 4 digits on front of card".
     public static let cardSecurityCodeErrorEmptyFourDigits = CheckoutLocalizationKey(localizationKey: .cardSecurityCodeErrorEmptyFourDigits)
+    /// The error shown when a 3-digit security code is incomplete.
+    /// English default: "Enter a valid security code. 3 digits on back of card".
     public static let cardSecurityCodeErrorIncompleteThreeDigits = CheckoutLocalizationKey(
         localizationKey: .cardSecurityCodeErrorIncompleteThreeDigits
     )
+    /// The error shown when a 4-digit security code is incomplete.
+    /// English default: "Enter a valid security code. 4 digits on front of card".
     public static let cardSecurityCodeErrorIncompleteFourDigits = CheckoutLocalizationKey(
         localizationKey: .cardSecurityCodeErrorIncompleteFourDigits
     )
+    /// The title of the cardholder name field.
+    /// English default: "Name on card".
     public static let cardHolderName = CheckoutLocalizationKey(localizationKey: .cardNameItemTitle)
+    /// The error shown when the cardholder name is invalid.
+    /// English default: "Enter name as shown on card".
     public static let cardHolderNameInvalid = CheckoutLocalizationKey(localizationKey: .cardNameItemInvalid)
-    public static let cardStorePaymentMethod = CheckoutLocalizationKey(localizationKey: .cardStoreDetailsButton)
-    public static let cardDualBrandSelectorTitle = CheckoutLocalizationKey(localizationKey: .creditCardDualBrandTitle)
-    public static let cardDualBrandSelectorDescription = CheckoutLocalizationKey(localizationKey: .creditCardDualBrandDescription)
-    public static let cardSocialSecurityNumber = CheckoutLocalizationKey(name: "cardSocialSecurityNumber")
-    public static let cardSocialSecurityNumberInvalid = CheckoutLocalizationKey(name: "cardSocialSecurityNumberInvalid")
+    /// The label of the toggle that stores the card details for future payments.
+    /// English default: "Remember my card details for future payments".
+    public static let cardStoreDetailsLabel = CheckoutLocalizationKey(localizationKey: .cardStoreDetailsLabel)
+    /// The description of the brand selector for dual-branded cards.
+    /// English default: "You can select the card brand you prefer to pay with. This is optional.".
+    public static let cardDualBrandSelectorDescription = CheckoutLocalizationKey(localizationKey: .cardDualBrandSelectorDescription)
     /// The card installments section title.
     public static let cardInstallmentsTitle = CheckoutLocalizationKey(localizationKey: .cardInstallmentsTitle)
     /// The one-time payment option title.
-    public static let cardInstallmentsOneTime = CheckoutLocalizationKey(localizationKey: .cardInstallmentsOneTime)
+    public static let cardInstallmentsOneTimeLabel = CheckoutLocalizationKey(localizationKey: .cardInstallmentsOneTimeLabel)
     /// The revolving payment option title.
-    public static let cardInstallmentsRevolving = CheckoutLocalizationKey(localizationKey: .cardInstallmentsRevolving)
+    public static let cardInstallmentsRevolvingLabel = CheckoutLocalizationKey(localizationKey: .cardInstallmentsRevolvingLabel)
     /// The regular installments option title. `%@` is replaced by the number of installments.
-    public static let cardInstallmentsRegular = CheckoutLocalizationKey(localizationKey: .cardInstallmentsRegular)
+    public static let cardInstallmentsRegularLabel = CheckoutLocalizationKey(localizationKey: .cardInstallmentsRegularLabel)
     /// The card installments picker title.
     public static let cardInstallmentsPickerTitle = CheckoutLocalizationKey(localizationKey: .cardInstallmentsPickerTitle)
     /// The card installments picker description.
@@ -114,63 +155,168 @@ extension CheckoutLocalizationKey {
 // MARK: - Drop-in
 
 extension CheckoutLocalizationKey {
-    public static let dropInManageFavoritesTitle = CheckoutLocalizationKey(name: "dropInManageFavoritesTitle")
-    public static let dropInManageFavoritesCardsSectionTitle = CheckoutLocalizationKey(name: "dropInManageFavoritesCardsSectionTitle")
-    public static let dropInManageFavoritesOthersSectionTitle = CheckoutLocalizationKey(name: "dropInManageFavoritesOthersSectionTitle")
-    public static let dropInManageFavoritesRemove = CheckoutLocalizationKey(name: "dropInManageFavoritesRemove")
-    public static let dropInManageFavoritesRemoveConfirmation = CheckoutLocalizationKey(name: "dropInManageFavoritesRemoveConfirmation")
-    public static let dropInOtherPaymentMethods = CheckoutLocalizationKey(name: "dropInOtherPaymentMethods")
-    public static let dropInPaymentMethodListDescription = CheckoutLocalizationKey(name: "dropInPaymentMethodListDescription")
-    public static let dropInPaymentMethodListDescriptionCompletePayment = CheckoutLocalizationKey(
-        localizationKey: .dropInPaymentMethodListDescriptionCompletePayment
+    /// The title of the screen for managing stored payment methods.
+    /// English default: "Manage".
+    public static let dropinStoredPaymentMethodManagementTitle = CheckoutLocalizationKey(
+        localizationKey: .dropinStoredPaymentMethodManagementTitle
     )
-    public static let dropInPaymentMethodListDescriptionSaveDetails = CheckoutLocalizationKey(
-        localizationKey: .dropInPaymentMethodListDescriptionSaveDetails
+    /// The description of the screen for managing stored payment methods.
+    /// English default: "Manage your favorite payment methods".
+    public static let dropinStoredPaymentMethodManagementDescription = CheckoutLocalizationKey(
+        localizationKey: .dropinStoredPaymentMethodManagementDescription
     )
-    public static let dropInPaymentMethodListTitleSaveDetails = CheckoutLocalizationKey(
-        localizationKey: .dropInPaymentMethodListTitleSaveDetails
+    /// The title of the cards section when managing stored payment methods.
+    /// English default: "Cards".
+    public static let dropinStoredPaymentMethodManagementCardsSectionTitle = CheckoutLocalizationKey(
+        localizationKey: .dropinStoredPaymentMethodManagementCardsSectionTitle
     )
-    public static let dropInPreselectedPaymentMethodButtonLabel = CheckoutLocalizationKey(
-        localizationKey: .dropInPreselectedPaymentMethodButtonLabel
+    /// The title of the section for other stored payment methods when managing them.
+    /// English default: "Other".
+    public static let dropinStoredPaymentMethodManagementOthersSectionTitle = CheckoutLocalizationKey(
+        localizationKey: .dropinStoredPaymentMethodManagementOthersSectionTitle
     )
-    // swiftlint:disable:next line_length
-    public static let dropInPaymentMethodListFavoritesSectionTitle = CheckoutLocalizationKey(name: "dropInPaymentMethodListFavoritesSectionTitle")
-    // swiftlint:disable:next line_length
-    public static let dropInPaymentMethodListFavoritesSectionAction = CheckoutLocalizationKey(name: "dropInPaymentMethodListFavoritesSectionAction")
-    // swiftlint:disable:next line_length
-    public static let dropInPaymentMethodListOptionsSectionTitle = CheckoutLocalizationKey(name: "dropInPaymentMethodListOptionsSectionTitle")
-    // swiftlint:disable:next line_length
-    public static let dropInPaymentMethodListOptionsTitleWithFavorites = CheckoutLocalizationKey(name: "dropInPaymentMethodListOptionsTitleWithFavorites")
-    public static let dropInPaymentMethodCardDescription = CheckoutLocalizationKey(name: "dropInPaymentMethodCardDescription")
-    public static let dropInStoredPaymentMethodDescription = CheckoutLocalizationKey(localizationKey: .dropInStoredPaymentMethodDescription)
-    // swiftlint:disable:next line_length
-    public static let dropInStoredPaymentMethodDescriptionWithAmount = CheckoutLocalizationKey(localizationKey: .dropInStoredPaymentMethodDescriptionWithAmount)
-    // swiftlint:disable:next line_length
-    public static let dropInStoredPaymentMethodDescriptionSaveDetails = CheckoutLocalizationKey(localizationKey: .dropInStoredPaymentMethodDescriptionSaveDetails)
+    /// The label of the button that removes a stored payment method.
+    /// English default: "Remove".
+    public static let dropinStoredPaymentMethodManagementRemoveLabel = CheckoutLocalizationKey(
+        localizationKey: .removeButton
+    )
+    /// The label of the button that confirms removing a stored payment method. `%@` is replaced by the payment method name.
+    /// English default: "Remove %@".
+    public static let dropinStoredPaymentMethodManagementRemoveConfirmationLabel = CheckoutLocalizationKey(
+        localizationKey: .dropinStoredPaymentMethodManagementRemoveConfirmationLabel
+    )
+    /// The title shown when there are no stored payment methods to manage.
+    /// English default: "Nothing here!".
+    public static let dropinStoredPaymentMethodManagementEmptyTitle = CheckoutLocalizationKey(
+        localizationKey: .dropinStoredPaymentMethodManagementEmptyTitle
+    )
+    /// The description shown when there are no stored payment methods to manage.
+    /// English default: "You have no saved payment methods.".
+    public static let dropinStoredPaymentMethodManagementEmptyDescription = CheckoutLocalizationKey(
+        localizationKey: .dropinStoredPaymentMethodManagementEmptyDescription
+    )
+    /// The title of the payment options when managing stored payment methods.
+    /// English default: "Payment solutions".
+    public static let dropinStoredPaymentMethodManagementPaymentOptionsLabel = CheckoutLocalizationKey(
+        localizationKey: .dropinStoredPaymentMethodManagementPaymentOptionsLabel
+    )
+    /// The error shown when a stored payment method can't be removed.
+    /// English default: "We were unable to remove your payment method, try again later.".
+    public static let dropinStoredPaymentMethodManagementRemovalError = CheckoutLocalizationKey(
+        localizationKey: .dropinStoredPaymentMethodManagementRemovalError
+    )
+    /// The label of the button that shows the other payment methods on the preselected payment method screen.
+    /// English default: "Other payment solutions".
+    public static let dropinPreselectedPaymentMethodOtherPaymentMethodsButtonLabel = CheckoutLocalizationKey(
+        localizationKey: .dropinPreselectedPaymentMethodOtherPaymentMethodsButtonLabel
+    )
+    /// The description of the payment method list.
+    /// English default: "Select your preferred payment solution and complete the payment".
+    public static let dropinPaymentMethodListDescriptionCompletePayment = CheckoutLocalizationKey(
+        localizationKey: .dropinPaymentMethodListDescriptionCompletePayment
+    )
+    /// The description of the payment method list when the amount is zero.
+    /// English default: "Select your preferred payment solution and save your details for future transactions".
+    public static let dropinPaymentMethodListDescriptionSaveDetails = CheckoutLocalizationKey(
+        localizationKey: .dropinPaymentMethodListDescriptionSaveDetails
+    )
+    /// The title of the payment method list when the amount is zero.
+    /// English default: "Save details".
+    public static let dropinPaymentMethodListTitleSaveDetails = CheckoutLocalizationKey(
+        localizationKey: .dropinPaymentMethodListTitleSaveDetails
+    )
+    /// The title of the payment method list when there is no amount.
+    /// English default: "Payment solutions".
+    public static let dropinPaymentMethodListTitlePaymentOptions = CheckoutLocalizationKey(
+        localizationKey: .dropinPaymentMethodListTitlePaymentOptions
+    )
+    /// The label of the pay button on the preselected payment method screen. `%@` is replaced by the payment method name.
+    /// English default: "Use %@".
+    public static let dropinPreselectedPaymentMethodButtonLabel = CheckoutLocalizationKey(
+        localizationKey: .dropinPreselectedPaymentMethodButtonLabel
+    )
+    /// The title of the stored payment methods section in the payment method list.
+    /// English default: "Favorites".
+    public static let dropinPaymentMethodListFavoritesSectionTitle = CheckoutLocalizationKey(
+        localizationKey: .paymentMethodsStoredMethods
+    )
+    /// The label of the button that opens the screen for managing stored payment methods.
+    /// English default: "Manage".
+    public static let dropinPaymentMethodListFavoritesSectionActionLabel = CheckoutLocalizationKey(
+        localizationKey: .dropinPaymentMethodListFavoritesSectionActionLabel
+    )
+    /// The title of the section for the other payment methods when the list also shows stored payment methods.
+    /// English default: "Others".
+    public static let dropinPaymentMethodListPaymentOptionsSectionTitleWithFavorites = CheckoutLocalizationKey(
+        localizationKey: .paymentMethodsOtherMethods
+    )
+    /// The description of a stored payment method when there is no amount. `%@` is replaced by the payment method name.
+    /// English default: "Use %@ to pay".
+    public static let dropinStoredPaymentMethodDescription = CheckoutLocalizationKey(localizationKey: .dropinStoredPaymentMethodDescription)
+    /// The description of a stored payment method. The first `%@` is replaced by the payment method name
+    /// and the second by the formatted amount.
+    /// English default: "Use %1$@ to pay %2$@".
+    public static let dropinStoredPaymentMethodDescriptionWithAmount = CheckoutLocalizationKey(
+        localizationKey: .dropinStoredPaymentMethodDescriptionWithAmount
+    )
+    /// The description of a stored payment method when the amount is zero. `%@` is replaced by the payment method name.
+    /// English default: "Use %@ to save details".
+    public static let dropinStoredPaymentMethodDescriptionSaveDetails = CheckoutLocalizationKey(
+        localizationKey: .dropinStoredPaymentMethodDescriptionSaveDetails
+    )
+    /// The status shown for an expired stored payment method.
+    /// English default: "Expired".
+    public static let dropinStoredPaymentMethodStatusExpired = CheckoutLocalizationKey(
+        localizationKey: .dropinStoredPaymentMethodStatusExpired
+    )
+    /// The description of the screen for payment methods without input fields.
+    /// English default: "You will be guided to the next step of the process.".
+    public static let dropinGenericPaymentMethodDescription = CheckoutLocalizationKey(
+        localizationKey: .dropinGenericPaymentMethodDescription
+    )
+    /// The status shown while a payment method without input fields is processing.
+    /// English default: "Processing…".
+    public static let dropinGenericPaymentMethodProgressStatus = CheckoutLocalizationKey(
+        localizationKey: .dropinGenericPaymentMethodProgressStatus
+    )
 }
 
 // MARK: - Await
 
 extension CheckoutLocalizationKey {
-    public static let awaitTitle = CheckoutLocalizationKey(localizationKey: .checkoutAwaitTitle)
-    public static let awaitDescription = CheckoutLocalizationKey(localizationKey: .checkoutAwaitDescription)
-    public static let awaitStatus = CheckoutLocalizationKey(localizationKey: .checkoutAwaitStatus)
+    /// The title of the screen shown while waiting for the shopper to complete the payment elsewhere.
+    /// English default: "Awaiting".
+    public static let awaitTitle = CheckoutLocalizationKey(localizationKey: .awaitTitle)
+    /// The description of the screen shown while waiting for the shopper to complete the payment elsewhere.
+    /// English default: "Complete the payment in the provider's application or website.".
+    public static let awaitDescription = CheckoutLocalizationKey(localizationKey: .awaitDescription)
+    /// The status shown while waiting for the shopper to complete the payment elsewhere.
+    /// English default: "Awaiting completion…".
+    public static let awaitStatus = CheckoutLocalizationKey(localizationKey: .awaitStatus)
 }
 
-// MARK: - MBWay
+// MARK: - Issuer list
 
 extension CheckoutLocalizationKey {
-    public static let mbwayCountryCode = CheckoutLocalizationKey(name: "mbwayCountryCode")
-    public static let mbwayInvalidPhoneNumber = CheckoutLocalizationKey(name: "mbwayInvalidPhoneNumber")
-    public static let mbwayPhoneNumber = CheckoutLocalizationKey(name: "mbwayPhoneNumber")
+    /// The description of the issuer list.
+    /// English default: "Select your preferred option and press continue".
+    public static let issuerListDescription = CheckoutLocalizationKey(localizationKey: .issuerListDescription)
+    /// The error shown when no issuer is selected.
+    /// English default: "Select an option to continue".
+    public static let issuerListErrorNoSelection = CheckoutLocalizationKey(localizationKey: .issuerListErrorNoSelection)
 }
 
 // MARK: - BLIK
 
 extension CheckoutLocalizationKey {
+    /// The title of the BLIK code field.
+    /// English default: "6-digit code".
     public static let blikCode = CheckoutLocalizationKey(localizationKey: .blikCode)
-    public static let blikCodeHint = CheckoutLocalizationKey(name: "blikCodeHint")
+    /// The error shown when the BLIK code is invalid.
+    /// English default: "Enter 6 numbers".
     public static let blikCodeInvalid = CheckoutLocalizationKey(localizationKey: .blikInvalid)
+    /// The hint of the BLIK code field.
+    /// English default: "Get the code from your banking app.".
     public static let blikHelperText = CheckoutLocalizationKey(localizationKey: .blikHelp)
 }
 
@@ -184,11 +330,18 @@ extension CheckoutLocalizationKey {
 ///
 /// ## Adding support for a completely new language
 /// This protocol is not the recommended path for adding a language that the SDK does not ship.
-/// Instead, place a `.strings` or `.xcstrings` file in your app bundle with the `adyen.*` keys
+/// Instead, place a `.strings` or `.xcstrings` file in your app bundle with the SDK's `adyen.*` and `adyen_checkout_*` keys
 /// translated into the target language. The SDK resolves strings from `Bundle.main` first,
 /// so your translations are picked up automatically with no provider required.
 ///
-// TODO: Provide reference doc/link to the file with all SDK keys
+/// For all SDK keys and their English texts, see the SDK's
+/// [English strings file](https://github.com/Adyen/adyen-ios/blob/develop/Adyen/Assets/en-US.lproj/Localizable.strings).
 public protocol CheckoutLocalizationProvider {
+    /// Returns a custom string for the given key.
+    ///
+    /// - Parameters:
+    ///   - key: The key of the string the SDK is about to show.
+    ///   - locale: The locale the SDK uses for the string.
+    /// - Returns: The string to show, or `nil` to use the SDK's localization for the key.
     func localizedString(_ key: CheckoutLocalizationKey, locale: Locale) -> String?
 }

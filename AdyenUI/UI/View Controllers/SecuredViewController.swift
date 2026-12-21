@@ -26,14 +26,20 @@ package final class SecuredViewController<ChildViewController: UIViewController>
 
     package weak var delegate: ViewControllerDelegate?
 
-    override public var preferredContentSize: CGSize {
+    override package var preferredContentSize: CGSize {
         get { childViewController.preferredContentSize }
         set { childViewController.preferredContentSize = newValue }
     }
 
-    override public var title: String? {
+    override package var title: String? {
         get { childViewController.title }
         set { childViewController.title = newValue }
+    }
+
+    /// The wrapped screen owns the title and the bar buttons, this wrapper only blurs.
+    /// So whoever shows it, pushed or modal, sees the wrapped screen's navigation item.
+    override package var navigationItem: UINavigationItem {
+        childViewController.navigationItem
     }
 
     // MARK: - Initializers
@@ -42,7 +48,7 @@ package final class SecuredViewController<ChildViewController: UIViewController>
     ///
     /// - Parameter child: The wrapped `UIViewController`.
     /// - Parameter style: The UI style.
-    public init(
+    package init(
         child: ChildViewController,
         style: ViewStyle
     ) {
@@ -79,7 +85,7 @@ package final class SecuredViewController<ChildViewController: UIViewController>
 
     // MARK: - View lifecycle
 
-    override public func viewDidLoad() {
+    override package func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = theme.colors.background
         addChildViewController()
@@ -88,12 +94,12 @@ package final class SecuredViewController<ChildViewController: UIViewController>
         delegate?.viewDidLoad(viewController: self)
     }
 
-    override public func viewDidAppear(_ animated: Bool) {
+    override package func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         delegate?.viewDidAppear(viewController: self)
     }
 
-    override public func viewWillAppear(_ animated: Bool) {
+    override package func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         delegate?.viewWillAppear(viewController: self)
     }

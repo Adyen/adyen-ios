@@ -18,7 +18,7 @@ import XCTest
 final class CheckoutCoreDropInTests: XCTestCase {
 
     private var configuration: CheckoutConfiguration!
-    private var paymentMethods: PaymentMethods!
+    private var paymentMethods: PaymentMethodsModel!
 
     override func setUp() {
         super.setUp()
@@ -30,7 +30,7 @@ final class CheckoutCoreDropInTests: XCTestCase {
         paymentMethods = try! AdyenCoder.decode([
             "storedPaymentMethods": [storedCreditCardDictionary],
             "paymentMethods": [creditCardDictionary, blik]
-        ]) as PaymentMethods
+        ]) as PaymentMethodsModel
     }
 
     func test_createDropIn_withoutPaymentMethods_shouldThrowPaymentMethodFailure() {
@@ -158,13 +158,13 @@ final class CheckoutCoreDropInTests: XCTestCase {
         let dropIn = ActionHandlingDropInMock()
         let handledAction = expectation(description: "Drop-in handled action")
         dropIn.onHandle = { receivedAction in
-            guard case let .await(receivedAwaitAction) = receivedAction else {
+            guard case let .await(receivedAwaitAction) = receivedAction.kind else {
                 return XCTFail("Expected an await action.")
             }
             XCTAssertEqual(receivedAwaitAction.paymentData, awaitAction.paymentData)
             handledAction.fulfill()
         }
-        let paymentMethod = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethod.self))
+        let paymentMethod = try XCTUnwrap(paymentMethods.paymentMethod(ofType: BLIKPaymentMethodModel.self))
         let component = PaymentComponentMock(paymentMethod: paymentMethod)
         let data = PaymentComponentData(
             paymentMethodDetails: BLIKDetails(paymentMethod: paymentMethod, blikCode: "code"),
@@ -222,6 +222,36 @@ final class CheckoutCoreDropInTests: XCTestCase {
         XCTAssertEqual(failureCount, 1)
     }
 
+    func test_dropInVoucherCompletion_shouldReportTheLatestSessionResultAndEndThePaymentAttempt() async {
+        let completed = expectation(description: "onComplete called")
+        var receivedResult: CheckoutResult?
+        var failureCount = 0
+        let session = makeSessionMock()
+        session.state.resultCode = .presentToShopper
+        session.state.sessionResult = "test-session-result"
+        let callbacks = CheckoutCallbacks.test(
+            onComplete: { result in
+                receivedResult = result
+                completed.fulfill()
+            },
+            onFailure: { _ in failureCount += 1 }
+        )
+        let sut = makeSessionCheckoutCore(session: session, callbacks: callbacks)
+        let component = PaymentComponentMock(paymentMethod: paymentMethods.regular[0])
+        let dropIn = ActionHandlingDropInMock()
+        sut.pendingPaymentComponent = component
+        sut.pendingDropInComponent = dropIn
+
+        sut.didComplete(from: ActionComponentMock(), in: dropIn)
+
+        await fulfillment(of: [completed], timeout: 1)
+        XCTAssertEqual(receivedResult?.resultCode, .presentToShopper)
+        XCTAssertEqual(receivedResult?.sessionId, "session-id")
+        XCTAssertEqual(receivedResult?.sessionResult, "test-session-result")
+        XCTAssertEqual(failureCount, 0)
+        XCTAssertEqual(dropIn.endPaymentAttemptCallsCount, 1)
+    }
+
     func test_dropInPaymentComponentProvider_whenGlobalSettingHidesSubmitButton_shouldStillShowSubmitButton() throws {
         configuration = configuration.showsSubmitButton(false)
         let sut = makeAdvancedCheckoutCore(paymentMethods: paymentMethods)
@@ -235,7 +265,7 @@ final class CheckoutCoreDropInTests: XCTestCase {
 
     private func makeAdvancedCheckoutCore(
         callbacks: AdvancedCheckoutCallbacks = AdvancedCheckoutCallbacks.test(),
-        paymentMethods: PaymentMethods?
+        paymentMethods: PaymentMethodsModel?
     ) -> CheckoutCore {
         CheckoutCore(
             configuration: configuration,
@@ -246,9 +276,8 @@ final class CheckoutCoreDropInTests: XCTestCase {
         )
     }
 
-    private func makeSessionCheckoutCore(session: AdyenSessionMock) -> CheckoutCore {
-        let callbacks = CheckoutCallbacks.test()
-        return CheckoutCore(
+    private func makeSessionCheckoutCore(session: AdyenSessionMock, callbacks: CheckoutCallbacks = .test()) -> CheckoutCore {
+        CheckoutCore(
             configuration: configuration,
             session: session,
             adyenContext: Dummy.context,
@@ -286,9 +315,13 @@ private final class ActionHandlingDropInMock: @preconcurrency AnyDropInComponent
         onHandle?(action)
     }
 
-    func reload(with order: PartialPaymentOrder, _ paymentMethods: PaymentMethods) throws {}
+    func reload(with order: PartialPaymentOrder, _ paymentMethods: PaymentMethodsModel) throws {}
 
-    func endPaymentAttempt() {}
+    var endPaymentAttemptCallsCount = 0
+
+    func endPaymentAttempt() {
+        endPaymentAttemptCallsCount += 1
+    }
 }
 
 @MainActor

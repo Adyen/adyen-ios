@@ -32,6 +32,23 @@ internal struct ApplePaySettingsView: View {
                             .foregroundColor(.gray)
                             .font(.footnote)
                     }
+                    Toggle(isOn: $viewModel.applePayExpress) {
+                        Text("Apple Pay express")
+                        Text("Adds shipping fields and amount modifiers.")
+                            .foregroundColor(.gray)
+                            .font(.footnote)
+                    }
+                }
+                Section(
+                    header: Text("Merchant Capabilities"),
+                    footer: Text("Apple Pay requires at least one of 3D Secure or EMV. Use EMV to test China UnionPay cards.")
+                ) {
+                    Toggle(isOn: $viewModel.applePaySupports3DS) {
+                        Text("3D Secure")
+                    }
+                    Toggle(isOn: $viewModel.applePaySupportsEMV) {
+                        Text("EMV")
+                    }
                 }
                 Section(header: Text("Session Callbacks")) {
                     Picker("onBeforeSubmit", selection: $viewModel.applePayOnBeforeSubmitMode) {

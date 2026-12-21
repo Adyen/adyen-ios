@@ -58,6 +58,7 @@ internal class StoredCardInputViewController: UIViewController {
 
     private let viewModel: StoredCardInputViewModelProtocol
     private var cancellables = Set<AnyCancellable>()
+    private var hasAssignedInitialFirstResponder = false
 
     private var theme: CheckoutTheme {
         viewModel.theme
@@ -180,10 +181,12 @@ internal class StoredCardInputViewController: UIViewController {
 
     // MARK: - First responder
 
-    /// Focuses the security code on appearance, as `FormViewController` does for its forms,
+    /// Focuses the security code on the first appearance only, as `FormViewController` does for its forms,
     /// so that the shopper can type without tapping the field first.
+    /// Coming back from a screen shown on top does not reopen the keyboard.
     private func assignInitialFirstResponder() {
-        guard securityCodeItemView.isUserInteractionEnabled else { return }
+        guard securityCodeItemView.isUserInteractionEnabled, !hasAssignedInitialFirstResponder else { return }
+        hasAssignedInitialFirstResponder = true
         securityCodeItemView.becomeFirstResponder()
     }
 

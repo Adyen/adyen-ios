@@ -8,19 +8,19 @@ import Adyen
 import Foundation
 
 /// The additional details for Korean Cards Payment.
-public struct KCPDetails: AdditionalDetails {
+package struct KCPDetails: AdditionalDetails {
 
     /// The date of birth of the cardholder (private card) or the Corporate registration number (corporate card).
-    public let taxNumber: String
+    package let taxNumber: String
 
     /// The two-digit password.
-    public let password: String
+    package let password: String
 
     /// The new instance of additional details for Korean Cards Payment.
     /// - Parameters:
     ///   - taxNumber: he corporate tax number or a person's date of birth.
     ///   - password: The two-digit password.
-    public init(taxNumber: String, password: String) {
+    package init(taxNumber: String, password: String) {
         self.taxNumber = taxNumber
         self.password = password
     }

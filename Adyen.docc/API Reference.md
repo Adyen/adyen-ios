@@ -9,6 +9,7 @@ The entry points for integrating the SDK.
 - ``Checkout``
 - ``ActionOnlyCheckout``
 - ``CheckoutPaymentComponent``
+- ``CheckoutDropInComponent``
 
 ## Configuration
 
@@ -16,13 +17,25 @@ The entry points for integrating the SDK.
 - ``CheckoutConfigurationBuilder``
 - ``APIContext``
 - ``AnalyticsConfiguration``
+- ``DropInConfiguration``
 - ``CardConfiguration``
 - ``ApplePayConfiguration``
+- ``ApplePayButtonAppearance``
+- ``ACHDirectDebitConfiguration``
 - ``AuthenticationConfiguration``
-- ``InstallmentConfiguration``
-- ``InstallmentOptions``
-- ``Installments``
+- ``TwintActionConfiguration``
 - ``BillingAddressMode``
+- ``CheckoutFieldVisibility``
+
+## Payment Methods
+
+- ``PaymentMethods``
+- ``PaymentMethod``
+- ``RegularPaymentMethod``
+- ``StoredPaymentMethod``
+- ``CardPaymentMethod``
+- ``StoredCardPaymentMethod``
+- ``PaymentMethodType``
 
 ## Checkout Results and Callbacks
 
@@ -43,135 +56,13 @@ The entry points for integrating the SDK.
 - ``AdditionalDetailsResult``
 - ``DelegatedAuthenticationData``
 
-## Payment Methods
-
-- ``PaymentMethods``
-
-### Abstract payment methods
-
-- ``PaymentMethod``
-- ``StoredPaymentMethod``
-- ``AnyCardPaymentMethod``
-- ``PartialPaymentMethod``
-- ``IssuerListPaymentMethod``
-- ``AwaitPaymentMethod``
-- ``VoucherPaymentMethod``
-- ``QRCodePaymentMethod``
-- ``DocumentPaymentMethod``
-- ``GenericPaymentMethod``
-
-### Card payment methods
-
-- ``CardPaymentMethod``
-- ``BCMCPaymentMethod``
-- ``StoredCardPaymentMethod``
-- ``StoredBCMCPaymentMethod``
-
-### Other payment methods
-
-- ``ACHDirectDebitPaymentMethod``
-- ``AffirmPaymentMethod``
-- ``ApplePayPaymentMethod``
-- ``AtomePaymentMethod``
-- ``BACSDirectDebitPaymentMethod``
-- ``BLIKPaymentMethod``
-- ``BoletoPaymentMethod``
-- ``CashAppPayPaymentMethod``
-- ``DokuPaymentMethod``
-- ``DokuWalletPaymentMethod``
-- ``EContextPaymentMethod``
-- ``GiftCardPaymentMethod``
-- ``MBWayPaymentMethod``
-- ``MealVoucherPaymentMethod``
-- ``OnlineBankingPaymentMethod``
-- ``PayByBankUSPaymentMethod``
-- ``PayToPaymentMethod``
-- ``QiwiWalletPaymentMethod``
-- ``SEPADirectDebitPaymentMethod``
-- ``SevenElevenPaymentMethod``
-- ``TwintPaymentMethod``
-- ``UPIPaymentMethod``
-- ``WeChatPayPaymentMethod``
-- ``AlfamartPaymentMethod``
-- ``IndomaretPaymentMethod``
-
-### Stored payment methods
-
-- ``StoredPayPalPaymentMethod``
-- ``StoredACHDirectDebitPaymentMethod``
-- ``StoredBLIKPaymentMethod``
-- ``StoredCashAppPayPaymentMethod``
-- ``StoredTwintPaymentMethod``
-- ``StoredGenericPaymentMethod``
-- ``StoredPayByBankUSPaymentMethod``
-- ``StoredPayToPaymentMethod``
-
-## Payment Method Details
-
-- ``CardDetails``
-- ``KCPDetails``
-- ``ACHDirectDebitDetails``
-- ``AffirmDetails``
-- ``ApplePayDetails``
-- ``AtomeDetails``
-- ``BACSDirectDebitDetails``
-- ``BasicPersonalInfoFormDetails``
-- ``BLIKDetails``
-- ``BoletoDetails``
-- ``CashAppPayDetails``
-- ``DokuDetails``
-- ``DotpayDetails``
-- ``EPSDetails``
-- ``EntercashDetails``
-- ``GiftCardDetails``
-- ``GenericPaymentDetails``
-- ``IssuerListDetails``
-- ``MBWayDetails``
-- ``MealVoucherDetails``
-- ``MOLPayDetails``
-- ``OnlineBankingDetails``
-- ``OnlineBankingPolandDetails``
-- ``OpenBankingDetails``
-- ``PayToDetails``
-- ``QiwiWalletDetails``
-- ``SEPADirectDebitDetails``
-- ``StoredPaymentDetails``
-- ``TwintDetails``
-- ``UPIComponentDetails``
-
 ## Actions
 
 - ``Action``
-- ``RedirectAction``
-- ``AwaitAction``
-- ``RedirectableAwaitAction``
-- ``QRCodeAction``
-- ``SDKAction``
-- ``DocumentAction``
-- ``TwintSDKAction``
-- ``TwintSDKData``
-- ``WeChatPaySDKAction``
-- ``WeChatPaySDKData``
-- ``AwaitActionDetails``
-- ``RedirectDetails``
-
-### Voucher actions
-
-- ``AnyVoucherAction``
-- ``VoucherAction``
-- ``GenericVoucherAction``
-- ``BoletoVoucherAction``
-- ``DokuVoucherAction``
-- ``MultibancoVoucherAction``
-- ``OXXOVoucherAction``
-- ``EContextATMVoucherAction``
-- ``EContextStoresVoucherAction``
-
-### 3D Secure 2
-
-- ``ThreeDS2Action``
-- ``ThreeDS2FingerprintAction``
-- ``ThreeDS2ChallengeAction``
+- ``ActionData``
+- ``ActionType``
+- ``ActionComponentData``
+- ``AdditionalDetails``
 
 ## Card Utilities
 
@@ -187,6 +78,11 @@ The entry points for integrating the SDK.
 - ``BinLookupBrand``
 - ``threeDS2SdkVersion``
 
+## Card Scanner
+
+- ``CardScanner``
+- ``CardScanDetails``
+
 ## Encryption
 
 - ``CheckoutEncryptor``
@@ -198,28 +94,15 @@ The entry points for integrating the SDK.
 - ``CheckoutTheme``
 - ``CheckoutColors``
 - ``CheckoutConfigurable``
-- ``AdyenFonts``
-- ``FontSize``
 - ``ViewStyle``
 - ``TintableStyle``
 - ``ContainerView``
 - ``RedirectComponentStyle``
 
-## Public Protocols
-
-- ``Component``
-- ``Details``
-- ``AdditionalDetails``
-- ``PaymentMethodDetails``
-- ``PartialPaymentMethodDetails``
-- ``OpaqueEncodable``
-- ``PresentationDelegate``
-
 ## Models
 
 - ``Amount``
 - ``Environment``
-- ``ActionComponentData``
 - ``PostalAddress``
 - ``AddressLookupResult``
 - ``ShopperName``
@@ -228,8 +111,6 @@ The entry points for integrating the SDK.
 - ``Issuer``
 - ``PhoneNumber``
 - ``PhoneExtension``
-- ``PaymentMethodType``
-- ``AnyEncodable``
 
 ## Utilities
 

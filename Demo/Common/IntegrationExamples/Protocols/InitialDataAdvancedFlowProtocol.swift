@@ -15,7 +15,7 @@ internal protocol InitialDataAdvancedFlowProtocol: AnyObject {
     func requestPaymentMethods(
         order: PartialPaymentOrder?,
         amount: Amount,
-        completion: @escaping (Result<PaymentMethods, Error>) -> Void
+        completion: @escaping (Result<PaymentMethodsModel, Error>) -> Void
     )
 
     func start()
@@ -26,7 +26,7 @@ extension InitialDataAdvancedFlowProtocol {
     internal func requestPaymentMethods(
         order: PartialPaymentOrder?,
         amount: Amount = ConfigurationConstants.current.amount,
-        completion: @escaping (Result<PaymentMethods, Error>) -> Void
+        completion: @escaping (Result<PaymentMethodsModel, Error>) -> Void
     ) {
         let request = PaymentMethodsRequest(order: order, amount: amount)
         apiClient.perform(request) { result in
@@ -42,7 +42,7 @@ extension InitialDataAdvancedFlowProtocol {
     internal func requestPaymentMethods(
         order: PartialPaymentOrder?,
         amount: Amount = ConfigurationConstants.current.amount
-    ) async throws -> PaymentMethods {
+    ) async throws -> PaymentMethodsModel {
         let request = PaymentMethodsRequest(order: order, amount: amount)
         let response = try await withCheckedThrowingContinuation { continuation in
             apiClient.perform(request) { result in

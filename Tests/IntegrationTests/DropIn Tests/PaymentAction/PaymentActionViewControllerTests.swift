@@ -63,6 +63,18 @@ struct PaymentActionViewControllerTests {
         #expect(cancelButton.action != nil)
     }
 
+    @Test("An action keeps the bar inline instead of inheriting a large title from the screen it is pushed on.")
+    func navigationItem_shouldKeepTheTitleInline() {
+        // Given
+        let (sut, _, _) = makeSUT()
+
+        // When
+        sut.loadViewIfNeeded()
+
+        // Then
+        #expect(sut.navigationItem.largeTitleDisplayMode == .never)
+    }
+
     @Test("The injected theme is applied to the view and the navigation items.")
     func viewDidLoad_shouldApplyTheTheme() throws {
         // Given

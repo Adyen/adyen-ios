@@ -8,38 +8,38 @@ import Adyen
 import Foundation
 
 /// Contains the details supplied by the redirect component.
-public struct RedirectDetails: AdditionalDetails, Decodable {
+package struct RedirectDetails: AdditionalDetails, Decodable {
     
-    public enum Error: LocalizedError {
+    package enum Error: LocalizedError {
         
         /// Indicates that the provided url to initialize a new instance of `RedirectDetails` is invalid.
         case invalidUrl
         
-        public var errorDescription: String? {
+        package var errorDescription: String? {
             "Couldn't find payload, redirectResult or PaRes/md keys in the query parameters."
         }
     }
     
     /// Redirect `payload` if available.
-    public private(set) var payload: String?
+    package private(set) var payload: String?
     
     /// Redirect result if available.
-    public private(set) var redirectResult: String?
+    package private(set) var redirectResult: String?
     
     /// Redirect `PaRes` if available.
-    public private(set) var paymentResponse: String?
+    package private(set) var paymentResponse: String?
     
     /// Redirect `MD` or merchant data if available.
-    public private(set) var merchantData: String?
+    package private(set) var merchantData: String?
     
     /// Redirect raw query parameters in case they're unrecognizable.
-    public private(set) var queryString: String?
+    package private(set) var queryString: String?
     
     /// Initializes the redirect payment details.
     ///
     /// - Parameter:
     ///   - returnURL: The URL through which the user returned to the app after a redirect.
-    public init(returnURL: URL) throws {
+    package init(returnURL: URL) throws {
         let queryParameters = returnURL.adyen.queryParameters
         
         if let redirectResult = queryParameters[CodingKeys.redirectResult.rawValue]?.removingPercentEncoding {

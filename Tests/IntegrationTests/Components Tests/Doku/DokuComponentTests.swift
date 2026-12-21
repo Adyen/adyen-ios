@@ -13,13 +13,13 @@ import XCTest
 class DokuComponentTests: XCTestCase {
 
     private var context: AdyenContext!
-    private var paymentMethod: DokuPaymentMethod!
+    private var paymentMethod: DokuPaymentMethodModel!
 
     override func setUpWithError() throws {
         try super.setUpWithError()
         context = Dummy.context
 
-        paymentMethod = DokuPaymentMethod(type: .dokuAlfamart, name: "test_name")
+        paymentMethod = DokuPaymentMethodModel(type: .dokuAlfamart, name: "test_name")
     }
 
     override func tearDownWithError() throws {

@@ -5,7 +5,7 @@
 //
 
 extension AdyenButtonStyle: Equatable {
-    public static func == (lhs: AdyenButtonStyle, rhs: AdyenButtonStyle) -> Bool {
+    package static func == (lhs: AdyenButtonStyle, rhs: AdyenButtonStyle) -> Bool {
         lhs.textColor == rhs.textColor && lhs.backgroundColor == rhs.backgroundColor
             && lhs.loadingBackgroundColor == rhs.loadingBackgroundColor
             && lhs.loadingTextColor == rhs.loadingTextColor

@@ -37,13 +37,13 @@ internal class ComponentContainerViewController: UIViewController {
     }
     
     @available(*, unavailable)
-    public required init?(coder aDecoder: NSCoder) {
+    internal required init?(coder aDecoder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     
     // MARK: - View life cycle
     
-    override public func viewDidLoad() {
+    override internal func viewDidLoad() {
         super.viewDidLoad()
         setupComponentView()
         setupNavigationItem()
@@ -51,15 +51,15 @@ internal class ComponentContainerViewController: UIViewController {
         observePaymentProgress()
     }
     
-    override public func viewWillDisappear(_ animated: Bool) {
+    override internal func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         navigationController?.setNavigationLock(active: false)
     }
     
-    override public func viewDidDisappear(_ animated: Bool) {
+    override internal func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
-        let isRemovedFromNavigation = navigationController?.viewControllers.contains(self) != true
-        guard isRemovedFromNavigation || isBeingDismissed || navigationController?.isBeingDismissed == true else { return }
+        // Only cancel when the shopper leaves the payment form, not when a secondary screen or an action covers it.
+        guard isLeavingScreen else { return }
         componentViewController.resignFirstResponder()
         viewModel.cancel()
     }
@@ -82,6 +82,8 @@ internal class ComponentContainerViewController: UIViewController {
         view.addSubview(componentViewController.view)
         componentViewController.didMove(toParent: self)
         setupLayout()
+        // The navigation bar tracks the container, so adopt the scroll view the component declares, e.g. to collapse a large title.
+        setContentScrollView(componentViewController.contentScrollView(for: .top), for: .top)
     }
         
     private func setupLayout() {
@@ -90,8 +92,26 @@ internal class ComponentContainerViewController: UIViewController {
     
     private func setupNavigationItem() {
         navigationItem.title = componentViewController.title
-        navigationItem.largeTitleDisplayMode = .always
+        let componentNavigationItem = componentViewController.navigationItem
+        // Keep the title inline when the component asks for it, otherwise show it large.
+        navigationItem.largeTitleDisplayMode = componentNavigationItem.largeTitleDisplayMode == .never ? .never : .always
         navigationController?.navigationBar.prefersLargeTitles = true
+        // The navigation bar shows the container's item, so adopt the component's search controller.
+        if let searchController = componentNavigationItem.searchController {
+            navigationItem.searchController = searchController
+            navigationItem.preferredSearchBarPlacement = componentNavigationItem.preferredSearchBarPlacement
+            navigationItem.hidesSearchBarWhenScrolling = componentNavigationItem.hidesSearchBarWhenScrolling
+            #if compiler(>=6.2)
+                if #available(iOS 26.0, *) {
+                    navigationItem.searchBarPlacementAllowsToolbarIntegration =
+                        componentNavigationItem.searchBarPlacementAllowsToolbarIntegration
+                }
+            #endif
+            definesPresentationContext = true
+        }
+        // Adopt the component's bar appearance too, for example a solid background behind its search bar.
+        navigationItem.standardAppearance = componentNavigationItem.standardAppearance
+        navigationItem.scrollEdgeAppearance = componentNavigationItem.scrollEdgeAppearance
         if viewModel.isDropInRoot {
             navigationItem.leftBarButtonItem = cancelButtonItem
         }

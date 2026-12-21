@@ -51,6 +51,13 @@ package protocol DropInComponentDelegate: AnyObject {
     ///   - dropInComponent: The DropIn component.
     func didFail(with error: Error, from component: ActionComponent, in dropInComponent: AnyDropInComponent)
     
+    /// Invoked when the shopper closes the drop in, so that results of the payment that are still in flight are dropped.
+    /// The cancellation itself is reported through `didFail(with:from:)` once the dismissal of the drop in completes.
+    ///
+    /// - Parameters:
+    ///   - dropInComponent: The DropIn component.
+    func willCancel(_ dropInComponent: AnyDropInComponent)
+
     /// Invoked when the drop in component failed with an error.
     ///
     /// - Parameters:

@@ -29,7 +29,7 @@ struct StoredCardInputViewModelTests {
         // Then
         #expect(analyticsProviderMock.infos.count == 1)
         let infoEvent = try #require(analyticsProviderMock.infos.first)
-        #expect(infoEvent.component == PaymentMethodType.card.rawValue)
+        #expect(infoEvent.component == PaymentMethodType.scheme.rawValue)
         #expect(infoEvent.type == .rendered)
         #expect(infoEvent.isStoredPaymentMethod == true)
         #expect(infoEvent.brand == brand.rawValue)
@@ -60,7 +60,7 @@ struct StoredCardInputViewModelTests {
         // Then
         #expect(analyticsProviderMock.errors.count == 1)
         let errorEvent = try #require(analyticsProviderMock.errors.first)
-        #expect(errorEvent.component == PaymentMethodType.card.rawValue)
+        #expect(errorEvent.component == PaymentMethodType.scheme.rawValue)
     }
 
     // MARK: - UI Text
@@ -242,7 +242,7 @@ struct StoredCardInputViewModelTests {
     /// don't support dots in key names.
     ///
     /// The test uses `AdyenUIHostCustomSeparator.strings` where keys use underscores instead of dots
-    /// (e.g., `adyen_card_securityCode_title` instead of `adyen.card.securityCode.title`).
+    /// (e.g., `adyen_submitButton_formatted` instead of `adyen.submitButton.formatted`).
     @Test
     func localizationWithCustomKeySeparator() {
         // Given
@@ -265,7 +265,7 @@ struct StoredCardInputViewModelTests {
     func securityCodeItem_usesProviderBackedLocalizationParameters() {
         // Given
         let localizationParameters = LocalizationParameters().withProvider(
-            StoredCardLocalizationProviderMock(values: [.cardSecurityCode: "Stored security code"])
+            StoredCardLocalizationProviderMock(values: [.cardSecurityCodeLabel: "Stored security code"])
         )
         let sut = makeSUT(localizationParameters: localizationParameters)
 
@@ -284,8 +284,8 @@ struct StoredCardInputViewModelTests {
         analyticsProvider: AnyAnalyticsProvider? = AnalyticsProviderMock(),
         localizationParameters: LocalizationParameters? = nil
     ) -> StoredCardInputViewModel {
-        let storedCardPaymentMethod = StoredCardPaymentMethod(
-            type: .card,
+        let storedCardPaymentMethod = StoredCardPaymentMethodModel(
+            type: .scheme,
             name: name,
             identifier: "test_id",
             fundingSource: .credit,
@@ -326,7 +326,7 @@ private final class StoredCardLocalizationProviderMock: CheckoutLocalizationProv
 
 enum StoredCardTestData {
 
-    static let allBrands: [CardBrand] = [.visa, .masterCard, .americanExpress, .other(named: "abcdef")]
+    static let allBrands: [CardBrand] = [.visa, .masterCard, .americanExpress, CardBrand(rawValue: "abcdef")]
 
     struct AmountData: CustomTestStringConvertible {
         let amount: Amount

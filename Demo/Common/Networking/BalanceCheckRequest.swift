@@ -31,7 +31,7 @@ internal struct BalanceCheckRequest: APIRequest {
 
         let configurations = ConfigurationConstants.current
 
-        try container.encode(data.paymentMethod.encodable, forKey: .details)
+        try container.encode(data.paymentMethod, forKey: .details)
         try container.encode(amount, forKey: .amount)
         try container.encode(configurations.merchantAccount, forKey: .merchantAccount)
     }

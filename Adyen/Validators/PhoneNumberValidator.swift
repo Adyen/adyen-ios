@@ -9,7 +9,7 @@ import Foundation
 /// Validates a phone number.
 package final class PhoneNumberValidator: RegularExpressionValidator {
     
-    public init() {
+    package init() {
         let regex = #"^[+]*[0-9]{1,4}[\s0-9]*$"#
         super.init(regularExpression: regex, minimumLength: 2, maximumLength: 20)
     }

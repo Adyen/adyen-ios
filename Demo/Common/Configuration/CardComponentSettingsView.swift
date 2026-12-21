@@ -29,6 +29,9 @@ internal struct CardSettingsView: View {
                 Toggle(isOn: $viewModel.showSecurityCode) {
                     Text("Security Code")
                 }
+                Toggle(isOn: $viewModel.showCardScanner) {
+                    Text("Card Scanner")
+                }
                 Picker("Installment options", selection: $viewModel.installmentOptionsMode) {
                     ForEach(CardInstallmentOptionsMode.allCases, id: \.self) { mode in
                         Text(mode.displayName).tag(mode)
@@ -40,6 +43,16 @@ internal struct CardSettingsView: View {
                     }
                 }
             }
+            Section(header: Text("Funding Source")) {
+                Toggle(isOn: $viewModel.splitCardFundingSources) {
+                    VStack(alignment: .leading) {
+                        Text("Split Card Funding Sources")
+                        Text("(Returns separate credit and debit card payment methods)")
+                            .foregroundColor(.gray)
+                            .font(.footnote)
+                    }
+                }
+            }
             Section(header: Text("Input Modes")) {
                 NavigationLink {
                     BillingAddressModeSettingsView(billingAddress: $viewModel.billingAddress)
@@ -47,12 +60,12 @@ internal struct CardSettingsView: View {
                     BillingAddressSummary(billingAddress: viewModel.billingAddress)
                 }
                 Picker("Social Security Number Mode", selection: $viewModel.socialSecurityNumberVisibility) {
-                    ForEach(CardConfiguration.FieldVisibility.allCases, id: \.self) {
+                    ForEach(CheckoutFieldVisibility.allCases, id: \.self) {
                         Text($0.displayName)
                     }
                 }
                 Picker("Korean Authentication Mode", selection: $viewModel.koreanAuthenticationVisibility) {
-                    ForEach(CardConfiguration.FieldVisibility.allCases, id: \.self) {
+                    ForEach(CheckoutFieldVisibility.allCases, id: \.self) {
                         Text($0.displayName)
                     }
                 }
@@ -66,7 +79,7 @@ internal struct CardSettingsView: View {
     }
 }
 
-extension CardConfiguration.FieldVisibility {
+extension CheckoutFieldVisibility {
 
     internal var displayName: String {
         self.rawValue.capitalized

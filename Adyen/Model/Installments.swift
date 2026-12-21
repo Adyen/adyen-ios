@@ -7,28 +7,19 @@
 import Foundation
 
 /// The model to create an installments instance.
-public struct Installments: Encodable, Equatable {
-    
-    /// Installments plan.
-    public enum Plan: String {
-        /// Regular, monthly installment payments.
-        case regular
-        
-        /// Revolving plan, specific to some countries.
-        case revolving
-    }
+package struct Installments: Encodable, Equatable {
     
     /// Selected total months of the installments.
-    public let totalMonths: Int
+    package let totalMonths: Int
     
     /// Selected plan
-    public let plan: Plan
+    package let plan: InstallmentPlan
     
-    public func encode(to encoder: Encoder) throws {
+    package func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         
         try container.encode(totalMonths, forKey: .totalMonths)
-        try container.encode(plan.rawValue, forKey: .plan)
+        try container.encode(plan, forKey: .plan)
     }
     
     private enum CodingKeys: String, CodingKey {
@@ -40,7 +31,7 @@ public struct Installments: Encodable, Equatable {
     /// - Parameters:
     ///   - totalMonths: Total month value of the installments.
     ///   - plan: Selected plan.
-    public init(totalMonths: Int, plan: Plan) {
+    package init(totalMonths: Int, plan: InstallmentPlan) {
         self.totalMonths = totalMonths
         self.plan = plan
     }

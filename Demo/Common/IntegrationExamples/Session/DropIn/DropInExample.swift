@@ -60,7 +60,7 @@ internal final class DropInExample: InitialDataFlowProtocol {
             AuthenticationConfiguration()
                 .requestorAppURL(ConfigurationConstants.returnUrl)
         }
-        .theme(ConfigurationConstants.current.themeSettings.theme.theme)
+        .theme(ConfigurationConstants.current.themeSettings.checkoutTheme)
 
         let callbacks = CheckoutCallbacks(
             onComplete: { [weak self] result in

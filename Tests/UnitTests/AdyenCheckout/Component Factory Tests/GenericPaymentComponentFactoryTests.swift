@@ -115,11 +115,11 @@ final class GenericPaymentComponentFactoryTests: XCTestCase {
 
     // MARK: - Helper Methods
 
-    private func createGenericPaymentMethod() -> GenericPaymentMethod? {
+    private func createGenericPaymentMethod() -> GenericPaymentMethodModel? {
         let dict: [String: Any] = [
             "type": "ideal",
             "name": "iDEAL"
         ]
-        return try? AdyenCoder.decode(dict) as GenericPaymentMethod
+        return try? AdyenCoder.decode(dict) as GenericPaymentMethodModel
     }
 }

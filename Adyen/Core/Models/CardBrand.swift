@@ -6,239 +6,163 @@
 
 import Foundation
 
-/// Enum containing most known types of credit and debit cards.
-public enum CardBrand: RawRepresentable, Codable, Equatable, Hashable {
+/// A card brand, such as Visa or Mastercard.
+///
+/// Use the static properties to refer to known brands, for example to limit the brands a card component accepts
+/// with `CardConfiguration.supportedCardBrands(_:)`. To refer to a brand without a static property,
+/// create it from its raw value with ``init(rawValue:)``.
+public struct CardBrand: RawRepresentable, Hashable, Codable, Sendable {
+
+    /// The raw value as returned in the `/paymentMethods` response, such as `"mc"` or `"visa"`.
+    public let rawValue: String
+
+    /// Creates a card brand with the given raw value.
+    /// - Parameter rawValue: The raw value as returned in the `/paymentMethods` response.
+    public init(rawValue: String) {
+        self.rawValue = rawValue
+    }
+
+    // MARK: - Coding
+
+    public init(from decoder: Decoder) throws {
+        rawValue = try decoder.singleValueContainer().decode(String.self)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
+    }
+
+    // MARK: - Known brands
     
     /// Accel
-    case accel
+    public static let accel = CardBrand(rawValue: "accel")
     
     /// Alpha Bank Bonus MasterCard
-    case alphaBankBonusMasterCard
+    public static let alphaBankBonusMasterCard = CardBrand(rawValue: "mcalphabankbonus")
     
     /// Alpha Bank Bonus VISA
-    case alphaBankBonusVISA
+    public static let alphaBankBonusVISA = CardBrand(rawValue: "visaalphabankbonus")
     
     /// Argencard
-    case argencard
+    public static let argencard = CardBrand(rawValue: "argencard")
     
     /// American Express
-    case americanExpress
+    public static let americanExpress = CardBrand(rawValue: "amex")
     
     /// BCMC
-    case bcmc
+    public static let bcmc = CardBrand(rawValue: "bcmc")
     
     /// de Bijenkorf Card
-    case bijenkorfCard
+    public static let bijenkorfCard = CardBrand(rawValue: "bijcard")
     
     /// Cabal
-    case cabal
+    public static let cabal = CardBrand(rawValue: "cabal")
     
     /// Carte Bancaire
-    case carteBancaire
+    public static let carteBancaire = CardBrand(rawValue: "cartebancaire")
     
     /// Cencosud
-    case cencosud
+    public static let cencosud = CardBrand(rawValue: "cencosud")
     
     /// Chèque Déjeuner
-    case chequeDejeneur
+    public static let chequeDejeneur = CardBrand(rawValue: "chequeDejeneur")
     
     /// China UnionPay
-    case chinaUnionPay
+    public static let chinaUnionPay = CardBrand(rawValue: "cup")
     
     /// Codensa
-    case codensa
+    public static let codensa = CardBrand(rawValue: "codensa")
     
     /// Credit Union 24
-    case creditUnion24
+    public static let creditUnion24 = CardBrand(rawValue: "cu24")
     
     /// Dankort
-    case dankort
+    public static let dankort = CardBrand(rawValue: "dankort")
     
     /// Dankort VISA
-    case dankortVISA
+    public static let dankortVISA = CardBrand(rawValue: "visadankort")
     
     /// Diners Club
-    case diners
+    public static let diners = CardBrand(rawValue: "diners")
     
     /// Discover
-    case discover
+    public static let discover = CardBrand(rawValue: "discover")
     
     /// Elo
-    case elo
+    public static let elo = CardBrand(rawValue: "elo")
     
     /// Forbrugsforeningen
-    case forbrugsforeningen
+    public static let forbrugsforeningen = CardBrand(rawValue: "forbrugsforeningen")
     
     /// Hiper
-    case hiper
+    public static let hiper = CardBrand(rawValue: "hiper")
     
     /// Hipercard
-    case hipercard
+    public static let hipercard = CardBrand(rawValue: "hipercard")
     
     /// JCB
-    case jcb
+    public static let jcb = CardBrand(rawValue: "jcb")
     
     /// KarenMillen
-    case karenMillen
+    public static let karenMillen = CardBrand(rawValue: "karenmillen")
     
     /// Korea Cyber Payment
-    case kcp
+    public static let kcp = CardBrand(rawValue: "kcp_creditcard")
     
     /// Korean local card
-    case koreanLocalCard
+    public static let koreanLocalCard = CardBrand(rawValue: "korean_local_card")
     
     /// Laser (Discontinued in 2014)
-    case laser
+    public static let laser = CardBrand(rawValue: "laser")
     
     /// Maestro
-    case maestro
+    public static let maestro = CardBrand(rawValue: "maestro")
     
     /// Maestro UK
-    case maestroUK
+    public static let maestroUK = CardBrand(rawValue: "maestrouk")
     
     /// MasterCard
-    case masterCard
+    public static let masterCard = CardBrand(rawValue: "mc")
     
     /// Mir
-    case mir
+    public static let mir = CardBrand(rawValue: "mir")
     
     /// Naranja
-    case naranja
+    public static let naranja = CardBrand(rawValue: "naranja")
     
     /// Net+
-    case netplus
+    public static let netplus = CardBrand(rawValue: "netplus")
     
     /// NYCE
-    case nyce
+    public static let nyce = CardBrand(rawValue: "nyce")
     
     /// Oasis
-    case oasis
+    public static let oasis = CardBrand(rawValue: "oasis")
     
     /// Pulse
-    case pulse
+    public static let pulse = CardBrand(rawValue: "pulse")
     
     /// Shopping
-    case shopping
+    public static let shopping = CardBrand(rawValue: "shopping")
     
     /// Solo
-    case solo
+    public static let solo = CardBrand(rawValue: "solo")
     
     /// STAR
-    case star
+    public static let star = CardBrand(rawValue: "star")
     
     /// Troy
-    case troy
+    public static let troy = CardBrand(rawValue: "troy")
     
     /// Universal Air Travel Plan
-    case uatp
+    public static let uatp = CardBrand(rawValue: "uatp")
     
     /// VISA
-    case visa
+    public static let visa = CardBrand(rawValue: "visa")
     
     /// The Warehouse
-    case warehouse
-    
-    /// Fallback option for any other scheme name
-    case other(named: String)
-    
-    // swiftlint:disable cyclomatic_complexity
-    public init(rawValue: String) {
-        switch rawValue {
-        case "accel": self = .accel
-        case "mcalphabankbonus": self = .alphaBankBonusMasterCard
-        case "visaalphabankbonus": self = .alphaBankBonusVISA
-        case "argencard": self = .argencard
-        case "amex": self = .americanExpress
-        case "bcmc": self = .bcmc
-        case "bijcard": self = .bijenkorfCard
-        case "cabal": self = .cabal
-        case "cartebancaire": self = .carteBancaire
-        case "cencosud": self = .cencosud
-        case "chequeDejeneur": self = .chequeDejeneur
-        case "cup": self = .chinaUnionPay
-        case "codensa": self = .codensa
-        case "cu24": self = .creditUnion24
-        case "dankort": self = .dankort
-        case "visadankort": self = .dankortVISA
-        case "diners": self = .diners
-        case "discover": self = .discover
-        case "elo": self = .elo
-        case "forbrugsforeningen": self = .forbrugsforeningen
-        case "hiper": self = .hiper
-        case "hipercard": self = .hipercard
-        case "jcb": self = .jcb
-        case "karenmillen": self = .karenMillen
-        case "kcp_creditcard": self = .kcp
-        case "korean_local_card": self = .koreanLocalCard
-        case "laser": self = .laser
-        case "maestro": self = .maestro
-        case "maestrouk": self = .maestroUK
-        case "mc": self = .masterCard
-        case "mir": self = .mir
-        case "naranja": self = .naranja
-        case "netplus": self = .netplus
-        case "nyce": self = .nyce
-        case "oasis": self = .oasis
-        case "pulse": self = .pulse
-        case "shopping": self = .shopping
-        case "solo": self = .solo
-        case "star": self = .star
-        case "troy": self = .troy
-        case "uatp": self = .uatp
-        case "visa": self = .visa
-        case "warehouse": self = .warehouse
-        default: self = .other(named: rawValue)
-        }
-    }
-    
-    public var rawValue: String {
-        switch self {
-        case .accel: return "accel"
-        case .alphaBankBonusMasterCard: return "mcalphabankbonus"
-        case .alphaBankBonusVISA: return "visaalphabankbonus"
-        case .argencard: return "argencard"
-        case .americanExpress: return "amex"
-        case .bcmc: return "bcmc"
-        case .bijenkorfCard: return "bijcard"
-        case .cabal: return "cabal"
-        case .carteBancaire: return "cartebancaire"
-        case .cencosud: return "cencosud"
-        case .chequeDejeneur: return "chequeDejeneur"
-        case .chinaUnionPay: return "cup"
-        case .codensa: return "codensa"
-        case .creditUnion24: return "cu24"
-        case .dankort: return "dankort"
-        case .dankortVISA: return "visadankort"
-        case .diners: return "diners"
-        case .discover: return "discover"
-        case .elo: return "elo"
-        case .forbrugsforeningen: return "forbrugsforeningen"
-        case .hiper: return "hiper"
-        case .hipercard: return "hipercard"
-        case .jcb: return "jcb"
-        case .karenMillen: return "karenmillen"
-        case .kcp: return "kcp_creditcard"
-        case .koreanLocalCard: return "korean_local_card"
-        case .laser: return "laser"
-        case .maestro: return "maestro"
-        case .maestroUK: return "maestrouk"
-        case .masterCard: return "mc"
-        case .mir: return "mir"
-        case .naranja: return "naranja"
-        case .netplus: return "netplus"
-        case .nyce: return "nyce"
-        case .oasis: return "oasis"
-        case .pulse: return "pulse"
-        case .shopping: return "shopping"
-        case .solo: return "solo"
-        case .star: return "star"
-        case .troy: return "troy"
-        case .uatp: return "uatp"
-        case .visa: return "visa"
-        case .warehouse: return "warehouse"
-        case let .other(named: name): return name
-        }
-    }
+    public static let warehouse = CardBrand(rawValue: "warehouse")
 
     /// The brand name of the card type
     ///
@@ -288,10 +212,9 @@ public enum CardBrand: RawRepresentable, Codable, Equatable, Hashable {
         case .uatp: return "Universal Air Travel Plan"
         case .visa: return "VISA"
         case .warehouse: return "The Warehouse"
-        case let .other(name): return name.replacingOccurrences(of: "_", with: " ")
+        default: return rawValue.replacingOccurrences(of: "_", with: " ")
         }
     }
-    // swiftlint:enable cyclomatic_complexity function_body_length
 }
 
 extension CardBrand {
@@ -368,16 +291,7 @@ extension CardBrand {
             return "^(982633)[0-9]{0,10}$"
         case .koreanLocalCard:
             return "^94[0-9]{0,18}$"
-        case .accel,
-             .cencosud,
-             .chequeDejeneur,
-             .creditUnion24,
-             .kcp,
-             .netplus,
-             .nyce,
-             .pulse,
-             .star,
-             .other:
+        default:
             return nil
         }
     }

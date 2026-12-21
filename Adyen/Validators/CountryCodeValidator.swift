@@ -11,13 +11,13 @@ package struct CountryCodeValidator: Validator {
 
     private static let allCountryCodes = Set(Locale.isoRegionCodes)
 
-    public init() {}
+    package init() {}
 
-    public func isValid(_ value: String) -> Bool {
+    package func isValid(_ value: String) -> Bool {
         CountryCodeValidator.allCountryCodes.contains(value)
     }
 
-    public func maximumLength(for value: String) -> Int {
+    package func maximumLength(for value: String) -> Int {
         2
     }
 }

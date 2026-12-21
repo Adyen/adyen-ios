@@ -72,7 +72,7 @@ internal final class PreselectedPaymentMethodViewModel: ObservableObject {
     }
 
     internal var showAllPaymentMethodsButtonTitle: String {
-        localizedString(.preselectedPaymentMethodOtherOptions, localizationParameters)
+        localizedString(.dropinPreselectedPaymentMethodOtherPaymentMethodsButtonLabel, localizationParameters)
     }
 
     internal func showAllPaymentMethods() {
@@ -85,10 +85,8 @@ internal final class PreselectedPaymentMethodViewModel: ObservableObject {
     }
 
     internal func cancel() {
-        dropInFlowManager.discardPendingSubmission()
-
         stopLoading()
-        router?.dismiss(completion: nil)
+        dropInFlowManager.cancelAndDismissDropIn()
     }
 
     // MARK: - Button Actions to Pay or Other Payment options
@@ -141,7 +139,7 @@ extension PreselectedPaymentMethodViewModel: PaymentComponentDelegate {
     ) {
         stopLoading()
         if case ComponentError.cancelled = error {
-            cancel()
+            dropInFlowManager.discardPendingSubmission()
         } else {
             dropInFlowManager.fail(with: error, from: component)
         }

@@ -64,7 +64,7 @@ internal class CheckoutProviderMock: CheckoutProviding {
     }
     
     func setup(
-        with paymentMethods: PaymentMethods,
+        with paymentMethods: PaymentMethodsModel,
         configuration: CheckoutConfiguration,
         callbacks: AdvancedCheckoutCallbacks
     ) async throws -> CheckoutCoreProtocol {

@@ -42,8 +42,9 @@ final class CheckoutAdditionalCallbacksTests: XCTestCase {
         }
         let core = try makeCore(additionalCallbacks: AdditionalCallbacksStore(callbacks.additionalCallbacks))
 
+        let scheme = try XCTUnwrap(core.paymentMethods.regular.first { $0.type == .scheme })
         for bin in ["411111", "555555"] {
-            let component = try core.createPaymentComponent(for: .scheme)
+            let component = try core.createPaymentComponent(for: scheme)
             let card = try XCTUnwrap(component.paymentComponent as? CardComponent)
             card.didChange(bin: bin)
         }
@@ -213,7 +214,7 @@ final class CheckoutAdditionalCallbacksTests: XCTestCase {
         }
 
         _ = try await Checkout.setup(
-            with: XCTUnwrap(core.paymentMethods),
+            with: XCTUnwrap(core.paymentMethodsModel),
             configuration: configuration,
             callbacks: callbacks,
             provider: provider
@@ -233,7 +234,8 @@ final class CheckoutAdditionalCallbacksTests: XCTestCase {
                 return []
             })
         ]))
-        let facade = try core.createPaymentComponent(for: .scheme)
+        let scheme = try XCTUnwrap(core.paymentMethods.regular.first { $0.type == .scheme })
+        let facade = try core.createPaymentComponent(for: scheme)
         let card = try XCTUnwrap(facade.paymentComponent as? CardComponent)
 
         card.didChange(bin: "411111")
@@ -271,7 +273,7 @@ final class CheckoutAdditionalCallbacksTests: XCTestCase {
     }
 
     private func makeCore(additionalCallbacks: AdditionalCallbacksStore = .init()) throws -> CheckoutCore {
-        let paymentMethods: PaymentMethods = try AdyenCoder.decode(["paymentMethods": [creditCardDictionary]])
+        let paymentMethods: PaymentMethodsModel = try AdyenCoder.decode(["paymentMethods": [creditCardDictionary]])
         let callbacks = AdvancedCheckoutCallbacks.test()
         return CheckoutCore(
             configuration: configuration,

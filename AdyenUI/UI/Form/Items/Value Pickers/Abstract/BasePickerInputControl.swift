@@ -125,7 +125,7 @@ internal class BasePickerInputControl: UIControl, PickerTextInputControl {
     // MARK: - Private
 
     /// The stack view.
-    open func setupView() {
+    internal func setupView() {
         chevronView.setContentHuggingPriority(.defaultHigh, for: .horizontal)
 
         let stackView = UIStackView(arrangedSubviews: [valueLabel, chevronView])

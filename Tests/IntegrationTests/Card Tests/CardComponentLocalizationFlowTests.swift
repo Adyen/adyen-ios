@@ -5,9 +5,9 @@
 //
 
 @_spi(AdyenInternal) @testable import Adyen
-@_spi(AdyenInternal) @testable import AdyenUI
 @_spi(AdyenInternal) @testable import AdyenCard
 @_spi(AdyenInternal) @testable import AdyenCheckout
+@_spi(AdyenInternal) @testable import AdyenUI
 import XCTest
 
 @MainActor
@@ -17,7 +17,7 @@ final class CardComponentLocalizationFlowTests: XCTestCase {
         Dummy.context
     }
 
-    private var paymentMethod: CardPaymentMethod {
+    private var paymentMethod: CardPaymentMethodModel {
         .init(
             type: .scheme,
             name: "Cards",
@@ -161,13 +161,17 @@ final class CardComponentLocalizationFlowTests: XCTestCase {
             return sectionView
         }
         for subview in view.subviews {
-            if let found = sectionHeaderView(containing: text, in: subview) { return found }
+            if let found = sectionHeaderView(containing: text, in: subview) {
+                return found
+            }
         }
         return nil
     }
 
     private func containsLabel(withText text: String, in view: UIView) -> Bool {
-        if let label = view as? UILabel, label.text == text { return true }
+        if let label = view as? UILabel, label.text == text {
+            return true
+        }
         return view.subviews.contains { containsLabel(withText: text, in: $0) }
     }
 }

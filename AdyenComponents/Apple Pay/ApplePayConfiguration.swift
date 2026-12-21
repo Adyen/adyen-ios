@@ -116,7 +116,7 @@ extension ApplePayConfiguration {
     }
 }
 
-extension ApplePayPaymentMethod {
+extension ApplePayPaymentMethodModel {
 
     internal func supportedNetworks(
         provider: ApplePayNetworksProviding = ApplePayNetworksProvider()
@@ -140,8 +140,15 @@ extension ApplePayPaymentMethod {
 extension PKPaymentNetwork {
 
     internal var txVariantName: String {
-        if self == .masterCard { return "mc" }
-        if self == .cartesBancaires { return "cartebancaire" }
+        if self == .masterCard {
+            return "mc"
+        }
+        if self == .cartesBancaires {
+            return "cartebancaire"
+        }
+        if self == .chinaUnionPay {
+            return "cup"
+        }
         return self.rawValue.lowercased()
     }
 

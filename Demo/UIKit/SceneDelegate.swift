@@ -4,7 +4,7 @@
 // This file is open source and available under the MIT license. See the LICENSE file for more info.
 //
 
-import AdyenActions
+import AdyenCheckout
 #if canImport(PayKit)
     import PayKit
 #endif
@@ -37,7 +37,7 @@ internal final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     private func handle(_ url: URL) {
-        RedirectComponent.applicationDidOpen(from: url)
+        Checkout.handleReturn(url: url)
 
         #if canImport(PayKit)
             NotificationCenter.default.post(

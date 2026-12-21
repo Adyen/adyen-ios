@@ -115,7 +115,7 @@ final class TwintComponentFactoryTests: XCTestCase {
 
     // MARK: - Helper Methods
 
-    private func createTwintPaymentMethod() -> TwintPaymentMethod {
-        TwintPaymentMethod(type: .twint, name: "Twint")
+    private func createTwintPaymentMethod() -> TwintPaymentMethodModel {
+        TwintPaymentMethodModel(type: .twint, name: "Twint")
     }
 }

@@ -13,8 +13,8 @@ import Adyen
 @MainActor
 package struct DropInPaymentComponentProvider {
 
-    private let availability: @MainActor (_ paymentMethod: PaymentMethod) -> Bool
-    private let builder: @MainActor (_ paymentMethod: PaymentMethod) throws -> PaymentComponent
+    private let availability: @MainActor (_ paymentMethod: PaymentMethodModel) -> Bool
+    private let builder: @MainActor (_ paymentMethod: PaymentMethodModel) throws -> PaymentComponent
 
     /// Creates a provider.
     ///
@@ -22,18 +22,18 @@ package struct DropInPaymentComponentProvider {
     ///   - isAvailable: Returns whether a component can currently be built for a payment method.
     ///   - build: Builds a fresh component for a payment method.
     package init(
-        isAvailable: @escaping @MainActor (_ paymentMethod: PaymentMethod) -> Bool,
-        build: @escaping @MainActor (_ paymentMethod: PaymentMethod) throws -> PaymentComponent
+        isAvailable: @escaping @MainActor (_ paymentMethod: PaymentMethodModel) -> Bool,
+        build: @escaping @MainActor (_ paymentMethod: PaymentMethodModel) throws -> PaymentComponent
     ) {
         self.availability = isAvailable
         self.builder = build
     }
 
-    package func isAvailable(for paymentMethod: PaymentMethod) -> Bool {
+    package func isAvailable(for paymentMethod: PaymentMethodModel) -> Bool {
         availability(paymentMethod)
     }
 
-    package func buildComponent(for paymentMethod: PaymentMethod) throws -> PaymentComponent {
+    package func buildComponent(for paymentMethod: PaymentMethodModel) throws -> PaymentComponent {
         try builder(paymentMethod)
     }
 }

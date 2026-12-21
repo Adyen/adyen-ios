@@ -26,19 +26,19 @@ public enum CardScanner {
     /// Creates and returns a view controller that presents the card scanner interface.
     ///
     /// - Parameters:
-    ///   - localizationBundle: A bundle containing localized strings used in the scanner UI.
-    ///   - completion: A closure called when the scan completes, with either a `CardScanDetails` object
-    ///     on success or a `CardScannerError` on failure.
+    ///   - localizationBundle: A bundle containing localized strings used in the scanner UI.
+    ///   - completion: A closure called when the scan completes, with either a `CardScanDetails` object
+    ///     on success or an error on failure.
     ///
     /// - Returns: A `UIViewController` that presents the card scanner, or `nil` if scanning is not available.
     public static func createCardScanner(
         localizationBundle: Bundle,
-        completion: @escaping (Result<CardScanDetails, CardScannerError>) -> Void
+        completion: @escaping (Result<CardScanDetails, Error>) -> Void
     ) -> UIViewController? {
         assertCameraUsageDescription()
         return cardScannerAssembler.resolveCardScannerViewController(
             localizationBundle: localizationBundle,
-            completion: completion
+            completion: { completion($0.mapError { $0 as Error }) }
         )
     }
 
@@ -49,13 +49,17 @@ public enum CardScanner {
 
     // MARK: - Private
 
+    private static func cameraUsageDescription() -> String? {
+        Bundle.main.object(forInfoDictionaryKey: "NSCameraUsageDescription") as? String
+    }
+
     // swiftlint:disable line_length
     private static func assertCameraUsageDescription() {
-        let cameraUsageDescription = Bundle.main.object(forInfoDictionaryKey: "NSCameraUsageDescription") as? String
-        if let cameraUsageDescription, !cameraUsageDescription.isEmpty { return }
-
-        assertionFailure(
-            "Error: NSCameraUsageDescription is missing from Info.plist. Please add a description for camera usage as required by the AdyenCardScanner SDK."
-        )
+        guard let description = cameraUsageDescription(), !description.isEmpty else {
+            assertionFailure(
+                "Error: NSCameraUsageDescription is missing from Info.plist. Please add a description for camera usage as required by the AdyenCardScanner SDK."
+            )
+            return
+        }
     }
 }

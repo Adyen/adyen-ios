@@ -19,7 +19,7 @@ class PaymentComponentSubject: PaymentComponent {
     let requiresUserInteraction: Bool = true
 
     var order: PartialPaymentOrder?
-    var paymentMethod: PaymentMethod
+    var paymentMethod: PaymentMethodModel
 
     /// PaymentComponent requirement
     var viewController: UIViewController {
@@ -32,7 +32,7 @@ class PaymentComponentSubject: PaymentComponent {
         context: AdyenContext,
         delegate: PaymentComponentDelegate,
         order: PartialPaymentOrder?,
-        paymentMethod: PaymentMethod
+        paymentMethod: PaymentMethodModel
     ) {
         self.context = context
         self.delegate = delegate

@@ -9,7 +9,7 @@ import Foundation
 /// Wraps a value to make it observable.
 /// Note: When the `wrappedValue` is updated, the observable will only publish the new value to subscribers
 ///       if it is not equal to the previous value.
-// TODO: Convert to package
+// TODO: V6 Convert to package
 @propertyWrapper
 open class AdyenObservable<ValueType: Equatable>: EventPublisher {
     
@@ -40,6 +40,7 @@ open class AdyenObservable<ValueType: Equatable>: EventPublisher {
     /// The event handlers attached to the observable.
     package var eventHandlers = [EventHandlerToken: EventHandler<Event>]()
 
+    /// The observable itself, accessed with the `$` prefix.
     open var projectedValue: AdyenObservable {
         self
     }

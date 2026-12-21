@@ -26,7 +26,7 @@ struct PaymentActionAssemblerTests {
         let router = sut.resolvePaymentActionRouter(
             for: actionViewController,
             listener: PaymentActionRouterListenerMock(),
-            onCancel: {}
+            onDismiss: {}
         )
 
         // Then
@@ -44,7 +44,7 @@ struct PaymentActionAssemblerTests {
         let router = sut.resolvePaymentActionRouter(
             for: actionViewController,
             listener: PaymentActionRouterListenerMock(),
-            onCancel: {}
+            onDismiss: {}
         )
 
         // Then
@@ -61,7 +61,7 @@ struct PaymentActionAssemblerTests {
         let router = sut.resolvePaymentActionRouter(
             for: actionViewController,
             listener: PaymentActionRouterListenerMock(),
-            onCancel: {}
+            onDismiss: {}
         )
 
         // Then
@@ -69,11 +69,11 @@ struct PaymentActionAssemblerTests {
     }
 
     @Test("Dismissing the hosted action routes through the view model to the router, and notifies the listener.")
-    func resolvePaymentActionRouter_whenTheHostedActionIsDismissed_shouldNotifyTheListenerAndCallOnCancel() throws {
+    func resolvePaymentActionRouter_whenTheHostedActionIsDismissed_shouldNotifyTheListenerAndCallOnDismiss() throws {
         // Given
         let sut = PaymentActionAssembler(theme: CheckoutTheme())
         let listenerMock = PaymentActionRouterListenerMock()
-        var onCancelCallsCount = 0
+        var onDismissCallsCount = 0
 
         var receivedCompletion: (() -> Void)?
         listenerMock.didDismissPaymentActionCompletionClosure = { receivedCompletion = $0 }
@@ -81,7 +81,7 @@ struct PaymentActionAssemblerTests {
         let router = sut.resolvePaymentActionRouter(
             for: UIViewController(),
             listener: listenerMock,
-            onCancel: { onCancelCallsCount += 1 }
+            onDismiss: { onDismissCallsCount += 1 }
         )
 
         let hostViewController = try #require(router.rootViewController as? PaymentActionViewController)
@@ -94,9 +94,9 @@ struct PaymentActionAssemblerTests {
         // Then
         // The merchant is only informed once the drop in has been dismissed.
         #expect(listenerMock.didDismissPaymentActionCompletionCallsCount == 1)
-        #expect(onCancelCallsCount == 0)
+        #expect(onDismissCallsCount == 0)
 
         receivedCompletion?()
-        #expect(onCancelCallsCount == 1)
+        #expect(onDismissCallsCount == 1)
     }
 }

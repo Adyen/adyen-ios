@@ -5,7 +5,7 @@
 //
 
 import Adyen
-@_spi(AdyenInternal) import struct Adyen.InstallmentOptions
+@_spi(AdyenInternal) import struct Adyen.LocalizationKey
 import AdyenUI
 @_spi(AdyenInternal) import class AdyenUI.FormPickerItem
 
@@ -74,7 +74,7 @@ internal final class FormCardInstallmentsItem: FormPickerItem<InstallmentElement
         installmentConfiguration: InstallmentConfiguration,
         style: FormTextItemStyle,
         amount: Amount?,
-        presenter: ViewControllerPresenter?,
+        presenter: ViewControllerPresenter,
         localizationParameters: LocalizationParameters? = nil
     ) {
         self.installmentConfiguration = installmentConfiguration

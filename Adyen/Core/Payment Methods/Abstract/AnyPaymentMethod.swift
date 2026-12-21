@@ -7,51 +7,51 @@
 import Foundation
 
 internal enum AnyPaymentMethod: Codable {
-    case storedGeneric(StoredGenericPaymentMethod)
-    case storedCard(StoredCardPaymentMethod)
-    case storedPayPal(StoredPayPalPaymentMethod)
-    case storedBCMC(StoredBCMCPaymentMethod)
-    case storedBlik(StoredBLIKPaymentMethod)
-    case storedPayByBankUS(StoredPayByBankUSPaymentMethod)
-    case storedAchDirectDebit(StoredACHDirectDebitPaymentMethod)
-    case storedCashAppPay(StoredCashAppPayPaymentMethod)
-    case storedTwint(StoredTwintPaymentMethod)
-    case storedPayTo(StoredPayToPaymentMethod)
+    case storedGeneric(StoredGenericPaymentMethodModel)
+    case storedCard(StoredCardPaymentMethodModel)
+    case storedPayPal(StoredPayPalPaymentMethodModel)
+    case storedBCMC(StoredBCMCPaymentMethodModel)
+    case storedBlik(StoredBLIKPaymentMethodModel)
+    case storedPayByBankUS(StoredPayByBankUSPaymentMethodModel)
+    case storedAchDirectDebit(StoredACHDirectDebitPaymentMethodModel)
+    case storedCashAppPay(StoredCashAppPayPaymentMethodModel)
+    case storedTwint(StoredTwintPaymentMethodModel)
+    case storedPayTo(StoredPayToPaymentMethodModel)
 
-    case generic(PaymentMethod)
-    case card(AnyCardPaymentMethod)
-    case issuerList(IssuerListPaymentMethod)
-    case sepaDirectDebit(SEPADirectDebitPaymentMethod)
-    case bacsDirectDebit(BACSDirectDebitPaymentMethod)
-    case achDirectDebit(ACHDirectDebitPaymentMethod)
-    case applePay(ApplePayPaymentMethod)
-    case qiwiWallet(QiwiWalletPaymentMethod)
-    case weChatPay(WeChatPayPaymentMethod)
-    case mbWay(MBWayPaymentMethod)
-    case blik(BLIKPaymentMethod)
-    case giftcard(GiftCardPaymentMethod)
-    case mealVoucher(MealVoucherPaymentMethod)
-    case doku(DokuPaymentMethod)
-    case sevenEleven(SevenElevenPaymentMethod)
-    case econtextStores(EContextPaymentMethod)
-    case econtextATM(EContextPaymentMethod)
-    case econtextOnline(EContextPaymentMethod)
-    case boletoBancario(BoletoPaymentMethod)
-    case boletoBancarioSantander(BoletoPaymentMethod)
-    case boletoBancarioItau(BoletoPaymentMethod)
-    case primeiroPayBoleto(BoletoPaymentMethod)
-    case affirm(AffirmPaymentMethod)
-    case atome(AtomePaymentMethod)
-    case onlineBanking(OnlineBankingPaymentMethod)
-    case upi(UPIPaymentMethod)
-    case cashAppPay(CashAppPayPaymentMethod)
-    case twint(TwintPaymentMethod)
-    case payByBankUS(PayByBankUSPaymentMethod)
-    case payTo(PayToPaymentMethod)
+    case generic(PaymentMethodModel)
+    case card(AnyCardPaymentMethodModel)
+    case issuerList(IssuerListPaymentMethodModel)
+    case sepaDirectDebit(SEPADirectDebitPaymentMethodModel)
+    case bacsDirectDebit(BACSDirectDebitPaymentMethodModel)
+    case achDirectDebit(ACHDirectDebitPaymentMethodModel)
+    case applePay(ApplePayPaymentMethodModel)
+    case qiwiWallet(QiwiWalletPaymentMethodModel)
+    case weChatPay(WeChatPayPaymentMethodModel)
+    case mbWay(MBWayPaymentMethodModel)
+    case blik(BLIKPaymentMethodModel)
+    case giftcard(GiftCardPaymentMethodModel)
+    case mealVoucher(MealVoucherPaymentMethodModel)
+    case doku(DokuPaymentMethodModel)
+    case sevenEleven(SevenElevenPaymentMethodModel)
+    case econtextStores(EContextPaymentMethodModel)
+    case econtextATM(EContextPaymentMethodModel)
+    case econtextOnline(EContextPaymentMethodModel)
+    case boletoBancario(BoletoPaymentMethodModel)
+    case boletoBancarioSantander(BoletoPaymentMethodModel)
+    case boletoBancarioItau(BoletoPaymentMethodModel)
+    case primeiroPayBoleto(BoletoPaymentMethodModel)
+    case affirm(AffirmPaymentMethodModel)
+    case atome(AtomePaymentMethodModel)
+    case onlineBanking(OnlineBankingPaymentMethodModel)
+    case upi(UPIPaymentMethodModel)
+    case cashAppPay(CashAppPayPaymentMethodModel)
+    case twint(TwintPaymentMethodModel)
+    case payByBankUS(PayByBankUSPaymentMethodModel)
+    case payTo(PayToPaymentMethodModel)
 
     case none
     
-    internal var value: PaymentMethod? {
+    internal var value: PaymentMethodModel? {
         switch self {
         case let .storedCard(paymentMethod): return paymentMethod
         case let .storedPayPal(paymentMethod): return paymentMethod
@@ -117,12 +117,12 @@ internal enum AnyPaymentMethod: Codable {
 
 extension AnyPaymentMethod {
     
-    internal init(_ paymentMethod: PaymentMethod) {
+    internal init(_ paymentMethod: PaymentMethodModel) {
         self = AnyPaymentMethodDecoder.anyPaymentMethod(from: paymentMethod)
     }
 }
 
-extension PaymentMethod {
+extension PaymentMethodModel {
     
     internal var toAnyPaymentMethod: AnyPaymentMethod {
         .init(self)

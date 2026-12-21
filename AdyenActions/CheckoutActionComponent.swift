@@ -9,7 +9,6 @@ import AdyenUI
 import Foundation
 import UIKit
 
-// TODO: make package
 /**
  An action handler component to perform any supported action out of the box.
  */
@@ -102,7 +101,7 @@ package final class CheckoutActionComponent: ActionComponent, ActionHandlingComp
 
         sendHandleEvent(for: action)
         
-        switch action {
+        switch action.kind {
         case let .redirect(redirectAction):
             handle(redirectAction)
         case let .threeDS2(threeDS2Action):
@@ -285,7 +284,7 @@ extension CheckoutActionComponent: Cancellable {
 private extension Action {
     
     var analyticsType: String {
-        switch self {
+        switch kind {
         case .redirect:
             return "redirect"
         case .sdk:

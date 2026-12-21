@@ -11,13 +11,12 @@ import Foundation
 import SafariServices
 import UIKit
 
-// sourcery:AutoMockable
 @MainActor
 internal protocol PaymentActionAssemblerProtocol {
     func resolvePaymentActionRouter(
         for actionViewController: UIViewController,
         listener: PaymentActionRouterListener,
-        onCancel: @escaping () -> Void
+        onDismiss: @escaping () -> Void
     ) -> Router
 }
 
@@ -39,9 +38,9 @@ internal struct PaymentActionAssembler: PaymentActionAssemblerProtocol {
     internal func resolvePaymentActionRouter(
         for actionViewController: UIViewController,
         listener: PaymentActionRouterListener,
-        onCancel: @escaping () -> Void
+        onDismiss: @escaping () -> Void
     ) -> Router {
-        let viewModel = PaymentActionViewModel(theme: theme, onCancel: onCancel)
+        let viewModel = PaymentActionViewModel(theme: theme, onDismiss: onDismiss)
         let router = PaymentActionRouter(
             viewController: rootViewController(for: actionViewController, viewModel: viewModel),
             viewModel: viewModel,

@@ -7,63 +7,62 @@
 import Adyen
 @_spi(AdyenInternal) import protocol Adyen.ShopperInformation
 import AdyenEncryption
+import Foundation
 #if canImport(AdyenAuthentication)
     import AdyenAuthentication
 #endif
-import Foundation
 
 /// Contains the details provided by the card component.
-public struct CardDetails: PaymentMethodDetails, ShopperInformation {
+package struct CardDetails: PaymentMethodDetails, ShopperInformation {
     
-    @_spi(AdyenInternal)
-    public var checkoutAttemptId: String?
+    package var checkoutAttemptId: String?
 
     /// The payment method type.
-    public let type: PaymentMethodType
+    package let type: PaymentMethodType
 
     /// The identifier of the selected stored payment method.
-    public let storedPaymentMethodIdentifier: String?
+    package let storedPaymentMethodIdentifier: String?
 
     /// The encrypted card number.
-    public let encryptedCardNumber: String?
+    package let encryptedCardNumber: String?
 
     /// The encrypted expiration month.
-    public let encryptedExpiryMonth: String?
+    package let encryptedExpiryMonth: String?
 
     /// The encrypted expiration year.
-    public let encryptedExpiryYear: String?
+    package let encryptedExpiryYear: String?
 
     /// The encrypted security code.
-    public let encryptedSecurityCode: String?
+    package let encryptedSecurityCode: String?
 
     /// The name on card.
-    public let holderName: String?
+    package let holderName: String?
 
     /// The card funding source.
-    public let fundingSource: CardFundingSource?
+    package let fundingSource: CardFundingSource?
 
     /// The billing address information.
-    public let billingAddress: PostalAddress?
+    package let billingAddress: PostalAddress?
 
     /// The card password (2 digits).
-    public let password: String?
+    package let password: String?
 
     /// The cardholder Birthdate (6 digits in a YYMMDD format) for private cards
     /// or Corporate registration number (10 digits) for corporate cards.
-    public let taxNumber: String?
+    package let taxNumber: String?
 
     /// Social security number of the shopper, if required by country.
-    public let socialSecurityNumber: String?
+    package let socialSecurityNumber: String?
     
     /// Brand of the card.
-    public let selectedBrand: String?
+    package let selectedBrand: String?
     
     /// Delegated Authentication Data.
-    public let delegatedAuthenticationData: DelegatedAuthenticationData?
+    package let delegatedAuthenticationData: DelegatedAuthenticationData?
     
     /// An encoded string containing important SDK-specific data.
     /// It is recommended to pass this field to your server to ensure maximum performance and reliability.
-    public var sdkData: String?
+    package var sdkData: String?
 
     /// Initializes the card payment details.
     ///
@@ -75,8 +74,8 @@ public struct CardDetails: PaymentMethodDetails, ShopperInformation {
     ///   - selectedBrand: Brand of the card.
     ///   - billingAddress: The billing address information.
     ///   - kcpDetails: The additional details for KCP authentication.
-    public init(
-        paymentMethod: AnyCardPaymentMethod,
+    package init(
+        paymentMethod: AnyCardPaymentMethodModel,
         encryptedCard: CheckoutEncryptedCard,
         holderName: String? = nil,
         selectedBrand: String? = nil,
@@ -103,9 +102,9 @@ public struct CardDetails: PaymentMethodDetails, ShopperInformation {
     
     private static func createDelegatedAuthenticationData() -> DelegatedAuthenticationData? {
         #if canImport(AdyenAuthentication)
-            return (try? DeviceSupportChecker().checkSupport()).map { DelegatedAuthenticationData.sdkOutput($0) }
+            (try? DeviceSupportChecker().checkSupport()).map { DelegatedAuthenticationData.sdkOutput($0) }
         #else
-            return nil
+            nil
         #endif
     }
 
@@ -115,7 +114,7 @@ public struct CardDetails: PaymentMethodDetails, ShopperInformation {
     /// - Parameters:
     ///   - paymentMethod: The used stored card payment method.
     ///   - encryptedSecurityCode: The encrypted security code.
-    public init(paymentMethod: StoredCardPaymentMethod, encryptedSecurityCode: String) {
+    package init(paymentMethod: StoredCardPaymentMethodModel, encryptedSecurityCode: String) {
         self.type = paymentMethod.type
         self.encryptedSecurityCode = encryptedSecurityCode
         self.storedPaymentMethodIdentifier = paymentMethod.identifier
@@ -151,7 +150,6 @@ public struct CardDetails: PaymentMethodDetails, ShopperInformation {
 
 }
 
-@_spi(AdyenInternal)
 extension CardDetails: DelegatedAuthenticationAware {}
 
 extension CardDetails: SDKDataAuthenticationProvider {

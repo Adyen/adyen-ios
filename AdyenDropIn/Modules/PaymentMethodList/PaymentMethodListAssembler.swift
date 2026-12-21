@@ -8,10 +8,9 @@ import Adyen
 import AdyenUI
 import Foundation
 
-// sourcery:AutoMockable
 @MainActor
 internal protocol PaymentMethodListAssemblerProtocol {
-    func resolvePaymentMethodListRouter(listener: PaymentMethodListRouterListener?) -> Router
+    func resolvePaymentMethodListRouter() -> Router
 }
 
 @MainActor
@@ -61,9 +60,7 @@ internal struct PaymentMethodListAssembler: PaymentMethodListAssemblerProtocol {
 
     // MARK: - PaymentMethodListAssemblerProtocol
 
-    internal func resolvePaymentMethodListRouter(
-        listener: PaymentMethodListRouterListener?
-    ) -> Router {
+    internal func resolvePaymentMethodListRouter() -> Router {
         let viewModel = PaymentMethodListViewModel(
             context: context,
             localizationParameters: localizationParameters,
@@ -78,7 +75,6 @@ internal struct PaymentMethodListAssembler: PaymentMethodListAssemblerProtocol {
 
         let router = PaymentMethodListRouter(
             viewController: view,
-            listener: listener,
             componentContainerAssembler: componentContainerAssembler,
             storedPaymentMethodContentAssembler: storedPaymentMethodContentAssembler,
             genericPaymentMethodAssembler: resolveGenericPaymentMethodAssembler(),

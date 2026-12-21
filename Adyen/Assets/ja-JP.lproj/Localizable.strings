@@ -1,3 +1,113 @@
+// V6
+// Keys introduced in v6. Add all new keys to this section.
+// Describe each key in a block comment on the line directly above it, without a blank line in between. Smartling shows it to translators.
+
+/* Label of the main pay button when the amount is zero: the shopper is not charged and only saves their payment details for future payments. Keep it short. */
+"adyen_checkout_pay_button_label_zero_amount" = "情報を保存";
+/* Card form: label of the toggle that lets the shopper save their card for future payments. */
+"adyen_checkout_card_store_details_label" = "次回以降の決済のためにカード情報を保存";
+/* Payment forms other than the card form, for example Cash App Pay or ACH Direct Debit: label of the toggle that lets the shopper save their payment details for future payments. */
+"adyen_checkout_store_details_label" = "次回のために保存";
+/* Card form: helper text below the expiry date field. It tells the shopper where to find the date on the card and the input format: MM is the two-digit month, YY is the two-digit year. */
+"adyen_checkout_card_expiry_date_hint" = "カード表面に「月/年」形式で記載されています";
+/* Card form: text below the card number field, shown when the card supports two card brands (co-badged card) and the shopper can choose which brand to pay with. */
+"adyen_checkout_card_dual_brand_selector_description" = "お支払いに使用するカードブランドを選択できます。選択は任意です。";
+/* Payment method list screen: description below the screen title, shown when the shopper is making a payment. */
+"adyen_checkout_dropin_payment_method_list_description_complete_payment" = "ご希望の決済方法を選択し、決済を完了してください。";
+/* Payment method list screen: description below the screen title, shown when the amount is zero: the shopper is not charged and only saves their payment details. */
+"adyen_checkout_dropin_payment_method_list_description_save_details" = "ご希望の決済方法を選択し、今後の取引のために情報を保存してください。";
+/* Payment method list screen: screen title, shown when the amount is zero: the shopper is not charged and only saves their payment details. */
+"adyen_checkout_dropin_payment_method_list_title_save_details" = "情報を保存";
+/* Saved payment method screen: text below the saved payment method, shown when the amount is unknown. %@ is replaced with the payment method name, for example "Visa" or "PayPal". */
+"adyen_checkout_dropin_stored_payment_method_description" = "%1$@を使用してお支払いください";
+/* Saved payment method screen: text below the saved payment method. %1$@ is replaced with the payment method name, for example "Visa" or "PayPal". %2$@ is replaced with the formatted amount including the currency, for example "$140.98". */
+"adyen_checkout_dropin_stored_payment_method_description_with_amount" = "%1$@を使用して%2$@を支払います";
+/* Saved payment method screen: text below the saved payment method, shown when the amount is zero: the shopper is not charged and only saves their payment details. %@ is replaced with the payment method name, for example "Visa" or "PayPal". */
+"adyen_checkout_dropin_stored_payment_method_description_save_details" = "%1$@を使用して情報を保存します";
+/* Saved payment method screen, shown first when the shopper has a saved payment method: label of the main button that continues with that payment method. %@ is replaced with the payment method name, for example "Visa". Keep it short. */
+"adyen_checkout_dropin_preselected_payment_method_button_label" = "%1$@を使用";
+/* Address form: label of the country/region field, and title of the screen where the shopper selects their country or region. */
+"adyen_checkout_country_picker_title" = "国または地域";
+/* Country/region selection screen: description below the screen title. The screen has a search field and a list of countries and regions. */
+"adyen_checkout_country_picker_description" = "国/地域を検索して選択してください。";
+/* Card form: header of the section that contains the installments field. */
+"adyen_checkout_card_installments_title" = "お支払いプラン";
+/* Card form: label of the installments field, and title of the screen where the shopper selects how to pay: at once, as a revolving payment, or in installments. */
+"adyen_checkout_card_installments_picker_title" = "分割払い";
+/* Installments selection screen: description below the screen title. */
+"adyen_checkout_card_installments_picker_description" = "本日全額をお支払いいただく代わりに、合計金額を月々の分割払いにすることができます。";
+/* Installments: name of the option to pay the full amount at once. Shown in the list of options and as the selected value of the installments field. */
+"adyen_checkout_card_installments_one_time_label" = "一括払い";
+/* Installments: description of the option to pay the full amount at once. Shown below the option name in the list of options and as helper text below the installments field. */
+"adyen_checkout_card_installments_one_time_description" = "本日、全額を支払う";
+/* Installments: name of the revolving payment option, where the shopper pays a fixed amount each month. Shown in the list of options and as the selected value of the installments field. */
+"adyen_checkout_card_installments_revolving_label" = "リボ払い";
+/* Installments: description of the revolving payment option, shown below the option name in the list of options. */
+"adyen_checkout_card_installments_revolving_description" = "毎月一定の金額";
+/* Installments: name of an option to pay in a fixed number of installments. %@ is replaced with the number of installments, for example "3 Installments". Shown in the list of options and as the selected value of the installments field. */
+"adyen_checkout_card_installments_regular_label" = "%1$@回分割払い";
+/* Installments: description of an option to pay in installments, shown below the option name when the amount of each payment is not shown. %@ is replaced with the number of monthly payments, for example "3 monthly payments". */
+"adyen_checkout_card_installments_regular_description" = "%1$@回払い";
+/* Installments: description of an option to pay in installments, shown below the option name. %1$@ is replaced with the number of monthly payments. %2$@ is replaced with the formatted amount of each payment including the currency. Example: "3 monthly payments of $33.95". */
+"adyen_checkout_card_installments_regular_description_with_price" = "月々%2$@の%1$@回払い";
+/* Card form: label of the field for the card security code (CVC/CVV). */
+"adyen_checkout_card_security_code_label" = "セキュリティコード";
+/* Card form: helper text below the security code field, for cards with a 3-digit code on the back. */
+"adyen_checkout_card_security_code_hint_three_digits" = "カード裏面の3桁の数字";
+/* Card form: helper text below the security code field, for cards with a 4-digit code on the front, such as American Express. */
+"adyen_checkout_card_security_code_hint_four_digits" = "カード表面の4桁の数字";
+/* Card form: error message below the security code field when it is left empty, for cards with a 3-digit code on the back. */
+"adyen_checkout_card_security_code_error_empty_three_digits" = "セキュリティコードを入力してください。カード裏面の3桁の数字";
+/* Card form: error message below the security code field when it is left empty, for cards with a 4-digit code on the front, such as American Express. */
+"adyen_checkout_card_security_code_error_empty_four_digits" = "セキュリティコードを入力してください。カード表面の4桁の数字";
+/* Card form: error message below the security code field when the entered code is incomplete, for cards with a 3-digit code on the back. */
+"adyen_checkout_card_security_code_error_incomplete_three_digits" = "有効なセキュリティコードを入力してください。カード裏面の3桁の数字";
+/* Card form: error message below the security code field when the entered code is incomplete, for cards with a 4-digit code on the front, such as American Express. */
+"adyen_checkout_card_security_code_error_incomplete_four_digits" = "有効なセキュリティコードを入力してください。カード表面の4桁の数字";
+/* Saved payment method screen, shown first when the shopper has a saved payment method: label of the secondary button that opens the list of all payment methods. Keep it short. */
+"adyen_checkout_dropin_preselected_payment_method_other_payment_methods_button_label" = "その他の決済方法";
+/* Title of the screen where the shopper views and removes their saved payment methods. Verb. */
+"adyen_checkout_dropin_stored_payment_method_management_title" = "管理";
+/* Payment method list screen: button next to the header of the section with saved payment methods ("Favorites"). It opens the screen where the shopper removes saved payment methods. Verb. Keep it short. */
+"adyen_checkout_dropin_payment_method_list_favorites_section_action_label" = "管理";
+/* Saved payment methods management screen: description below the screen title. */
+"adyen_checkout_dropin_stored_payment_method_management_description" = "お気に入りの決済方法を管理";
+/* Saved payment methods management screen: header of the section that lists the saved cards. */
+"adyen_checkout_dropin_stored_payment_method_management_cards_section_title" = "カード";
+/* Saved payment methods management screen: header of the section that lists the saved payment methods that are not cards. "Other" refers to payment methods. */
+"adyen_checkout_dropin_stored_payment_method_management_others_section_title" = "その他";
+/* Saved payment methods management screen: label of the button that confirms removing a saved payment method. %@ is replaced with the saved payment method, for example "Visa •••• 3432" or "PayPal". */
+"adyen_checkout_dropin_stored_payment_method_management_remove_confirmation_label" = "%1$@を削除";
+/* Saved payment methods management screen: title shown when the shopper has no saved payment methods left. */
+"adyen_checkout_dropin_stored_payment_method_management_empty_title" = "ここには何もありません";
+/* Saved payment methods management screen: message below the title when the shopper has no saved payment methods left. */
+"adyen_checkout_dropin_stored_payment_method_management_empty_description" = "保存済みの決済方法はありません。";
+/* Saved payment methods management screen: label of the button shown when the shopper has no saved payment methods left. It takes the shopper to the list of payment methods. */
+"adyen_checkout_dropin_stored_payment_method_management_payment_options_label" = "決済方法";
+/* Payment method list screen: screen title, shown when the amount is unknown. When the amount is known, the amount is shown as the title instead. */
+"adyen_checkout_dropin_payment_method_list_title_payment_options" = "決済方法";
+/* Saved payment methods management screen: error message shown when removing a saved payment method failed. */
+"adyen_checkout_dropin_stored_payment_method_management_removal_error" = "決済方法を削除できませんでした。後ほどもう一度お試しください。";
+/* Status shown below a saved card that has expired, in the payment method list and on the saved payment methods management screen. "Expired" refers to the card. */
+"adyen_checkout_dropin_stored_payment_method_status_expired" = "期限切れ";
+/* Loading screen shown after the shopper selects a payment method that needs no further input, for example one that continues on another website or app: description below the payment method name. */
+"adyen_checkout_dropin_generic_payment_method_description" = "次のステップへご案内します。";
+/* Loading screen shown after the shopper selects a payment method that needs no further input: status text below the loading indicator. */
+"adyen_checkout_dropin_generic_payment_method_progress_status" = "処理中…";
+/* Selection screen where the shopper picks their bank or provider from a list and then presses the continue button: description above the list. */
+"adyen_checkout_issuer_list_description" = "ご希望のオプションを選択し、「続行」を押してください。";
+/* Selection screen where the shopper picks their bank or provider from a list and then presses the continue button: error message that replaces the description above the list when the shopper presses the continue button without selecting an option. */
+"adyen_checkout_issuer_list_error_no_selection" = "続行するにはオプションを選択してください";
+/* Waiting screen shown while the shopper completes the payment outside the checkout, in the payment provider's app or website: screen title. */
+"adyen_checkout_await_title" = "待機中";
+/* Waiting screen shown while the shopper completes the payment outside the checkout, in the payment provider's app or website: description below the screen title. */
+"adyen_checkout_await_description" = "プロバイダーのアプリまたはウェブサイトで決済を完了してください。";
+/* Waiting screen shown while the shopper completes the payment outside the checkout, in the payment provider's app or website: status text below the loading indicator. */
+"adyen_checkout_await_status" = "完了を待っています…";
+
+// V5
+// Legacy keys from v5. They will eventually be removed.
+// Do not add new keys here or update existing ones. Add new content to the V6 section above.
 "adyen.submitButton" = "支払う";
 "adyen.submitButton.formatted" = "%@のお支払い";
 "adyen.cancelButton" = "キャンセル";
@@ -9,16 +119,12 @@
 "adyen.paymentMethods.otherMethods" = "その他";
 "adyen.paymentMethods.storedMethods" = "保存済み";
 "adyen.paymentMethods.paidMethods" = "適用済み";
-"adyen.paymentMethods.title" = "お支払い方法";
-"adyen.paymentMethod.removeButton" = "はい、削除します";
 "adyen.payment.refused.message" = "支払が拒否されました。再度お試し下さい。";
 "adyen.sepa.ibanItem.title" = "口座番号 (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "口座番号の入力間違い";
 "adyen.sepa.nameItem.title" = "口座名義";
 "adyen.sepa.nameItem.placeholder" = "J. Smith";
-"adyen.sepa.consentLabel" = "上記のボタンを押して頂くと、銀行口座から特定の金額の引き落としに同意したとみなされます";
 "adyen.sepa.nameItem.invalid" = "口座名義が無効です";
-"adyen.card.storeDetailsButton" = "次回のために保存します";
 "adyen.card.nameItem.title" = "カード上の名前";
 "adyen.card.nameItem.placeholder" = "Taro Yamada";
 "adyen.card.nameItem.invalid" = "カードに記載されている名前を入力してください";
@@ -27,43 +133,25 @@
 "adyen.card.numberItem.invalid" = "カード番号が無効です";
 "adyen.card.expiryItem.title" = "有効期限";
 "adyen.card.expiryItem.title.optional" = "有効期限（任意）";
-"adyen.card.expiryItem.placeholder" = "MM/YY";
 "adyen.card.expiryItem.invalid" = "有効期限が無効です";
 "adyen.card.expiryItem.accessibilityLabel" = "月2桁、年2桁";
-"adyen.card.cvcItem.invalid" = "無効なCVC / CVV形式です";
-"adyen.card.cvcItem.title" = "セキュリティコード";
 "adyen.card.cvcItem.placeholder" = "123";
-"adyen.card.stored.title" = "カード情報を確認して下さい。";
-"adyen.card.stored.message" = "%@のためセキュリティーコードをご入力下さい";
-"adyen.card.stored.expires" = "%@ に期限が切れます";
-"adyen.card.numberItem.unsupportedBrand" = "%@はサポートされていません";
 "adyen.card.numberItem.unknownBrand" = "入力されたカードブランドはサポートされていません";
 "adyen.card.scanYourCardButton" = "カードをスキャンしてください";
-"adyen.creditCard.dualBrand.title" = "カードブランド";
-"adyen_checkout_card_dual_brand_selector_description" = "お支払いに使用するカードブランドを選択できます。これは任意です。";
-"adyen.dropIn.stored.title" = "%@のお支払いをご確認下さい";
-"adyen.dropIn.preselected.openAll.title" = "お支払方法を変更する";
 "adyen.continueTo" = "次へ進む：%@";
 "adyen.continueTitle" = "続ける";
 "adyen.phoneNumber.title" = "電話番号";
 "adyen.phoneNumber.invalid" = "無効な電話番号";
 "adyen.telephonePrefix" = "敬称";
 "adyen.phoneNumber.placeholder" = "123–456–789";
-"adyen.card.cvcItem.placeholder.digits" = "%@桁";
 "adyen.emailItem.title" = "Eメールアドレス";
 "adyen.emailItem.placeHolder" = "Eメールアドレス";
 "adyen.emailItem.invalid" = "Eメールアドレスが無効です";
 "adyen.moreOptions" = "その他のオプション";
-"adyen.applePay.total" = "合計";
-"adyen.mbway.confirmPayment" = "MB WAYアプリで支払を確認する";
-"adyen.await.waitForConfirmation" = "確認を待っています";
-"adyen.blik.confirmPayment" = "バンキングアプリを開いて、支払を確認してください。";
 "adyen.blik.invalid" = "6つの数字を入力してください";
 "adyen.blik.code" = "6桁のコード";
 "adyen.blik.help" = "バンキングアプリからコードを取得してください。";
 "adyen.blik.placeholder" = "";
-"adyen.preauthorizeWith" = "次で事前認証する：%@";
-"adyen.confirmPreauthorization" = "事前承認を確認する";
 "adyen.card.cvcItem.title.optional" = "セキュリティコード（任意）";
 "adyen.confirmPurchase" = "購入を確認する";
 "adyen.lastName" = "姓";
@@ -80,9 +168,7 @@
 "adyen.voucher.introduction" = "お買い上げありがとうございます。以下の情報を使用して、お支払いを完了してください。";
 "adyen.voucher.readInstructions" = "手順を参照してください";
 "adyen.voucher.saveImage" = "";
-"adyen.voucher.finish" = "";
 "adyen.card.brazilSSN.placeholder" = "";
-"adyen.amount" = "金額";
 "adyen.voucher.entity" = "エンティティ";
 "adyen.pix.instructions" = "銀行アプリを使用してQRコードをスキャンするか、以下のPIXコードをコピーして支払いを完了してください。";
 "adyen.pix.expirationLabel" = "%@をお支払い下さい。";
@@ -94,7 +180,6 @@
 "adyen.billingAddress.placeholder" = "ご請求先住所";
 "adyen.deliveryAddressSection.title" = "配送先住所";
 "adyen.deliveryAddress.placeholder" = "配送先住所";
-"adyen.countryField.title" = "国/地域";
 "adyen.countryField.placeholder" = "国/地域";
 "adyen.countryField.invalid" = "国/地域が正しくありません";
 "adyen.addressField.title" = "住所";
@@ -112,31 +197,20 @@
 "adyen.zipCodeField.title" = "郵便番号";
 "adyen.zipCodeField.placeholder" = "郵便番号";
 "adyen.stateField.title" = "都道府県";
-"adyen.stateField.placeholder" = "都道府県";
 "adyen.selectStateField.placeholder" = "都道府県を選択してください";
-"adyen.stateOrProvinceField.title" = "都道府県";
-"adyen.stateOrProvinceField.placeholder" = "都道府県";
 "adyen.selectStateOrProvinceField.placeholder" = "州または準州を選択してください";
 "adyen.provinceOrTerritoryField.title" = "州または準州";
 "adyen.provinceOrTerritoryField.placeholder" = "州または準州";
 "adyen.apartmentSuiteField.title" = "アパート名/部屋名";
 "adyen.apartmentSuiteField.placeholder" = "アパート名/部屋名";
-"adyen.errorFeedback.emptyField" = "必須フィールドです。入力してください。";
-"adyen.errorFeedback.incorrectFormat" = "入力形式が無効です。";
 "adyen.field.title.optional" = "（任意）";
 "adyen.boletobancario.btnLabel" = "Boletoを生成する";
 "adyen.boleto.sendCopyToEmail" = "自分のメールアドレスにコピーを送信する";
-"adyen.boleto.personalDetails" = "個人情報";
 "adyen.boleto.socialSecurityNumber" = "CPF/CNPJ";
 "adyen.boleto.download.pdf" = "PDFをダウンロード";
 "adyen.giftcard.currencyError" = "ギフトカードは、発行された通貨でのみ有効です。";
 "adyen.giftcard.noBalance" = "このギフトカードの残高はゼロです";
-"adyen.giftcard.remove.title" = "カードの削除を確認する";
-"adyen.giftcard.remove.message" = "追加したギフトカードを削除しますか？";
-"adyen.giftcard.paymentMethod.title" = "追加したギフトカード";
 "adyen.partialPayment.remainingBalance" = "残りの残高は%@になります";
-"adyen.partialPayment.payRemainingAmount" = "残りの%@の支払方法を選択してください";
-"adyen.card.taxNumber.label" = "カード所有者の生年月日（YYMMDD）または法人登録番号（10桁）";
 "adyen.card.taxNumber.placeholder" = "年月日（YYMMDD）/ 0123456789";
 "adyen.card.taxNumber.invalid" = "カード所有者の生年月日または法人登録番号が無効です";
 "adyen.card.encryptedPassword.label" = "カードのパスワードの最初の2桁";
@@ -146,13 +220,6 @@
 "adyen.affirm.deliveryAddressToggle.title" = "別の配送先住所";
 "adyen.voucher.shopperReference" = "購入者向け参考情報";
 "adyen.voucher.alternativeReference" = "別の参照";
-"adyen.card.installments.numberOfInstallments" = "分割回数";
-"adyen.card.installments.oneTime" = "一括払い";
-"adyen.card.installments.title" = "分割払い";
-"adyen.card.installments.revolving" = "リボ払い";
-"adyen.card.installments.monthsAndPrice" = "%@x %@";
-"adyen.card.installments.months" = "%@か月";
-"adyen.card.installments.plan" = "支払方法";
 "adyen.bacs.holderNameField.title" = "銀行口座名義";
 "adyen.bacs.bankAccountNumberField.title" = "銀行口座番号";
 "adyen.bacs.bankLocationIdField.title" = "ソートコード";
@@ -190,18 +257,14 @@
 "adyen.upi.collect.instruction" = "UPI IDを入力してください";
 "adyen.upi.mode.enterUpiId" = "UPI ID";
 "adyen.upi.collect.field.invalidIdError" = "有効なUPIを入力してください";
-"adyen.upi.collect.confirmPayment" = "確認を待っています…";
-"adyen.upi.vpaWaitingMessage" = "UPIアプリを開いて、支払を確認してください";
 "adyen.upi.qrcode.timerMessage" = "承認まで残り%@";
 "adyen.upi.qrcode.instructions" = "スクリーンショットを撮影してUPIアプリにアップロードするか、お好みのUPIアプリを使用してQRコードをスキャンし、支払を完了してください。";
-"adyen.cashAppPay.title" = "";
 "adyen.cashAppPay.cashtag" = "";
 "adyen.twint.noAppsInstalled.message" = "このデバイスにはTWINTがインストールされていないか、古いバージョンがインストールされています。 TWINTアプリを更新またはインストールするようお願い申し上げます。";
 "adyen.threeds2.DA.registration.title" = "セキュアチェックアウト";
 "adyen.threeds2.DA.biometrics" = "生体認証";
 "adyen.threeds2.DA.faceID" = "FaceID";
 "adyen.threeds2.DA.touchID" = "TouchID";
-"adyen.threeds2.DA.opticID" = "OpticID";
 "adyen.threeds2.DA.registration.description" = "次回はこのカードでより早くチェックアウト";
 "adyen.threeds2.DA.registration.firstInfo" = "手動入力をスキップし、チェックアウトを迅速化";
 "adyen.threeds2.DA.registration.secondInfo" = "%@またはパスコードで支払い";
@@ -255,7 +318,6 @@
 "adyen.payto.payid.abn.hint" = "オーストラリア事業者番号";
 "adyen.payto.payid.label.orgid" = "組織ID";
 "adyen.payto.payid.orgid.hint" = "組織ID番号";
-"adyen.payto.bsb.label.bankAccountNumber" = "銀行口座番号";
 "adyen.payto.bsb.bankStateBranch.hint" = "銀行の州支店";
 "adyen.payto.bsb.description" = "アカウントに接続されている銀行口座番号と銀行支店コードを入力して、続行してください。";
 "adyen.payto.payid.phone.hint" = "携帯電話";
@@ -268,7 +330,6 @@
 "adyen.payto.bsb.bankStateBranch.invalid" = "正しい銀行の州支店を入力してください";
 "adyen.payto.bsb.bankAccountNumber.invalid" = "正しい銀行口座番号を入力してください";
 "adyen.payto.payid.description" = "PayToアカウントに接続されているPayIDとアカウントの詳細を入力してください。";
-"adyen.payto.await.description" = "ご購入いただきありがとうございます。銀行口座にログインして支払いを完了し、PayTo契約を承認し、支払い条件を承認してください。";
 "adyen.card.scanner.camera.access.denied.alert.title" = "カメラへのアクセスを許可";
 "adyen.card.scanner.camera.access.denied.alert.message" = "過去にアクセスが拒否されました。カードをスキャンするには、設定からアクセスを許可してください。";
 "adyen.card.scanner.camera.access.denied.alert.settingsButton.title" = "設定を開く";

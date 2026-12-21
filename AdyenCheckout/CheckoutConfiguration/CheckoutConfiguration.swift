@@ -6,10 +6,10 @@
 
 import Adyen
 import AdyenDropIn
+import Foundation
 #if canImport(AdyenUI)
     import AdyenUI
 #endif
-import Foundation
 
 /// A configuration container for customizing the behavior of Drop-in and individual components.
 ///
@@ -26,8 +26,8 @@ import Foundation
 ///     environment: .test,
 ///     clientKey: "<client-key>"
 /// ) {
-///     CardComponentConfiguration()
-///     ApplePayComponentConfiguration()
+///     CardConfiguration()
+///     try ApplePayConfiguration(paymentRequest: paymentRequest)
 /// }
 /// ```
 ///
@@ -35,7 +35,6 @@ public struct CheckoutConfiguration {
     
     package var showsSubmitButton: Bool = true
     
-    // TODO: how we store configurations may change
     package var configurations: [CheckoutComponentType: CheckoutComponentConfiguration]
 
     package var dropInConfiguration: DropInConfiguration
@@ -49,15 +48,16 @@ public struct CheckoutConfiguration {
 
     package let analyticsConfiguration: AnalyticsConfiguration
 
-    /// Creates a CheckoutConfiguration instance.
+    /// Creates a checkout configuration.
+    ///
     /// - Parameters:
     ///   - environment: The environment to retrieve internal resources from.
-    ///   - clientKey: The client key that corresponds to the web service user you will use for initiating the payment.
-    ///   - content: Configuration builder to provide the desired configuration instances.
-    ///   See https://docs.adyen.com/user-management/client-side-authentication for more information.
+    ///   - clientKey: Your client key. See https://docs.adyen.com/user-management/client-side-authentication for more information.
+    ///   - analyticsConfiguration: The analytics configuration. Uses the default analytics behavior when omitted.
+    ///   - content: The component and Drop-in configurations, such as `CardConfiguration` and `DropInConfiguration`.
     /// - Throws: `CheckoutError` with one of the following codes if the configuration is invalid:
-    ///   - ``CheckoutError/Code/invalidClientKey`` — the client key is malformed.
-    ///   - ``CheckoutError/Code/invalidConfiguration`` — a component configuration (e.g. Apple Pay) is invalid.
+    ///   - ``CheckoutError/Code/invalidClientKey``: the client key is malformed.
+    ///   - ``CheckoutError/Code/invalidConfiguration``: a component configuration, such as Apple Pay, is invalid.
     public init(
         environment: Environment,
         clientKey: String,
@@ -113,7 +113,7 @@ public struct CheckoutConfiguration {
     }
     
     internal func configuration<T: CheckoutComponentConfiguration>(
-        for paymentMethod: PaymentMethod,
+        for paymentMethod: PaymentMethodModel,
         defaultValue: @autoclosure () throws -> T
     ) throws -> T {
         if let config = configurations[.payment(paymentMethod.type)] as? T {
@@ -190,12 +190,11 @@ extension CheckoutConfiguration {
     /// to override the default, or return `nil` to let the SDK's standard localization
     /// fallback chain handle the key (app bundle → SDK bundle → English).
     ///
-    /// In checkout flows, this is the only merchant-facing provider override. Checkout
-    /// resolves it into internal runtime localization parameters before constructing
-    /// payment and action components.
-    ///
     /// - Note: To add support for a *completely new language*, place a `.strings` or
-    ///   `.xcstrings` file with `adyen.*` keys in your app bundle instead of using this provider.
+    ///   `.xcstrings` file with `adyen.*` and `adyen_checkout_*` keys in your app bundle instead of using this provider.
+    ///
+    /// - Parameter localizationProvider: The provider that returns your custom strings.
+    /// - Returns: A modified copy of the configuration.
     public func localizationProvider(_ localizationProvider: any CheckoutLocalizationProvider) -> Self {
         var copy = self
         copy.localizationProvider = localizationProvider

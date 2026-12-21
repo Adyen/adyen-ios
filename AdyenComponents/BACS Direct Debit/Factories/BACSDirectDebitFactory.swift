@@ -13,7 +13,7 @@ import UIKit
 @MainActor
 package struct BACSDirectDebitFactory: PaymentComponentFactory {
     package typealias Configuration = BasicComponentConfiguration
-    package typealias Method = BACSDirectDebitPaymentMethod
+    package typealias Method = BACSDirectDebitPaymentMethodModel
     package typealias Component = BACSDirectDebitComponent
 
     package init() {}
@@ -30,7 +30,7 @@ package struct BACSDirectDebitFactory: PaymentComponentFactory {
     ///   - configuration: The configuration for the component.
     /// - Returns: A fully assembled BACS Direct Debit component.
     package func create(
-        with paymentMethod: BACSDirectDebitPaymentMethod,
+        with paymentMethod: BACSDirectDebitPaymentMethodModel,
         context: AdyenContext,
         configuration: BasicComponentConfiguration,
         callbacks _: Never?

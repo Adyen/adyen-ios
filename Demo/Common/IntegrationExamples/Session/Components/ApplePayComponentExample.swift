@@ -49,7 +49,8 @@ internal final class ApplePayComponentExample: InitialDataFlowProtocol {
     }
 
     private func applePayComponent(from sessionResponse: SessionResponse) async throws -> CheckoutPaymentComponent {
-        let plainPaymentSheet = ExternalConfigurationReader.readFromLaunchArguments()?.applePay?.plainPaymentSheet ?? false
+        let plainPaymentSheet = ExternalConfigurationReader.readFromLaunchArguments()?.applePay?.plainPaymentSheet
+            ?? !ConfigurationConstants.current.applePaySettings.applePayExpress
         let configuration = try CheckoutConfiguration(
             environment: ConfigurationConstants.componentsEnvironment,
             clientKey: ConfigurationConstants.clientKey,
@@ -67,6 +68,7 @@ internal final class ApplePayComponentExample: InitialDataFlowProtocol {
                     )
                 )
         }
+        .theme(ConfigurationConstants.current.themeSettings.checkoutTheme)
 
         let applePayCallbacks = ApplePayCallbacks()
             .onAuthorize { payment in
@@ -127,7 +129,15 @@ internal final class ApplePayComponentExample: InitialDataFlowProtocol {
 
         self.checkout = checkout
 
-        return try checkout.createPaymentComponent(for: .applePay)
+        guard let paymentMethod = checkout.paymentMethods.regular.first(where: { $0.type == .applePay }) else {
+            throw CheckoutError(code: .paymentMethodFailure, message: "Payment method applepay is not available.")
+        }
+
+        guard checkout.isPaymentMethodAvailable(for: paymentMethod) else {
+            throw CheckoutError(code: .paymentMethodFailure, message: "Apple Pay is not available on this device.")
+        }
+
+        return try checkout.createPaymentComponent(for: paymentMethod)
     }
 
     private func addingSheetUpdateCallbacks(

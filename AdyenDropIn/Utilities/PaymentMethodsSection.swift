@@ -15,5 +15,5 @@ internal struct PaymentMethodsSection {
 
     internal let kind: Kind
     internal var headerTitle: String?
-    internal var paymentMethods: [PaymentMethod]
+    internal var paymentMethods: [PaymentMethodModel]
 }

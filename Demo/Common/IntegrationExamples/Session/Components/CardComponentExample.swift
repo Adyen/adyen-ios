@@ -57,6 +57,7 @@ internal final class CardComponentExample: InitialDataFlowProtocol {
             AuthenticationConfiguration()
                 .requestorAppURL(ConfigurationConstants.returnUrl)
         }
+        .theme(ConfigurationConstants.current.themeSettings.checkoutTheme)
         
         let callbacks = CheckoutCallbacks(
             onComplete: { [weak self] result in
@@ -70,8 +71,8 @@ internal final class CardComponentExample: InitialDataFlowProtocol {
             }
         ) {
             CardCallbacks()
-                .onBinChange { bin in
-                    print("Here is the bin \(bin)")
+                .onBinChange { binValue in
+                    print("Here is the bin \(binValue)")
                 }
                 .onBinLookup { data in
                     print("Bin lookup response \(data)")
@@ -89,7 +90,11 @@ internal final class CardComponentExample: InitialDataFlowProtocol {
         
         self.checkout = checkout
         
-        return try checkout.createPaymentComponent(for: .scheme)
+        guard let paymentMethod = checkout.paymentMethods.regular.first(where: { $0.type == .scheme }) else {
+            throw CheckoutError(code: .paymentMethodFailure, message: "Payment method scheme is not available.")
+        }
+
+        return try checkout.createPaymentComponent(for: paymentMethod)
     }
 
     private func startLoading() {

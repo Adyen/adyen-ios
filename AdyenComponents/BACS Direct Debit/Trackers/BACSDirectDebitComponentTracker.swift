@@ -16,14 +16,14 @@ package class BACSDirectDebitComponentTracker: BACSDirectDebitComponentTrackerPr
 
     // MARK: - Properties
 
-    private let paymentMethod: BACSDirectDebitPaymentMethod
+    private let paymentMethod: BACSDirectDebitPaymentMethodModel
     private let context: AdyenContext
     private let isDropIn: () -> Bool
 
     // MARK: - Initializers
 
     package init(
-        paymentMethod: BACSDirectDebitPaymentMethod,
+        paymentMethod: BACSDirectDebitPaymentMethodModel,
         context: AdyenContext,
         isDropIn: @escaping () -> Bool
     ) {

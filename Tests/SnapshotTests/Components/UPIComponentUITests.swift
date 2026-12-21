@@ -13,7 +13,7 @@ import XCTest
 @MainActor
 class UPIComponentUITests: XCTestCase {
 
-    private lazy var paymentMethod: UPIPaymentMethod = .init(
+    private lazy var paymentMethod: UPIPaymentMethodModel = .init(
         type: .upi,
         name: "upi",
         apps: upiApps

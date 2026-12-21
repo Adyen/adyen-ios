@@ -19,7 +19,7 @@ package enum AddressField: String, CaseIterable {
 }
 
 package enum AddressFormScheme {
-    public var children: [AddressField] {
+    package var children: [AddressField] {
         switch self {
         case let .item(item): return [item]
         case let .split(item1, item2): return [item1, item2]
@@ -33,7 +33,6 @@ package enum AddressFormScheme {
 package struct AddressViewModel {
 
     internal var labels: [AddressField: LocalizationKey]
-    internal var placeholder: [AddressField: LocalizationKey]
 
     package var optionalFields: [AddressField]
 
@@ -41,12 +40,10 @@ package struct AddressViewModel {
 
     package init(
         labels: [AddressField: LocalizationKey],
-        placeholder: [AddressField: LocalizationKey],
         optionalFields: [AddressField],
         scheme: [AddressFormScheme]
     ) {
         self.labels = labels
-        self.placeholder = placeholder
         self.optionalFields = optionalFields
         self.scheme = scheme
     }

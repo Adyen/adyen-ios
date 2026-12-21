@@ -11,9 +11,9 @@ import Foundation
 extension SearchViewController {
     
     /// The view model for the `SearchViewController`
-    public struct ViewModel {
+    package struct ViewModel {
 
-        public typealias ResultProvider = (_ searchTerm: String, _ handler: @escaping ([ListItem]) -> Void) -> Void
+        package typealias ResultProvider = (_ searchTerm: String, _ handler: @escaping ([ListItem]) -> Void) -> Void
         
         internal let localizationParameters: LocalizationParameters?
         internal let style: ViewStyle
@@ -36,7 +36,7 @@ extension SearchViewController {
         ///   - searchBarPlaceholder: The placeholder for the search bar. Defaults to the default `.searchPlaceholder` when `nil`.
         ///   - shouldFocusSearchBarOnAppearance: Whether to focus the search bar on viewWillAppear.
         ///   - resultProvider: A closure to provide result list items for a search term.
-        public init(
+        package init(
             style: ViewStyle,
             theme: CheckoutTheme = .default,
             searchBarPlaceholder: String? = nil,

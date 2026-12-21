@@ -112,7 +112,6 @@ struct PreselectedPaymentMethodIntegrationTests {
         let contentAssembler = StoredPaymentMethodContentAssemblerSpy(router: contentRouter)
         let sut = PreselectedPaymentMethodRouter(
             viewController: rootViewController,
-            listener: nil,
             paymentMethodListAssembler: PaymentMethodListAssemblerProtocolMock(),
             componentContainerAssembler: ComponentContainerAssemblerProtocolMock(),
             storedPaymentMethodContentAssembler: contentAssembler,
@@ -138,7 +137,6 @@ struct PreselectedPaymentMethodIntegrationTests {
         let contentAssembler = StoredPaymentMethodContentAssemblerSpy(router: RouterMock())
         let sut = PreselectedPaymentMethodRouter(
             viewController: rootViewController,
-            listener: nil,
             paymentMethodListAssembler: PaymentMethodListAssemblerProtocolMock(),
             componentContainerAssembler: ComponentContainerAssemblerProtocolMock(),
             storedPaymentMethodContentAssembler: contentAssembler,
@@ -170,6 +168,24 @@ struct PreselectedPaymentMethodIntegrationTests {
         #expect(mockedRouter.presentComponentCallsCount == 0)
     }
 
+    @Test("PaymentComponent - show all payment methods button uses the localization provider override")
+    func paymentComponent_withLocalizationProvider_showAllPaymentMethodsButtonUsesOverride() throws {
+        // Given
+        let provider = PreselectedPaymentMethodLocalizationProviderMock(values: [
+            .dropinPreselectedPaymentMethodOtherPaymentMethodsButtonLabel: "See all payment methods"
+        ])
+        let (preSelectedViewController, _, _) = makeSUT(
+            component: PaymentComponentTestData.visa.paymentComponent,
+            localizationProvider: provider
+        )
+
+        // When
+        preSelectedViewController.load()
+
+        // Then
+        try #expect(preSelectedViewController.showAllPaymentMethodsButtonText == "See all payment methods")
+    }
+
     // MARK: - Sending event on didLoad
 
     @Test("On preselected payment method load - we send an info event on load")
@@ -188,20 +204,34 @@ struct PreselectedPaymentMethodIntegrationTests {
 
     // MARK: - Cancel Tests
 
-    @Test("PaymentComponent - cancel dismisses and discards the pending submission")
-    func paymentComponent_cancel_dismissesAndDiscardsThePendingSubmission() {
+    @Test("Closing the drop in from the preselected payment method notifies the merchant and dismisses the whole drop in.")
+    func cancel_shouldCancelAndDismissTheDropIn() {
         // Given
-        let testData = PaymentComponentTestData.visa
-        let mockedRouter = PreselectedPaymentMethodRoutingMock()
-        let (preSelectedViewController, dropInFlowManagerMock, _) = makeSUT(mockedRouter: mockedRouter, component: testData.paymentComponent)
-
+        let (preSelectedViewController, dropInFlowManagerMock, _) = makeSUT(component: PaymentComponentTestData.visa.paymentComponent)
         preSelectedViewController.load()
-        // When - user cancels
+
+        // When
         preSelectedViewController.cancel()
 
-        // Then - verify dismiss is called and the pending submission is discarded
-        #expect(mockedRouter.dismissCompletionCalled)
-        #expect(dropInFlowManagerMock.discardPendingSubmissionCalled)
+        // Then
+        #expect(dropInFlowManagerMock.cancelAndDismissDropInCallsCount == 1)
+        #expect(dropInFlowManagerMock.discardPendingSubmissionCallsCount == 0)
+    }
+
+    @Test("A cancellation reported by the payment method keeps the shopper on the preselected payment method.")
+    func didFail_givenCancellation_shouldDiscardThePendingSubmissionWithoutClosingTheDropIn() throws {
+        // Given
+        let component = makeGenericComponent()
+        let (preSelectedViewController, dropInFlowManagerMock, _) = makeSUT(component: component)
+        preSelectedViewController.load()
+
+        // When
+        try preSelectedViewController.failPayment(with: ComponentError.cancelled, from: component)
+
+        // Then
+        #expect(dropInFlowManagerMock.discardPendingSubmissionCallsCount == 1)
+        #expect(dropInFlowManagerMock.cancelAndDismissDropInCallsCount == 0)
+        #expect(dropInFlowManagerMock.failCallsCount == 0)
     }
 
     private func makeGenericComponent() -> PaymentComponentMock {
@@ -215,7 +245,8 @@ struct PreselectedPaymentMethodIntegrationTests {
     /// A setup with the payment method router mocked to test actions made by the user for a paymentComponent that is PaymentComponent
     private func makeSUT(
         mockedRouter: PreselectedPaymentMethodRoutingMock? = nil,
-        component: PaymentComponent
+        component: PaymentComponent,
+        localizationProvider: (any CheckoutLocalizationProvider)? = nil
     ) -> (
         preSelectedViewController: PreSelectedPaymentViewControllerProxy,
         dropInFlowManagerMock: DropInFlowManagingMock,
@@ -225,7 +256,8 @@ struct PreselectedPaymentMethodIntegrationTests {
         let dropInFlowManagerMock = DropInFlowManagingMock()
         let analyticsProviderMock = AnalyticsProviderMock()
         let routerMock = RouterMock()
-        let configuration: DropInConfiguration = .init()
+        var configuration = DropInConfiguration()
+        configuration.localizationProvider = localizationProvider
 
         let viewModel = PreselectedPaymentMethodViewModel(
             component: component,
@@ -266,7 +298,6 @@ struct PreselectedPaymentMethodIntegrationTests {
         )
 
         let router = assembler.resolvePreselectedPaymentMethodRouter(
-            listener: nil,
             component: component,
             title: "Test Title"
         )
@@ -367,7 +398,7 @@ struct PreselectedPaymentMethodIntegrationTests {
         var paymentComponent: PaymentComponent {
             switch self {
             case .visa:
-                let storedCardPaymentMethod = try! AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethod
+                let storedCardPaymentMethod = try! AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethodModel
                 return StoredCardSecurityCodeComponent(
                     storedCardPaymentMethod: storedCardPaymentMethod,
                     context: Dummy.context(with: Amount(value: 100, currencyCode: "EUR")),
@@ -375,7 +406,7 @@ struct PreselectedPaymentMethodIntegrationTests {
                 )
 
             case .visaWithoutAmount:
-                let storedCardPaymentMethod = try! AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethod
+                let storedCardPaymentMethod = try! AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethodModel
                 return StoredCardSecurityCodeComponent(
                     storedCardPaymentMethod: storedCardPaymentMethod,
                     context: Dummy.context(with: nil),
@@ -383,7 +414,7 @@ struct PreselectedPaymentMethodIntegrationTests {
                 )
 
             case .visaWithZeroAmount:
-                let storedCardPaymentMethod = try! AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethod
+                let storedCardPaymentMethod = try! AdyenCoder.decode(storedCreditCardDictionary) as StoredCardPaymentMethodModel
                 return StoredCardSecurityCodeComponent(
                     storedCardPaymentMethod: storedCardPaymentMethod,
                     context: Dummy.context(with: Amount(value: 0, currencyCode: "EUR")),
@@ -391,14 +422,14 @@ struct PreselectedPaymentMethodIntegrationTests {
                 )
 
             case .bcmc:
-                let paymentMethod = try! AdyenCoder.decode(storedBcmcDictionary) as StoredBCMCPaymentMethod
+                let paymentMethod = try! AdyenCoder.decode(storedBcmcDictionary) as StoredBCMCPaymentMethodModel
                 return StoredPaymentMethodComponent(
                     paymentMethod: paymentMethod,
                     context: Dummy.context
                 )
 
             case .initiableBCMC:
-                let paymentMethod = try! AdyenCoder.decode(storedBcmcDictionary) as StoredBCMCPaymentMethod
+                let paymentMethod = try! AdyenCoder.decode(storedBcmcDictionary) as StoredBCMCPaymentMethodModel
                 return PaymentComponentMock(paymentMethod: paymentMethod)
             }
         }
@@ -428,7 +459,7 @@ struct PreselectedPaymentMethodIntegrationTests {
         }
 
         var showAllPaymentMethodsButtonText: String {
-            "Other payment options"
+            "Other payment solutions"
         }
     }
 }
@@ -452,5 +483,18 @@ private final class StoredPaymentMethodContentAssemblerSpy: StoredPaymentMethodC
         resolveCallsCount += 1
         receivedIsPresentedModally = isPresentedModally
         return router
+    }
+}
+
+private final class PreselectedPaymentMethodLocalizationProviderMock: CheckoutLocalizationProvider {
+
+    private let values: [CheckoutLocalizationKey: String]
+
+    init(values: [CheckoutLocalizationKey: String]) {
+        self.values = values
+    }
+
+    func localizedString(_ key: CheckoutLocalizationKey, locale: Locale) -> String? {
+        values[key]
     }
 }

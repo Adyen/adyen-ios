@@ -61,6 +61,7 @@ private class FormContainerItemView: UIView, AnyFormItemView {
 
     internal func setup(contentView: UIView, padding: UIEdgeInsets?) {
         preservesSuperviewLayoutMargins = true
+        directionalLayoutMargins = AdyenUIConstants.defaultLayoutMargins
         addSubview(contentView)
         
         if let padding {

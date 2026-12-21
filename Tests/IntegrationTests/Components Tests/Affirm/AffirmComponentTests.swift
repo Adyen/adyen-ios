@@ -12,8 +12,8 @@ import XCTest
 @MainActor
 class AffirmComponentTests: XCTestCase {
 
-    private var paymentMethod: PaymentMethod {
-        AffirmPaymentMethod(type: .affirm, name: "Affirm")
+    private var paymentMethod: PaymentMethodModel {
+        AffirmPaymentMethodModel(type: .affirm, name: "Affirm")
     }
     
     private var context: AdyenContext {

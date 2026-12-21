@@ -1,3 +1,113 @@
+// V6
+// Keys introduced in v6. Add all new keys to this section.
+// Describe each key in a block comment on the line directly above it, without a blank line in between. Smartling shows it to translators.
+
+/* Label of the main pay button when the amount is zero: the shopper is not charged and only saves their payment details for future payments. Keep it short. */
+"adyen_checkout_pay_button_label_zero_amount" = "Shrani podatke";
+/* Card form: label of the toggle that lets the shopper save their card for future payments. */
+"adyen_checkout_card_store_details_label" = "Shranite podatke o kartici za prihodnja plačila";
+/* Payment forms other than the card form, for example Cash App Pay or ACH Direct Debit: label of the toggle that lets the shopper save their payment details for future payments. */
+"adyen_checkout_store_details_label" = "Shranite podatke za prihodnjič";
+/* Card form: helper text below the expiry date field. It tells the shopper where to find the date on the card and the input format: MM is the two-digit month, YY is the two-digit year. */
+"adyen_checkout_card_expiry_date_hint" = "Sprednja stran kartice v obliki zapisa MM/LL";
+/* Card form: text below the card number field, shown when the card supports two card brands (co-badged card) and the shopper can choose which brand to pay with. */
+"adyen_checkout_card_dual_brand_selector_description" = "Izberete lahko znamko kartice, s katero želite plačati. To ni obvezno.";
+/* Payment method list screen: description below the screen title, shown when the shopper is making a payment. */
+"adyen_checkout_dropin_payment_method_list_description_complete_payment" = "Izberite želeni način plačila in dokončajte plačilo";
+/* Payment method list screen: description below the screen title, shown when the amount is zero: the shopper is not charged and only saves their payment details. */
+"adyen_checkout_dropin_payment_method_list_description_save_details" = "Izberite želeni način plačila in shranite podatke za prihodnje transakcije";
+/* Payment method list screen: screen title, shown when the amount is zero: the shopper is not charged and only saves their payment details. */
+"adyen_checkout_dropin_payment_method_list_title_save_details" = "Shranjevanje podatkov";
+/* Saved payment method screen: text below the saved payment method, shown when the amount is unknown. %@ is replaced with the payment method name, for example "Visa" or "PayPal". */
+"adyen_checkout_dropin_stored_payment_method_description" = "Za plačilo uporabite %1$@";
+/* Saved payment method screen: text below the saved payment method. %1$@ is replaced with the payment method name, for example "Visa" or "PayPal". %2$@ is replaced with the formatted amount including the currency, for example "$140.98". */
+"adyen_checkout_dropin_stored_payment_method_description_with_amount" = "Uporabite %1$@ za plačilo %2$@";
+/* Saved payment method screen: text below the saved payment method, shown when the amount is zero: the shopper is not charged and only saves their payment details. %@ is replaced with the payment method name, for example "Visa" or "PayPal". */
+"adyen_checkout_dropin_stored_payment_method_description_save_details" = "Uporabite %1$@ za shranjevanje podatkov";
+/* Saved payment method screen, shown first when the shopper has a saved payment method: label of the main button that continues with that payment method. %@ is replaced with the payment method name, for example "Visa". Keep it short. */
+"adyen_checkout_dropin_preselected_payment_method_button_label" = "Uporabi %1$@";
+/* Address form: label of the country/region field, and title of the screen where the shopper selects their country or region. */
+"adyen_checkout_country_picker_title" = "Država ali regija";
+/* Country/region selection screen: description below the screen title. The screen has a search field and a list of countries and regions. */
+"adyen_checkout_country_picker_description" = "Poiščite in izberite svojo državo/regijo.";
+/* Card form: header of the section that contains the installments field. */
+"adyen_checkout_card_installments_title" = "Plačilni načrt";
+/* Card form: label of the installments field, and title of the screen where the shopper selects how to pay: at once, as a revolving payment, or in installments. */
+"adyen_checkout_card_installments_picker_title" = "Obroki";
+/* Installments selection screen: description below the screen title. */
+"adyen_checkout_card_installments_picker_description" = "Razdelite skupno vsoto na mesečna plačila, namesto da danes plačate celoten znesek.";
+/* Installments: name of the option to pay the full amount at once. Shown in the list of options and as the selected value of the installments field. */
+"adyen_checkout_card_installments_one_time_label" = "Enkratno plačilo";
+/* Installments: description of the option to pay the full amount at once. Shown below the option name in the list of options and as helper text below the installments field. */
+"adyen_checkout_card_installments_one_time_description" = "Plačajte celoten znesek danes";
+/* Installments: name of the revolving payment option, where the shopper pays a fixed amount each month. Shown in the list of options and as the selected value of the installments field. */
+"adyen_checkout_card_installments_revolving_label" = "Revolving plačilo";
+/* Installments: description of the revolving payment option, shown below the option name in the list of options. */
+"adyen_checkout_card_installments_revolving_description" = "Vnaprej določen znesek vsak mesec";
+/* Installments: name of an option to pay in a fixed number of installments. %@ is replaced with the number of installments, for example "3 Installments". Shown in the list of options and as the selected value of the installments field. */
+"adyen_checkout_card_installments_regular_label" = "Obroki: %1$@";
+/* Installments: description of an option to pay in installments, shown below the option name when the amount of each payment is not shown. %@ is replaced with the number of monthly payments, for example "3 monthly payments". */
+"adyen_checkout_card_installments_regular_description" = "Mesečna plačila: %1$@";
+/* Installments: description of an option to pay in installments, shown below the option name. %1$@ is replaced with the number of monthly payments. %2$@ is replaced with the formatted amount of each payment including the currency. Example: "3 monthly payments of $33.95". */
+"adyen_checkout_card_installments_regular_description_with_price" = "Mesečna plačila: %1$@ po %2$@";
+/* Card form: label of the field for the card security code (CVC/CVV). */
+"adyen_checkout_card_security_code_label" = "Varnostna koda";
+/* Card form: helper text below the security code field, for cards with a 3-digit code on the back. */
+"adyen_checkout_card_security_code_hint_three_digits" = "3 števke na hrbtni strani kartice";
+/* Card form: helper text below the security code field, for cards with a 4-digit code on the front, such as American Express. */
+"adyen_checkout_card_security_code_hint_four_digits" = "4 števke na sprednji strani kartice";
+/* Card form: error message below the security code field when it is left empty, for cards with a 3-digit code on the back. */
+"adyen_checkout_card_security_code_error_empty_three_digits" = "Vnesite varnostno kodo. 3 števke na hrbtni strani kartice";
+/* Card form: error message below the security code field when it is left empty, for cards with a 4-digit code on the front, such as American Express. */
+"adyen_checkout_card_security_code_error_empty_four_digits" = "Vnesite varnostno kodo. 4 števke na sprednji strani kartice";
+/* Card form: error message below the security code field when the entered code is incomplete, for cards with a 3-digit code on the back. */
+"adyen_checkout_card_security_code_error_incomplete_three_digits" = "Vnesite veljavno varnostno kodo. 3 števke na hrbtni strani kartice";
+/* Card form: error message below the security code field when the entered code is incomplete, for cards with a 4-digit code on the front, such as American Express. */
+"adyen_checkout_card_security_code_error_incomplete_four_digits" = "Vnesite veljavno varnostno kodo. 4 števke na sprednji strani kartice";
+/* Saved payment method screen, shown first when the shopper has a saved payment method: label of the secondary button that opens the list of all payment methods. Keep it short. */
+"adyen_checkout_dropin_preselected_payment_method_other_payment_methods_button_label" = "Drugi načini plačila";
+/* Title of the screen where the shopper views and removes their saved payment methods. Verb. */
+"adyen_checkout_dropin_stored_payment_method_management_title" = "Upravljanje";
+/* Payment method list screen: button next to the header of the section with saved payment methods ("Favorites"). It opens the screen where the shopper removes saved payment methods. Verb. Keep it short. */
+"adyen_checkout_dropin_payment_method_list_favorites_section_action_label" = "Upravljaj";
+/* Saved payment methods management screen: description below the screen title. */
+"adyen_checkout_dropin_stored_payment_method_management_description" = "Upravljajte svoje priljubljene načine plačila";
+/* Saved payment methods management screen: header of the section that lists the saved cards. */
+"adyen_checkout_dropin_stored_payment_method_management_cards_section_title" = "Kartice";
+/* Saved payment methods management screen: header of the section that lists the saved payment methods that are not cards. "Other" refers to payment methods. */
+"adyen_checkout_dropin_stored_payment_method_management_others_section_title" = "Drugo";
+/* Saved payment methods management screen: label of the button that confirms removing a saved payment method. %@ is replaced with the saved payment method, for example "Visa •••• 3432" or "PayPal". */
+"adyen_checkout_dropin_stored_payment_method_management_remove_confirmation_label" = "Odstrani %1$@";
+/* Saved payment methods management screen: title shown when the shopper has no saved payment methods left. */
+"adyen_checkout_dropin_stored_payment_method_management_empty_title" = "Tukaj ni ničesar!";
+/* Saved payment methods management screen: message below the title when the shopper has no saved payment methods left. */
+"adyen_checkout_dropin_stored_payment_method_management_empty_description" = "Nimate shranjenih načinov plačila.";
+/* Saved payment methods management screen: label of the button shown when the shopper has no saved payment methods left. It takes the shopper to the list of payment methods. */
+"adyen_checkout_dropin_stored_payment_method_management_payment_options_label" = "Načini plačila";
+/* Payment method list screen: screen title, shown when the amount is unknown. When the amount is known, the amount is shown as the title instead. */
+"adyen_checkout_dropin_payment_method_list_title_payment_options" = "Načini plačila";
+/* Saved payment methods management screen: error message shown when removing a saved payment method failed. */
+"adyen_checkout_dropin_stored_payment_method_management_removal_error" = "Vašega načina plačila ni bilo mogoče odstraniti. Poskusite znova pozneje.";
+/* Status shown below a saved card that has expired, in the payment method list and on the saved payment methods management screen. "Expired" refers to the card. */
+"adyen_checkout_dropin_stored_payment_method_status_expired" = "Veljavnost potekla";
+/* Loading screen shown after the shopper selects a payment method that needs no further input, for example one that continues on another website or app: description below the payment method name. */
+"adyen_checkout_dropin_generic_payment_method_description" = "Usmerjeni boste na naslednji korak postopka.";
+/* Loading screen shown after the shopper selects a payment method that needs no further input: status text below the loading indicator. */
+"adyen_checkout_dropin_generic_payment_method_progress_status" = "Obdelava …";
+/* Selection screen where the shopper picks their bank or provider from a list and then presses the continue button: description above the list. */
+"adyen_checkout_issuer_list_description" = "Izberite želeno možnost in pritisnite gumb za nadaljevanje";
+/* Selection screen where the shopper picks their bank or provider from a list and then presses the continue button: error message that replaces the description above the list when the shopper presses the continue button without selecting an option. */
+"adyen_checkout_issuer_list_error_no_selection" = "Za nadaljevanje izberite možnost";
+/* Waiting screen shown while the shopper completes the payment outside the checkout, in the payment provider's app or website: screen title. */
+"adyen_checkout_await_title" = "Čakanje";
+/* Waiting screen shown while the shopper completes the payment outside the checkout, in the payment provider's app or website: description below the screen title. */
+"adyen_checkout_await_description" = "Dokončajte plačilo v aplikaciji ali na spletnem mestu ponudnika.";
+/* Waiting screen shown while the shopper completes the payment outside the checkout, in the payment provider's app or website: status text below the loading indicator. */
+"adyen_checkout_await_status" = "Čakanje na dokončanje …";
+
+// V5
+// Legacy keys from v5. They will eventually be removed.
+// Do not add new keys here or update existing ones. Add new content to the V6 section above.
 "adyen.submitButton" = "Plačilo";
 "adyen.submitButton.formatted" = "Plačilo %@";
 "adyen.cancelButton" = "Prekliči";
@@ -9,16 +119,12 @@
 "adyen.paymentMethods.otherMethods" = "Drugo";
 "adyen.paymentMethods.storedMethods" = "Shranjeno";
 "adyen.paymentMethods.paidMethods" = "Uporabljeno";
-"adyen.paymentMethods.title" = "Načini plačila";
-"adyen.paymentMethod.removeButton" = "Da, odstrani";
 "adyen.payment.refused.message" = "Plačilo je bilo zavrnjeno. Poskusite znova.";
 "adyen.sepa.ibanItem.title" = "Številka računa (IBAN)";
 "adyen.sepa.ibanItem.invalid" = "Neveljavna številka računa";
 "adyen.sepa.nameItem.title" = "Ime imetnika";
 "adyen.sepa.nameItem.placeholder" = "J. Novak";
-"adyen.sepa.consentLabel" = "S pritiskom zgornjega gumba se strinjate, da bo navedeni znesek odtrgan z vašega bančnega računa.";
 "adyen.sepa.nameItem.invalid" = "Neveljavno ime imetnika";
-"adyen.card.storeDetailsButton" = "Zapomni si za prihodnjič";
 "adyen.card.nameItem.title" = "Ime na kartici";
 "adyen.card.nameItem.placeholder" = "J. Novak";
 "adyen.card.nameItem.invalid" = "Vnesite ime, kot je prikazano na kartici";
@@ -27,42 +133,24 @@
 "adyen.card.numberItem.invalid" = "Neveljavna številka kartice";
 "adyen.card.expiryItem.title" = "Datum veljavnosti";
 "adyen.card.expiryItem.title.optional" = "Datum poteka veljavnosti (neobvezno)";
-"adyen.card.expiryItem.placeholder" = "MM/LL";
 "adyen.card.expiryItem.invalid" = "Neveljaven datum poteka veljavnosti";
 "adyen.card.expiryItem.accessibilityLabel" = "Mesec, 2 števki; leto, 2 števki";
-"adyen.card.cvcItem.invalid" = "Neveljavna oblika CVC/CVV";
-"adyen.card.cvcItem.title" = "Varnostna koda";
 "adyen.card.cvcItem.placeholder" = "123";
-"adyen.card.stored.title" = "Preverite podatke o kartici";
-"adyen.card.stored.message" = "Vnesite kodo CVC za kartico, ki se konča na %@";
-"adyen.card.stored.expires" = "Potek veljavnosti %@";
-"adyen.card.numberItem.unsupportedBrand" = "%@ ni podprta znamka";
 "adyen.card.numberItem.unknownBrand" = "Vnesena znamka kartice ni podprta";
 "adyen.card.scanYourCardButton" = "Poskenirajte svojo kartico";
-"adyen.creditCard.dualBrand.title" = "Znamka kartice";
-"adyen_checkout_card_dual_brand_selector_description" = "Izberete lahko znamko kartice, s katero želite plačati. To ni obvezno.";
-"adyen.dropIn.stored.title" = "Potrdite plačilo: %@";
-"adyen.dropIn.preselected.openAll.title" = "Spremeni način plačila";
 "adyen.continueTo" = "Nadaljujte na %@";
 "adyen.continueTitle" = "Nadaljuj";
 "adyen.phoneNumber.title" = "Telefonska številka";
 "adyen.phoneNumber.invalid" = "Neveljavna telefonska številka";
 "adyen.telephonePrefix" = "Naziv";
 "adyen.phoneNumber.placeholder" = "123–456–789";
-"adyen.card.cvcItem.placeholder.digits" = "%@ števke";
 "adyen.emailItem.title" = "Elektronski naslov";
 "adyen.emailItem.placeHolder" = "Elektronski naslov";
 "adyen.emailItem.invalid" = "Neveljaven elektronski naslov";
 "adyen.moreOptions" = "Več možnosti";
-"adyen.applePay.total" = "Skupaj";
-"adyen.mbway.confirmPayment" = "Potrdite svoje plačilo v aplikaciji MB WAY";
-"adyen.await.waitForConfirmation" = "Čakanje na potrditev";
-"adyen.blik.confirmPayment" = "Za potrditev plačila odprite svojo bančno aplikacijo.";
 "adyen.blik.invalid" = "Vnesite 6 številk";
 "adyen.blik.code" = "6-mestna koda";
 "adyen.blik.help" = "Pridobite kodo iz bančne aplikacije.";
-"adyen.preauthorizeWith" = "Predhodna odobritev s/z: %@";
-"adyen.confirmPreauthorization" = "Potrdi predhodno odobritev";
 "adyen.card.cvcItem.title.optional" = "Varnostna koda (neobvezno)";
 "adyen.confirmPurchase" = "Potrditev nakupa";
 "adyen.lastName" = "Priimek";
@@ -78,7 +166,6 @@
 "adyen.button.copy" = "Kopiraj";
 "adyen.voucher.introduction" = "Zahvaljujemo se vam za nakup. Za dokončanje plačila uporabite naslednji kupon.";
 "adyen.voucher.readInstructions" = "Preberite navodila";
-"adyen.amount" = "Znesek";
 "adyen.voucher.entity" = "Entiteta";
 "adyen.pix.instructions" = "S svojo bančno aplikacijo optično preberite kodo QR ali kopirajte spodnjo kodo PIX, da dokončate plačilo.";
 "adyen.pix.expirationLabel" = "Plačati morate %@";
@@ -90,7 +177,6 @@
 "adyen.billingAddress.placeholder" = "Vaš naslov za račun";
 "adyen.deliveryAddressSection.title" = "Naslov za dostavo";
 "adyen.deliveryAddress.placeholder" = "Vaš naslov za dostavo";
-"adyen.countryField.title" = "Država/regija";
 "adyen.countryField.placeholder" = "Država/regija";
 "adyen.countryField.invalid" = "Neveljavna država/regija";
 "adyen.addressField.title" = "Naslov";
@@ -108,31 +194,20 @@
 "adyen.zipCodeField.title" = "Poštna številka";
 "adyen.zipCodeField.placeholder" = "Poštna številka";
 "adyen.stateField.title" = "Država";
-"adyen.stateField.placeholder" = "Država";
 "adyen.selectStateField.placeholder" = "Izberite državo";
-"adyen.stateOrProvinceField.title" = "Država ali provinca";
-"adyen.stateOrProvinceField.placeholder" = "Država ali provinca";
 "adyen.selectStateOrProvinceField.placeholder" = "Izberite območje ali ozemlje";
 "adyen.provinceOrTerritoryField.title" = "Območje ali ozemlje";
 "adyen.provinceOrTerritoryField.placeholder" = "Območje ali ozemlje";
 "adyen.apartmentSuiteField.title" = "Št. apartmaja/stanovanja";
 "adyen.apartmentSuiteField.placeholder" = "Št. apartmaja/stanovanja";
-"adyen.errorFeedback.emptyField" = "Obvezno polje, izpolnite ga.";
-"adyen.errorFeedback.incorrectFormat" = "Neveljavna oblika vnosa.";
 "adyen.field.title.optional" = "(izbirno)";
 "adyen.boletobancario.btnLabel" = "Ustvari Boleto";
 "adyen.boleto.sendCopyToEmail" = "Pošlji kopijo na moj elektronski naslov";
-"adyen.boleto.personalDetails" = "Osebni podatki";
 "adyen.boleto.socialSecurityNumber" = "CPF/​CNPJ";
 "adyen.boleto.download.pdf" = "Prenos datoteke PDF";
 "adyen.giftcard.currencyError" = "Darilne kartice so veljavne samo za valuto, za katero so bile izdane";
 "adyen.giftcard.noBalance" = "Na tej darilni kartici ni sredstev";
-"adyen.giftcard.remove.title" = "Potrdite odstranitev kartice";
-"adyen.giftcard.remove.message" = "Želite odstraniti dodane darilne kartice?";
-"adyen.giftcard.paymentMethod.title" = "Dodana darilna kartica";
 "adyen.partialPayment.remainingBalance" = "Preostalo stanje bo %@";
-"adyen.partialPayment.payRemainingAmount" = "Izberite vrsto plačila za preostali znesek %@";
-"adyen.card.taxNumber.label" = "Datum rojstva imetnika kartice (LLMMDD) ali registracijska številka podjetja (10 števk)";
 "adyen.card.taxNumber.placeholder" = "LLMMDD / 0123456789";
 "adyen.card.taxNumber.invalid" = "Neveljaven datum rojstva imetnika kartice ali matična številka podjetja";
 "adyen.card.encryptedPassword.label" = "Prvi dve števki gesla za kartico";
@@ -142,13 +217,6 @@
 "adyen.affirm.deliveryAddressToggle.title" = "Ločen naslov za dostavo";
 "adyen.voucher.shopperReference" = "Referenčna številka kupca";
 "adyen.voucher.alternativeReference" = "Druga referenčna številka";
-"adyen.card.installments.numberOfInstallments" = "Število obrokov";
-"adyen.card.installments.oneTime" = "Enkratno plačilo";
-"adyen.card.installments.title" = "Obročno plačilo";
-"adyen.card.installments.revolving" = "Revolving plačilo";
-"adyen.card.installments.monthsAndPrice" = "%@ × %@";
-"adyen.card.installments.months" = "Št. mesecev: %@";
-"adyen.card.installments.plan" = "Način plačila";
 "adyen.bacs.holderNameField.title" = "Ime imetnika bančnega računa";
 "adyen.bacs.bankAccountNumberField.title" = "Številka bančnega računa";
 "adyen.bacs.bankLocationIdField.title" = "Številka banke";
@@ -186,8 +254,6 @@
 "adyen.upi.collect.instruction" = "Vnesite svoj UPI ID";
 "adyen.upi.mode.enterUpiId" = "UPI ID";
 "adyen.upi.collect.field.invalidIdError" = "Vnesite veljaven UPI";
-"adyen.upi.collect.confirmPayment" = "Čakanje na vašo potrditev…";
-"adyen.upi.vpaWaitingMessage" = "Za potrditev plačila odprite svojo aplikacijo UPI";
 "adyen.upi.qrcode.timerMessage" = "Za odobritev imate %@";
 "adyen.upi.qrcode.instructions" = "Za dokončanje plačila naredite posnetek zaslona, ki ga naložite v aplikacijo UPI, ali poskenirajte kodo QR z želeno aplikacijo UPI.";
 "adyen.twint.noAppsInstalled.message" = "V tej napravi ni nameščena različica aplikacije TWINT ali pa je zastarela. Posodobite ali namestite aplikacijo TWINT.";
@@ -195,7 +261,6 @@
 "adyen.threeds2.DA.biometrics" = "biometrični podatki";
 "adyen.threeds2.DA.faceID" = "FaceID";
 "adyen.threeds2.DA.touchID" = "TouchID";
-"adyen.threeds2.DA.opticID" = "OpticID";
 "adyen.threeds2.DA.registration.description" = "S to kartico naslednjič zaključite nakup hitreje";
 "adyen.threeds2.DA.registration.firstInfo" = "Preskočite ročni vnos in pospešite zaključek nakupa";
 "adyen.threeds2.DA.registration.secondInfo" = "Plačevanje z %@ ali geslom";
@@ -249,7 +314,6 @@
 "adyen.payto.payid.abn.hint" = "Številka ABN (Australian Business Number)";
 "adyen.payto.payid.label.orgid" = "ID organizacije";
 "adyen.payto.payid.orgid.hint" = "ID-številka organizacije";
-"adyen.payto.bsb.label.bankAccountNumber" = "Številka bančnega računa";
 "adyen.payto.bsb.bankStateBranch.hint" = "Podružnica banke";
 "adyen.payto.bsb.description" = "Za nadaljevanje vnesite številko bančnega računa in podružnico banke, ki sta povezani z vašim računom";
 "adyen.payto.payid.phone.hint" = "Mobilni telefon";
@@ -262,7 +326,6 @@
 "adyen.payto.bsb.bankStateBranch.invalid" = "Vnesite pravilno podružnico banke";
 "adyen.payto.bsb.bankAccountNumber.invalid" = "Vnesite pravilno številko bančnega računa";
 "adyen.payto.payid.description" = "Vnesite PayID in podrobnosti o računu, ki so povezani z vašim računom PayTo.";
-"adyen.payto.await.description" = "Zahvaljujemo se vam za nakup. Plačilo dokončajte tako, da se prijavite v svoj bančni račun, sprejmite pogodbo PayTo in potrdite plačilne pogoje.";
 "adyen.card.scanner.camera.access.denied.alert.title" = "Dovolite dostop do kamere";
 "adyen.card.scanner.camera.access.denied.alert.message" = "Dostop je bil prej zavrnjen. Za skeniranje Kartic morate omogočiti dostop v Nastavitvah.";
 "adyen.card.scanner.camera.access.denied.alert.settingsButton.title" = "Odpri nastavitve";

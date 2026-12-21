@@ -18,7 +18,7 @@ package protocol PaymentComponentFactory {
     associatedtype Configuration
     
     /// The specific payment method this factory handles.
-    associatedtype Method: PaymentMethod
+    associatedtype Method: PaymentMethodModel
     
     /// The type of payment component this factory creates.
     associatedtype Component: PaymentComponent

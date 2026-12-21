@@ -26,7 +26,7 @@ internal struct InstallmentElement: CustomStringConvertible, Equatable {
         }
     }
     
-    /// Creates an appropriate `Installments.Plan` from the picker element instance.
+    /// Creates an appropriate `InstallmentPlan` from the picker element instance.
     /// Returns nil if the resulting installment does not fit the requirements.
     /// These rules are: month values > 1 for regular plan
     /// and month value = 1 for revolving plan
@@ -57,14 +57,14 @@ internal struct InstallmentElement: CustomStringConvertible, Equatable {
         internal func title(with localizationParameters: LocalizationParameters?) -> String {
             switch self {
             case .oneTime:
-                return localizedString(.cardInstallmentsOneTime, localizationParameters)
+                return localizedString(.cardInstallmentsOneTimeLabel, localizationParameters)
             case .revolving:
-                return localizedString(.cardInstallmentsRevolving, localizationParameters)
+                return localizedString(.cardInstallmentsRevolvingLabel, localizationParameters)
             }
         }
         
-        /// Converts the picker representable plan to `Installments.Plan` model.
-        internal var installmentPlan: Installments.Plan {
+        /// Converts the picker representable plan to `InstallmentPlan` model.
+        internal var installmentPlan: InstallmentPlan {
             switch self {
             case .oneTime:
                 return .regular
@@ -82,7 +82,7 @@ internal struct InstallmentElement: CustomStringConvertible, Equatable {
         
         internal func title(with localizationParameters: LocalizationParameters?) -> String {
             localizedString(
-                .cardInstallmentsRegular,
+                .cardInstallmentsRegularLabel,
                 localizationParameters,
                 String(monthValue)
             )

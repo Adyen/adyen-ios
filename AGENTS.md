@@ -21,7 +21,7 @@ Adyen iOS is a modular payment SDK providing both Drop-in (all-in-one) and Compo
 
 The SDK is organized into focused, independent modules:
 
-- **Adyen**: Core module with fundamental types (`PaymentMethod`, `Component` protocols, `AdyenContext`, networking, analytics)
+- **Adyen**: Core module with fundamental types (`PaymentMethodModel`, `Component` protocols, `AdyenContext`, networking, analytics)
 - **AdyenUI**: Reusable UI components (forms, lists, styles, theming). Provides `FormViewController`, form items, and the style system
 - **AdyenCard**: Card payment components including encryption, validation, and 3DS2 handling
 - **AdyenComponents**: Individual payment method components (SEPA, iDEAL, BLIK, etc.)
@@ -36,7 +36,7 @@ The SDK is organized into focused, independent modules:
 ### Key Architectural Patterns
 
 **Component Protocol System:**
-All payment methods implement the `PaymentMethod` protocol and build corresponding components via `PaymentComponentBuilder`. Components communicate through delegates (`PaymentComponentDelegate`, `ActionComponentDelegate`).
+Decoded payment method models implement the package-only `PaymentMethodModel` protocol and build corresponding components via `PaymentComponentBuilder`. `PaymentMethodsModel` and all `*PaymentMethodModel` types are package-only. Integrations select a public `any PaymentMethod` from `checkout.paymentMethods` in `AdyenCheckout` and pass it to `checkout.createPaymentComponent(for:)`. Components communicate through delegates (`PaymentComponentDelegate`, `ActionComponentDelegate`).
 
 **Drop-in Architecture:**
 Uses MVVM-Router pattern with modular assemblies. The `DropInComponent` coordinates between `PaymentMethodListComponent`, individual payment components, and action handlers. Navigation is managed through `DropInRouter` and module-specific routers.
@@ -174,7 +174,7 @@ When modifying code, be mindful of these dependencies to avoid circular referenc
 
 ### Library Evolution
 
-The SDK is built with `BUILD_LIBRARY_FOR_DISTRIBUTION` enabled for binary compatibility. Protocol extensions must provide default implementations for this reason (see `PaymentMethod.buildComponent` for example).
+The SDK is built with `BUILD_LIBRARY_FOR_DISTRIBUTION` enabled for binary compatibility. Protocol extensions must provide default implementations for this reason (see `PaymentMethodModel.buildComponent` for example).
 
 ### WeChat Pay and Twint
 
@@ -205,6 +205,6 @@ The project uses GitHub Actions for CI with the following key workflows:
 ## Resources
 
 - [Public Documentation](https://docs.adyen.com/online-payments/build-your-integration/?platform=iOS)
-- [API Reference](https://adyen.github.io/adyen-ios/6.0.0-alpha.1/documentation/adyen/)
+- [API Reference](https://adyen.github.io/adyen-ios/6.0.0-alpha.2/documentation/adyen/)
 - [Contributing Guidelines](CONTRIBUTING.md)
 - [Migration Guide](MIGRATION.md)

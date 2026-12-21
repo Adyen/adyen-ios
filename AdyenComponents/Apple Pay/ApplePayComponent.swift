@@ -19,7 +19,7 @@ package class ApplePayComponent: NSObject, PaymentComponent, FinalizableComponen
         configuration.paymentRequest
     }
 
-    internal let applePayPaymentMethod: ApplePayPaymentMethod
+    internal let applePayPaymentMethod: ApplePayPaymentMethodModel
 
     /// Handles the Apple Pay sheet on screen. `nil` when no sheet is shown.
     internal private(set) var authorizationHandler: ApplePayAuthorizationHandler?
@@ -33,7 +33,7 @@ package class ApplePayComponent: NSObject, PaymentComponent, FinalizableComponen
     package let context: AdyenContext
 
     /// The Apple Pay payment method.
-    package var paymentMethod: PaymentMethod {
+    package var paymentMethod: PaymentMethodModel {
         applePayPaymentMethod
     }
 
@@ -65,7 +65,7 @@ package class ApplePayComponent: NSObject, PaymentComponent, FinalizableComponen
     /// - Throws: `ApplePayComponent.Error.deviceDoesNotSupportApplePay` if the current device's hardware doesn't support ApplePay.
     /// - Throws: `ApplePayComponent.Error.userCannotMakePayment` if user can't make payments on any of the supported networks.
     package init(
-        paymentMethod: ApplePayPaymentMethod,
+        paymentMethod: ApplePayPaymentMethodModel,
         context: AdyenContext,
         configuration: ApplePayConfiguration,
         callbacks: ApplePayCallbacks
@@ -109,7 +109,7 @@ package class ApplePayComponent: NSObject, PaymentComponent, FinalizableComponen
     /// - Throws: `ApplePayComponent.Error.userCannotMakePayment` if the payment method has no supported networks,
     ///   or if onboarding isn't allowed and the user can't pay with any of the supported networks.
     internal static func validatedSupportedNetworks(
-        for paymentMethod: ApplePayPaymentMethod,
+        for paymentMethod: ApplePayPaymentMethodModel,
         configuration: ApplePayConfiguration
     ) throws -> [PKPaymentNetwork] {
         guard PKPaymentAuthorizationController.canMakePayments() else {
@@ -117,10 +117,7 @@ package class ApplePayComponent: NSObject, PaymentComponent, FinalizableComponen
         }
         let supportedNetworks = paymentMethod.supportedNetworks()
         // Onboarding can't make up for a payment request without any supported networks.
-        guard !supportedNetworks.isEmpty else {
-            throw Error.userCannotMakePayment
-        }
-        guard configuration.allowOnboarding || canMakePaymentWith(supportedNetworks) else {
+        guard !supportedNetworks.isEmpty, configuration.allowOnboarding || canMakePaymentWith(supportedNetworks) else {
             throw Error.userCannotMakePayment
         }
         return supportedNetworks

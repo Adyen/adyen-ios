@@ -7,9 +7,9 @@
 import Adyen
 @_spi(AdyenInternal) import struct Adyen.LocalizationKey
 import AdyenUI
+@_spi(AdyenInternal) import class AdyenUI.FormViewController
 import Foundation
 import UIKit
-@_spi(AdyenInternal) import class AdyenUI.FormViewController
 
 /// A component that provides a form for BLIK payments.
 @MainActor
@@ -18,7 +18,7 @@ package final class BLIKComponent: PaymentComponent, LoadingComponent {
     /// The context object for this component.
     package let context: AdyenContext
 
-    package var paymentMethod: PaymentMethod {
+    package var paymentMethod: PaymentMethodModel {
         blikPaymentMethod
     }
 
@@ -35,7 +35,7 @@ package final class BLIKComponent: PaymentComponent, LoadingComponent {
     /// Component's configuration
     package var configuration: BasicComponentConfiguration
 
-    private let blikPaymentMethod: BLIKPaymentMethod
+    private let blikPaymentMethod: BLIKPaymentMethodModel
 
     /// Initializes the BLIK component.
     ///
@@ -43,7 +43,7 @@ package final class BLIKComponent: PaymentComponent, LoadingComponent {
     /// - Parameter context: The context object for this component.
     /// - Parameter configuration: The configuration for the component.
     package init(
-        paymentMethod: BLIKPaymentMethod,
+        paymentMethod: BLIKPaymentMethodModel,
         context: AdyenContext,
         configuration: BasicComponentConfiguration = .init()
     ) {

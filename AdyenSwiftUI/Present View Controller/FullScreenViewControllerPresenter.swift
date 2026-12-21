@@ -7,14 +7,15 @@
 import SwiftUI
 
 #if canImport(SwiftUI) && canImport(Combine)
+    /// Presenting UIKit view controllers from SwiftUI.
     public extension View {
 
-        /// Present a `ViewController` modally.
+        /// Presents a view controller modally.
         ///
-        /// - Parameter viewController: A `Binding<UIViewController?>` instance,
-        /// set the `wrappedValue` to a view controller instance to dismiss the previous view controller if it had previously a value
-        /// and presents the new one,
-        /// set it to `nil` to dismiss the previous view Controller if any.
+        /// - Parameter viewController: A binding to the view controller to present. Set it to a view controller
+        ///   to present it, after dismissing the view controller presented before, if any.
+        ///   Set it to `nil` to dismiss the presented view controller.
+        /// - Returns: A view that presents the view controller.
         func present(viewController: Binding<UIViewController?>) -> some View {
             modifier(FullScreenViewControllerPresenter(viewController: viewController))
         }

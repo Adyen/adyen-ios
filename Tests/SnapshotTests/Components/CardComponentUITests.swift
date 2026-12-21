@@ -12,7 +12,7 @@ import XCTest
 @MainActor
 class CardComponentUITests: XCTestCase {
     
-    let paymentMethod = CardPaymentMethod(
+    let paymentMethod = CardPaymentMethodModel(
         type: .bcmc,
         name: "Test name",
         fundingSource: .debit,

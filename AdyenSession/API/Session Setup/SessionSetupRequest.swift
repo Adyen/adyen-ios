@@ -5,7 +5,6 @@
 //
 
 import Adyen
-@_spi(AdyenInternal) import struct Adyen.InstallmentConfiguration
 import AdyenNetworking
 import Foundation
 
@@ -67,7 +66,7 @@ internal struct SessionSetupResponse: SessionDataAware {
     
     internal let shopperLocale: String?
     
-    internal let paymentMethods: PaymentMethods
+    internal let paymentMethods: PaymentMethodsModel
     
     internal let amount: Amount
     

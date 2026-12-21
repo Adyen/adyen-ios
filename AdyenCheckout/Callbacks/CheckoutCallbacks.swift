@@ -31,8 +31,8 @@ import UIKit
 ///     }
 /// ) {
 ///     CardCallbacks()
-///         .onBinChange { bin in
-///             print(bin)
+///         .onBinChange { binValue in
+///             print(binValue)
 ///         }
 /// }
 /// .onBeforeSubmit { data in
@@ -50,7 +50,7 @@ public struct CheckoutCallbacks: CheckoutResultCallbacks, Sendable {
 
     /// Creates a CheckoutCallbacks instance.
     /// - Parameters:
-    ///   - onComplete: Called after the payment component finalizes.
+    ///   - onComplete: Called after the payment component finalizes, including when the shopper closes a voucher in Drop-in.
     ///     - result: The ``CheckoutResult`` containing the ``CheckoutResult/resultCode``, ``CheckoutResult/sessionId``,
     ///       and ``CheckoutResult/sessionResult`` used to retrieve the payment outcome on your server.
     ///   - onFailure: Called after the payment component finalizes, when checkout fails or the shopper cancels.
@@ -87,6 +87,10 @@ public struct CheckoutCallbacks: CheckoutResultCallbacks, Sendable {
     }
 
     /// Sets a callback to present an action's view controller.
+    ///
+    /// The callback is invoked only when an action has a view controller for you to present.
+    /// It is not invoked when the SDK handles the action on its own.
+    /// For example, the SDK presents the 3DS2 challenge itself.
     ///
     /// When unset, checkout presents on the initiating payment component.
     /// Drop-in presents its own actions without invoking this callback.

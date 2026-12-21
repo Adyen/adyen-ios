@@ -9,18 +9,10 @@ import AdyenActions
 import Foundation
 import UIKit
 
-// sourcery:AutoMockable
-@MainActor
-internal protocol PaymentMethodListRouterListener: AnyObject {
-    func didDismissPaymentMethodList(completion: (() -> Void)?)
-}
-
-// sourcery:AutoMockable
 @MainActor
 internal protocol PaymentMethodListRouting: Router {
     func present(component: PaymentComponent)
     func presentStoredPaymentMethodManagement()
-    func dismiss(completion: (() -> Void)?)
 }
 
 @MainActor
@@ -29,31 +21,28 @@ internal class PaymentMethodListRouter: PaymentMethodListRouting {
     // MARK: - Properties
 
     private let viewController: UIViewController
-    private weak var listener: PaymentMethodListRouterListener?
     private let componentContainerAssembler: ComponentContainerAssemblerProtocol
     private let storedPaymentMethodContentAssembler: StoredPaymentMethodContentAssembling
     private let genericPaymentMethodAssembler: GenericPaymentMethodAssemblerProtocol
     private let storedPaymentMethodManagementAssembler: StoredPaymentMethodManagementAssemblerProtocol
     private let storedPaymentMethodManagementCapability: StoredPaymentMethodManagementCapability?
-    private let storedPaymentMethodsProvider: () -> [any StoredPaymentMethod]
-    private let onStoredPaymentMethodRemoved: (any StoredPaymentMethod) -> Void
+    private let storedPaymentMethodsProvider: () -> [any StoredPaymentMethodModel]
+    private let onStoredPaymentMethodRemoved: (any StoredPaymentMethodModel) -> Void
     internal private(set) var childRouter: Router?
     
     // MARK: - Initializers
 
     internal init(
         viewController: UIViewController,
-        listener: PaymentMethodListRouterListener?,
         componentContainerAssembler: ComponentContainerAssemblerProtocol,
         storedPaymentMethodContentAssembler: StoredPaymentMethodContentAssembling,
         genericPaymentMethodAssembler: GenericPaymentMethodAssemblerProtocol,
         storedPaymentMethodManagementAssembler: StoredPaymentMethodManagementAssemblerProtocol,
         storedPaymentMethodManagementCapability: StoredPaymentMethodManagementCapability?,
-        storedPaymentMethodsProvider: @escaping () -> [any StoredPaymentMethod],
-        onStoredPaymentMethodRemoved: @escaping (any StoredPaymentMethod) -> Void
+        storedPaymentMethodsProvider: @escaping () -> [any StoredPaymentMethodModel],
+        onStoredPaymentMethodRemoved: @escaping (any StoredPaymentMethodModel) -> Void
     ) {
         self.viewController = viewController
-        self.listener = listener
         self.componentContainerAssembler = componentContainerAssembler
         self.storedPaymentMethodContentAssembler = storedPaymentMethodContentAssembler
         self.genericPaymentMethodAssembler = genericPaymentMethodAssembler
@@ -71,11 +60,6 @@ internal class PaymentMethodListRouter: PaymentMethodListRouting {
 
     // MARK: - PaymentMethodListRouting
 
-    internal func dismiss(completion: (() -> Void)?) {
-        childRouter = nil
-        listener?.didDismissPaymentMethodList(completion: completion)
-    }
-
     internal func present(component: PaymentComponent) {
         switch component.type {
         case .stored:
@@ -90,11 +74,7 @@ internal class PaymentMethodListRouter: PaymentMethodListRouting {
     // MARK: - Internal
 
     internal func presentStoredPaymentMethodManagement() {
-        guard childRouter == nil else {
-            return
-        }
-
-        guard let storedPaymentMethodManagementCapability else {
+        guard childRouter == nil, let storedPaymentMethodManagementCapability else {
             return
         }
 
@@ -186,7 +166,7 @@ extension PaymentMethodListRouter: GenericPaymentMethodRouterListener {
 
 extension PaymentMethodListRouter: StoredPaymentMethodManagementListener {
 
-    internal func didRemoveStoredPaymentMethod(_ paymentMethod: any StoredPaymentMethod) {
+    internal func didRemoveStoredPaymentMethod(_ paymentMethod: any StoredPaymentMethodModel) {
         onStoredPaymentMethodRemoved(paymentMethod)
     }
 

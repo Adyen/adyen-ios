@@ -22,6 +22,7 @@ open class FormViewController: UIViewController, AdyenObserver {
     private let scrollView: UIScrollView = {
         let scrollView = UIScrollView()
         scrollView.translatesAutoresizingMaskIntoConstraints = false
+        scrollView.directionalLayoutMargins = AdyenUIConstants.defaultLayoutMargins
         return scrollView
     }()
 
@@ -50,6 +51,7 @@ open class FormViewController: UIViewController, AdyenObserver {
 
     private var keyboardScrollViewHandler: KeyboardScrollViewHandler?
     private var scrollEnabled: Bool
+    private var hasAssignedInitialFirstResponder = false
 
     // MARK: - Initializers
 
@@ -310,7 +312,8 @@ open class FormViewController: UIViewController, AdyenObserver {
     // MARK: - Other
 
     private func assignInitialFirstResponder() {
-        guard view.isUserInteractionEnabled else { return }
+        guard view.isUserInteractionEnabled, !hasAssignedInitialFirstResponder else { return }
+        hasAssignedInitialFirstResponder = true
         let textItemView = itemManager.topLevelItemViews.first(where: { $0.canBecomeFirstResponder && !$0.isHidden })
         textItemView?.becomeFirstResponder()
     }

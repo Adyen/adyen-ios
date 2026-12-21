@@ -24,7 +24,7 @@ package protocol SessionProtocol: AnyObject {
     
     func cancelOrder(_ order: PartialPaymentOrder) async
     
-    func disable(storedPaymentMethod: StoredPaymentMethod) async throws
+    func disable(storedPaymentMethod: StoredPaymentMethodModel) async throws
     
     func refreshSessionState(with sessionData: String) async throws
 }

@@ -17,7 +17,7 @@ internal protocol CheckoutProviding: AdyenSessionProviding {
     ) async throws -> CheckoutCoreProtocol
 
     func setup(
-        with paymentMethods: PaymentMethods,
+        with paymentMethods: PaymentMethodsModel,
         configuration: CheckoutConfiguration,
         callbacks: AdvancedCheckoutCallbacks
     ) async throws -> CheckoutCoreProtocol

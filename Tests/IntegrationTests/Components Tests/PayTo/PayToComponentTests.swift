@@ -370,7 +370,7 @@ class PayToComponentTests: XCTestCase {
             browserInfo: nil,
             analyticsProvider: analyticsProviderMock
         )
-        let paymentMethod: PayToPaymentMethod = try AdyenCoder.decode(payto)
+        let paymentMethod: PayToPaymentMethodModel = try AdyenCoder.decode(payto)
         let sut = PayToComponent(
             paymentMethod: paymentMethod,
             context: context
@@ -462,7 +462,7 @@ class PayToComponentTests: XCTestCase {
         expectedIdentifier: String
     ) throws {
         // Given
-        let payToPaymentMethod: PayToPaymentMethod = try AdyenCoder.decode(payto)
+        let payToPaymentMethod: PayToPaymentMethodModel = try AdyenCoder.decode(payto)
         let paymentMethodMock = PaymentMethodMock(type: payToPaymentMethod.type, name: payToPaymentMethod.name)
         let shopperName = ShopperName(firstName: "Katrina", lastName: "Del Mar")
 

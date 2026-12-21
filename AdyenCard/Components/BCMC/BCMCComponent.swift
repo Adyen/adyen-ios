@@ -18,7 +18,7 @@ package final class BCMCComponent: CardComponent {
     ///   - context: The context object for this component.
     ///   - configuration: The configuration of the component.
     package init(
-        paymentMethod: BCMCPaymentMethod,
+        paymentMethod: BCMCPaymentMethodModel,
         context: AdyenContext,
         configuration: CardConfiguration = .init(),
         callbacks: CardCallbacks
@@ -40,7 +40,7 @@ package final class BCMCComponent: CardComponent {
     }
     
     override internal init(
-        paymentMethod: AnyCardPaymentMethod,
+        paymentMethod: AnyCardPaymentMethodModel,
         context: AdyenContext,
         configuration: CardConfiguration,
         binProvider: AnyBinInfoProvider,

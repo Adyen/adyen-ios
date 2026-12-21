@@ -12,7 +12,7 @@ import XCTest
 @MainActor
 class BasicPersonalInfoFormComponentTests: XCTestCase {
 
-    lazy var paymentMethod = SevenElevenPaymentMethod(type: .econtextSevenEleven, name: "test_name")
+    lazy var paymentMethod = SevenElevenPaymentMethodModel(type: .econtextSevenEleven, name: "test_name")
 
     func testLocalizationWithCustomTableName() {
         let localization = LocalizationParameters(tableName: "AdyenUIHost", keySeparator: nil)

@@ -92,6 +92,21 @@ struct CardImageViewTests {
         #expect(heightConstraint?.constant == DemoData.fixedSize.height, "Fixed size should not change after image loads")
     }
 
+    // MARK: - Layout
+
+    @Test func fixedSizeMode_fitsCardWithPaddingAndMargins() {
+        // Given
+        let item = makeItem(url: nil, sizeMode: .fixed(DemoData.fixedSize))
+        let sut = CardImageView(item: item, imageLoader: ImageLoaderMock())
+
+        // When
+        let fittingSize = sut.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
+
+        // Then
+        let expectedHeight = DemoData.fixedSize.height + DemoData.verticalSpacingAroundCard
+        #expect(abs(fittingSize.height - expectedHeight) < 0.5)
+    }
+
     // MARK: - Helpers
 
     private func makeItem(
@@ -121,6 +136,7 @@ struct CardImageViewTests {
         static let fixedSize = CGSize(width: 80, height: 52)
         static let loadedImageSize = CGSize(width: 200, height: 130)
         static let windowSize = CGRect(x: 0, y: 0, width: 375, height: 812)
+        static let verticalSpacingAroundCard: CGFloat = 72
 
         static func dummyImage(size: CGSize = loadedImageSize) -> UIImage {
             UIGraphicsImageRenderer(size: size).image { context in

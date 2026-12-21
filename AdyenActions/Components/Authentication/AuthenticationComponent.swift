@@ -104,7 +104,7 @@ package final class AuthenticationComponent: ActionComponent {
     }
 
     private func didReceive(_ action: Action) {
-        switch action {
+        switch action.kind {
         case let .redirect(redirectAction):
             redirectComponent.handle(redirectAction)
         case let .threeDS2(threeDS2Action):
@@ -151,16 +151,8 @@ package final class AuthenticationComponent: ActionComponent {
 /// This is for the RedirectComponent inside the AuthenticationComponent
 extension AuthenticationComponent: ActionComponentDelegate {
 
-    package func didOpenExternalApplication(component: ActionComponent) {
-        delegate?.didOpenExternalApplication(component: self)
-    }
-
     package func didProvide(_ data: ActionComponentData, from component: ActionComponent) {
         delegate?.didProvide(data, from: self)
-    }
-
-    package func didComplete(from component: ActionComponent) {
-        delegate?.didComplete(from: self)
     }
 
     package func didFail(with error: Swift.Error, from component: ActionComponent) {

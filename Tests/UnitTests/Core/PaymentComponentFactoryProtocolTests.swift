@@ -20,10 +20,10 @@ final class PaymentComponentFactoryProtocolTests: XCTestCase {
     
     // MARK: - Mock Types for Testing
     
-    struct MockPaymentMethod: PaymentMethod {
+    struct MockPaymentMethod: PaymentMethodModel {
         
         var type: PaymentMethodType {
-            .other("mock")
+            PaymentMethodType(rawValue: "mock")
         }
 
         var name: String {
@@ -44,7 +44,7 @@ final class PaymentComponentFactoryProtocolTests: XCTestCase {
 
         // PaymentComponent requirements
         var delegate: PaymentComponentDelegate?
-        let paymentMethod: PaymentMethod
+        let paymentMethod: PaymentMethodModel
 
         let type: PaymentComponentType = .regular
         let requiresUserInteraction: Bool = true
@@ -63,7 +63,7 @@ final class PaymentComponentFactoryProtocolTests: XCTestCase {
         /// Custom property to verify configuration
         let configValue: String
 
-        init(paymentMethod: PaymentMethod, context: AdyenContext, configuration: MockConfiguration) {
+        init(paymentMethod: PaymentMethodModel, context: AdyenContext, configuration: MockConfiguration) {
             self.paymentMethod = paymentMethod
             self.context = context
             self.configValue = configuration.value
@@ -202,7 +202,7 @@ final class PaymentComponentFactoryProtocolTests: XCTestCase {
         
         // Then - Verify through properties
         XCTAssertEqual(config.value, "factory_default")
-        XCTAssertEqual(paymentMethod.type, .other("mock"))
+        XCTAssertEqual(paymentMethod.type, PaymentMethodType(rawValue: "mock"))
         XCTAssertEqual(component.paymentMethod.type, paymentMethod.type)
         XCTAssertEqual(component.configValue, "factory_default")
     }

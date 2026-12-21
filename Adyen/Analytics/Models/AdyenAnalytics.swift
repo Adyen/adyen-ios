@@ -10,7 +10,7 @@ import Foundation
 package final class AnalyticsForSession {
     
     /// Needed to be able to determine if using session
-    public static var sessionId: String?
+    package static var sessionId: String?
     
     private init() { /* Private empty init */ }
 }
@@ -47,12 +47,16 @@ public struct AnalyticsConfiguration {
 
     // MARK: - Properties
 
-    /// A Boolean value that determines whether analytics is enabled.
+    /// A Boolean value that determines whether the SDK sends analytics events.
+    ///
+    /// When `false`, the SDK sends only the initial analytics call and no further events.
     public let isEnabled: Bool
 
     // MARK: - Initializers
     
-    /// Initializes a new instance of `AnalyticsConfiguration`
+    /// Creates an analytics configuration.
+    ///
+    /// - Parameter isEnabled: Whether the SDK sends analytics events. The default is `true`.
     public init(isEnabled: Bool = true) {
         self.isEnabled = isEnabled
     }
@@ -61,11 +65,11 @@ public struct AnalyticsConfiguration {
 /// Additional fields to be provided with an ``InitialAnalyticsRequest``
 package struct AdditionalAnalyticsFields {
     /// The amount of the payment
-    public let amount: Amount?
+    package let amount: Amount?
     
-    public let sessionId: String?
+    package let sessionId: String?
     
-    public init(amount: Amount?, sessionId: String?) {
+    package init(amount: Amount?, sessionId: String?) {
         self.amount = amount
         self.sessionId = sessionId
     }

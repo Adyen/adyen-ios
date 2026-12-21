@@ -7,11 +7,11 @@
 import Foundation
 import UIKit
 
-/// Any Object that is aware of a `PaymentMethod`.
+/// Any Object that is aware of a `PaymentMethodModel`.
 package protocol PaymentMethodAware {
 
     /// The payment method for which to gather payment details.
-    var paymentMethod: PaymentMethod { get }
+    var paymentMethod: PaymentMethodModel { get }
 
 }
 

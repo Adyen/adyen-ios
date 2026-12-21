@@ -8,7 +8,7 @@ import Adyen
 @_spi(AdyenInternal) import struct Adyen.LocalizationKey
 
 /// A payment method wrapper, with custom `DisplayInformation`.
-internal struct PartialConfirmationPaymentMethod: PaymentMethod, PaymentMethodDisplayOverridable {
+internal struct PartialConfirmationPaymentMethod: PaymentMethodModel, PaymentMethodDisplayOverridable {
     
     internal var type: PaymentMethodType {
         paymentMethod.type
@@ -18,7 +18,7 @@ internal struct PartialConfirmationPaymentMethod: PaymentMethod, PaymentMethodDi
         paymentMethod.name
     }
     
-    private var paymentMethod: PartialPaymentMethod
+    private var paymentMethod: PartialPaymentMethodModel
     
     private let lastFour: String
     
@@ -48,7 +48,7 @@ internal struct PartialConfirmationPaymentMethod: PaymentMethod, PaymentMethodDi
     }
     
     internal init(
-        paymentMethod: some PartialPaymentMethod,
+        paymentMethod: some PartialPaymentMethodModel,
         lastFour: String,
         remainingAmount: Amount
     ) {
@@ -58,13 +58,13 @@ internal struct PartialConfirmationPaymentMethod: PaymentMethod, PaymentMethodDi
     }
     
     internal init(from decoder: Decoder) throws {
-        // We have to conform to Codable because `PaymentMethod` requires it
+        // We have to conform to Codable because `PaymentMethodModel` requires it
         // but this struct should never be encoded/decoded as it's an intermediate state
         fatalError("This class should never be decoded.")
     }
     
     internal func encode(to encoder: Encoder) throws {
-        // We have to conform to Codable because `PaymentMethod` requires it
+        // We have to conform to Codable because `PaymentMethodModel` requires it
         // but this struct should never be encoded/decoded as it's an intermediate state
         fatalError("This class should never be encoded.")
     }

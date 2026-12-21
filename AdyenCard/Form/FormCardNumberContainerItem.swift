@@ -52,7 +52,7 @@ internal final class FormCardNumberContainerItem: FormItem, AdyenObserver {
     /// Description shown below the field while the shopper can select a brand of a co-badged card.
     internal lazy var brandDescriptionItem: FormContainerItem<FormLabelItem> = {
         let item = FormLabelItem(
-            text: localizedString(.creditCardDualBrandDescription, localizationParameters),
+            text: localizedString(.cardDualBrandSelectorDescription, localizationParameters),
             labelStyle: { $0.elements.labels.subheadline.color($0.colors.textSecondary) }
         )
         let containerItem = item.padding(Constants.brandDescriptionInsets)

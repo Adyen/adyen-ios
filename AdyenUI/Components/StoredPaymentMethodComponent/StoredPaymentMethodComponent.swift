@@ -22,7 +22,7 @@ package final class StoredPaymentMethodComponent: StoredPaymentComponent, Locali
     package let context: AdyenContext
 
     /// The stored payment method.
-    package var paymentMethod: PaymentMethod {
+    package var paymentMethod: PaymentMethodModel {
         storedPaymentMethod
     }
 
@@ -32,7 +32,7 @@ package final class StoredPaymentMethodComponent: StoredPaymentComponent, Locali
     package weak var delegate: PaymentComponentDelegate?
 
     package init(
-        paymentMethod: StoredPaymentMethod,
+        paymentMethod: StoredPaymentMethodModel,
         context: AdyenContext,
         theme: CheckoutTheme = .init(),
         showsSubmitButton: Bool = true
@@ -43,7 +43,7 @@ package final class StoredPaymentMethodComponent: StoredPaymentComponent, Locali
         self.showsSubmitButton = showsSubmitButton
     }
 
-    private let storedPaymentMethod: StoredPaymentMethod
+    private let storedPaymentMethod: StoredPaymentMethodModel
     private let theme: CheckoutTheme
     private let showsSubmitButton: Bool
     private var didSendInitialAnalytics = false

@@ -20,7 +20,7 @@
   "testTargets" : [
     {
       "skippedTests" : [
-        "PaymentMethodTests\/testDecodingPaymentMethods()"
+        "PaymentMethodModelTests\/testDecodingPaymentMethods()"
       ],
       "target" : {
         "containerPath" : "container:Adyen.xcodeproj",

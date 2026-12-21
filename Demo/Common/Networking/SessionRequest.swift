@@ -19,8 +19,8 @@ internal struct DemoSessionInstallmentOptions: Encodable, Equatable {
 internal extension DemoAppSettings {
     var sessionInstallmentOptions: [String: DemoSessionInstallmentOptions]? {
         let values = DemoAppSettings.installmentMonthValues
-        let regularPlan = Installments.Plan.regular.rawValue
-        let revolvingPlan = Installments.Plan.revolving.rawValue
+        let regularPlan = InstallmentPlan.regular.rawValue
+        let revolvingPlan = InstallmentPlan.revolving.rawValue
         let preselectedValue = DemoAppSettings.installmentPreselectedValue
 
         switch cardSettings.resolvedInstallmentOptionsMode {
@@ -73,6 +73,8 @@ internal struct SessionRequest: APIRequest {
         try container.encode("ios", forKey: .channel)
         try container.encode(ConfigurationConstants.lineItems, forKey: .lineItems)
         try container.encode(ConfigurationConstants.mandate, forKey: .mandate)
+
+        try container.encode(currentConfiguration.cardSettings.splitCardFundingSources, forKey: .splitCardFundingSources)
         
         if let installmentOptions = currentConfiguration.sessionInstallmentOptions {
             try container.encode(installmentOptions, forKey: .installmentOptions)
@@ -124,6 +126,7 @@ internal struct SessionRequest: APIRequest {
         case showInstallmentAmount
         case showRemovePaymentMethodButton
         case mandate
+        case splitCardFundingSources
         case authenticationData
     }
     

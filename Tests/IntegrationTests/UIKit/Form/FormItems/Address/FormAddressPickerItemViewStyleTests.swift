@@ -47,13 +47,13 @@ class FormAddressPickerItemViewStyleTests: XCTestCase {
         XCTAssertEqual(sut.valueLabel.font, expectedFont)
     }
 
-    func test_footerLabel_colorWithPlaceholder_shouldUseThemeTextSecondary() {
-        // Given - item has no value, so placeholder is shown
+    func test_footerLabel_withoutValue_shouldBeHidden() {
+        // Given - item has no value and no hint text
         XCTAssertNil(item.formattedValue)
 
         // Then
-        let expectedColor = CheckoutTheme.default.colors.textSecondary
-        XCTAssertEqual(sut.footerLabel.textColor, expectedColor)
+        XCTAssertNil(item.placeholder)
+        XCTAssertTrue(sut.footerLabel.isHidden)
     }
 
     func test_valueLabel_colorWithValue_shouldUseThemeBodyColor() {

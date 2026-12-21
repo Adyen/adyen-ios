@@ -28,36 +28,6 @@ struct PaymentMethodListRouterTests {
         #expect(rootViewController === expectedViewController)
     }
 
-    // MARK: - Dismiss Tests
-
-    @Test
-    func dismiss_shouldCall_listener_didDismissPaymentMethodList() {
-        // Given
-        let listenerMock = PaymentMethodListRouterListenerMock()
-        let sut = makeSUT(listener: listenerMock)
-
-        // When
-        sut.dismiss(completion: nil)
-
-        // Then
-        #expect(listenerMock.didDismissPaymentMethodListCompletionCallsCount == 1)
-    }
-
-    @Test
-    func dismiss_shouldDeallocate_childRouter() throws {
-        // Given
-        let sut = makeSUT()
-        let paymentComponentMock = makePaymentComponentMock()
-        sut.present(component: paymentComponentMock)
-        try #require(sut.childRouter != nil)
-
-        // When
-        sut.dismiss(completion: nil)
-
-        // Then
-        #expect(sut.childRouter == nil)
-    }
-
     // MARK: - Present Component Tests
 
     @Test
@@ -364,13 +334,12 @@ struct PaymentMethodListRouterTests {
     private func makeSUT(
         viewController: ViewControllerSpy = ViewControllerSpy(),
         navigationController: NavigationControllerSpy = NavigationControllerSpy(),
-        listener: PaymentMethodListRouterListenerMock? = nil,
         componentContainerAssembler: ComponentContainerAssemblerProtocolMock? = nil,
         storedPaymentMethodContentAssembler: StoredPaymentMethodContentAssembling? = nil,
         genericPaymentMethodAssembler: GenericPaymentMethodAssemblerProtocol? = nil,
         storedPaymentMethodManagementAssembler: StoredPaymentMethodManagementAssemblerProtocol? = nil,
         supportsStoredPaymentMethodManagement: Bool = true,
-        onStoredPaymentMethodRemoved: @escaping (any StoredPaymentMethod) -> Void = { _ in }
+        onStoredPaymentMethodRemoved: @escaping (any StoredPaymentMethodModel) -> Void = { _ in }
     ) -> PaymentMethodListRouter {
         viewController.setNavigationController(navigationController)
         let componentContainerAssembler = componentContainerAssembler ?? makeComponentContainerAssembler()
@@ -386,7 +355,6 @@ struct PaymentMethodListRouterTests {
 
         return PaymentMethodListRouter(
             viewController: viewController,
-            listener: listener,
             componentContainerAssembler: componentContainerAssembler,
             storedPaymentMethodContentAssembler: storedPaymentMethodContentAssembler,
             genericPaymentMethodAssembler: genericPaymentMethodAssembler,
@@ -406,7 +374,7 @@ struct PaymentMethodListRouterTests {
     }
 
     private func makePaymentComponentMock() -> PresentablePaymentComponentMock {
-        let paymentMethodMock = PaymentMethodMock(type: .card, name: "Visa")
+        let paymentMethodMock = PaymentMethodMock(type: .scheme, name: "Visa")
         let viewControllerMock = UIViewController()
         return PresentablePaymentComponentMock(
             paymentMethod: paymentMethodMock,
@@ -444,7 +412,7 @@ private final class StoredPaymentMethodManagementAssemblerSpy: StoredPaymentMeth
     }
 
     func resolveStoredPaymentMethodManagementRouter(
-        paymentMethods: [any StoredPaymentMethod],
+        paymentMethods: [any StoredPaymentMethodModel],
         capability: StoredPaymentMethodManagementCapability,
         listener: StoredPaymentMethodManagementListener
     ) -> Router {

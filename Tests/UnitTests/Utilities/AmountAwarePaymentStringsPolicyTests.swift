@@ -178,7 +178,7 @@ struct AmountAwarePaymentStringsPolicyTests {
 
     @Test(arguments: [
         ZeroAmountScenario(amountLocaleIdentifier: nil, bundleLocale: nil, expectedTitle: "Save details"),
-        ZeroAmountScenario(amountLocaleIdentifier: nil, bundleLocale: "is-IS", expectedTitle: "Save details"),
+        ZeroAmountScenario(amountLocaleIdentifier: nil, bundleLocale: "is-IS", expectedTitle: "Vista upplýsingar"),
         ZeroAmountScenario(amountLocaleIdentifier: "fr-FR", bundleLocale: nil, expectedTitle: "Save details")
     ])
     func zeroAmount_forScenario_when_resolvingTitle_then_returnsSaveDetails(_ scenario: ZeroAmountScenario) {
@@ -210,8 +210,27 @@ struct AmountAwarePaymentStringsPolicyTests {
         let subtitle = sut.paymentMethodListSubtitle(with: nil, localizationParameters: nil)
 
         // Then
-        #expect(headerTitle == "Payment options")
-        #expect(subtitle == "Select your preferred payment option and complete the payment")
+        #expect(headerTitle == "Payment solutions")
+        #expect(subtitle == "Select your preferred payment solution and complete the payment")
+    }
+
+    @Test
+    func paymentMethodListHeaderTitle_withNilAmountAndLocalizationProvider_then_usesOnlyTheListTitleOverride() {
+        // Given
+        let sut = makeSUT()
+        let provider = PaymentStringsLocalizationProviderMock(values: [
+            .dropinPaymentMethodListTitlePaymentOptions: "List title",
+            .dropinStoredPaymentMethodManagementPaymentOptionsLabel: "Management payment options"
+        ])
+
+        // When
+        let headerTitle = sut.paymentMethodListHeaderTitle(
+            with: nil,
+            localizationParameters: LocalizationParameters().withProvider(provider)
+        )
+
+        // Then
+        #expect(headerTitle == "List title")
     }
 
     @Test
@@ -226,7 +245,7 @@ struct AmountAwarePaymentStringsPolicyTests {
 
         // Then
         #expect(headerTitle == "Save details")
-        #expect(subtitle == "Select your preferred payment option and save your details for future transactions")
+        #expect(subtitle == "Select your preferred payment solution and save your details for future transactions")
     }
 
     @Test
@@ -241,7 +260,7 @@ struct AmountAwarePaymentStringsPolicyTests {
 
         // Then
         #expect(headerTitle == "€10.00")
-        #expect(subtitle == "Select your preferred payment option and complete the payment")
+        #expect(subtitle == "Select your preferred payment solution and complete the payment")
     }
 
     @Test
@@ -301,5 +320,18 @@ struct AmountAwarePaymentStringsPolicyTests {
 
     private func makeSUT() -> AmountAwarePaymentStringsPolicy.Type {
         AmountAwarePaymentStringsPolicy.self
+    }
+}
+
+private final class PaymentStringsLocalizationProviderMock: CheckoutLocalizationProvider {
+
+    private let values: [CheckoutLocalizationKey: String]
+
+    init(values: [CheckoutLocalizationKey: String]) {
+        self.values = values
+    }
+
+    func localizedString(_ key: CheckoutLocalizationKey, locale: Locale) -> String? {
+        values[key]
     }
 }

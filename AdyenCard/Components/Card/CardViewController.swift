@@ -32,6 +32,7 @@ internal class CardViewController: FormViewController {
     private let allowedCoBadgedCardBrands: [CardBrand] = [.carteBancaire, .bcmc, .dankort]
     private let cardScannerAnalyticsHandler: CardScannerAnalyticsHandler
     private let addressCallbacks: AddressCallbacks?
+    private let secondaryScreenPresenter: WeakReferenceViewControllerPresenter
 
     private lazy var cardScannerController: CardScannerControlling = {
         var controller: CardScannerControlling = CardScannerController(presenter: self, analyticsHandler: cardScannerAnalyticsHandler)
@@ -43,7 +44,7 @@ internal class CardViewController: FormViewController {
     }()
     
     private var isCardScannerAvailable: Bool {
-        cardScannerController.isScannerAvailable
+        configuration.showCardScanner && cardScannerController.isScannerAvailable
     }
     
     private var cardNumberItem: FormCardNumberItem {
@@ -72,7 +73,7 @@ internal class CardViewController: FormViewController {
             initialCountryCode: initialCountryCode,
             localizationParameters: localizationParameters,
             addressViewModelBuilder: DefaultAddressViewModelBuilder(),
-            presenter: self,
+            presenter: secondaryScreenPresenter,
             addressMode: configuration.billingAddressMode,
             scanCardHandler: scanCardHandler,
             addressCallbacks: addressCallbacks
@@ -93,6 +94,8 @@ internal class CardViewController: FormViewController {
     ///   - scope: The view's scope.
     ///   - localizationParameters: Localization parameters.
     ///   - theme: The theme to use for styling.
+    ///   - secondaryScreenPresenter: Shows the secondary screens, like the installments picker or the address lookup.
+    ///    Given by the component, which decides how they appear.
     internal init(
         configuration: CardConfiguration,
         shopperInformation: PrefilledShopperInformation?,
@@ -104,6 +107,7 @@ internal class CardViewController: FormViewController {
         scope: String,
         localizationParameters: LocalizationParameters?,
         theme: CheckoutTheme,
+        secondaryScreenPresenter: ViewControllerPresenter,
         cardScannerAnalyticsHandler: @escaping CardScannerAnalyticsHandler,
         addressCallbacks: AddressCallbacks? = nil
     ) {
@@ -116,6 +120,7 @@ internal class CardViewController: FormViewController {
         self.amount = amount
         self.cardScannerAnalyticsHandler = cardScannerAnalyticsHandler
         self.addressCallbacks = addressCallbacks
+        self.secondaryScreenPresenter = .init(secondaryScreenPresenter)
 
         self.cardLogos = supportedCardBrands
             .filter { !$0.isLogoHidden }
@@ -135,10 +140,6 @@ internal class CardViewController: FormViewController {
         setupViewRelations()
         observeNumberItem()
         super.viewDidLoad()
-    }
-
-    override internal func viewWillAppear(_ animated: Bool) {
-        super.viewWillAppear(animated)
         prefill()
     }
 
@@ -248,8 +249,6 @@ internal class CardViewController: FormViewController {
         
         issuingCountryCode = response.issuingCountryCode
         items.numberContainerItem.update(brands: brands)
-        
-        updateAddressItemVisibility(basedOn: brands)
     }
 
     private func triggerBrandEvent(
@@ -283,8 +282,8 @@ internal class CardViewController: FormViewController {
 
 extension CardViewController {
     
-    private func updateAddressItemVisibility(basedOn brands: [DetectedCardBrand]) {
-        let shouldHide = configuration.billingAddressMode.shouldHide(for: brands.map(\.brand))
+    private func updateAddressItemVisibility(basedOn brand: CardBrand?) {
+        let shouldHide = configuration.billingAddressMode.shouldHide(for: brand)
         switch configuration.billingAddressMode {
         case .lookup, .full:
             items.billingAddressPickerItem?.isVisible = !shouldHide
@@ -315,9 +314,10 @@ extension CardViewController {
         items.additionalAuthPasswordItem.isHidden.wrappedValue = kcpItemsHidden
         items.additionalAuthCodeItem.isHidden.wrappedValue = kcpItemsHidden
         items.socialSecurityNumberItem.isHidden.wrappedValue = shouldHideSocialSecurityItem(with: brand)
-        // Card-based installment options only apply to brands confirmed by `/binLookup`.
+        // Card-based installment options and `hideForCardBrands` only apply to brands confirmed by `/binLookup`.
         let reliableBrand = brand?.isReliable == true ? brand?.brand : nil
         items.installmentsItem?.update(cardBrand: reliableBrand)
+        updateAddressItemVisibility(basedOn: reliableBrand)
     }
     
     // MARK: Private methods
@@ -334,30 +334,29 @@ extension CardViewController {
         if configuration.showCardholderName {
             append(items.holderNameItem)
         }
+        
+        if configuration.showStorePaymentMethod {
+            append(items.storeDetailsItem)
+        }
+        
+        if configuration.socialSecurityNumberVisibility != .hide {
+            append(items.socialSecurityNumberItem)
+        }
 
         if configuration.koreanAuthenticationVisibility != .hide {
             append(items.additionalAuthCodeItem)
             append(items.additionalAuthPasswordItem)
         }
         
-        if configuration.socialSecurityNumberVisibility != .hide {
-            append(items.socialSecurityNumberItem)
+        if let billingAddressItem {
+            billingAddressSectionItem = billingAddressItem
+            append(billingAddressItem)
         }
         
         if let installmentsItem {
             installmentsSectionItem = installmentsItem
             append(installmentsItem)
             bindInstallmentsSectionVisibility()
-        }
-        
-        if configuration.showStorePaymentMethod {
-            append(items.storeDetailsItem)
-            append(FormSpacerItem())
-        }
-        
-        if let billingAddressItem {
-            billingAddressSectionItem = billingAddressItem
-            append(billingAddressItem)
         }
         
         if configuration.showsSubmitButton {
@@ -489,7 +488,7 @@ extension CardViewController: CardViewControllerProtocol {
 // MARK: - Card scanner
 
 extension CardViewController {
-    private func handleCardScanningResult(_ result: Result<CardScannerCardDetails, Error>) {
+    private func handleCardScanningResult(_ result: Result<CardScannerCardDetails, CheckoutError>) {
         switch result {
         case let .success((number, expiryDate)):
             if let number {
@@ -502,7 +501,7 @@ extension CardViewController {
 
             focusNextInputField()
         case .failure:
-            cardScannerController.dismiss(completion: nil)
+            break
         }
     }
 }

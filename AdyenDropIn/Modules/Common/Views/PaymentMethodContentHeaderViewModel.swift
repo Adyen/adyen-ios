@@ -16,7 +16,7 @@ internal struct PaymentMethodContentHeaderViewModel {
     internal let theme: CheckoutTheme
 
     internal init(
-        paymentMethod: PaymentMethod,
+        paymentMethod: PaymentMethodModel,
         context: AdyenContext,
         localizationParameters: LocalizationParameters?,
         theme: CheckoutTheme,

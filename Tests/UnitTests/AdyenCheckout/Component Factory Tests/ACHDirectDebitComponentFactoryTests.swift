@@ -213,11 +213,11 @@ final class ACHDirectDebitComponentFactoryTests: XCTestCase {
 
     // MARK: - Helper Methods
 
-    private func createACHPaymentMethod() -> ACHDirectDebitPaymentMethod? {
+    private func createACHPaymentMethod() -> ACHDirectDebitPaymentMethodModel? {
         let dict: [String: Any] = [
             "type": "ach",
             "name": "ACH Direct Debit"
         ]
-        return try? AdyenCoder.decode(dict) as ACHDirectDebitPaymentMethod
+        return try? AdyenCoder.decode(dict) as ACHDirectDebitPaymentMethodModel
     }
 }

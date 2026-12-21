@@ -13,7 +13,7 @@ import Adyen
 @MainActor
 package struct GenericPaymentComponentFactory: PaymentComponentFactory {
     package typealias Configuration = BasicComponentConfiguration
-    package typealias Method = GenericPaymentMethod
+    package typealias Method = GenericPaymentMethodModel
     package typealias Component = GenericPaymentComponent
 
     package init() {}
@@ -26,7 +26,7 @@ package struct GenericPaymentComponentFactory: PaymentComponentFactory {
     ///   - configuration: The configuration for the component.
     /// - Returns: A configured Generic payment component.
     package func create(
-        with paymentMethod: GenericPaymentMethod,
+        with paymentMethod: GenericPaymentMethodModel,
         context: AdyenContext,
         configuration: BasicComponentConfiguration,
         callbacks _: Never?

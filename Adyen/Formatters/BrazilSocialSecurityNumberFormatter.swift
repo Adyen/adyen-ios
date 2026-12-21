@@ -15,6 +15,10 @@ public final class BrazilSocialSecurityNumberFormatter: NumericFormatter {
         static let maxDigits = 11
     }
     
+    /// Formats the value as a CPF for up to 11 digits, or as a CNPJ for more digits.
+    ///
+    /// - Parameter value: The value to format.
+    /// - Returns: The formatted CPF or CNPJ.
     override public func formattedValue(for value: String) -> String {
         let sanitizedNumber = sanitizedValue(for: value)
         let grouping = formatGrouping(for: sanitizedNumber.count)

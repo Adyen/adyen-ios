@@ -38,7 +38,7 @@ internal struct BalanceCheckRequest: APIRequest {
     internal func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
 
-        try container.encode(data.paymentMethod.encodable, forKey: .details)
+        try container.encode(data.paymentMethod, forKey: .details)
         try container.encode(sessionData, forKey: .sessionData)
     }
 
