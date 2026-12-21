@@ -595,6 +595,21 @@ class FormPickerSearchViewControllerTests: XCTestCase {
         )
     }
 
+    func test_emptyView_whenLaidOut_shouldInsetContentFromEdges() throws {
+        // Given
+        let expectedInset: CGFloat = 24
+        let sut = FormPickerSearchViewController<FormPickerElement>.EmptyView()
+        sut.frame = CGRect(x: 0, y: 0, width: 320, height: 480)
+
+        // When
+        sut.layoutIfNeeded()
+
+        // Then
+        let contentStack = try XCTUnwrap(sut.subviews.first)
+        XCTAssertEqual(contentStack.frame.minX, expectedInset, accuracy: 0.1)
+        XCTAssertEqual(sut.bounds.maxX - contentStack.frame.maxX, expectedInset, accuracy: 0.1)
+    }
+
     // MARK: - Helpers
 
     private func makeSearchViewController(

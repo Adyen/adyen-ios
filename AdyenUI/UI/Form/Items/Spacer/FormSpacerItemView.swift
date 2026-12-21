@@ -52,6 +52,7 @@ package final class FormSpacerItemView: FormItemView<FormSpacerItem> {
             let containerView = UIView()
             containerView.addSubview(view)
             containerView.preservesSuperviewLayoutMargins = true
+            containerView.directionalLayoutMargins = AdyenUIConstants.defaultLayoutMargins
             containerView.translatesAutoresizingMaskIntoConstraints = false
             view.translatesAutoresizingMaskIntoConstraints = false
 

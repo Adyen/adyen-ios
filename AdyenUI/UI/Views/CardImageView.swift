@@ -96,6 +96,7 @@ package final class CardImageView: UIView {
     // MARK: - View Setup
 
     private func setupView() {
+        directionalLayoutMargins = AdyenUIConstants.defaultLayoutMargins
         addSubview(containerView)
         containerView.addSubview(imageView)
         configureConstraints()
