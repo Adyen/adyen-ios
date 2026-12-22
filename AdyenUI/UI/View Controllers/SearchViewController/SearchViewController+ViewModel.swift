@@ -34,7 +34,7 @@ extension SearchViewController {
         ///   - style: The style of the view.
         ///   - theme: The theme to use for styling.
         ///   - searchBarPlaceholder: The placeholder for the search bar. Defaults to the default `.searchPlaceholder` when `nil`.
-        ///   - shouldFocusSearchBarOnAppearance: Whether to focus the search bar on viewWillAppear.
+        ///   - shouldFocusSearchBarOnAppearance: Whether to focus the search bar once the view appeared.
         ///   - resultProvider: A closure to provide result list items for a search term.
         package init(
             style: ViewStyle,

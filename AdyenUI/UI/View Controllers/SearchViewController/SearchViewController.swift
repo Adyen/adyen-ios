@@ -185,18 +185,16 @@ package class SearchViewController: UIViewController, AdyenObserver {
         
         delegate?.viewWillAppear(viewController: self)
         hideNavigationBarHairline()
-        
-        if viewModel.shouldShowSearchBar,
-           viewModel.shouldFocusSearchBarOnAppearance {
-            DispatchQueue.main.async { // Fix animation glitch on iOS 17
-                self.searchBar.becomeFirstResponder()
-            }
-        }
     }
     
     override package func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         delegate?.viewDidAppear(viewController: self)
+        
+        if viewModel.shouldShowSearchBar,
+           viewModel.shouldFocusSearchBarOnAppearance {
+            searchBar.becomeFirstResponder()
+        }
     }
     
     override package func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
