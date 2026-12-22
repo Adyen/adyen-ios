@@ -21,10 +21,7 @@ package struct PayByBankUSPaymentMethodModel: PaymentMethodModel, PaymentMethodD
             title: name,
             subtitle: nil,
             logoName: type.rawValue,
-            trailingInfo: .logos(
-                named: Self.logoNames,
-                trailingText: "+"
-            ),
+            trailingInfo: .logos(named: Self.logoNames),
             accessibilityLabel: name
         )
     }

@@ -82,7 +82,7 @@ struct PaymentMethodItemViewTests {
     ) -> PaymentMethodItem {
         PaymentMethodItem(
             title: title,
-            trailingInfo: .logos(named: ["visa", "mc", "amex", "maestro"], trailingText: nil),
+            trailingInfo: .logos(named: ["visa", "mc", "amex", "maestro"]),
             logoURLProvider: LogoURLProvider(environment: Dummy.apiContext.environment),
             theme: theme
         )
