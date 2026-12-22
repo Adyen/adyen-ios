@@ -11,6 +11,11 @@ import UIKit
 
 internal struct PaymentMethodItem: Identifiable {
 
+    private enum Constants {
+        static let maxLogosCount = 4
+        static let additionalLogosText = "+"
+    }
+
     // MARK: - Properties
 
     internal let id = UUID()
@@ -54,12 +59,21 @@ internal struct PaymentMethodItem: Identifiable {
     // MARK: - Internal
 
     internal var trailingInfoData: TrailingInfoData? {
-        guard case let .logos(names) = trailingInfo else {
+        guard case let .logos(names) = trailingInfo, !names.isEmpty else {
             return nil
         }
 
         let logoUrls = names.map { logoURLProvider.logoURL(withName: $0) }
-        return TrailingInfoData(logoUrls: logoUrls)
+        let logoCount = logoUrls.count
+        guard logoCount > Constants.maxLogosCount else {
+            return TrailingInfoData(logoUrls: logoUrls, text: nil)
+        }
+
+        let visibleCount = Constants.maxLogosCount - 1
+        return TrailingInfoData(
+            logoUrls: Array(logoUrls.prefix(visibleCount)),
+            text: "\(Constants.additionalLogosText)\(logoCount - visibleCount)"
+        )
     }
 
     internal var subtitleColor: UIColor {

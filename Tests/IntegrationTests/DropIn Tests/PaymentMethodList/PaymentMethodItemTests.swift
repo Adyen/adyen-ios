@@ -168,4 +168,24 @@ struct PaymentMethodItemTests {
         #expect(sut.trailingInfoData?.logoUrls.count == 3)
         #expect(sut.trailingInfoData?.text == "+2")
     }
+
+    @Test
+    func trailingInfoData_givenMaximumLogos_shouldShowAllLogosWithoutText() {
+        // Given
+        let logoNames = ["visa", "mc", "amex", "maestro"]
+        let trailingInfo = DisplayInformation.TrailingInfoType.logos(named: logoNames)
+        let logoURLProvider = LogoURLProvider(environment: Dummy.apiContext.environment)
+
+        // When
+        let sut = PaymentMethodItem(
+            title: "Card",
+            trailingInfo: trailingInfo,
+            logoURLProvider: logoURLProvider,
+            theme: .init()
+        )
+
+        // Then
+        #expect(sut.trailingInfoData?.logoUrls.count == 4)
+        #expect(sut.trailingInfoData?.text == nil)
+    }
 }
