@@ -132,7 +132,7 @@ struct PaymentMethodItemTests {
     func trailingInfoData_givenLogos_shouldReturnTrailingInfoData() {
         // Given
         let logoNames = ["visa", "mastercard"]
-        let trailingInfo = DisplayInformation.TrailingInfoType.logos(named: logoNames, trailingText: nil)
+        let trailingInfo = DisplayInformation.TrailingInfoType.logos(named: logoNames)
         let logoURLProvider = LogoURLProvider(environment: Dummy.apiContext.environment)
 
         // When
@@ -146,5 +146,46 @@ struct PaymentMethodItemTests {
         // Then
         #expect(sut.trailingInfoData != nil)
         #expect(sut.trailingInfoData?.logoUrls.count == 2)
+        #expect(sut.trailingInfoData?.text == nil)
+    }
+
+    @Test
+    func trailingInfoData_givenMoreLogosThanMaximum_shouldShowRemainingCount() {
+        // Given
+        let logoNames = ["visa", "mc", "amex", "maestro", "jcb"]
+        let trailingInfo = DisplayInformation.TrailingInfoType.logos(named: logoNames)
+        let logoURLProvider = LogoURLProvider(environment: Dummy.apiContext.environment)
+
+        // When
+        let sut = PaymentMethodItem(
+            title: "Card",
+            trailingInfo: trailingInfo,
+            logoURLProvider: logoURLProvider,
+            theme: .init()
+        )
+
+        // Then
+        #expect(sut.trailingInfoData?.logoUrls.count == 3)
+        #expect(sut.trailingInfoData?.text == "+2")
+    }
+
+    @Test
+    func trailingInfoData_givenMaximumLogos_shouldShowAllLogosWithoutText() {
+        // Given
+        let logoNames = ["visa", "mc", "amex", "maestro"]
+        let trailingInfo = DisplayInformation.TrailingInfoType.logos(named: logoNames)
+        let logoURLProvider = LogoURLProvider(environment: Dummy.apiContext.environment)
+
+        // When
+        let sut = PaymentMethodItem(
+            title: "Card",
+            trailingInfo: trailingInfo,
+            logoURLProvider: logoURLProvider,
+            theme: .init()
+        )
+
+        // Then
+        #expect(sut.trailingInfoData?.logoUrls.count == 4)
+        #expect(sut.trailingInfoData?.text == nil)
     }
 }
