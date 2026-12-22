@@ -1125,6 +1125,26 @@ class CardComponentTests: XCTestCase {
         wait(until: supportedCardLogosItem, at: \.isHidden, is: false)
     }
 
+    func test_cardLogos_whenEmptyFormIsSubmitted_keepsSupportedLogosVisible() throws {
+        let sut = CardComponent(
+            paymentMethod: method,
+            context: context,
+            configuration: CardConfiguration()
+        )
+
+        setupRootViewController(sut.viewController)
+
+        let supportedCardLogosItemId = "AdyenCard.CardComponent.numberContainerItem.supportedCardLogosItem"
+        let supportedCardLogosItem: FormCardLogosItemView = try XCTUnwrap(sut.viewController.view.findView(with: supportedCardLogosItemId))
+        let numberContainerItem = sut.cardViewController.items.numberContainerItem
+
+        tapSubmitButton(on: sut.viewController.view)
+
+        wait(until: { numberContainerItem.numberItem.validationState.shouldShowError }, timeout: 5)
+        XCTAssertFalse(numberContainerItem.supportedCardLogosItem.isHidden.wrappedValue)
+        XCTAssertFalse(supportedCardLogosItem.isHidden)
+    }
+
     func test_securityCodeField_withDifferentCVCPolicies_shouldUpdateDisplayMode() {
         let brands = [
             DetectedCardBrand(brand: .visa, cvcPolicy: .required),
@@ -1938,7 +1958,7 @@ class CardComponentTests: XCTestCase {
         XCTAssertEqual(data.installments, preselectedInstallments)
     }
 
-    func test_supportedCardLogos_whenFieldActiveOrInactive_shouldUpdateVisibility() throws {
+    func test_supportedCardLogos_whenFocusChanges_shouldKeepVisibility() throws {
 
         let sut = CardComponent(
             paymentMethod: method,
@@ -1971,7 +1991,7 @@ class CardComponentTests: XCTestCase {
         wait(until: logoItemView, at: \.isHidden, is: false)
         
         numberItem.isActive = false
-        wait(for: .aMoment) // Logo item view should still be hidden after waiting a bit
+        wait(for: .aMoment) // Logo item view should still be visible after waiting a bit
         XCTAssertFalse(logoItemView.isHidden)
     }
 

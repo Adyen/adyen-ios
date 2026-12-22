@@ -82,26 +82,14 @@ internal final class FormCardNumberContainerItem: FormItem, AdyenObserver {
         self.scanCardHandler = scanCardHandler
         
         observe(numberItem.$isActive) { [weak self] _ in
-            self?.updateLogosVisibility()
             self?.updateBrandDescriptionVisibility()
-        }
-        if showSupportedCardBrandLogos {
-            observe(numberItem.$validationState) { [weak self] state in
-                self?.updateLogosVisibility(state: state)
-            }
         }
     }
     
     private func updateLogosVisibility() {
-        updateLogosVisibility(state: numberItem.validationState)
-    }
-    
-    private func updateLogosVisibility(state: ValidationState) {
         guard showSupportedCardBrandLogos else { return }
-        let brandDetected = !numberItem.detectedBrands.isEmpty
-        let errorShown = state.shouldShowError
-        supportedCardLogosItem.isHidden.wrappedValue =
-            brandDetected || errorShown
+        // An unsupported brand keeps the logos visible, so the shopper sees which brands are accepted.
+        supportedCardLogosItem.isHidden.wrappedValue = numberItem.detectedBrands.contains(where: \.isSupported)
     }
     
     internal func build(with builder: FormItemViewBuilder) -> AnyFormItemView {
