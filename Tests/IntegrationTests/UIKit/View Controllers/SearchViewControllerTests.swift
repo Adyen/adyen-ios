@@ -517,6 +517,25 @@ extension SearchViewControllerTests {
         wait(until: { abs(bottomConstraint.constant + 116) < 0.1 }, timeout: 1.0, file: #file, line: #line)
         XCTAssertEqual(bottomConstraint.constant, -116, accuracy: 0.1)
     }
+
+    func test_searchBar_whenFocusRequested_shouldFocusOnceAppearanceTransitionEnds() {
+        let searchViewController = makeSearchViewController(shouldFocusSearchBarOnAppearance: true)
+        let containerViewController = ManualAppearanceContainerViewController()
+        setupRootViewController(containerViewController)
+
+        containerViewController.addChild(searchViewController)
+        searchViewController.beginAppearanceTransition(true, animated: true)
+        searchViewController.view.frame = containerViewController.view.bounds
+        containerViewController.view.addSubview(searchViewController.view)
+        searchViewController.didMove(toParent: containerViewController)
+        wait(for: .milliseconds(100))
+
+        XCTAssertFalse(searchViewController.searchBar.isFirstResponder)
+
+        searchViewController.endAppearanceTransition()
+
+        wait(until: { searchViewController.searchBar.isFirstResponder }, timeout: 1)
+    }
 }
 
 private extension SearchViewControllerTests {
@@ -589,5 +608,12 @@ private extension SearchViewControllerTests {
                 UIResponder.keyboardAnimationCurveUserInfoKey: UIView.AnimationCurve.easeInOut.rawValue
             ]
         )
+    }
+}
+
+/// Lets a test start and end the appearance transition of its child itself, like an animated push does.
+private final class ManualAppearanceContainerViewController: UIViewController {
+    override var shouldAutomaticallyForwardAppearanceMethods: Bool {
+        false
     }
 }
