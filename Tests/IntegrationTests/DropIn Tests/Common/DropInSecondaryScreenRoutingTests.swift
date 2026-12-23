@@ -56,7 +56,7 @@ struct DropInSecondaryScreenRoutingTests {
         #expect(largeBarHeight > inlineBarHeight)
 
         // When - the keyboard covers the lower half, so the form no longer fits and the shopper scrolls it
-        let scrollView = try #require(scrollView(in: addressForm.view))
+        let scrollView = try #require(firstScrollView(in: addressForm.view))
         scrollView.contentInset.bottom = window.bounds.height / 2
         scrollView.contentOffset.y += largeBarHeight
         window.layoutIfNeeded()
@@ -222,8 +222,8 @@ struct DropInSecondaryScreenRoutingTests {
         )
     }
 
-    private func scrollView(in view: UIView) -> UIScrollView? {
-        (view as? UIScrollView) ?? view.subviews.lazy.compactMap { scrollView(in: $0) }.first
+    private func firstScrollView(in view: UIView) -> UIScrollView? {
+        (view as? UIScrollView) ?? view.subviews.lazy.compactMap { firstScrollView(in: $0) }.first
     }
 
     private final class SecondaryScreenRouterStub: DropInSecondaryScreenRouting {
