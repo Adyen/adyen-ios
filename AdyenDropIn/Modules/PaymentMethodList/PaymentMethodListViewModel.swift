@@ -49,6 +49,7 @@ internal class PaymentMethodListViewModel: PaymentMethodListViewModelProtocol {
     private let dropInFlowManager: DropInFlowManaging
     private let logoURLProvider: LogoURLProvider
     private let supportsStoredPaymentMethodManagement: Bool
+    private let supportedCardBrands: [CardBrand]?
     internal let theme: CheckoutTheme
 
     @Published internal private(set) var state: PaymentMethodListState = .idle
@@ -78,6 +79,7 @@ internal class PaymentMethodListViewModel: PaymentMethodListViewModelProtocol {
         self.dropInFlowManager = dropInFlowManager
         self.logoURLProvider = logoURLProvider
         self.supportsStoredPaymentMethodManagement = supportsStoredPaymentMethodManagement
+        self.supportedCardBrands = configuration.supportedCardBrands
         self.theme = theme
     }
 
@@ -177,11 +179,11 @@ internal class PaymentMethodListViewModel: PaymentMethodListViewModelProtocol {
     private func paymentMethodItem(from paymentMethod: PaymentMethodModel) -> PaymentMethodItem {
         let displayInformation = paymentMethod.displayInformation(using: localizationParameters)
         let imageURL = logoURLProvider.logoURL(withName: displayInformation.logoName)
-        let trailingInfo: DisplayInformation.TrailingInfoType? = switch paymentMethod {
-        case let cardPaymentMethod as CardPaymentMethodModel where !cardPaymentMethod.brands.isEmpty:
-            .logos(named: cardPaymentMethod.brands.filter { !$0.isLogoHidden }.map(\.rawValue))
-        default:
+        let cardBrands = (paymentMethod as? CardPaymentMethodModel).map { supportedCardBrands ?? $0.brands } ?? []
+        let trailingInfo: DisplayInformation.TrailingInfoType? = if cardBrands.isEmpty {
             displayInformation.trailingInfo
+        } else {
+            .logos(named: cardBrands.filter { !$0.isLogoHidden }.map(\.rawValue))
         }
 
         return PaymentMethodItem(

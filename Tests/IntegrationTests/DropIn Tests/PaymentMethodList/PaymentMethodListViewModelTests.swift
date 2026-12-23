@@ -501,6 +501,53 @@ struct PaymentMethodListViewModelTests {
         #expect(trailingInfoData.text == nil)
     }
 
+    @Test
+    func didLoad_givenConfiguredCardBrands_shouldShowConfiguredLogosInsteadOfPaymentMethodBrands() throws {
+        // Given
+        let cardPaymentMethod = CardPaymentMethodModel(
+            type: .scheme,
+            name: "Cards",
+            fundingSource: .credit,
+            brands: [.visa, .masterCard, .americanExpress, .maestro]
+        )
+        var configuration = DropInConfiguration()
+        configuration.supportedCardBrands = [.visa, .masterCard]
+        let (sut, _, _) = makeSUT(regularPaymentMethods: [cardPaymentMethod], configuration: configuration)
+
+        // When
+        sut.didLoad()
+
+        // Then
+        let sections = try #require(sut.state.loadedSections)
+        let cardItem = try #require(sections.flatMap(\.items).first { $0.title == "Cards" })
+        let trailingInfoData = try #require(cardItem.trailingInfoData)
+        let logoURLProvider = LogoURLProvider(environment: Dummy.apiContext.environment)
+        let expectedLogoUrls = [CardBrand.visa, .masterCard].map { logoURLProvider.logoURL(withName: $0.rawValue) }
+        #expect(trailingInfoData.logoUrls == expectedLogoUrls)
+    }
+
+    @Test
+    func didLoad_givenEmptyConfiguredCardBrands_shouldNotShowCardLogos() throws {
+        // Given
+        let cardPaymentMethod = CardPaymentMethodModel(
+            type: .scheme,
+            name: "Cards",
+            fundingSource: .credit,
+            brands: [.visa, .masterCard]
+        )
+        var configuration = DropInConfiguration()
+        configuration.supportedCardBrands = []
+        let (sut, _, _) = makeSUT(regularPaymentMethods: [cardPaymentMethod], configuration: configuration)
+
+        // When
+        sut.didLoad()
+
+        // Then
+        let sections = try #require(sut.state.loadedSections)
+        let cardItem = try #require(sections.flatMap(\.items).first { $0.title == "Cards" })
+        #expect(cardItem.trailingInfoData == nil)
+    }
+
     // MARK: - Helpers
 
     private func makeSUT(
