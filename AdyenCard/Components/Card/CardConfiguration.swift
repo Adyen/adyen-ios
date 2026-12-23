@@ -10,7 +10,7 @@ import AdyenUI
 /// Card component configuration.
 public struct CardConfiguration: PaymentComponentConfiguration, AnyPersonalInformationConfiguration {
     
-    package let componentType: Adyen.CheckoutComponentType = .payment(.scheme)
+    package let componentType: CheckoutComponentType = .payment(.scheme)
     
     package var theme: CheckoutTheme
     
@@ -50,7 +50,7 @@ public struct CardConfiguration: PaymentComponentConfiguration, AnyPersonalInfor
     /// The list of supported card brands.  Defaults to nil.
     /// By default list of supported brands is extracted from component's `AnyCardPaymentMethodModel`.
     /// Use this property to enforce a custom collection of card brands.
-    internal var supportedCardBrands: [CardBrand]?
+    package internal(set) var supportedCardBrands: [CardBrand]?
 
     /// Installments options to present to the user.
     internal var installmentConfiguration: InstallmentConfiguration?

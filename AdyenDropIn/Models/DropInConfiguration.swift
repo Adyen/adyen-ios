@@ -16,6 +16,9 @@ public struct DropInConfiguration: CheckoutConfigurable {
     package var theme: CheckoutTheme = .default
     package var localizationProvider: (any CheckoutLocalizationProvider)?
 
+    /// The card brands set on the card configuration, or `nil` to show the card payment method's brands.
+    package var supportedCardBrands: [CardBrand]?
+
     // TODO: Remove this legacy adapter when Drop-in consumers use CheckoutLocalizationProvider directly.
     package var resolvedLocalizationParameters: LocalizationParameters? {
         guard let localizationProvider else { return nil }

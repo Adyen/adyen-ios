@@ -6,6 +6,7 @@
 
 import Adyen
 import AdyenActions
+import AdyenCard
 import AdyenDropIn
 
 @MainActor
@@ -23,6 +24,8 @@ extension CheckoutComponentBuilder {
         var dropInConfiguration = configuration.dropInConfiguration
         dropInConfiguration.theme = configuration.theme
         dropInConfiguration.localizationProvider = configuration.localizationProvider
+        dropInConfiguration.supportedCardBrands = (configuration.configurations[.payment(.scheme)] as? CardConfiguration)?
+            .supportedCardBrands
 
         return DropInComponent(
             paymentMethods: paymentMethods,
