@@ -10,7 +10,7 @@ import AdyenUI
 /// Card component configuration.
 public struct CardConfiguration: PaymentComponentConfiguration, AnyPersonalInformationConfiguration {
     
-    package let componentType: Adyen.CheckoutComponentType = .payment(.scheme)
+    package let componentType: CheckoutComponentType = .payment(.scheme)
     
     package var theme: CheckoutTheme
     
