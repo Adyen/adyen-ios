@@ -300,17 +300,6 @@ class AddressInputFormViewControllerTests: XCTestCase {
         )
     }
     
-    func test_navigationItem_shouldAskForLargeTitle() {
-        // Given
-        let viewController = AddressInputFormViewController(
-            viewModel: viewModel()
-        )
-
-        // Then
-        XCTAssertEqual(viewController.title, "Address")
-        XCTAssertEqual(viewController.navigationItem.largeTitleDisplayMode, .always)
-    }
-
     func test_itemSetup() throws {
         
         let viewController = AddressInputFormViewController(

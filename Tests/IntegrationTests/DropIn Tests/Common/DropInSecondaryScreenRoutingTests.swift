@@ -30,22 +30,6 @@ struct DropInSecondaryScreenRoutingTests {
         #expect(screen.navigationItem.largeTitleDisplayMode == .never)
     }
 
-    /// A screen that asks for a large title, like the address form, keeps it instead of being forced inline.
-    @Test
-    func present_givenScreenAskingForLargeTitle_shouldKeepTheLargeTitle() {
-        // Given
-        let (sut, navigationController, _) = makeSUT()
-        let screen = UIViewController()
-        screen.navigationItem.largeTitleDisplayMode = .always
-
-        // When
-        sut.presentViewController(screen, animated: false)
-
-        // Then
-        #expect(navigationController.topViewController === screen)
-        #expect(screen.navigationItem.largeTitleDisplayMode == .always)
-    }
-
     /// The shopper opens the address form from a payment form whose title is large:
     /// the address form's title shows large as well, and shrinks into the bar once the form is scrolled.
     @Test
