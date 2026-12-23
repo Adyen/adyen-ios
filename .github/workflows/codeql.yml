@@ -45,7 +45,7 @@ jobs:
           xcodebuild -project Adyen.xcodeproj \
             -scheme Adyen \
             -destination 'platform=iOS Simulator,name=iPhone 16,OS=26.2' \
-            SKIP_INSTALL=NO build | xcpretty --utf --color
+            SKIP_INSTALL=NO COMPILER_INDEX_STORE_ENABLE=NO build | xcpretty --utf --color
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4
