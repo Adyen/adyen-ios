@@ -44,17 +44,10 @@ jobs:
         xcode-version: '26.2'
 
     - name: 🛠️ Install Tools
+      if: ${{ env.sonarToken != 0 && github.event_name != 'merge_group' }}
       run: |
         brew update
         brew install sonar-scanner
-
-    - name: 👷 Clean Build
-      run: |
-        xcodebuild -version
-        xcodebuild clean build -project "${{env.project}}" -scheme "${scheme}" ${params} -destination "${{env.destination}}" | xcbeautify --quieter --is-ci && exit ${PIPESTATUS[0]}
-      env:
-        params: '${{env.params}}'
-        scheme: 'AdyenUIHost'
 
     - name: 🧪 Unit + Integration Tests
       run: |
@@ -140,6 +133,7 @@ jobs:
         resultPath: 'Test-Snapshots-Result-iPad.xcresult'
 
     - name: 🍛 Prepare coverage reports
+      if: ${{ env.sonarToken != 0 && github.event_name != 'merge_group' }}
       run: |
         # TODO: Temporarily commented - re-enable with snapshot tests
         # bash Scripts/xccov-to-sonarqube-generic.sh Test-Snapshots-Result.xcresult/ > sonarqube-coverage-snapshots.xml
