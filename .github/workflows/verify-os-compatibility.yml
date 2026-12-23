@@ -66,6 +66,31 @@ jobs:
         sudo xcode-select -s /Applications/Xcode_${{ matrix.xcode_version }}.app
         xcodebuild -version
         
+    - name: Start simulator runtime download
+      if: matrix.needs_custom_sim == true
+      run: |
+        # Runs in the background while the tests are built; the install step below waits for it.
+        # Wake CoreSimulatorService first; otherwise -downloadPlatform
+        # intermittently fails with "Unable to connect to simulator" (exit 70)
+        # see - https://github.com/actions/runner-images/issues/13459
+        sudo xcrun simctl list > /dev/null
+        nohup sudo xcodebuild -downloadPlatform iOS -buildVersion ${{ matrix.version }} > runtime-download.log 2>&1 &
+        echo $! > runtime-download.pid
+
+    - name: Build for testing
+      run: |
+        set +e
+        xcodebuild build-for-testing \
+          -project "Adyen.xcodeproj" \
+          -scheme "IntegrationUIKitTests" \
+          -destination "generic/platform=iOS Simulator" \
+          -derivedDataPath ./DerivedData \
+          -skipPackagePluginValidation \
+          ARCHS=arm64 \
+          SWIFT_VERSION=5 2>&1 | tee compatibility-build.log | xcbeautify --quieter --is-ci --disable-logging
+        status=${PIPESTATUS[0]}
+        exit "$status"
+
     - name: Download and install simulator runtime
       if: matrix.needs_custom_sim == true
       uses: nick-fields/retry@v4
@@ -74,12 +99,19 @@ jobs:
         max_attempts: 3
         retry_wait_seconds: 30
         command: |
-          echo "Downloading iOS ${{ matrix.version }} runtime via xcodebuild..."
-          # Wake CoreSimulatorService first; otherwise -downloadPlatform
-          # intermittently fails with "Unable to connect to simulator" (exit 70)
-          # see - https://github.com/actions/runner-images/issues/13459
-          sudo xcrun simctl list > /dev/null
-          sudo xcodebuild -downloadPlatform iOS -buildVersion ${{ matrix.version }}
+          # The first attempt waits for the background download started before the build.
+          if [ -f runtime-download.pid ]; then
+            pid=$(cat runtime-download.pid)
+            rm runtime-download.pid
+            while sudo kill -0 "$pid" 2>/dev/null; do sleep 5; done
+            cat runtime-download.log
+          fi
+
+          if ! xcrun simctl list runtimes | grep -q "iOS ${{ matrix.version }}"; then
+            echo "Downloading iOS ${{ matrix.version }} runtime via xcodebuild..."
+            sudo xcrun simctl list > /dev/null
+            sudo xcodebuild -downloadPlatform iOS -buildVersion ${{ matrix.version }}
+          fi
 
           # Verify the runtime actually installed, else fail so retry kicks in
           xcrun simctl list runtimes
@@ -95,21 +127,21 @@ jobs:
         device: ${{ matrix.device }}
         runtime: ${{ matrix.runtime }}
 
-    - name: Build and test
+    - name: Test
       env:
         DEST: "platform=iOS Simulator,OS=${{ matrix.version }},name=${{ matrix.displayname }}"
       run: |
         echo "Destination: $DEST"
         set +e
-        xcodebuild build test \
+        xcodebuild test-without-building \
           -project "Adyen.xcodeproj" \
           -scheme "IntegrationUIKitTests" \
           -destination "$DEST" \
+          -derivedDataPath ./DerivedData \
           -skipPackagePluginValidation \
           -test-iterations 3 \
           -retry-tests-on-failure \
-          -test-repetition-relaunch-enabled YES \
-          SWIFT_VERSION=5 2>&1 | tee compatibility-xcodebuild.log | xcbeautify --quieter --is-ci --disable-logging
+          -test-repetition-relaunch-enabled YES 2>&1 | tee compatibility-xcodebuild.log | xcbeautify --quieter --is-ci --disable-logging
         status=${PIPESTATUS[0]}
         exit "$status"
 
@@ -118,7 +150,7 @@ jobs:
       uses: actions/upload-artifact@v7
       with:
         name: compatibility-xcodebuild-${{ matrix.displayname }}-ios-${{ matrix.version }}
-        path: compatibility-xcodebuild.log
+        path: |
+          compatibility-build.log
+          compatibility-xcodebuild.log
         if-no-files-found: error
-
-
