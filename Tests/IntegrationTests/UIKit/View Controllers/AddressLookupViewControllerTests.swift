@@ -103,7 +103,6 @@ class AddressLookupViewControllerTests: XCTestCase {
 
         // When
         viewModel.handleSwitchToManualEntryTapped()
-        wait(for: .aMoment)
 
         // Then
         XCTAssertNotNil(sut.activeViewController as? AddressInputFormViewController)
