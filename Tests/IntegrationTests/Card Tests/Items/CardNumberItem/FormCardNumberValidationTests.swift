@@ -96,33 +96,25 @@ class FormCardNumberValidationTests: XCTestCase {
         )
     }
 
-    // MARK: - UC6: Card Number - Error Hides Brand Logos
+    // MARK: - UC6: Card Number - Error Keeps Logos Hidden When Brand Detected
 
     /// UC6: GIVEN a card number field with supported brand logos below
-    /// AND the field contains an invalid card number
+    /// AND the field contains an invalid card number with a detected brand
     /// WHEN the user taps on another field (focus loss)
-    /// THEN the validation error message should appear AND brand logos should be hidden
-    func testUC6_ErrorHidesBrandLogos() {
+    /// THEN the validation error message should appear AND brand logos should remain hidden
+    func test_supportedCardLogos_whenErrorShowsWithDetectedBrand_shouldStayHidden() {
         // Given
-        let containerItem = FormCardNumberContainerItem(
-            cardBrandLogos: [
-                .init(url: Self.testURL, brand: .visa),
-                .init(url: Self.testURL, brand: .masterCard)
-            ],
-            showSupportedCardBrandLogos: true,
-            style: FormTextItemStyle(),
-            localizationParameters: nil,
-            scanCardHandler: nil
-        )
+        let containerItem = makeContainerItemWithLogos()
 
         let numberItem = containerItem.numberItem
         let logosItem = containerItem.supportedCardLogosItem
         let sut = FormCardNumberItemView(item: numberItem)
 
-        // Simulate entering invalid card number and losing focus
+        // Simulate entering invalid card number with a detected brand and losing focus
         sut.textField.delegate?.textFieldDidBeginEditing?(sut.textField)
-        sut.textField.text = "1234"
-        numberItem.value = "1234"
+        sut.textField.text = "4111"
+        numberItem.value = "4111"
+        containerItem.update(brands: [DetectedCardBrand(brand: .visa)])
 
         // When - focus loss triggers validation
         sut.textField.delegate?.textFieldDidEndEditing?(sut.textField)
@@ -134,28 +126,24 @@ class FormCardNumberValidationTests: XCTestCase {
             "Error should be shown after focus loss with invalid input"
         )
         XCTAssertFalse(sut.footerLabel.isHidden, "Footer should show error message")
+        XCTAssertTrue(
+            logosItem.isHidden.wrappedValue,
+            "Brand logos should remain hidden while a brand is detected"
+        )
     }
 
-    // MARK: - UC7: Card Number - Re-entering Field Restores Logos
+    // MARK: - UC7: Card Number - Re-entering Field Keeps Logos Visible
 
     /// UC7: GIVEN a card number field showing a validation error
-    /// AND the supported brand logos are hidden
+    /// AND no brand has been detected
     /// WHEN the user taps back into the card number field
-    /// THEN the validation error should clear AND brand logos should reappear
-    func testUC7_ReenteringFieldRestoresLogos() {
+    /// THEN the validation error should clear AND brand logos should stay visible
+    func test_supportedCardLogos_whenFieldWithErrorIsReentered_shouldStayVisible() {
         // Given - set up error state first
-        let containerItem = FormCardNumberContainerItem(
-            cardBrandLogos: [
-                .init(url: Self.testURL, brand: .visa),
-                .init(url: Self.testURL, brand: .masterCard)
-            ],
-            showSupportedCardBrandLogos: true,
-            style: FormTextItemStyle(),
-            localizationParameters: nil,
-            scanCardHandler: nil
-        )
+        let containerItem = makeContainerItemWithLogos()
 
         let numberItem = containerItem.numberItem
+        let logosItem = containerItem.supportedCardLogosItem
         let sut = FormCardNumberItemView(item: numberItem)
 
         // Set up error state
@@ -166,6 +154,7 @@ class FormCardNumberValidationTests: XCTestCase {
 
         // Verify error state
         XCTAssertTrue(numberItem.validationState.shouldShowError, "Precondition: error should be shown")
+        XCTAssertFalse(logosItem.isHidden.wrappedValue, "Brand logos should stay visible while the error is shown")
 
         // When - user taps back into field
         sut.textField.delegate?.textFieldDidBeginEditing?(sut.textField)
@@ -175,6 +164,7 @@ class FormCardNumberValidationTests: XCTestCase {
             numberItem.validationState.shouldShowError, "Error should clear when field gains focus"
         )
         wait(until: { sut.footerLabel.isHidden }, timeout: 1.0)
+        XCTAssertFalse(logosItem.isHidden.wrappedValue, "Brand logos should stay visible after the error clears")
     }
 
     // MARK: - UC8: Card Number - Valid Input Hides Logos
@@ -309,6 +299,52 @@ class FormCardNumberValidationTests: XCTestCase {
         XCTAssertTrue(
             containerItem.supportedCardLogosItem.isHidden.wrappedValue,
             "Brand logos should be hidden when valid brand is detected"
+        )
+    }
+
+    /// Test that an error on an empty field keeps the supported brand logos visible
+    func test_supportedCardLogos_whenEmptyFieldShowsError_shouldStayVisible() {
+        // Given
+        let containerItem = makeContainerItemWithLogos()
+        let numberItem = containerItem.numberItem
+        let sut = FormCardNumberItemView(item: numberItem)
+
+        // When - explicit validation (e.g. Pay button) with an empty field
+        sut.showValidation()
+
+        // Then
+        XCTAssertTrue(numberItem.validationState.shouldShowError, "Precondition: error should be shown")
+        XCTAssertFalse(
+            containerItem.supportedCardLogosItem.isHidden.wrappedValue,
+            "Brand logos should stay visible below the error"
+        )
+    }
+
+    /// Test that an unsupported brand keeps the supported brand logos visible
+    func test_supportedCardLogos_whenUnsupportedBrandIsDetected_shouldStayVisible() {
+        // Given
+        let containerItem = makeContainerItemWithLogos()
+
+        // When
+        containerItem.update(brands: [DetectedCardBrand(brand: .americanExpress, isSupported: false)])
+
+        // Then
+        XCTAssertFalse(
+            containerItem.supportedCardLogosItem.isHidden.wrappedValue,
+            "Brand logos should stay visible when the detected brand is not supported"
+        )
+    }
+
+    private func makeContainerItemWithLogos() -> FormCardNumberContainerItem {
+        FormCardNumberContainerItem(
+            cardBrandLogos: [
+                .init(url: Self.testURL, brand: .visa),
+                .init(url: Self.testURL, brand: .masterCard)
+            ],
+            showSupportedCardBrandLogos: true,
+            style: FormTextItemStyle(),
+            localizationParameters: nil,
+            scanCardHandler: nil
         )
     }
 }
