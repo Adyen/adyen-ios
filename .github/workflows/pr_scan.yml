@@ -58,7 +58,7 @@ jobs:
           -project "${{env.project}}" \
           -scheme "${scheme}" \
           -testPlan "${testPlan}" \
-          -enableCodeCoverage "${coverage}" \
+          -enableCodeCoverage YES \
           -resultBundlePath "${resultPath}" \
           -test-iterations 3 \
           -retry-tests-on-failure \
@@ -79,8 +79,6 @@ jobs:
         scheme: 'AdyenUIHost'
         testPlan: 'CI'
         resultPath: 'Test-CI-Result.xcresult'
-        # Coverage is only read by the Sonar step.
-        coverage: ${{ (env.sonarToken != 0 && github.event_name != 'merge_group') && 'YES' || 'NO' }}
 
     - name: Upload test diagnostics
       if: ${{ always() }}
