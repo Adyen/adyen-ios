@@ -21,7 +21,10 @@ extension DropInSecondaryScreenRouting {
     }
 
     internal func presentViewController(_ viewController: UIViewController, animated: Bool) {
-        viewController.navigationItem.largeTitleDisplayMode = .never
+        // Keep the title large when the screen asks for it, like the address form, otherwise show it inline.
+        if viewController.navigationItem.largeTitleDisplayMode != .always {
+            viewController.navigationItem.largeTitleDisplayMode = .never
+        }
         rootViewController.navigationController?.pushViewController(viewController, animated: animated)
     }
 
