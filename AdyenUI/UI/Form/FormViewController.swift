@@ -286,7 +286,9 @@ open class FormViewController: UIViewController, AdyenObserver {
                 formView.topAnchor.constraint(equalTo: scrollView.topAnchor),
                 formView.leadingAnchor.constraint(equalTo: scrollView.layoutMarginsGuide.leadingAnchor),
                 formView.trailingAnchor.constraint(equalTo: scrollView.layoutMarginsGuide.trailingAnchor),
-                formView.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor)
+                formView.bottomAnchor.constraint(equalTo: scrollView.bottomAnchor),
+                // The navigation bar ignores a scroll view whose content has no width, so a large title would never collapse.
+                scrollView.contentLayoutGuide.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor)
             ])
         } else {
             formView.adyen.anchor(inside: view.safeAreaLayoutGuide)

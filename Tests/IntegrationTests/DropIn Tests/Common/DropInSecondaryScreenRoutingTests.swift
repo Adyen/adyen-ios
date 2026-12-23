@@ -6,6 +6,7 @@
 
 @_spi(AdyenInternal) @testable import Adyen
 @testable import AdyenDropIn
+@_spi(AdyenInternal) @testable import AdyenUI
 import Testing
 import UIKit
 
@@ -24,9 +25,61 @@ struct DropInSecondaryScreenRoutingTests {
         sut.presentViewController(screen, animated: false)
 
         // Then
-        // The screen sits on top of the router's own screen, and it opts out of large titles like every pushed screen.
+        // The screen sits on top of the router's own screen, and its title stays inline because it did not ask for a large one.
         #expect(navigationController.topViewController === screen)
         #expect(screen.navigationItem.largeTitleDisplayMode == .never)
+    }
+
+    /// A screen that asks for a large title, like the address form, keeps it instead of being forced inline.
+    @Test
+    func present_givenScreenAskingForLargeTitle_shouldKeepTheLargeTitle() {
+        // Given
+        let (sut, navigationController, _) = makeSUT()
+        let screen = UIViewController()
+        screen.navigationItem.largeTitleDisplayMode = .always
+
+        // When
+        sut.presentViewController(screen, animated: false)
+
+        // Then
+        #expect(navigationController.topViewController === screen)
+        #expect(screen.navigationItem.largeTitleDisplayMode == .always)
+    }
+
+    /// The shopper opens the address form from a payment form whose title is large:
+    /// the address form's title shows large as well, and shrinks into the bar once the form is scrolled.
+    @Test
+    func present_givenAddressForm_shouldShowLargeTitleThatShrinksOnScroll() throws {
+        // Given
+        let (sut, navigationController, _) = makeSUT()
+        navigationController.navigationBar.prefersLargeTitles = true
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        window.rootViewController = navigationController
+        window.isHidden = false
+        let inlineScreen = UIViewController()
+        sut.presentViewController(inlineScreen, animated: false)
+        window.layoutIfNeeded()
+        let inlineBarHeight = navigationController.navigationBar.frame.height
+        sut.dismissViewController(inlineScreen, animated: false)
+        let addressForm = makeAddressForm(presenter: sut)
+
+        // When
+        sut.presentViewController(addressForm, animated: false)
+        window.layoutIfNeeded()
+
+        // Then
+        let largeBarHeight = navigationController.navigationBar.frame.height
+        #expect(largeBarHeight > inlineBarHeight)
+
+        // When - the keyboard covers the lower half, so the form no longer fits and the shopper scrolls it
+        let scrollView = try #require(scrollView(in: addressForm.view))
+        scrollView.contentInset.bottom = window.bounds.height / 2
+        scrollView.contentOffset.y += largeBarHeight
+        window.layoutIfNeeded()
+
+        // Then
+        #expect(navigationController.navigationBar.frame.height == inlineBarHeight)
+        window.isHidden = true
     }
 
     /// The shopper goes back from a secondary screen to the payment form it was opened from.
@@ -165,6 +218,28 @@ struct DropInSecondaryScreenRoutingTests {
         let navigationController = UINavigationController()
         navigationController.setViewControllers([previousScreen, sut.rootViewController], animated: false)
         return (sut, navigationController, previousScreen)
+    }
+
+    /// The address form as a component shows it: wrapped in the screen that blurs it in the background.
+    private func makeAddressForm(presenter: ViewControllerPresenter) -> UIViewController {
+        let viewModel = AddressInputFormViewController.ViewModel(
+            for: .billing,
+            style: FormComponentStyle(),
+            localizationParameters: nil,
+            initialCountry: "NL",
+            prefillAddress: nil,
+            supportedCountryCodes: nil,
+            secondaryScreenPresenter: presenter,
+            completionHandler: { _ in }
+        )
+        return SecuredViewController(
+            child: AddressInputFormViewController(viewModel: viewModel),
+            style: FormComponentStyle()
+        )
+    }
+
+    private func scrollView(in view: UIView) -> UIScrollView? {
+        (view as? UIScrollView) ?? view.subviews.lazy.compactMap { scrollView(in: $0) }.first
     }
 
     private final class SecondaryScreenRouterStub: DropInSecondaryScreenRouting {

@@ -85,6 +85,57 @@ class AddressLookupViewControllerTests: XCTestCase {
         XCTAssertNotNil(sut.activeViewController as? AddressInputFormViewController)
     }
 
+    // MARK: - Navigation Item Tests
+
+    func test_navigationItem_whenShowingForm_shouldAskForLargeTitle() {
+        // Given
+        let (_, sut) = makeSUTWithViewController(
+            prefillAddress: mockAddressResults.first?.postalAddress
+        )
+
+        // When
+        sut.loadViewIfNeeded()
+
+        // Then
+        XCTAssertNotNil(sut.activeViewController as? AddressInputFormViewController)
+        XCTAssertEqual(sut.navigationItem.largeTitleDisplayMode, .always)
+    }
+
+    func test_navigationItem_whenShowingSearch_shouldKeepTitleInline() {
+        // Given
+        let (_, sut) = makeSUTWithViewController(prefillAddress: nil)
+
+        // When
+        sut.loadViewIfNeeded()
+
+        // Then
+        XCTAssertNotNil(sut.activeViewController as? AddressLookupSearchViewController)
+        XCTAssertEqual(sut.navigationItem.largeTitleDisplayMode, .never)
+    }
+
+    func test_navigationItem_whenSwitchingBetweenFormAndSearch_shouldFollowActiveScreen() {
+        // Given
+        let (viewModel, sut) = makeSUTWithViewController(
+            prefillAddress: mockAddressResults.first?.postalAddress
+        )
+        sut.loadViewIfNeeded()
+
+        // When
+        viewModel.interfaceState = .search
+
+        // Then
+        XCTAssertNotNil(sut.activeViewController as? AddressLookupSearchViewController)
+        XCTAssertEqual(sut.navigationItem.largeTitleDisplayMode, .never)
+
+        // When
+        viewModel.handleSwitchToManualEntryTapped()
+        wait(for: .aMoment)
+
+        // Then
+        XCTAssertNotNil(sut.activeViewController as? AddressInputFormViewController)
+        XCTAssertEqual(sut.navigationItem.largeTitleDisplayMode, .always)
+    }
+
     // MARK: - Search Dismissal Tests
 
     func testSearchDismissal_completesWithNil_whenNoPrefillAndNoAction() {

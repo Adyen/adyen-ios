@@ -118,6 +118,8 @@ private extension AddressLookupViewController {
     /// Shows the active screen's title and buttons in the navigation bar of whoever presents this view controller.
     func updateNavigationItem(from viewController: UIViewController) {
         navigationItem.title = viewController.title
+        // The title is only large for a screen that asks for it, like the form. The search keeps it inline.
+        navigationItem.largeTitleDisplayMode = viewController.navigationItem.largeTitleDisplayMode == .always ? .always : .never
         navigationItem.rightBarButtonItem = viewController.navigationItem.rightBarButtonItem
         navigationItem.leftBarButtonItem = viewController.navigationItem.leftBarButtonItem ?? presenterLeadingItem
     }

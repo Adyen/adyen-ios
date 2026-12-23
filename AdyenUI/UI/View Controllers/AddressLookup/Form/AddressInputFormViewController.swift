@@ -29,6 +29,8 @@ package class AddressInputFormViewController: FormViewController {
         )
         
         title = viewModel.title
+        // Only has an effect where the navigation bar offers large titles, like in Drop-in.
+        navigationItem.largeTitleDisplayMode = .always
         
         isModalInPresentation = true
         
