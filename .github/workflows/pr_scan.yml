@@ -44,6 +44,7 @@ jobs:
         xcode-version: '26.2'
 
     - name: 🛠️ Install Tools
+      if: ${{ env.sonarToken != 0 && github.event_name != 'merge_group' }}
       run: |
         brew update
         brew install sonar-scanner
@@ -140,6 +141,7 @@ jobs:
         resultPath: 'Test-Snapshots-Result-iPad.xcresult'
 
     - name: 🍛 Prepare coverage reports
+      if: ${{ env.sonarToken != 0 && github.event_name != 'merge_group' }}
       run: |
         # TODO: Temporarily commented - re-enable with snapshot tests
         # bash Scripts/xccov-to-sonarqube-generic.sh Test-Snapshots-Result.xcresult/ > sonarqube-coverage-snapshots.xml
