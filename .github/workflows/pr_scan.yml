@@ -43,18 +43,6 @@ jobs:
       with:
         xcode-version: '26.2'
 
-    - name: Boot simulator
-      run: |
-        # Boots in the background so it overlaps with the build in the test step.
-        udid=$(xcrun simctl list devices available -j | python3 -c '
-        import json, sys
-        devices = json.load(sys.stdin)["devices"]
-        print(next((d["udid"] for runtime, items in devices.items() if runtime.endswith("iOS-26-2") for d in items if d["name"] == "iPhone Air"), ""))
-        ')
-        echo "Simulator: ${udid:-not found}"
-        [ -n "$udid" ] && nohup xcrun simctl bootstatus "$udid" -b > simulator-boot.log 2>&1 &
-        exit 0
-
     - name: 🛠️ Install Tools
       if: ${{ env.sonarToken != 0 && github.event_name != 'merge_group' }}
       run: |
