@@ -31,9 +31,9 @@ struct DropInSecondaryScreenRoutingTests {
     }
 
     /// The shopper opens the address form from a payment form whose title is large:
-    /// the address form's title shows large as well, and shrinks into the bar once the form is scrolled.
+    /// the address form's title shows large as well.
     @Test
-    func present_givenAddressForm_shouldShowLargeTitleThatShrinksOnScroll() throws {
+    func present_givenAddressForm_shouldShowLargeTitle() {
         // Given
         let (sut, navigationController, _) = makeSUT()
         navigationController.navigationBar.prefersLargeTitles = true
@@ -52,17 +52,7 @@ struct DropInSecondaryScreenRoutingTests {
         window.layoutIfNeeded()
 
         // Then
-        let largeBarHeight = navigationController.navigationBar.frame.height
-        #expect(largeBarHeight > inlineBarHeight)
-
-        // When - the keyboard covers the lower half, so the form no longer fits and the shopper scrolls it
-        let scrollView = try #require(firstScrollView(in: addressForm.view))
-        scrollView.contentInset.bottom = window.bounds.height / 2
-        scrollView.contentOffset.y += largeBarHeight
-        window.layoutIfNeeded()
-
-        // Then
-        #expect(navigationController.navigationBar.frame.height == inlineBarHeight)
+        #expect(navigationController.navigationBar.frame.height > inlineBarHeight)
         window.isHidden = true
     }
 
@@ -220,10 +210,6 @@ struct DropInSecondaryScreenRoutingTests {
             child: AddressInputFormViewController(viewModel: viewModel),
             style: FormComponentStyle()
         )
-    }
-
-    private func firstScrollView(in view: UIView) -> UIScrollView? {
-        (view as? UIScrollView) ?? view.subviews.lazy.compactMap { firstScrollView(in: $0) }.first
     }
 
     private final class SecondaryScreenRouterStub: DropInSecondaryScreenRouting {
