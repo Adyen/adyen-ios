@@ -49,14 +49,6 @@ jobs:
         brew update
         brew install sonar-scanner
 
-    - name: 👷 Clean Build
-      run: |
-        xcodebuild -version
-        xcodebuild clean build -project "${{env.project}}" -scheme "${scheme}" ${params} -destination "${{env.destination}}" | xcbeautify --quieter --is-ci && exit ${PIPESTATUS[0]}
-      env:
-        params: '${{env.params}}'
-        scheme: 'AdyenUIHost'
-
     - name: 🧪 Unit + Integration Tests
       run: |
         set -o pipefail
