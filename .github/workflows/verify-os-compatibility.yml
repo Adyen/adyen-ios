@@ -73,8 +73,7 @@ jobs:
         # Wake CoreSimulatorService first; otherwise -downloadPlatform
         # intermittently fails with "Unable to connect to simulator" (exit 70)
         # see - https://github.com/actions/runner-images/issues/13459
-        sudo xcrun simctl list > /dev/null
-        nohup sudo xcodebuild -downloadPlatform iOS -buildVersion ${{ matrix.version }} > runtime-download.log 2>&1 &
+        nohup sudo sh -c 'xcrun simctl list > /dev/null && xcodebuild -downloadPlatform iOS -buildVersion ${{ matrix.version }}' > runtime-download.log 2>&1 &
         echo $! > runtime-download.pid
 
     - name: Build for testing
