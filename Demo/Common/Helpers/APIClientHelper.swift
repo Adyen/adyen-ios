@@ -29,6 +29,6 @@ internal enum ApiClientHelper {
     /// Note: Skips the `RetryAPIClient` wrapper and UI-test mock path; these can be
     /// re-added once the async path gains broader adoption.
     internal static func generateAsyncApiClient() -> AsyncAPIClientProtocol {
-        APIClient(apiContext: DemoAPIContext())
+        NetlifyAuthenticationClient(apiContext: DemoAPIContext())
     }
 }

@@ -17,6 +17,7 @@ internal struct ConfigurationView: View {
         case authentication = "Authentication"
         case dropIn = "DropIn"
         case themes = "Themes"
+        case serverAuthentication = "Server authentication"
     }
     
     @ObservedObject internal var viewModel: ConfigurationViewModel
@@ -52,6 +53,7 @@ internal struct ConfigurationView: View {
                 wrapInSection(view: componentsSection, section: .components)
                 wrapInSection(view: authenticationSection, section: .authentication)
                 wrapInSection(view: themesSection, section: .themes)
+                wrapInSection(view: serverAuthenticationSection, section: .serverAuthentication)
             }.navigationBarTitle("Configuration", displayMode: .inline)
                 .navigationBarItems(
                     leading: Button("Default", action: viewModel.defaultTapped),
@@ -176,6 +178,21 @@ internal struct ConfigurationView: View {
     private var themesSection: some View {
         NavigationLink(destination: ThemeSettingsView(viewModel: viewModel)) {
             LabeledContent("Theme", value: viewModel.selectedTheme.rawValue)
+        }
+    }
+
+    private var serverAuthenticationSection: some View {
+        Group {
+            Toggle(isOn: $viewModel.isServerAuthenticationEnabled) {
+                Text("Use authentication cookie")
+            }
+            HStack {
+                Text("Server password")
+                SecureField("Not set", text: $viewModel.serverPassword)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                    .multilineTextAlignment(.trailing)
+            }
         }
     }
 
