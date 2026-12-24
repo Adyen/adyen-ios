@@ -46,17 +46,25 @@ internal final class ConfigurationViewModel: ObservableObject {
     /// The Custom theme colors being edited. Nil when Custom has no colors yet.
     @Published internal var customThemeColors: CustomThemeColors?
 
+    @Published internal var isServerAuthenticationEnabled: Bool = false
+    @Published internal var serverPassword: String = ""
+
     private let onDone: (DemoAppSettings) -> Void
     private let configuration: DemoAppSettings
+    private let netlifySettings: NetlifyAuthenticationSettings
     
     internal init(
         configuration: DemoAppSettings,
+        netlifySettings: NetlifyAuthenticationSettings = .init(),
         onDone: @escaping (DemoAppSettings) -> Void
     ) {
         self.onDone = onDone
         self.configuration = configuration
+        self.netlifySettings = netlifySettings
         
         applyConfiguration(configuration)
+        isServerAuthenticationEnabled = netlifySettings.isEnabled
+        serverPassword = netlifySettings.password ?? ""
     }
     
     private func applyConfiguration(_ configuration: DemoAppSettings) {
@@ -104,11 +112,14 @@ internal final class ConfigurationViewModel: ObservableObject {
     }
     
     internal func doneTapped() {
+        netlifySettings.isEnabled = isServerAuthenticationEnabled
+        netlifySettings.password = serverPassword
         onDone(currentConfiguration)
     }
     
     internal func defaultTapped() {
         applyConfiguration(DemoAppSettings.defaultConfiguration)
+        isServerAuthenticationEnabled = false
     }
     
     private var currentConfiguration: DemoAppSettings {

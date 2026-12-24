@@ -133,6 +133,9 @@
     "Mode" : {
 
     },
+    "Not set" : {
+
+    },
     "onBeforeSubmit" : {
 
     },
@@ -146,6 +149,9 @@
 
     },
     "Security Code" : {
+
+    },
+    "Server password" : {
 
     },
     "Session Callbacks" : {
@@ -176,6 +182,9 @@
 
     },
     "Theme" : {
+
+    },
+    "Use authentication cookie" : {
 
     },
     "Using Session" : {
