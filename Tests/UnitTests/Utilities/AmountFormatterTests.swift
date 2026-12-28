@@ -64,6 +64,21 @@ class AmountFormatterTests: XCTestCase {
         XCTAssertEqual(AmountFormatter.minorUnitAmount(from: -218521.213969269, currencyCode: "IDR"), -218521)
     }
     
+    func testConversionFromDoubleDoesNotLoseMinorUnitToFloatingPointError() {
+        XCTAssertEqual(AmountFormatter.minorUnitAmount(from: 19.99, currencyCode: "EUR"), 1999)
+        XCTAssertEqual(AmountFormatter.minorUnitAmount(from: -19.99, currencyCode: "EUR"), -1999)
+        XCTAssertEqual(AmountFormatter.minorUnitAmount(from: 0.29, currencyCode: "USD"), 29)
+        XCTAssertEqual(AmountFormatter.minorUnitAmount(from: 1.15, currencyCode: "USD"), 115)
+        XCTAssertEqual(AmountFormatter.minorUnitAmount(from: 4.35, currencyCode: "GBP"), 435)
+        XCTAssertEqual(AmountFormatter.minorUnitAmount(from: 8.2, currencyCode: "EUR"), 820)
+        XCTAssertEqual(AmountFormatter.minorUnitAmount(from: 1.001, currencyCode: "KWD"), 1001)
+
+        for minorAmount in 1...10_000 {
+            let majorAmount = Double(minorAmount) / 100
+            XCTAssertEqual(AmountFormatter.minorUnitAmount(from: majorAmount, currencyCode: "EUR"), minorAmount)
+        }
+    }
+
     func testConversionFromDecimalToMinorAmounts() {
         XCTAssertEqual(AmountFormatter.minorUnitAmount(from: Decimal(123.351), currencyCode: "EUR"), 12335)
         XCTAssertEqual(AmountFormatter.minorUnitAmount(from: Decimal(-123.351), currencyCode: "EUR"), -12335)
