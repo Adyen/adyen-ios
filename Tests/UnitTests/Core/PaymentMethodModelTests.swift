@@ -685,19 +685,45 @@ class PaymentMethodModelTests: XCTestCase {
         testCoding(paymentMethod)
     }
 
-    func test_decodingIssuerListPaymentMethod_withoutDetailsObject() throws {
-        let paymentMethod = try AdyenCoder.decode(issuerListDictionaryWithoutDetailsObject) as IssuerListPaymentMethodModel
-        XCTAssertEqual(paymentMethod.type.rawValue, "ideal_100")
-        XCTAssertEqual(paymentMethod.name, "iDEAL_100")
+    func test_decodingIssuerListPaymentMethod_withLegacyDetails_shouldUseTopLevelIssuers() throws {
+        var dictionary = issuerListDictionary
+        dictionary["details"] = [[
+            "key": "issuer",
+            "type": "select",
+            "items": [["id": "legacy", "name": "Legacy Issuer"]]
+        ]]
 
-        XCTAssertEqual(paymentMethod.issuers.count, 3)
-        XCTAssertEqual(paymentMethod.issuers[0].identifier, "1121")
-        XCTAssertEqual(paymentMethod.issuers[0].name, "Test Issuer 1")
-        XCTAssertEqual(paymentMethod.issuers[1].identifier, "1154")
-        XCTAssertEqual(paymentMethod.issuers[1].name, "Test Issuer 2")
-        XCTAssertEqual(paymentMethod.issuers[2].identifier, "1153")
-        XCTAssertEqual(paymentMethod.issuers[2].name, "Test Issuer 3")
-        
+        let paymentMethod = try AdyenCoder.decode(dictionary) as IssuerListPaymentMethodModel
+
+        XCTAssertEqual(paymentMethod.issuers.map(\.identifier), ["xxxx", "xxxx", "xxxx"])
+        XCTAssertEqual(paymentMethod.issuers.map(\.name), ["Test Issuer 1", "Test Issuer 2", "Test Issuer 3"])
+        testCoding(paymentMethod)
+    }
+
+    func test_decodingIssuerListPaymentMethod_withOnlyLegacyDetails_shouldThrowMissingIssuers() throws {
+        var dictionary = issuerListDictionary
+        dictionary["issuers"] = nil
+        dictionary["details"] = [[
+            "key": "issuer",
+            "type": "select",
+            "items": [["id": "legacy", "name": "Legacy Issuer"]]
+        ]]
+
+        XCTAssertThrowsError(try AdyenCoder.decode(dictionary) as IssuerListPaymentMethodModel) { error in
+            guard case let DecodingError.keyNotFound(key, _) = error else {
+                return XCTFail("Expected missing issuers key, got \(error)")
+            }
+            XCTAssertEqual(key.stringValue, "issuers")
+        }
+    }
+
+    func test_decodingIssuerListPaymentMethod_withEmptyIssuers_shouldDecodeEmptyList() throws {
+        var dictionary = issuerListDictionary
+        dictionary["issuers"] = [] as [[String: Any]]
+
+        let paymentMethod = try AdyenCoder.decode(dictionary) as IssuerListPaymentMethodModel
+
+        XCTAssertTrue(paymentMethod.issuers.isEmpty)
         testCoding(paymentMethod)
     }
     

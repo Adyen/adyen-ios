@@ -118,25 +118,19 @@ let storedBcmcDictionary = [
 let issuerListDictionary = [
     "type": "onlineBanking_PL",
     "name": "Online Banking",
-    "details": [
+    "issuers": [
         [
-            "items": [
-                [
-                    "id": "xxxx",
-                    "name": "Test Issuer 1"
-                ],
-                [
-                    "id": "xxxx",
-                    "name": "Test Issuer 2"
-                ],
-                [
-                    "id": "xxxx",
-                    "name": "Test Issuer 3"
-                ]
-            ],
-            "key": "issuer",
-            "type": "select"
-        ] as [String: Any]
+            "id": "xxxx",
+            "name": "Test Issuer 1"
+        ],
+        [
+            "id": "xxxx",
+            "name": "Test Issuer 2"
+        ],
+        [
+            "id": "xxxx",
+            "name": "Test Issuer 3"
+        ]
     ]
 ] as [String: Any]
 
@@ -161,25 +155,6 @@ let sevenElevenDictionary = [
     ],
     "name": "7-Eleven",
     "type": "econtext_seven_eleven"
-] as [String: Any]
-
-let issuerListDictionaryWithoutDetailsObject = [
-    "type": "ideal_100",
-    "name": "iDEAL_100",
-    "issuers": [
-        [
-            "id": "1121",
-            "name": "Test Issuer 1"
-        ],
-        [
-            "id": "1154",
-            "name": "Test Issuer 2"
-        ],
-        [
-            "id": "1153",
-            "name": "Test Issuer 3"
-        ]
-    ]
 ] as [String: Any]
 
 let sepaDirectDebitDictionary = [
