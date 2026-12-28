@@ -19,6 +19,21 @@ function convert_file {
   echo '  </file>'
 } 
 
+# Reads the line coverage of every file with a single xccov call instead of one call per file.
+function convert_xcresult {
+  xcrun xccov view --archive --json "$1" | python3 -c '
+import json, sys
+for file_name, lines in json.load(sys.stdin).items():
+    print(f"  <file path=\"{file_name}\">")
+    for line in lines:
+        if line.get("isExecutable"):
+            number = line["line"]
+            covered = "true" if line.get("executionCount", 0) > 0 else "false"
+            print(f"    <lineToCover lineNumber=\"{number}\" covered=\"{covered}\"/>")
+    print("  </file>")
+'
+}
+
 function xccov_to_generic {
   echo '<coverage version="1">'
   for xccovarchive_file in "$@"; do
@@ -28,12 +43,12 @@ function xccov_to_generic {
       exit 1
     fi
     
-    local xccov_options=""
     if [[ $xccovarchive_file == *".xcresult"* ]]; then
-      xccov_options="--archive"
+      convert_xcresult "$xccovarchive_file"
+      continue
     fi
-    xcrun xccov view $xccov_options --file-list "$xccovarchive_file" | while read -r file_name; do
-      convert_file "$xccovarchive_file" "$file_name" "$xccov_options"
+    xcrun xccov view --file-list "$xccovarchive_file" | while read -r file_name; do
+      convert_file "$xccovarchive_file" "$file_name" ""
     done
   done
   echo '</coverage>'
