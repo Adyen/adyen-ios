@@ -133,6 +133,9 @@
     "Mode" : {
 
     },
+    "Netlify Password" : {
+
+    },
     "Not set" : {
 
     },
@@ -149,9 +152,6 @@
 
     },
     "Security Code" : {
-
-    },
-    "Server password" : {
 
     },
     "Session Callbacks" : {
@@ -184,7 +184,7 @@
     "Theme" : {
 
     },
-    "Use authentication cookie" : {
+    "Use Netlify authentication cookie" : {
 
     },
     "Using Session" : {

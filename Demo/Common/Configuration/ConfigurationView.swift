@@ -184,10 +184,10 @@ internal struct ConfigurationView: View {
     private var serverAuthenticationSection: some View {
         Group {
             Toggle(isOn: $viewModel.isServerAuthenticationEnabled) {
-                Text("Use authentication cookie")
+                Text("Use Netlify authentication cookie")
             }
             HStack {
-                Text("Server password")
+                Text("Netlify Password")
                 SecureField("Not set", text: $viewModel.serverPassword)
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
