@@ -46,6 +46,9 @@ internal final class ConfigurationViewModel: ObservableObject {
     /// The Custom theme colors being edited. Nil when Custom has no colors yet.
     @Published internal var customThemeColors: CustomThemeColors?
 
+    @Published internal var isServerAuthenticationEnabled: Bool = false
+    @Published internal var serverPassword: String = ""
+
     private let onDone: (DemoAppSettings) -> Void
     private let configuration: DemoAppSettings
     
@@ -90,6 +93,8 @@ internal final class ConfigurationViewModel: ObservableObject {
 
         self.selectedTheme = configuration.themeSettings.theme
         self.customThemeColors = configuration.themeSettings.customColors
+        self.isServerAuthenticationEnabled = configuration.netlifySettings?.isEnabled ?? false
+        self.serverPassword = configuration.netlifySettings?.password ?? ""
     }
     
     /// Selects a theme. When Custom is selected, it starts from the saved theme's colors
@@ -108,7 +113,9 @@ internal final class ConfigurationViewModel: ObservableObject {
     }
     
     internal func defaultTapped() {
+        let serverPassword = serverPassword
         applyConfiguration(DemoAppSettings.defaultConfiguration)
+        self.serverPassword = serverPassword
     }
     
     private var currentConfiguration: DemoAppSettings {
@@ -152,6 +159,10 @@ internal final class ConfigurationViewModel: ObservableObject {
             themeSettings: ThemeSettings(
                 selectedTheme: selectedTheme.rawValue,
                 customColors: customThemeColors
+            ),
+            netlifySettings: NetlifySettings(
+                isEnabled: isServerAuthenticationEnabled,
+                password: serverPassword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : serverPassword
             )
         )
     }

@@ -133,6 +133,12 @@
     "Mode" : {
 
     },
+    "Netlify Password" : {
+
+    },
+    "Not set" : {
+
+    },
     "onBeforeSubmit" : {
 
     },
@@ -176,6 +182,9 @@
 
     },
     "Theme" : {
+
+    },
+    "Use Netlify authentication cookie" : {
 
     },
     "Using Session" : {
