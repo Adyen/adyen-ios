@@ -170,10 +170,10 @@ class AffirmComponentUITests: XCTestCase {
         static let payButton = "AdyenComponents.AffirmComponent.payButtonItem.button"
     }
 
-    private var shopperInformation: PrefilledShopperInformation {
+    private var shopperInformation: PrefillData {
         let billingAddress = PostalAddressMocks.newYorkPostalAddress
         let deliveryAddress = PostalAddressMocks.losAngelesPostalAddress
-        return PrefilledShopperInformation(
+        return PrefillData(
             shopperName: ShopperName(firstName: "Katrina", lastName: "Del Mar"),
             emailAddress: "katrina@mail.com",
             phoneNumber: PhoneNumber(value: "123456677", callingCode: "+1"),
@@ -183,9 +183,9 @@ class AffirmComponentUITests: XCTestCase {
         )
     }
 
-    private var shopperInformationNoDeliveryAddress: PrefilledShopperInformation {
+    private var shopperInformationNoDeliveryAddress: PrefillData {
         let billingAddress = PostalAddressMocks.newYorkPostalAddress
-        return PrefilledShopperInformation(
+        return PrefillData(
             shopperName: ShopperName(firstName: "Katrina", lastName: "Del Mar"),
             emailAddress: "katrina@mail.com",
             phoneNumber: PhoneNumber(value: "123456677", callingCode: "+1"),

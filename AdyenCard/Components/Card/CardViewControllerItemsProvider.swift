@@ -25,7 +25,7 @@ extension CardViewController {
         private let amount: Amount?
         private var localizationParameters: LocalizationParameters?
         private let configuration: CardConfiguration
-        private let shopperInformation: PrefilledShopperInformation?
+        private let shopperInformation: PrefillData?
         private let cardLogos: [FormCardLogosItem.CardBrandLogo]
         private let scope: String
         private let initialCountry: String?
@@ -43,7 +43,7 @@ extension CardViewController {
             theme: CheckoutTheme,
             amount: Amount?,
             configuration: CardConfiguration,
-            shopperInformation: PrefilledShopperInformation?,
+            shopperInformation: PrefillData?,
             cardLogos: [FormCardLogosItem.CardBrandLogo],
             scope: String,
             initialCountryCode: String?,

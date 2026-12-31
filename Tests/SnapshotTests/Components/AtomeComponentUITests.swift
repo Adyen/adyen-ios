@@ -151,9 +151,9 @@ class AtomeComponentUITests: XCTestCase {
         static let inputOTP = "Input OTP"
     }
 
-    private var shopperInformation: PrefilledShopperInformation {
+    private var shopperInformation: PrefillData {
         let billingAddress = PostalAddressMocks.singaporePostalAddress
-        return PrefilledShopperInformation(
+        return PrefillData(
             shopperName: ShopperName(
                 firstName: "Katrina",
                 lastName: "Del Mar"

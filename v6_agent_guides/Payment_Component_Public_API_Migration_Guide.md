@@ -84,7 +84,7 @@ public struct YourComponentConfiguration: AnyXXXConfiguration, CheckoutComponent
     package var style: FormComponentStyle
     package var theme: CheckoutTheme = .init()
     package var showsSubmitButton: Bool
-    package var shopperInformation: PrefilledShopperInformation?
+    package var shopperInformation: PrefillData?
     package var localizationParameters: LocalizationParameters?
     // ... other properties as package var
 
@@ -100,7 +100,7 @@ public struct YourComponentConfiguration: AnyXXXConfiguration, CheckoutComponent
     // MARK: - Builder Methods
 
     /// Sets the shopper's information to be prefilled.
-    public func shopperInformation(_ shopperInformation: PrefilledShopperInformation?) -> Self {
+    public func shopperInformation(_ shopperInformation: PrefillData?) -> Self {
         var config = self
         config.shopperInformation = shopperInformation
         return config

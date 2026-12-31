@@ -244,7 +244,7 @@ struct CardComponentBillingAddressModeTests {
 
         let proxy = makeSUT(
             billingAddressMode: .full(supportedCountryCodes: ["GB"], hideForCardBrands: []),
-            shopperInformation: PrefilledShopperInformation(billingAddress: nonMatchingPrefill)
+            shopperInformation: PrefillData(billingAddress: nonMatchingPrefill)
         )
 
         await proxy.load()
@@ -265,7 +265,7 @@ struct CardComponentBillingAddressModeTests {
 
         let proxy = makeSUT(
             billingAddressMode: .full(supportedCountryCodes: ["GB"], hideForCardBrands: []),
-            shopperInformation: PrefilledShopperInformation(billingAddress: gbAddress)
+            shopperInformation: PrefillData(billingAddress: gbAddress)
         )
 
         await proxy.load()
@@ -292,7 +292,7 @@ struct CardComponentBillingAddressModeTests {
 
         let proxy = makeSUT(
             billingAddressMode: .full(supportedCountryCodes: ["US"], hideForCardBrands: []),
-            shopperInformation: PrefilledShopperInformation(billingAddress: addressWithApartment)
+            shopperInformation: PrefillData(billingAddress: addressWithApartment)
         )
 
         await proxy.load()
@@ -349,7 +349,7 @@ struct CardComponentBillingAddressModeTests {
 
         let proxy = makeSUT(
             billingAddressMode: .full(supportedCountryCodes: Self.anySupportedCountryCodes, hideForCardBrands: []),
-            shopperInformation: PrefilledShopperInformation(billingAddress: prefilledAddress)
+            shopperInformation: PrefillData(billingAddress: prefilledAddress)
         )
 
         await proxy.load()
@@ -371,7 +371,7 @@ struct CardComponentBillingAddressModeTests {
         let proxy = makeSUT(
             billingAddressMode: .full(supportedCountryCodes: Self.anySupportedCountryCodes, hideForCardBrands: [CardBrand.visa]),
             detectedBrand: CardBrand.visa,
-            shopperInformation: PrefilledShopperInformation(billingAddress: prefilledAddress)
+            shopperInformation: PrefillData(billingAddress: prefilledAddress)
         )
 
         await proxy.load()
@@ -498,7 +498,7 @@ struct CardComponentBillingAddressModeTests {
 
         let proxy = makeSUT(
             billingAddressMode: .postalCode(hideForCardBrands: []),
-            shopperInformation: PrefilledShopperInformation(billingAddress: prefilledAddress)
+            shopperInformation: PrefillData(billingAddress: prefilledAddress)
         )
 
         await proxy.load()
@@ -727,7 +727,7 @@ struct CardComponentBillingAddressModeTests {
                 Issue.record("Lookup handler should not be called for a prefilled address")
                 return []
             }),
-            shopperInformation: PrefilledShopperInformation(billingAddress: prefilledAddress)
+            shopperInformation: PrefillData(billingAddress: prefilledAddress)
         )
 
         await proxy.load()
@@ -792,7 +792,7 @@ struct CardComponentBillingAddressModeTests {
         addressCallbacks: AddressCallbacks? = nil,
         detectedBrand: CardBrand = anyCardBrand,
         isBrandDetectedLocally: Bool = false,
-        shopperInformation: PrefilledShopperInformation? = nil
+        shopperInformation: PrefillData? = nil
     ) -> CardComponentProxy {
         var proxy: CardComponentProxy!
         AdyenDependencyValues.runTestWithValues {

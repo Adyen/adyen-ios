@@ -27,7 +27,7 @@ public struct PhoneNumber {
 }
 
 /// A structure that contains information about the shopper
-public struct PrefilledShopperInformation: ShopperInformation {
+public struct PrefillData: ShopperInformation {
 
     /// The name of the shopper.
     public var shopperName: ShopperName?
@@ -78,7 +78,7 @@ public struct PrefilledShopperInformation: ShopperInformation {
     }
 }
 
-extension PrefilledShopperInformation {
+extension PrefillData {
 
     /// A structure that defines the basic properties for the shopper's card.
     public struct CardInformation {

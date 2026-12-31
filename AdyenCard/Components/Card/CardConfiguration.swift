@@ -21,7 +21,7 @@ public struct CardConfiguration: PaymentComponentConfiguration, AnyPersonalInfor
     package var showsSubmitButton: Bool
 
     /// The shopper's information to be prefilled.
-    package var shopperInformation: PrefilledShopperInformation?
+    package var shopperInformation: PrefillData?
     
     package var localizationParameters: LocalizationParameters?
 
@@ -108,7 +108,7 @@ extension CardConfiguration {
     /// Sets the shopper's information to be prefilled.
     /// - Parameter shopperInformation: The shopper's information to be prefilled.
     /// - Returns: A modified copy of the configuration.
-    public func shopperInformation(_ shopperInformation: PrefilledShopperInformation) -> Self {
+    public func shopperInformation(_ shopperInformation: PrefillData) -> Self {
         var copy = self
         copy.shopperInformation = shopperInformation
         return copy

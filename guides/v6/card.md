@@ -76,7 +76,7 @@ CardConfiguration()
 Use `shopperInformation(_:)` to prefill fields you already know. The card component uses the billing address, the cardholder name and the social security number:
 
 ```swift
-let shopperInformation = PrefilledShopperInformation(
+let shopperInformation = PrefillData(
     billingAddress: PostalAddress(
         city: "Amsterdam",
         country: "NL",

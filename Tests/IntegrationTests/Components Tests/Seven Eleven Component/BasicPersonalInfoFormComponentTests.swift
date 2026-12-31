@@ -312,7 +312,7 @@ class BasicPersonalInfoFormComponentTests: XCTestCase {
         static let payButtonTitleLabel = "AdyenComponents.BasicPersonalInfoFormComponent.payButtonItem.button.titleLabel"
     }
 
-    private var shopperInformation: PrefilledShopperInformation {
+    private var shopperInformation: PrefillData {
         let billingAddress = PostalAddressMocks.newYorkPostalAddress
         let deliveryAddress = PostalAddressMocks.losAngelesPostalAddress
         return .init(

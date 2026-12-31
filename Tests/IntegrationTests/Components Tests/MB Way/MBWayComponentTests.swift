@@ -173,7 +173,7 @@ class MBWayComponentTests: XCTestCase {
 
     // MARK: - Private
 
-    private func makeSUT(shopperInformation: PrefilledShopperInformation? = nil) throws -> FormDriver {
+    private func makeSUT(shopperInformation: PrefillData? = nil) throws -> FormDriver {
         let config = MBWayComponent.Configuration(shopperInformation: shopperInformation)
         let sut = MBWayComponent(
             paymentMethod: paymentMethod,
@@ -239,7 +239,7 @@ class MBWayComponentTests: XCTestCase {
         static let payButtonTitleLabel = "AdyenComponents.MBWayComponent.payButtonItem.button.titleLabel"
     }
 
-    private var shopperInformation: PrefilledShopperInformation {
+    private var shopperInformation: PrefillData {
         let billingAddress = PostalAddressMocks.newYorkPostalAddress
         let deliveryAddress = PostalAddressMocks.losAngelesPostalAddress
         return .init(

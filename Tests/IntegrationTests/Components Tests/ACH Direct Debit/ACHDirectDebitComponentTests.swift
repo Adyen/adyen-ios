@@ -25,7 +25,7 @@ class ACHDirectDebitComponentTests: XCTestCase {
         try super.tearDownWithError()
     }
     
-    private var shopperInformation: PrefilledShopperInformation {
+    private var shopperInformation: PrefillData {
         let billingAddress = PostalAddressMocks.newYorkPostalAddress
         let deliveryAddress = PostalAddressMocks.losAngelesPostalAddress
         return .init(

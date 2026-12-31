@@ -118,8 +118,8 @@ enum Dummy: Error {
 
     internal static let dummyEmail = "foo@bar.baz"
 
-    internal static var dummyFullPrefilledInformation: PrefilledShopperInformation {
-        PrefilledShopperInformation(
+    internal static var dummyFullPrefilledInformation: PrefillData {
+        PrefillData(
             shopperName: dummyName,
             emailAddress: dummyEmail,
             phoneNumber: nil,
@@ -129,7 +129,7 @@ enum Dummy: Error {
     }
 
     internal static func getConfiguration(
-        with shopperInfo: PrefilledShopperInformation? = nil,
+        with shopperInfo: PrefillData? = nil,
         style: FormComponentStyle = FormComponentStyle(),
         showEmailAddress: Bool
     ) -> BoletoComponent.Configuration {

@@ -72,7 +72,7 @@ let configuration = try CheckoutConfiguration(
     clientKey: clientKey
 ) {
     ACHDirectDebitConfiguration()
-        .shopperInformation(PrefilledShopperInformation(
+        .shopperInformation(PrefillData(
             billingAddress: PostalAddress(country: "US")
         ))
         .showStorePaymentMethod(true)
