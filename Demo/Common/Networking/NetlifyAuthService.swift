@@ -21,9 +21,10 @@ internal final class NetlifyAuthService {
 
     private enum Constants {
         static let formName = "form 1"
-        static let unreservedCharacters = CharacterSet(
-            charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~"
-        )
+        static let unreservedCharacters = CharacterSet(charactersIn: "a"..."z")
+            .union(CharacterSet(charactersIn: "A"..."Z"))
+            .union(CharacterSet(charactersIn: "0"..."9"))
+            .union(CharacterSet(charactersIn: "-._~"))
     }
 
     internal let loginURL: URL
