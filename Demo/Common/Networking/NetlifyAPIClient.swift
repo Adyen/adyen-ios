@@ -106,14 +106,13 @@ internal final class NetlifyAPIClient: APIClientProtocol, AsyncAPIClientProtocol
         mapError: @escaping (Error) -> Error = { $0 },
         operation: @escaping () async throws -> T
     ) {
-        Task {
-            let result: Result<T, Error>
+        Task { @MainActor in
             do {
-                result = try .success(await operation())
+                let value = try await operation()
+                completionHandler(.success(value))
             } catch {
-                result = .failure(mapError(error))
+                completionHandler(.failure(mapError(error)))
             }
-            await MainActor.run { completionHandler(result) }
         }
     }
 }
