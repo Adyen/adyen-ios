@@ -8,26 +8,26 @@ import AdyenNetworking
 @testable import AdyenUIHost
 import XCTest
 
-final class NetlifyAuthenticationClientTests: XCTestCase {
+final class NetlifyAPIClientTests: XCTestCase {
 
     private var userDefaults: UserDefaults!
     private var suiteName: String!
     private var settings: NetlifyAuthenticationSettings!
-    private var sut: NetlifyAuthenticationClient!
+    private var sut: NetlifyAPIClient!
 
     override func setUp() {
         super.setUp()
-        suiteName = "NetlifyAuthenticationClientTests.\(UUID().uuidString)"
+        suiteName = "NetlifyAPIClientTests.\(UUID().uuidString)"
         userDefaults = UserDefaults(suiteName: suiteName)
         settings = NetlifyAuthenticationSettings(userDefaults: userDefaults)
         NetlifyStubURLProtocol.reset()
 
-        let loginService = NetlifyLoginService(loginURL: Self.rootURL, configuration: Self.stubConfiguration())
-        sut = NetlifyAuthenticationClient(
+        let authSession = NetlifyAuthSession(loginURL: Self.rootURL, configuration: Self.stubConfiguration())
+        sut = NetlifyAPIClient(
             apiContext: TestAPIContext(),
             configuration: Self.stubConfiguration(),
             settings: settings,
-            session: NetlifyAuthenticationSession(loginService: loginService)
+            authManager: NetlifyAuthManager(authSession: authSession)
         )
     }
 
@@ -128,7 +128,7 @@ final class NetlifyAuthenticationClientTests: XCTestCase {
             _ = try await sut.perform(TestRequest())
             XCTFail("Expected an error")
         } catch {
-            XCTAssertEqual((error as? NetlifyLoginService.LoginError)?.statusCode, 200)
+            XCTAssertEqual((error as? NetlifyAuthSession.LoginError)?.statusCode, 200)
         }
         XCTAssertEqual(NetlifyStubURLProtocol.loginCount, 1)
         XCTAssertTrue(NetlifyStubURLProtocol.apiRequests.isEmpty)
@@ -166,7 +166,7 @@ final class NetlifyAuthenticationClientTests: XCTestCase {
         sut.perform(TestRequest()) { result in
             XCTAssertTrue(Thread.isMainThread)
             guard case let .failure(error) = result else { return XCTFail("Expected a failure") }
-            XCTAssertTrue(error is NetlifyLoginService.LoginError)
+            XCTAssertTrue(error is NetlifyAuthSession.LoginError)
             expectation.fulfill()
         }
 
@@ -176,9 +176,9 @@ final class NetlifyAuthenticationClientTests: XCTestCase {
     // MARK: - Login
 
     func test_login_shouldPostPercentEncodedFormToSiteRoot() async throws {
-        let loginService = NetlifyLoginService(loginURL: Self.rootURL, configuration: Self.stubConfiguration())
+        let authSession = NetlifyAuthSession(loginURL: Self.rootURL, configuration: Self.stubConfiguration())
 
-        let cookie = try await loginService.login(password: "a+b&c d=é")
+        let cookie = try await authSession.login(password: "a+b&c d=é")
 
         let request = try XCTUnwrap(NetlifyStubURLProtocol.loginRequests.first)
         XCTAssertEqual(cookie, "nf_jwt=token1")
@@ -194,7 +194,7 @@ final class NetlifyAuthenticationClientTests: XCTestCase {
     func test_rootURL_shouldDropPath() {
         let baseURL = URL(string: "https://example.com/api/checkout/v71")!
 
-        XCTAssertEqual(NetlifyAuthenticationSession.rootURL(of: baseURL), URL(string: "https://example.com/"))
+        XCTAssertEqual(NetlifyAuthManager.rootURL(of: baseURL), URL(string: "https://example.com/"))
     }
 
     // MARK: - Helpers

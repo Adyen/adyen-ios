@@ -11,7 +11,7 @@ import Foundation
 /// and sends the session cookie in the `Cookie` header of every request.
 ///
 /// With authentication off or no password set, requests are passed on unchanged.
-internal final class NetlifyAuthenticationClient: APIClientProtocol, AsyncAPIClientProtocol {
+internal final class NetlifyAPIClient: APIClientProtocol, AsyncAPIClientProtocol {
 
     private enum Constants {
         static let cookieHeader = "Cookie"
@@ -20,25 +20,25 @@ internal final class NetlifyAuthenticationClient: APIClientProtocol, AsyncAPICli
 
     private let apiClient: APIClientProtocol & AsyncAPIClientProtocol
     private let settings: NetlifyAuthenticationSettings
-    private let session: NetlifyAuthenticationSession
+    private let authManager: NetlifyAuthManager
 
     /// - Parameters:
     ///   - apiContext: The API context of the server.
     ///   - configuration: The session configuration. Cookie handling is turned off on it, so only the manual header is sent.
     ///   - settings: The authentication settings, read on every request.
-    ///   - session: Keeps the session cookie across clients.
+    ///   - authManager: Keeps the session cookie across clients.
     internal init(
         apiContext: AnyAPIContext = DemoAPIContext(),
         configuration: URLSessionConfiguration = .ephemeral,
         settings: NetlifyAuthenticationSettings = .init(),
-        session: NetlifyAuthenticationSession = .shared
+        authManager: NetlifyAuthManager = .shared
     ) {
         configuration.httpShouldSetCookies = false
         configuration.urlCache = nil
         configuration.tlsMinimumSupportedProtocolVersion = .TLSv12
         self.apiClient = APIClient(apiContext: apiContext, configuration: configuration)
         self.settings = settings
-        self.session = session
+        self.authManager = authManager
     }
 
     // MARK: - AsyncAPIClientProtocol
@@ -87,15 +87,15 @@ internal final class NetlifyAuthenticationClient: APIClientProtocol, AsyncAPICli
 
     private func authenticated<R: Request, T>(_ request: R, send: (R) async throws -> T) async throws -> T {
         guard let password = settings.activePassword else {
-            await session.clear()
+            await authManager.clear()
             return try await send(request)
         }
 
-        let cookie = try await session.cookie(for: password)
+        let cookie = try await authManager.cookie(for: password)
         do {
             return try await send(request.withHeader(Constants.cookieHeader, value: cookie))
         } catch let error as HTTPErrorResponse<EmptyErrorResponse> where error.statusCode == Constants.unauthorizedStatusCode {
-            let newCookie = try await session.cookie(for: password, rejecting: cookie)
+            let newCookie = try await authManager.cookie(for: password, rejecting: cookie)
             return try await send(request.withHeader(Constants.cookieHeader, value: newCookie))
         }
     }
@@ -114,54 +114,6 @@ internal final class NetlifyAuthenticationClient: APIClientProtocol, AsyncAPICli
             }
             await MainActor.run { completionHandler(result) }
         }
-    }
-}
-
-/// Keeps the session cookie in memory, together with the password used to get it.
-///
-/// Also keeps the running login, so parallel requests wait for one login instead of each logging in.
-internal actor NetlifyAuthenticationSession {
-
-    internal static let shared = NetlifyAuthenticationSession(
-        loginService: NetlifyLoginService(loginURL: rootURL(of: DemoAPIContext().environment.baseURL))
-    )
-
-    private let loginService: NetlifyLoginService
-    private var current: (password: String, cookie: String)?
-    private var pendingLogin: (password: String, task: Task<String, Error>)?
-
-    internal init(loginService: NetlifyLoginService) {
-        self.loginService = loginService
-    }
-
-    /// Returns the session cookie for the password.
-    /// Logs in when there is no cookie yet, the password changed, or the server rejected the cached cookie.
-    internal func cookie(for password: String, rejecting rejectedCookie: String? = nil) async throws -> String {
-        if let current, current.password == password, current.cookie != rejectedCookie {
-            return current.cookie
-        }
-        if let pendingLogin, pendingLogin.password == password {
-            return try await pendingLogin.task.value
-        }
-
-        let task = Task { [loginService] in try await loginService.login(password: password) }
-        pendingLogin = (password, task)
-        defer { if pendingLogin?.task == task { pendingLogin = nil } }
-
-        let cookie = try await task.value
-        current = (password, cookie)
-        return cookie
-    }
-
-    /// Drops the cached cookie.
-    internal func clear() {
-        current = nil
-        pendingLogin = nil
-    }
-
-    /// The root of the site, where the Netlify password form is posted.
-    internal static func rootURL(of baseURL: URL) -> URL {
-        URL(string: "/", relativeTo: baseURL)?.absoluteURL ?? baseURL
     }
 }
 

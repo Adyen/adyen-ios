@@ -9,7 +9,7 @@ import Foundation
 /// Logs in to a server protected with Netlify password protection and returns the session cookie.
 ///
 /// Relies on the Netlify password page, which is not a documented API.
-internal final class NetlifyLoginService {
+internal final class NetlifyAuthSession {
 
     internal struct LoginError: LocalizedError {
         internal let statusCode: Int?

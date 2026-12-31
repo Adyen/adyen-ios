@@ -12,7 +12,7 @@ internal final class DefaultAPIClient: AnyRetryAPIClient {
     
     internal init(apiContext: AnyAPIContext = DemoAPIContext()) {
         self.apiClient = RetryAPIClient(
-            apiClient: NetlifyAuthenticationClient(apiContext: apiContext),
+            apiClient: NetlifyAPIClient(apiContext: apiContext),
             scheduler: SimpleScheduler(maximumCount: 2)
         )
     }
