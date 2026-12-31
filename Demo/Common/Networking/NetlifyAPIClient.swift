@@ -19,26 +19,26 @@ internal final class NetlifyAPIClient: APIClientProtocol, AsyncAPIClientProtocol
     }
 
     private let apiClient: APIClientProtocol & AsyncAPIClientProtocol
-    private let settings: NetlifyAuthenticationSettings
     private let authManager: NetlifyAuthManager
+    private let settings: () async -> NetlifySettings?
+    private let matchesLoginHost: Bool
 
     /// - Parameters:
     ///   - apiContext: The API context of the server.
     ///   - configuration: The session configuration. Cookie handling is turned off on it, so only the manual header is sent.
-    ///   - settings: The authentication settings, read on every request.
-    ///   - authManager: Keeps the session cookie across clients.
+    ///   - authManager: Keeps the session cookie across clients. The cookie is only sent when its login host is the server host.
+    ///   - settings: Returns the authentication settings. Read on every request.
     internal init(
         apiContext: AnyAPIContext = DemoAPIContext(),
         configuration: URLSessionConfiguration = .ephemeral,
-        settings: NetlifyAuthenticationSettings = .init(),
-        authManager: NetlifyAuthManager = .shared
+        authManager: NetlifyAuthManager = .shared,
+        settings: @escaping () async -> NetlifySettings? = { await MainActor.run { ConfigurationConstants.current.netlifySettings } }
     ) {
         configuration.httpShouldSetCookies = false
-        configuration.urlCache = nil
-        configuration.tlsMinimumSupportedProtocolVersion = .TLSv12
         self.apiClient = APIClient(apiContext: apiContext, configuration: configuration)
-        self.settings = settings
         self.authManager = authManager
+        self.settings = settings
+        self.matchesLoginHost = authManager.host != nil && apiContext.environment.baseURL.host == authManager.host
     }
 
     // MARK: - AsyncAPIClientProtocol
@@ -86,7 +86,8 @@ internal final class NetlifyAPIClient: APIClientProtocol, AsyncAPIClientProtocol
     // MARK: - Private
 
     private func authenticated<R: Request, T>(_ request: R, send: (R) async throws -> T) async throws -> T {
-        guard let password = settings.activePassword else {
+        guard matchesLoginHost else { return try await send(request) }
+        guard let password = await settings()?.activePassword else {
             await authManager.clear()
             return try await send(request)
         }

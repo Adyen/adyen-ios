@@ -15,12 +15,16 @@ internal actor NetlifyAuthManager {
         authService: NetlifyAuthService(loginURL: rootURL(of: DemoAPIContext().environment.baseURL))
     )
 
+    /// The host the session cookie belongs to.
+    internal nonisolated let host: String?
+
     private let authService: NetlifyAuthService
     private var current: (password: String, cookie: String)?
     private var pendingLogin: (password: String, task: Task<String, Error>)?
 
     internal init(authService: NetlifyAuthService) {
         self.authService = authService
+        self.host = authService.loginURL.host
     }
 
     /// Returns the session cookie for the password.

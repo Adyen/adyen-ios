@@ -107,7 +107,8 @@ internal extension DemoAppSettings {
             threeDSConfigurationSettings: threeDSConfigurationSettings,
             applePaySettings: applePaySettings,
             analyticsSettings: analyticsSettings,
-            themeSettings: themeSettings
+            themeSettings: themeSettings,
+            netlifySettings: netlifySettings
         )
     }
 }

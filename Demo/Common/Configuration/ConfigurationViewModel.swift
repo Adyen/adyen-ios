@@ -51,20 +51,15 @@ internal final class ConfigurationViewModel: ObservableObject {
 
     private let onDone: (DemoAppSettings) -> Void
     private let configuration: DemoAppSettings
-    private let netlifySettings: NetlifyAuthenticationSettings
     
     internal init(
         configuration: DemoAppSettings,
-        netlifySettings: NetlifyAuthenticationSettings = .init(),
         onDone: @escaping (DemoAppSettings) -> Void
     ) {
         self.onDone = onDone
         self.configuration = configuration
-        self.netlifySettings = netlifySettings
         
         applyConfiguration(configuration)
-        isServerAuthenticationEnabled = netlifySettings.isEnabled
-        serverPassword = netlifySettings.password ?? ""
     }
     
     private func applyConfiguration(_ configuration: DemoAppSettings) {
@@ -98,6 +93,8 @@ internal final class ConfigurationViewModel: ObservableObject {
 
         self.selectedTheme = configuration.themeSettings.theme
         self.customThemeColors = configuration.themeSettings.customColors
+        self.isServerAuthenticationEnabled = configuration.netlifySettings?.isEnabled ?? false
+        self.serverPassword = configuration.netlifySettings?.password ?? ""
     }
     
     /// Selects a theme. When Custom is selected, it starts from the saved theme's colors
@@ -112,14 +109,13 @@ internal final class ConfigurationViewModel: ObservableObject {
     }
     
     internal func doneTapped() {
-        netlifySettings.isEnabled = isServerAuthenticationEnabled
-        netlifySettings.password = serverPassword
         onDone(currentConfiguration)
     }
     
     internal func defaultTapped() {
+        let serverPassword = serverPassword
         applyConfiguration(DemoAppSettings.defaultConfiguration)
-        isServerAuthenticationEnabled = false
+        self.serverPassword = serverPassword
     }
     
     private var currentConfiguration: DemoAppSettings {
@@ -163,6 +159,10 @@ internal final class ConfigurationViewModel: ObservableObject {
             themeSettings: ThemeSettings(
                 selectedTheme: selectedTheme.rawValue,
                 customColors: customThemeColors
+            ),
+            netlifySettings: NetlifySettings(
+                isEnabled: isServerAuthenticationEnabled,
+                password: serverPassword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : serverPassword
             )
         )
     }

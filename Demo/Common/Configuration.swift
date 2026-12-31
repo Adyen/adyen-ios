@@ -224,6 +224,17 @@ internal struct ThemeSettings: Codable {
     }
 }
 
+/// The settings to log in to a server protected with Netlify password protection.
+internal struct NetlifySettings: Codable {
+    internal var isEnabled: Bool = false
+    internal var password: String?
+
+    /// The password to log in with, or `nil` when authentication is off or no password is set.
+    internal var activePassword: String? {
+        isEnabled ? password : nil
+    }
+}
+
 internal struct DemoAppSettings: Codable {
     private static let defaultsKey = "ConfigurationKey"
     
@@ -237,6 +248,8 @@ internal struct DemoAppSettings: Codable {
     internal let applePaySettings: ApplePaySettings
     internal let analyticsSettings: AnalyticsSettings
     internal let themeSettings: ThemeSettings
+    /// Optional so that settings saved before this property existed still decode.
+    internal var netlifySettings: NetlifySettings?
 
     internal var amount: Amount {
         Amount(value: value, currencyCode: currencyCode, localeIdentifier: nil)

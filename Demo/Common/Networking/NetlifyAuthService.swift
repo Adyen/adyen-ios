@@ -26,7 +26,7 @@ internal final class NetlifyAuthService {
         )
     }
 
-    private let loginURL: URL
+    internal let loginURL: URL
     private let urlSession: URLSession
 
     /// - Parameters:
@@ -36,7 +36,6 @@ internal final class NetlifyAuthService {
         self.loginURL = loginURL
         configuration.httpShouldSetCookies = false
         configuration.httpCookieAcceptPolicy = .never
-        configuration.urlCache = nil
         self.urlSession = URLSession(configuration: configuration, delegate: RedirectBlocker(), delegateQueue: nil)
     }
 

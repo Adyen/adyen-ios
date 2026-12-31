@@ -10,51 +10,41 @@ import XCTest
 
 final class NetlifyAPIClientTests: XCTestCase {
 
-    private var userDefaults: UserDefaults!
-    private var suiteName: String!
-    private var settings: NetlifyAuthenticationSettings!
+    private var settings = NetlifySettings()
     private var sut: NetlifyAPIClient!
 
     override func setUp() {
         super.setUp()
-        suiteName = "NetlifyAPIClientTests.\(UUID().uuidString)"
-        userDefaults = UserDefaults(suiteName: suiteName)
-        settings = NetlifyAuthenticationSettings(userDefaults: userDefaults)
+        settings = NetlifySettings()
         NetlifyStubURLProtocol.reset()
-
-        let authService = NetlifyAuthService(loginURL: Self.rootURL, configuration: Self.stubConfiguration())
-        sut = NetlifyAPIClient(
-            apiContext: TestAPIContext(),
-            configuration: Self.stubConfiguration(),
-            settings: settings,
-            authManager: NetlifyAuthManager(authService: authService)
-        )
+        sut = makeClient()
     }
 
     override func tearDown() {
-        userDefaults.removePersistentDomain(forName: suiteName)
         NetlifyStubURLProtocol.reset()
         sut = nil
         super.tearDown()
     }
 
-    // MARK: - Settings
-
-    func test_settings_whenNeverSet_shouldBeDisabled() {
-        XCTAssertFalse(settings.isEnabled)
-        XCTAssertNil(settings.password)
-        XCTAssertNil(settings.activePassword)
-    }
-
-    func test_settings_whenPasswordIsBlank_shouldRemoveIt() {
-        settings.password = "secret"
-        settings.password = "  "
-
-        XCTAssertNil(settings.password)
-        XCTAssertNil(userDefaults.object(forKey: "netlify_password"))
-    }
-
     // MARK: - Requests
+
+    func test_perform_whenNeverEnabled_shouldNotLogInOrSendCookie() async throws {
+        _ = try await sut.perform(TestRequest())
+
+        XCTAssertEqual(NetlifyStubURLProtocol.loginCount, 0)
+        XCTAssertNil(NetlifyStubURLProtocol.apiRequests.first?.value(forHTTPHeaderField: "Cookie"))
+    }
+
+    func test_perform_whenServerHostIsNotLoginHost_shouldNotLogInOrSendCookie() async throws {
+        enable(password: "secret")
+        sut = makeClient(baseURL: URL(string: "https://other.example.com/api")!)
+
+        _ = try await sut.perform(TestRequest())
+
+        XCTAssertEqual(NetlifyStubURLProtocol.loginCount, 0)
+        XCTAssertEqual(NetlifyStubURLProtocol.apiRequests.count, 1)
+        XCTAssertNil(NetlifyStubURLProtocol.apiRequests.first?.value(forHTTPHeaderField: "Cookie"))
+    }
 
     func test_perform_whenDisabled_shouldNotLogInOrSendCookie() async throws {
         settings.password = "secret"
@@ -207,6 +197,16 @@ final class NetlifyAPIClientTests: XCTestCase {
         return configuration
     }
 
+    private func makeClient(baseURL: URL = URL(string: "https://example.com/api")!) -> NetlifyAPIClient {
+        let authService = NetlifyAuthService(loginURL: Self.rootURL, configuration: Self.stubConfiguration())
+        return NetlifyAPIClient(
+            apiContext: TestAPIContext(baseURL: baseURL),
+            configuration: Self.stubConfiguration(),
+            authManager: NetlifyAuthManager(authService: authService),
+            settings: { [unowned self] in self.settings }
+        )
+    }
+
     private func enable(password: String) {
         settings.isEnabled = true
         settings.password = password
@@ -216,13 +216,17 @@ final class NetlifyAPIClientTests: XCTestCase {
 // MARK: - Test doubles
 
 private struct TestEnvironment: AnyAPIEnvironment {
-    let baseURL = URL(string: "https://example.com/api")!
+    let baseURL: URL
 }
 
 private struct TestAPIContext: AnyAPIContext {
-    let environment: AnyAPIEnvironment = TestEnvironment()
+    let environment: AnyAPIEnvironment
     let headers: [String: String] = [:]
     let queryParameters: [URLQueryItem] = []
+
+    init(baseURL: URL) {
+        environment = TestEnvironment(baseURL: baseURL)
+    }
 }
 
 private struct TestRequest: APIRequest {
