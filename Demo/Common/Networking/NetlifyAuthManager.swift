@@ -12,15 +12,15 @@ import Foundation
 internal actor NetlifyAuthManager {
 
     internal static let shared = NetlifyAuthManager(
-        authSession: NetlifyAuthSession(loginURL: rootURL(of: DemoAPIContext().environment.baseURL))
+        authService: NetlifyAuthService(loginURL: rootURL(of: DemoAPIContext().environment.baseURL))
     )
 
-    private let authSession: NetlifyAuthSession
+    private let authService: NetlifyAuthService
     private var current: (password: String, cookie: String)?
     private var pendingLogin: (password: String, task: Task<String, Error>)?
 
-    internal init(authSession: NetlifyAuthSession) {
-        self.authSession = authSession
+    internal init(authService: NetlifyAuthService) {
+        self.authService = authService
     }
 
     /// Returns the session cookie for the password.
@@ -33,7 +33,7 @@ internal actor NetlifyAuthManager {
             return try await pendingLogin.task.value
         }
 
-        let task = Task { [authSession] in try await authSession.login(password: password) }
+        let task = Task { [authService] in try await authService.login(password: password) }
         pendingLogin = (password, task)
         defer { if pendingLogin?.task == task { pendingLogin = nil } }
 

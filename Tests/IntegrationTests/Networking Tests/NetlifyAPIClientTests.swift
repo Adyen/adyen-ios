@@ -22,12 +22,12 @@ final class NetlifyAPIClientTests: XCTestCase {
         settings = NetlifyAuthenticationSettings(userDefaults: userDefaults)
         NetlifyStubURLProtocol.reset()
 
-        let authSession = NetlifyAuthSession(loginURL: Self.rootURL, configuration: Self.stubConfiguration())
+        let authService = NetlifyAuthService(loginURL: Self.rootURL, configuration: Self.stubConfiguration())
         sut = NetlifyAPIClient(
             apiContext: TestAPIContext(),
             configuration: Self.stubConfiguration(),
             settings: settings,
-            authManager: NetlifyAuthManager(authSession: authSession)
+            authManager: NetlifyAuthManager(authService: authService)
         )
     }
 
@@ -128,7 +128,7 @@ final class NetlifyAPIClientTests: XCTestCase {
             _ = try await sut.perform(TestRequest())
             XCTFail("Expected an error")
         } catch {
-            XCTAssertEqual((error as? NetlifyAuthSession.LoginError)?.statusCode, 200)
+            XCTAssertEqual((error as? NetlifyAuthService.LoginError)?.statusCode, 200)
         }
         XCTAssertEqual(NetlifyStubURLProtocol.loginCount, 1)
         XCTAssertTrue(NetlifyStubURLProtocol.apiRequests.isEmpty)
@@ -166,7 +166,7 @@ final class NetlifyAPIClientTests: XCTestCase {
         sut.perform(TestRequest()) { result in
             XCTAssertTrue(Thread.isMainThread)
             guard case let .failure(error) = result else { return XCTFail("Expected a failure") }
-            XCTAssertTrue(error is NetlifyAuthSession.LoginError)
+            XCTAssertTrue(error is NetlifyAuthService.LoginError)
             expectation.fulfill()
         }
 
@@ -176,9 +176,9 @@ final class NetlifyAPIClientTests: XCTestCase {
     // MARK: - Login
 
     func test_login_shouldPostPercentEncodedFormToSiteRoot() async throws {
-        let authSession = NetlifyAuthSession(loginURL: Self.rootURL, configuration: Self.stubConfiguration())
+        let authService = NetlifyAuthService(loginURL: Self.rootURL, configuration: Self.stubConfiguration())
 
-        let cookie = try await authSession.login(password: "a+b&c d=é")
+        let cookie = try await authService.login(password: "a+b&c d=é")
 
         let request = try XCTUnwrap(NetlifyStubURLProtocol.loginRequests.first)
         XCTAssertEqual(cookie, "nf_jwt=token1")
