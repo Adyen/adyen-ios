@@ -107,7 +107,7 @@ The entry points for integrating the SDK.
 - ``AddressLookupResult``
 - ``ShopperName``
 - ``ShopperInteraction``
-- ``PrefilledShopperInformation``
+- ``PrefillData``
 - ``Issuer``
 - ``PhoneNumber``
 - ``PhoneExtension``

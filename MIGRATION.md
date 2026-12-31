@@ -282,6 +282,10 @@ if let debitCard, checkout.isPaymentMethodAvailable(for: debitCard) {
 - `CheckoutConfiguration.showsSubmitButton(_:)` only applies to components created with `createPaymentComponent(for:)`. Drop-in ignores it and always shows the submit buttons of the components it presents.
 - `FinalizableComponent` and `Component.finalizeIfNeeded(with:completion:)` are no longer public. Checkout ends the payment in the component and then calls `onComplete` or `onFailure`.
 
+### Shopper information prefill
+
+- `PrefilledShopperInformation` is renamed to `PrefillData`, and `PrefilledShopperInformation.CardInformation` to `PrefillData.CardInformation`. The properties and the `shopperInformation(_:)` methods of `CardConfiguration` and `ACHDirectDebitConfiguration` don't change. Rename the type in your code.
+
 ### Drop-in
 
 Drop-in is available. Add `DropInConfiguration` to `CheckoutConfiguration`, set up checkout and create Drop-in with `createDropIn()`:

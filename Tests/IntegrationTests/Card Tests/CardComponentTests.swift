@@ -2378,7 +2378,7 @@ class CardComponentTests: XCTestCase {
         static let cardNumber = "AdyenCard.FormCardNumberContainerItem.numberItem"
     }
 
-    private var shopperInformation: PrefilledShopperInformation {
+    private var shopperInformation: PrefillData {
         let billingAddress = PostalAddressMocks.newYorkPostalAddress
         let deliveryAddress = PostalAddressMocks.losAngelesPostalAddress
         return .init(

@@ -20,7 +20,7 @@ public struct ACHDirectDebitConfiguration: AnyPersonalInformationConfiguration, 
 
     package var showsSubmitButton: Bool
 
-    package var shopperInformation: PrefilledShopperInformation?
+    package var shopperInformation: PrefillData?
 
     package var localizationParameters: LocalizationParameters?
 
@@ -50,7 +50,7 @@ extension ACHDirectDebitConfiguration {
     /// Sets the shopper's information to be prefilled.
     /// - Parameter shopperInformation: The shopper's information to prefill.
     /// - Returns: A modified configuration with the updated shopper information.
-    public func shopperInformation(_ shopperInformation: PrefilledShopperInformation?) -> Self {
+    public func shopperInformation(_ shopperInformation: PrefillData?) -> Self {
         var config = self
         config.shopperInformation = shopperInformation
         return config

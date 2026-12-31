@@ -19,7 +19,7 @@ internal protocol CardViewControllerProtocol {
 internal class CardViewController: FormViewController {
     
     private let configuration: CardConfiguration
-    private let shopperInformation: PrefilledShopperInformation?
+    private let shopperInformation: PrefillData?
     private let supportedCardBrands: [CardBrand]
     private let formStyle: FormComponentStyle
     private var issuingCountryCode: String?
@@ -98,7 +98,7 @@ internal class CardViewController: FormViewController {
     ///    Given by the component, which decides how they appear.
     internal init(
         configuration: CardConfiguration,
-        shopperInformation: PrefilledShopperInformation?,
+        shopperInformation: PrefillData?,
         formStyle: FormComponentStyle,
         amount: Amount?,
         logoProvider: LogoURLProvider,

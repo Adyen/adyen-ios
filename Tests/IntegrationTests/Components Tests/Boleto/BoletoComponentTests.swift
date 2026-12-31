@@ -276,7 +276,7 @@ class BoletoComponentTests: XCTestCase {
     // MARK: - Private
 
     private func makeSUT(
-        shopperInformation: PrefilledShopperInformation? = nil,
+        shopperInformation: PrefillData? = nil,
         showEmailAddress: Bool = true
     ) throws -> FormDriver {
         let sut = BoletoComponent(

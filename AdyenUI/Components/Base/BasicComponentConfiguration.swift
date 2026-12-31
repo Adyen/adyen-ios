@@ -11,7 +11,7 @@ import Foundation
 package protocol AnyPersonalInformationConfiguration {
     
     /// The shopper information to be prefilled.
-    var shopperInformation: PrefilledShopperInformation? { get }
+    var shopperInformation: PrefillData? { get }
 }
 
 /// Any component's most basic configuration.
@@ -78,7 +78,7 @@ package struct PersonalInformationConfiguration: AnyPersonalInformationConfigura
     /// A Boolean value that determines whether the payment button is displayed. Defaults to `true`.
     package let showsSubmitButton: Bool
 
-    package var shopperInformation: PrefilledShopperInformation?
+    package var shopperInformation: PrefillData?
 
     package var localizationParameters: LocalizationParameters?
 
@@ -93,7 +93,7 @@ package struct PersonalInformationConfiguration: AnyPersonalInformationConfigura
     package init(
         style: FormComponentStyle = FormComponentStyle(),
         showsSubmitButton: Bool = true,
-        shopperInformation: PrefilledShopperInformation? = nil
+        shopperInformation: PrefillData? = nil
     ) {
         self.init(
             style: style,
@@ -106,7 +106,7 @@ package struct PersonalInformationConfiguration: AnyPersonalInformationConfigura
     package init(
         style: FormComponentStyle = FormComponentStyle(),
         showsSubmitButton: Bool = true,
-        shopperInformation: PrefilledShopperInformation? = nil,
+        shopperInformation: PrefillData? = nil,
         localizationParameters: LocalizationParameters? = nil
     ) {
         self.style = style

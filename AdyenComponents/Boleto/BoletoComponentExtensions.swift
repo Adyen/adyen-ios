@@ -22,7 +22,7 @@ extension BoletoComponent {
         package var localizationParameters: LocalizationParameters?
         
         /// Pre-filled optional personal information about the shopper
-        package let shopperInformation: PrefilledShopperInformation?
+        package let shopperInformation: PrefillData?
         
         /// Indicates whether to show `sendCopyByEmail` checkbox and email text field
         package let showEmailAddress: Bool
@@ -38,7 +38,7 @@ extension BoletoComponent {
         package init(
             style: FormComponentStyle = FormComponentStyle(),
             showsSubmitButton: Bool = true,
-            shopperInformation: PrefilledShopperInformation?,
+            shopperInformation: PrefillData?,
             showEmailAddress: Bool
         ) {
             self.init(
@@ -54,7 +54,7 @@ extension BoletoComponent {
             style: FormComponentStyle = FormComponentStyle(),
             showsSubmitButton: Bool = true,
             localizationParameters: LocalizationParameters? = nil,
-            shopperInformation: PrefilledShopperInformation?,
+            shopperInformation: PrefillData?,
             showEmailAddress: Bool
         ) {
             self.style = style
